@@ -22,10 +22,10 @@
     --primary: #f7e6da;
     --primary-foreground: #2b2018;
     --primary-hover: #f1d5c4;
-    --primary-strong: #c2562f;
+    --primary-strong: #b24d27;
     --primary-strong-foreground: #ffffff;
     --primary-subtle: #fbefe6;
-    --primary-selected: #c2562f26;
+    --primary-selected: #b24d2726;
     --secondary: #f1e9e0;
     --secondary-foreground: #2b2018;
     --muted: #fbf8f4;
@@ -50,16 +50,16 @@
     --border: #ebe3d9;
     --border-strong: #e3d8cb;
     --input: #9c8674;
-    --ring: #c2562f;
+    --ring: #b24d27;
     --primary-text: #a04420;
     --primary-text-hover: #87351a;
     --rating: #a85808;
-    --chart-1: #7a2f16;
-    --chart-2: #9c4423;
-    --chart-3: #bf5a31;
-    --chart-4: #d98b66;
-    --chart-5: #f2cdb9;
-    --series-1: #c2562f;
+    --chart-1: #6a260e;
+    --chart-2: #8c3b1b;
+    --chart-3: #b24d27;
+    --chart-4: #c9825e;
+    --chart-5: #e2c4a9;
+    --series-1: #b24d27;
     --series-2: #eb6834;
     --series-3: #1baf7a;
     --series-4: #eda100;
@@ -77,7 +77,7 @@
     --sidebar-accent-foreground: #2b2018;
     --sidebar-action-hover: rgb(51 34 0 / 0.06);
     --sidebar-border: #ebe3d9;
-    --sidebar-ring: #c2562f;
+    --sidebar-ring: #b24d27;
     --font-sans:
         'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, -apple-system,
         BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
@@ -133,7 +133,7 @@
     --primary-strong: #e9a37e;
     --primary-strong-foreground: #1a1612;
     --primary-subtle: #3a241a;
-    --primary-selected: #c2562f3d;
+    --primary-selected: #b24d273d;
     --secondary: #2f261f;
     --secondary-foreground: #f7f3ee;
     --muted: #2c241d;
