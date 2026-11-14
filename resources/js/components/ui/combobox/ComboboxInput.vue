@@ -38,7 +38,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       data-slot="command-input"
       :class="
         cn(
-          'placeholder:text-muted-foreground flex h-9 w-full rounded-md bg-transparent py-2 text-sm text-foreground outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
+          'placeholder:text-muted-foreground flex h-9 w-full rounded-lg bg-transparent py-2 text-sm text-foreground outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
           props.class,
         )
       "

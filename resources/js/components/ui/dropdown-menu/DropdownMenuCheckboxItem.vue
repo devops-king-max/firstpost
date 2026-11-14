@@ -23,7 +23,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     data-slot="dropdown-menu-checkbox-item"
     v-bind="forwarded"
     :class=" cn(
-      'focus:bg-accent focus:text-accent-foreground relative flex min-h-8 items-center gap-2 rounded-md py-2 pr-3 pl-3 text-sm leading-4 font-medium outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:text-subtle-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=\'size-\'])]:size-4',
+      'focus:bg-accent focus:text-accent-foreground relative flex min-h-8 items-center gap-2 rounded-lg py-2 pr-3 pl-3 text-sm leading-4 font-medium outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:text-subtle-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=\'size-\'])]:size-4',
       props.class,
     )"
   >
