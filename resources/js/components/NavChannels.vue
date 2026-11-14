@@ -102,7 +102,7 @@ const isCollapsedRail = computed(
     () => sidebarState.value === 'collapsed' && !sidebarIsMobile.value,
 );
 const channelCardItemClass =
-    'flex min-h-8 items-center gap-2 rounded-md py-2 ps-2 pe-3 text-sm leading-4 font-medium outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground';
+    'flex min-h-8 items-center gap-2 rounded-xl py-2 ps-2 pe-3 text-sm leading-4 font-medium outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground';
 const { open: openConnectDialog } = useConnectChannelDialog();
 const { open: openCommandPalette } = useCommandPalette();
 const isMacPlatform = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -142,7 +142,7 @@ const toggleChannel = (channel: SidebarChannel): void => {
 };
 
 const channelActionClass =
-    'top-1.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-action-hover active:translate-y-[0.5px] transition-[opacity,background-color,color,border-color] duration-[200ms,150ms,150ms,150ms] ease-[ease-in-out,ease-out,ease-out,ease-out] [&>svg]:text-muted-foreground md:opacity-0 md:group-hover/channel:opacity-100 md:group-has-focus-visible/channel:opacity-100 motion-reduce:transition-none';
+    'top-2 rounded-full text-sidebar-foreground hover:bg-sidebar-action-hover active:translate-y-[0.5px] transition-[opacity,background-color,color,border-color] duration-[200ms,150ms,150ms,150ms] ease-[ease-in-out,ease-out,ease-out,ease-out] [&>svg]:text-muted-foreground md:opacity-0 md:group-hover/channel:opacity-100 md:group-has-focus-visible/channel:opacity-100 motion-reduce:transition-none';
 
 const reconnect = (channel: SidebarChannel): void => {
     if (canManageAccounts.value) {
@@ -181,7 +181,7 @@ const reconnect = (channel: SidebarChannel): void => {
                 <Tooltip>
                     <TooltipTrigger as-child>
                         <SidebarGroupAction
-                            :class="['rounded-lg', headerActionClass]"
+                            :class="['rounded-full', headerActionClass]"
                             :aria-label="$t('sidebar.search_channels')"
                             :aria-keyshortcuts="isMacPlatform ? 'Meta+K' : 'Control+K'"
                             data-testid="sidebar-channels-search"
@@ -206,7 +206,7 @@ const reconnect = (channel: SidebarChannel): void => {
                     <TooltipTrigger as-child>
                         <SidebarGroupAction
                             as-child
-                            :class="['rounded-md', headerActionClass]"
+                            :class="['rounded-full', headerActionClass]"
                         >
                             <Link
                                 :href="channelsSettings.url()"
@@ -227,7 +227,7 @@ const reconnect = (channel: SidebarChannel): void => {
                 <Tooltip v-if="canManageAccounts">
                     <TooltipTrigger as-child>
                         <SidebarGroupAction
-                            :class="['rounded-lg', headerActionClass]"
+                            :class="['rounded-full', headerActionClass]"
                             :aria-label="$t('channels.connect')"
                             data-testid="sidebar-channels-connect"
                             @click="openConnectDialog()"
@@ -273,7 +273,7 @@ const reconnect = (channel: SidebarChannel): void => {
                         <TooltipTrigger as-child>
                             <button
                                 type="button"
-                                class="flex size-8 items-center justify-center rounded-[10px] border border-border-strong text-foreground transition-control group-data-[collapsible=icon]:hidden hover:bg-sidebar-action-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                class="flex size-8 items-center justify-center rounded-full border border-border-strong text-foreground transition-control group-data-[collapsible=icon]:hidden hover:bg-sidebar-action-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 :aria-label="
                                     $t('channels.details.connect', {
                                         network: getPlatformLabel(platform),
@@ -297,7 +297,7 @@ const reconnect = (channel: SidebarChannel): void => {
                         <TooltipTrigger as-child>
                             <button
                                 type="button"
-                                class="flex size-8 items-center justify-center rounded-[10px] border border-dashed border-border-strong text-muted-foreground transition-control hover:border-solid hover:bg-sidebar-action-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                class="flex size-8 items-center justify-center rounded-full border border-dashed border-border-strong text-muted-foreground transition-control hover:border-solid hover:bg-sidebar-action-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 :aria-label="$t('channels.connect')"
                                 data-testid="sidebar-channels-empty"
                                 @click="openConnectDialog()"
@@ -326,7 +326,7 @@ const reconnect = (channel: SidebarChannel): void => {
                 <li
                     v-if="channel === null"
                     aria-hidden="true"
-                    class="shrink-0 cursor-grabbing rounded-lg"
+                    class="shrink-0 cursor-grabbing rounded-xl"
                     :class="
                         draggedChannel
                             ? null
@@ -337,7 +337,7 @@ const reconnect = (channel: SidebarChannel): void => {
                 >
                     <div
                         v-if="draggedChannel"
-                        class="flex h-9 items-center gap-2 rounded-lg bg-background ps-2 pe-2 shadow-md ring-1 ring-sidebar-border group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0.5"
+                        class="flex h-9 items-center gap-2 rounded-full bg-background ps-2 pe-2 shadow-md ring-1 ring-sidebar-border group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0.5"
                         data-testid="sidebar-channel-placeholder-preview"
                     >
                         <ChannelAvatar
@@ -346,6 +346,7 @@ const reconnect = (channel: SidebarChannel): void => {
                             :verified="draggedChannel.verified_badge"
                             :name="channelName(draggedChannel)"
                             :size="28"
+                            shape="round"
                             ring="sidebar"
                             :reserve-space="!isCollapsedRail"
                         />
@@ -395,6 +396,7 @@ const reconnect = (channel: SidebarChannel): void => {
                                         :verified="channel.verified_badge"
                                         :name="channelName(channel)"
                                         :size="28"
+                                        shape="round"
                                         ring="sidebar"
                                         :reserve-space="!isCollapsedRail"
                                         :status="canManageAccounts ? null : channel.status"

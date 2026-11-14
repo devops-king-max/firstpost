@@ -12,8 +12,8 @@ const props = defineProps<{
     data-slot="sidebar-menu-badge"
     data-sidebar="menu-badge"
     :class="cn(
-      'text-muted-foreground pointer-events-none absolute right-2 flex h-5 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium tabular-nums select-none',
-      'top-1.5',
+      'text-muted-foreground pointer-events-none absolute right-3 flex h-5 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium tabular-nums select-none',
+      'top-2',
       'group-data-[collapsible=icon]:hidden',
       props.class,
     )"

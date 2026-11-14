@@ -18,7 +18,7 @@ const { isMobile, state: sidebarState, toggleSidebar } = useSidebar();
                 type="button"
                 variant="ghost"
                 size="icon"
-                class="size-8 shrink-0 text-muted-foreground"
+                class="size-8 shrink-0 rounded-full text-subtle-foreground hover:bg-sidebar-action-hover hover:text-sidebar-foreground"
                 :aria-label="
                     sidebarState === 'collapsed'
                         ? $t('sidebar.expand')

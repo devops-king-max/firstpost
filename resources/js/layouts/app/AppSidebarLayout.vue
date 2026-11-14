@@ -67,7 +67,7 @@ watch(isCompactViewport, (isCompact) => {
             <AppSidebar />
         </slot>
         <SidebarInset
-            class="min-w-0 overflow-hidden max-md:bg-sidebar md:my-2 md:me-2 md:rounded-xl md:border md:border-border md:bg-card"
+            class="min-w-0 overflow-hidden max-md:bg-sidebar md:my-2 md:me-2 md:rounded-2xl md:border md:border-border md:bg-card md:shadow-sm"
             data-testid="app-content-shell"
         >
             <div
@@ -80,14 +80,14 @@ watch(isCompactViewport, (isCompact) => {
                 />
                 <Link
                     :href="postsIndex.url()"
-                    class="flex h-8 items-center rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                    class="flex h-8 items-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     data-testid="app-mobile-logo"
                 >
                     <AppLogo class="text-[19px]" />
                 </Link>
             </div>
             <div
-                class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card max-md:mx-2 max-md:rounded-t-xl max-md:border max-md:border-b-0 max-md:border-border"
+                class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card max-md:mx-2 max-md:rounded-t-2xl max-md:border max-md:border-b-0 max-md:border-border"
             >
                 <AppHeader v-if="$slots['header'] || $slots['header-actions']">
                     <template v-if="$slots['header']" #left>
