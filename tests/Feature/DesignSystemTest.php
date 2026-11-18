@@ -104,52 +104,63 @@ test('the shared tokens match the design system', function () {
     $buttons = file_get_contents(resource_path('js/components/ui/button/index.ts'));
 
     expect($styles)
-        ->toContain('--background: #f7f3ee;')
-        ->toContain('--foreground: #2b2018;')
+        // FirstPost: white ground, teal brand, ink text (owner pick 2026-11-18).
+        ->toContain('--background: #ffffff;')
+        ->toContain('--foreground: #2b2540;')
         ->toContain('--card: #ffffff;')
-        ->toContain('--muted: #fbf8f4;')
-        ->toContain('--muted-foreground: #6f5a49;')
-        ->toContain('--primary: #f7e6da;')
-        ->toContain('--primary-foreground: #2b2018;')
-        ->toContain('--primary-hover: #f1d5c4;')
-        ->toContain('--primary-strong: #b24d27;')
+        ->toContain('--muted: #f8fcfc;')
+        ->toContain('--muted-foreground: #5f5a75;')
+        ->toContain('--primary: #e3f6f6;')
+        ->toContain('--primary-foreground: #2b2540;')
+        ->toContain('--primary-hover: #cdeeee;')
+        // The filled button is the deep teal: white on #17a3a8 is only 3.07:1.
+        ->toContain('--primary-strong: #0e7c80;')
         ->toContain('--primary-strong-foreground: #ffffff;')
-        ->toContain('--primary-subtle: #fbefe6;')
-        ->toContain('--primary-text: #a04420;')
-        ->toContain('--ring: #b24d27;')
-        ->toContain('--sidebar: #fbf8f4;')
-        ->toContain('--sidebar-primary: #f7e6da;')
-        ->toContain('--success: #4b8f58;')
-        ->toContain('--success-subtle: #e4f0dd;')
-        ->toContain('--success-text: #2f6b3d;')
+        ->toContain('--primary-subtle: #f1fafa;')
+        ->toContain('--primary-text: #0b6f73;')
+        ->toContain('--ring: #139a9f;')
+        ->toContain('--sidebar: #f7fbfb;')
+        ->toContain('--sidebar-primary: #e3f6f6;')
+        ->toContain('--success: #2f8a5b;')
+        ->toContain('--success-subtle: #dcf5e6;')
+        ->toContain('--success-text: #1f6b44;')
         ->toContain('--color-primary-strong: var(--primary-strong);')
-        ->toContain('--border: #ebe3d9;')
-        ->toContain('--border-strong: #e3d8cb;')
+        ->toContain('--border: #e2eeee;')
+        ->toContain('--border-strong: #cbe0e0;')
         ->toContain('--color-success: var(--success);')
-        ->toContain('--destructive-text: #8a2412;')
+        ->toContain('--destructive-text: #a32615;')
         ->toContain('--color-destructive-text: var(--destructive-text);')
-        ->toContain('--critical: #f7b3a4;')
-        ->toContain('--critical-hover: #ee8f7b;')
+        ->toContain('--critical: #fcc5c9;')
+        ->toContain('--critical-hover: #f9a9af;')
         ->toContain('--color-critical: var(--critical);')
         ->toContain("'Be Vietnam Pro', 'Inter', ui-sans-serif")
         ->toContain('--font-heading: var(--font-heading);')
-        ->toContain('--radius: 0.875rem;')
-        ->toContain('rgb(60 40 20 / 0.07)')
+        ->toContain('--radius: 0.375rem;')
+        ->toContain('rgb(30 58 58 / 0.06)')
         ->toContain('--text-sm: 14px;')
         ->toContain('--rating: #a85808;')
         ->toContain('--rating: #facc15;')
         ->toContain('--color-rating: var(--rating);')
-        // The warm B ground and its raised dark surfaces.
-        ->toContain('--background: #1a1612;')
-        ->toContain('--raised: #26201a;')
-        ->toContain('--card: #241e19;')
-        ->toContain('--popover: #2b241e;')
-        ->toContain('--foreground: #f7f3ee;');
+        // The teal dark ground and its raised surfaces.
+        ->toContain('--background: #0f1a1b;')
+        ->toContain('--raised: #172526;')
+        ->toContain('--card: #142123;')
+        ->toContain('--popover: #1a2a2c;')
+        ->toContain('--foreground: #e8f3f3;');
+
+    // Nothing of the warm B palette or the old orange survives.
+    expect($styles)
+        ->not->toContain('#b24d27')
+        ->not->toContain('#f7f3ee')
+        ->not->toContain('#1a1612')
+        ->not->toContain('rgb(60 40 20');
 
     expect($styles)->not->toContain('#fa5d19');
 
     expect(file_get_contents(resource_path('views/app.blade.php')))
-        ->toContain('family=Be+Vietnam+Pro:wght@400;500;600;700')
+        ->toContain('family=Be+Vietnam+Pro:wght@400;500;600;700;800')
+        ->toContain('background-color: #ffffff;')
+        ->toContain('background-color: #0f1a1b;')
         ->toContain('family=Inter:wght@400..700&family=Outfit:wght@400;500;600;700');
 
     expect(file_get_contents(resource_path('js/components/ui/badge/index.ts')))
@@ -204,6 +215,12 @@ test('every text pair of the tokens keeps a 4.5:1 contrast in light and dark', f
         ['secondary-foreground', 'secondary'],
         ['sidebar-foreground', 'sidebar'],
         ['tooltip-foreground', 'tooltip'],
+        ['subtle-foreground', 'background'],
+        ['subtle-foreground', 'card'],
+        ['subtle-foreground', 'sidebar'],
+        ['primary-strong-foreground', 'primary-text-hover'],
+        ['primary-text', 'sidebar'],
+        ['sidebar-accent-foreground', 'sidebar-accent'],
     ];
 
     $belowMinimum = [];
@@ -220,14 +237,36 @@ test('every text pair of the tokens keeps a 4.5:1 contrast in light and dark', f
     expect($belowMinimum)->toBe([]);
 })->with(['[data-light-theme]', '.dark']);
 
-test('the accent is the ring and the light primary is its tint', function () {
+test('the focus ring and the input edge stay visible on every surface', function (string $selector) {
+    $tokens = designTokens($selector);
+
+    $pairs = [
+        ['ring', 'background'],
+        ['ring', 'card'],
+        ['sidebar-ring', 'sidebar'],
+        ['input', 'background'],
+        ['input', 'card'],
+        ['input', 'muted'],
+    ];
+
+    $belowMinimum = [];
+
+    foreach ($pairs as [$foreground, $background]) {
+        $ratio = designTokenContrast($tokens, $foreground, $background);
+
+        // WCAG 1.4.11: a control edge or focus indicator needs 3:1, not 4.5:1.
+        if ($ratio < 3.0) {
+            $belowMinimum[] = "--{$foreground} on --{$background} is ".round($ratio, 2).':1';
+        }
+    }
+
+    expect($belowMinimum)->toBe([]);
+})->with(['[data-light-theme]', '.dark']);
+
+test('the light primary is a soft tint of the brand', function () {
     $light = designTokens('[data-light-theme]');
-    $dark = designTokens('.dark');
 
-    expect(designTokenRgb($dark, 'ring'))->toBe(designTokenRgb($dark, 'primary-strong'))
-        ->and(designTokenRgb($light, 'ring'))->toBe(designTokenRgb($light, 'primary-strong'));
-
-    // A soft fill: far lighter than the accent it is mixed from.
+    // A soft fill: far lighter than the filled button it sits beside.
     expect(designTokenLuminance(designTokenRgb($light, 'primary')))
         ->toBeGreaterThan(designTokenLuminance(designTokenRgb($light, 'primary-strong')) + 0.5);
 });

@@ -29,12 +29,12 @@
              first paint doesn't flash before CSS loads. --}}
         <style>
             html {
-                background-color: #f7f3ee;
+                background-color: #ffffff;
                 color-scheme: light;
             }
 
             html.dark {
-                background-color: #1a1612;
+                background-color: #0f1a1b;
                 color-scheme: dark;
             }
         </style>
@@ -50,7 +50,7 @@
              JetBrains Mono (code/tokens), Roboto Slab (logo). -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400..700&family=Outfit:wght@400;500;600;700&family=Roboto+Slab:wght@700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400..700&family=Outfit:wght@400;500;600;700&family=Roboto+Slab:wght@700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
         @inertiaHead
