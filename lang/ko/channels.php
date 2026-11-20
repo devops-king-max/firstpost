@@ -71,7 +71,7 @@ return [
         'help_media' => ':network 미디어 요구 사항',
         'help_docs' => 'FirstPost 문서',
         'connect' => ':network 연결',
-        'signature' => 'FirstPost.it의 Paulo',
+        'signature' => 'FirstPost 팀',
         'features' => [
             'text' => '텍스트',
             'image' => '이미지',

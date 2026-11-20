@@ -71,7 +71,7 @@ return [
         'help_media' => 'Persyaratan media :network',
         'help_docs' => 'Dokumentasi FirstPost',
         'connect' => 'Hubungkan :network',
-        'signature' => 'Paulo dari FirstPost',
+        'signature' => 'Tim FirstPost',
         'features' => [
             'text' => 'Teks',
             'image' => 'Gambar',

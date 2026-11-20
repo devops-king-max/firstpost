@@ -71,7 +71,7 @@ return [
         'help_media' => 'متطلبات الوسائط في :network',
         'help_docs' => 'توثيق FirstPost',
         'connect' => 'ربط :network',
-        'signature' => 'باولو من FirstPost',
+        'signature' => 'فريق FirstPost',
         'features' => [
             'text' => 'نص',
             'image' => 'صور',

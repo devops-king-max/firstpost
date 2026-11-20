@@ -71,7 +71,7 @@ return [
         'help_media' => 'Требования к медиа в :network',
         'help_docs' => 'Документация FirstPost',
         'connect' => 'Подключить :network',
-        'signature' => 'Пауло из FirstPost',
+        'signature' => 'Команда FirstPost',
         'features' => [
             'text' => 'Текст',
             'image' => 'Изображения',

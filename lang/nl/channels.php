@@ -71,7 +71,7 @@ return [
         'help_media' => 'Mediavereisten voor :network',
         'help_docs' => 'FirstPost-documentatie',
         'connect' => ':network koppelen',
-        'signature' => 'Paulo van FirstPost',
+        'signature' => 'Het FirstPost-team',
         'features' => [
             'text' => 'Tekst',
             'image' => 'Afbeeldingen',
