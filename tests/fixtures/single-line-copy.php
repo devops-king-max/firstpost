@@ -230,6 +230,7 @@ return [
     'settings.preferences.theme.system' => 9,
     'settings.workspace.members_description' => 60,
     'sidebar.channels' => 8,
+    'sidebar.connect_channels' => 18,
     'sidebar.language' => 28,
     'sidebar.log_out' => 14,
     'sidebar.manage_team' => 19,
