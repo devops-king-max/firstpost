@@ -91,8 +91,15 @@ test('the subject and body of a rendered mailable are actually translated', func
 
     $mailable->assertSeeInHtml(__('mail.account_disconnected.heading', [], 'pt-BR'));
     $mailable->assertSeeInHtml(__('mail.account_disconnected.reason_expired', [], 'pt-BR'));
-    $footer = (new Crawler($mailable->render()))->filter('p > a[href="https://trypost.it"]')->ancestors()->first();
-    expect($footer->text())->toBe(__('mail.layout.tagline', ['brand' => 'FirstPost'], 'pt-BR'));
+
+    $html = $mailable->render();
+    $tagline = __('mail.layout.tagline', ['brand' => 'FirstPost'], 'pt-BR');
+    $document = new Crawler($html);
+
+    expect($document->filter('p')->reduce(fn (Crawler $node): bool => trim($node->text()) === $tagline)->count())->toBe(1)
+        ->and($html)->not->toContain('trypost.it')
+        ->and($html)->not->toContain('trypostit');
+
     $mailable->assertDontSeeInHtml(__('mail.account_disconnected.heading', [], 'en'));
 });
 

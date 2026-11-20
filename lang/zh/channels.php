@@ -71,7 +71,7 @@ return [
         'help_media' => ':network 媒体要求',
         'help_docs' => 'FirstPost 文档',
         'connect' => '连接 :network',
-        'signature' => '来自 FirstPost 的 Paulo',
+        'signature' => 'FirstPost 团队',
         'features' => [
             'text' => '文本',
             'image' => '图片',

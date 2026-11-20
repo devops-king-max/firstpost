@@ -55,9 +55,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
             <tr>
               <td style="padding-top: 32px; padding-bottom: 32px">
                 <div style="text-align: center">
-                  <a href="https://trypost.it" target="_blank">
-                    <img src="{{ asset('/images/emails/logo-header.png') }}" width="150" height="auto" alt="FirstPost" style="max-width: 100%; vertical-align: middle; width: 150px; height: auto">
-                  </a>
+                  <img src="{{ asset('/images/emails/logo-header.png') }}" width="150" height="auto" alt="FirstPost" style="max-width: 100%; vertical-align: middle; width: 150px; height: auto">
                 </div>
               </td>
             </tr>
@@ -94,37 +92,8 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
             <tr>
               <td align="center" style="padding: 24px; text-align: center; font-size: 12px; line-height: 20px; color: #5a5a59">
                 <p style="margin: 0 0 8px">
-                  {!! str_replace(':brand', '<a href="https://trypost.it" target="_blank" style="color: inherit; font-weight: 600; text-decoration: none;">FirstPost</a>', e(__('mail.layout.tagline'))) !!}
+                  {{ __('mail.layout.tagline', ['brand' => 'FirstPost']) }}
                 </p>
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-left: auto; margin-right: auto; margin-top: 12px">
-                  <tr>
-                    <td style="padding-left: 4px; padding-right: 4px">
-                      <a href="https://github.com/trypostit/trypost" target="_blank">
-                        <img src="{{ asset('/images/emails/social/github.png') }}" width="20" height="20" alt="GitHub" style="max-width: 100%; vertical-align: middle">
-                      </a>
-                    </td>
-                    <td style="padding-left: 4px; padding-right: 4px">
-                      <a href="https://x.com/trypostit" target="_blank">
-                        <img src="{{ asset('/images/emails/social/x.png') }}" width="20" height="20" alt="X" style="max-width: 100%; vertical-align: middle">
-                      </a>
-                    </td>
-                    <td style="padding-left: 4px; padding-right: 4px">
-                      <a href="https://www.youtube.com/@trypostit" target="_blank">
-                        <img src="{{ asset('/images/emails/social/youtube.png') }}" width="20" height="20" alt="YouTube" style="max-width: 100%; vertical-align: middle">
-                      </a>
-                    </td>
-                    <td style="padding-left: 4px; padding-right: 4px">
-                      <a href="https://trypost.it/discord" target="_blank">
-                        <img src="{{ asset('/images/emails/social/discord.png') }}" width="20" height="20" alt="Discord" style="max-width: 100%; vertical-align: middle">
-                      </a>
-                    </td>
-                    <td style="padding-left: 4px; padding-right: 4px">
-                      <a href="https://www.instagram.com/trypost.it" target="_blank">
-                        <img src="{{ asset('/images/emails/social/instagram.png') }}" width="20" height="20" alt="Instagram" style="max-width: 100%; vertical-align: middle">
-                      </a>
-                    </td>
-                  </tr>
-                </table>
                 <p style="margin: 12px 0 0">
                   &copy; {{ date('Y') }} FirstPost
                 </p>
