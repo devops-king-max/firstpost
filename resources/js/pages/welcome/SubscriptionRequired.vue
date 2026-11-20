@@ -28,7 +28,7 @@ usePoll(10000, { only: ['auth'] });
             data-testid="welcome-subscription-required"
         >
             <span
-                class="inline-flex size-12 items-center justify-center rounded-xl border border-border bg-card"
+                class="inline-flex size-12 items-center justify-center rounded-lg border border-border bg-card"
             >
                 <IconCreditCard class="size-6 text-foreground" />
             </span>

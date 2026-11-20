@@ -175,7 +175,7 @@ watch(selectedTypes, applyFilters, { deep: true });
             >
                 <div class="flex min-w-0 items-center justify-between gap-4">
                     <h2
-                        class="font-heading text-xl leading-tight font-medium text-foreground"
+                        class="font-heading text-[26px] leading-tight font-extrabold tracking-tight text-foreground"
                     >
                         {{ $t('analytics.channel.title') }}
                     </h2>

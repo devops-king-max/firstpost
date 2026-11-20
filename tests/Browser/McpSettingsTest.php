@@ -127,7 +127,7 @@ test('the MCP settings open on the connected tab, whose empty state leads to the
 
     $page->assertSeeIn('@mcp-dialog', __('mcp.other_dialog_title'))
         ->assertVisible('@mcp-dialog-step-add')
-        ->assertSeeIn('@mcp-dialog-name', 'TryPost')
+        ->assertSeeIn('@mcp-dialog-name', 'FirstPost')
         ->assertSeeIn('@mcp-dialog-config', '"mcpServers"')
         ->assertSeeIn('@mcp-dialog-config', route('mcp.trypost'))
         ->assertMissing('@mcp-dialog-open')

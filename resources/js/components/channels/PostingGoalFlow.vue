@@ -129,7 +129,7 @@ const options: { value: Choice; label: string; badge: string }[] = [
     {
         value: 1,
         label: 'steady',
-        badge: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+        badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300',
     },
     {
         value: 3,

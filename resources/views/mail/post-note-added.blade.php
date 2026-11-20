@@ -56,7 +56,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
               <td style="padding-top: 32px; padding-bottom: 32px">
                 <div style="text-align: center">
                   <a href="https://trypost.it" target="_blank">
-                    <img src="{{ asset('/images/emails/logo-header.png') }}" width="150" height="auto" alt="TryPost" style="max-width: 100%; vertical-align: middle; width: 150px; height: auto">
+                    <img src="{{ asset('/images/emails/logo-header.png') }}" width="150" height="auto" alt="FirstPost" style="max-width: 100%; vertical-align: middle; width: 150px; height: auto">
                   </a>
                 </div>
               </td>
@@ -113,7 +113,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
             <tr>
               <td align="center" style="padding: 24px; text-align: center; font-size: 12px; line-height: 20px; color: #5a5a59">
                 <p style="margin: 0 0 8px">
-                  {!! str_replace(':brand', '<a href="https://trypost.it" target="_blank" style="color: inherit; font-weight: 600; text-decoration: none;">TryPost</a>', e(__('mail.layout.tagline'))) !!}
+                  {!! str_replace(':brand', '<a href="https://trypost.it" target="_blank" style="color: inherit; font-weight: 600; text-decoration: none;">FirstPost</a>', e(__('mail.layout.tagline'))) !!}
                 </p>
                 <p style="margin: 8px 0 0">
                   <a href="{{ route('app.notifications.preferences') }}" target="_blank" style="color: #5a5a59; text-decoration: underline">
@@ -150,7 +150,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                   </tr>
                 </table>
                 <p style="margin: 12px 0 0">
-                  &copy; {{ date('Y') }} TryPost.it
+                  &copy; {{ date('Y') }} FirstPost
                 </p>
               </td>
             </tr>

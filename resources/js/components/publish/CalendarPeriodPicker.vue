@@ -107,7 +107,7 @@ defineExpose({ missingTitleWidth });
             {{ $t('calendar.title') }}
         </p>
         <div
-            class="flex rounded-lg border border-border-strong bg-card p-[3px]"
+            class="flex rounded-md border border-border-strong bg-card p-[3px]"
             role="group"
             :aria-label="$t('calendar.title')"
         >
@@ -116,11 +116,11 @@ defineExpose({ missingTitleWidth });
                 :key="option"
                 type="button"
                 :aria-pressed="view === option"
-                class="h-9 flex-1 rounded-md text-sm font-medium transition-control"
+                class="h-9 flex-1 rounded-sm text-sm font-medium transition-control"
                 :class="
                     view === option
-                        ? 'bg-primary-selected text-primary-text'
-                        : 'text-foreground hover:bg-accent'
+                        ? 'bg-primary text-primary-text dark:bg-primary-selected'
+                        : 'text-muted-foreground hover:bg-accent'
                 "
                 :data-testid="`calendar-view-${option}`"
                 @click="changeView(option)"

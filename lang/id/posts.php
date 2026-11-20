@@ -82,8 +82,8 @@ return [
             'edit_in_canva' => 'Edit :name di Canva',
             'errors' => [
                 'import_failed' => 'File tidak bisa diimpor. Coba lagi.',
-                'popup_blocked' => 'Browser kamu memblokir jendela pop-up. Izinkan pop-up untuk TryPost dan coba lagi.',
-                'scope_not_granted' => 'TryPost butuh akses ke file yang kamu pilih. Coba lagi dan izinkan.',
+                'popup_blocked' => 'Browser kamu memblokir jendela pop-up. Izinkan pop-up untuk FirstPost dan coba lagi.',
+                'scope_not_granted' => 'FirstPost butuh akses ke file yang kamu pilih. Coba lagi dan izinkan.',
                 'session_expired' => 'Sesi kamu berakhir. Buka lagi sumbernya.',
                 'video_not_ready' => 'Google Photos masih memproses video ini. Coba lagi dalam beberapa menit.',
                 'google_connect_failed' => 'Tidak bisa terhubung ke Google. Coba lagi.',
@@ -392,7 +392,7 @@ return [
                 'play' => 'Putar pratinjau',
                 'pause' => 'Jeda pratinjau',
                 'remove' => 'Hapus musik',
-                'part_hint' => 'Instagram tidak mengizinkan TryPost memilih bagian mana dari trek yang diputar.',
+                'part_hint' => 'Instagram tidak mengizinkan FirstPost memilih bagian mana dari trek yang diputar.',
                 'volume' => 'Volume',
                 'video_volume' => 'Video',
                 'audio_volume' => 'Musik',
@@ -1117,7 +1117,7 @@ return [
         ],
         'created_by' => 'Dibuat oleh :name :when',
         'welcome' => [
-            'title' => 'Selamat datang di TryPost 👋',
+            'title' => 'Selamat datang di FirstPost 👋',
             'description' => 'Hubungkan channel untuk mulai merencanakan dan menerbitkan postinganmu.',
             'invite' => 'Undang tim kamu',
             'connect_more' => 'Hubungkan lebih banyak channel',

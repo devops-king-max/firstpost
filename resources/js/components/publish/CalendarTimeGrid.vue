@@ -189,7 +189,7 @@ watch(
                 :class="[
                     index > 0 ? 'border-l border-l-border-strong' : '',
                     column.isToday
-                        ? 'border-b-primary-text text-primary-text'
+                        ? 'border-b-primary-text bg-primary-subtle text-primary-text'
                         : 'border-b-transparent text-muted-foreground',
                 ]"
                 :data-testid="`calendar-column-${column.key}`"
@@ -207,6 +207,7 @@ watch(
                 v-for="(column, index) in columns"
                 :key="column.key"
                 class="relative"
+                :class="{ 'bg-primary-subtle': column.isToday }"
             >
                 <div
                     v-for="hour in HOURS"

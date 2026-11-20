@@ -422,7 +422,7 @@ return [
         'copy' => 'Salin gambar',
         'copied' => 'Gambar disalin',
         'create_post' => 'Buat postingan',
-        'mark' => 'Dibuat dengan TryPost',
+        'mark' => 'Dibuat dengan FirstPost',
         'copy_failed' => 'Gambar gagal disalin. Unduh saja gambarnya.',
         'post_failed' => 'Postingan gagal disiapkan. Coba lagi.',
         'caption_workspace' => ':metric di semua channel kami: :value (:range) 📈',

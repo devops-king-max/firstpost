@@ -555,7 +555,7 @@ const changeMode = (value: string): void => {
                                                 "
                                             />
                                             <span
-                                                class="font-heading text-2xl leading-8 font-medium text-foreground tabular-nums"
+                                                class="font-heading text-2xl leading-8 font-extrabold tracking-tight text-foreground tabular-nums"
                                                 :data-testid="`insights-metrics-legend-${spec.metric}-value`"
                                                 >{{
                                                     formatSeriesValue(
@@ -576,7 +576,7 @@ const changeMode = (value: string): void => {
                                                 :style="previousSwatch(spec)"
                                             />
                                             <span
-                                                class="font-heading text-2xl leading-8 font-medium text-muted-foreground tabular-nums"
+                                                class="font-heading text-2xl leading-8 font-extrabold tracking-tight text-muted-foreground tabular-nums"
                                                 :data-testid="`insights-metrics-legend-${spec.metric}-previous`"
                                                 >{{
                                                     formatSeriesValue(

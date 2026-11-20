@@ -29,7 +29,7 @@ const select = (): void => {
         :aria-pressed="selected"
         :data-testid="testid"
         :class="[
-            'flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-start transition-control focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+            'flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border p-3 text-start transition-control focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
             selected
                 ? 'border-primary-strong bg-primary-subtle dark:bg-primary-selected'
                 : 'border-border bg-card hover:border-border-strong',

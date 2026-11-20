@@ -206,7 +206,7 @@ const supportLinks = [
             <Avatar
                 :src="user.photo_url"
                 :name="user.name"
-                class="size-10 shrink-0 rounded-full"
+                class="size-10 shrink-0 rounded-lg"
                 fallback-class="text-sm bg-primary-subtle text-primary-text font-bold"
                 data-testid="sidebar-menu-avatar"
             />

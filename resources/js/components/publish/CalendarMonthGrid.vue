@@ -156,6 +156,7 @@ const visibleMonthItems = (day: dayjs.Dayjs): CalendarItem[] =>
                     :class="{
                         'border-l': index > 0,
                         'bg-accent': isPast(day),
+                        'bg-primary-subtle': isToday(day) && !isDayOver(day),
                         'bg-primary/15': isDayOver(day),
                     }"
                     :data-drop-over="isDayOver(day) || undefined"
@@ -165,7 +166,7 @@ const visibleMonthItems = (day: dayjs.Dayjs): CalendarItem[] =>
                         <span
                             class="inline-flex size-6 items-center justify-center rounded-full text-sm font-medium"
                             :class="{
-                                'bg-primary text-primary-foreground':
+                                'bg-primary-strong font-semibold text-primary-strong-foreground':
                                     isToday(day),
                                 'text-subtle-foreground':
                                     !isToday(day) &&

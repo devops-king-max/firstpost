@@ -82,8 +82,8 @@ return [
             'edit_in_canva' => ':name in Canva bearbeiten',
             'errors' => [
                 'import_failed' => 'Die Datei konnte nicht importiert werden. Bitte versuche es erneut.',
-                'popup_blocked' => 'Dein Browser hat das Fenster blockiert. Erlaube Pop-ups für TryPost und versuche es erneut.',
-                'scope_not_granted' => 'TryPost braucht Zugriff auf die Datei, die du auswählst. Versuche es erneut und erlaube ihn.',
+                'popup_blocked' => 'Dein Browser hat das Fenster blockiert. Erlaube Pop-ups für FirstPost und versuche es erneut.',
+                'scope_not_granted' => 'FirstPost braucht Zugriff auf die Datei, die du auswählst. Versuche es erneut und erlaube ihn.',
                 'session_expired' => 'Deine Sitzung ist abgelaufen. Öffne die Quelle erneut.',
                 'video_not_ready' => 'Google Photos verarbeitet dieses Video noch. Versuche es in ein paar Minuten erneut.',
                 'google_connect_failed' => 'Verbindung zu Google fehlgeschlagen. Bitte versuche es erneut.',
@@ -392,7 +392,7 @@ return [
                 'play' => 'Vorschau abspielen',
                 'pause' => 'Vorschau pausieren',
                 'remove' => 'Musik entfernen',
-                'part_hint' => 'Instagram lässt TryPost nicht auswählen, welcher Teil des Titels läuft.',
+                'part_hint' => 'Instagram lässt FirstPost nicht auswählen, welcher Teil des Titels läuft.',
                 'volume' => 'Lautstärke',
                 'video_volume' => 'Video',
                 'audio_volume' => 'Musik',
@@ -1117,7 +1117,7 @@ return [
         ],
         'created_by' => 'Erstellt von :name :when',
         'welcome' => [
-            'title' => 'Willkommen bei TryPost 👋',
+            'title' => 'Willkommen bei FirstPost 👋',
             'description' => 'Verbinde einen Kanal, um deine Beiträge zu planen und zu veröffentlichen.',
             'invite' => 'Team einladen',
             'connect_more' => 'Weitere Kanäle verbinden',

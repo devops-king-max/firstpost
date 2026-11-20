@@ -25,7 +25,7 @@ provide(TABS_VARIANT_KEY, toRef(props, "variant"))
     :class="cn(
       variant === 'line'
         ? 'flex h-auto w-full max-w-full items-center justify-start gap-4 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border-strong)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-        : 'inline-flex h-8 w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border-strong bg-card p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        : 'inline-flex h-8 w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border-strong bg-card p-[3px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
       props.class,
     )"
   >

@@ -39,7 +39,7 @@
             }
         </style>
 
-        <title data-inertia>{{ config('app.name', 'TryPost.it') }}</title>
+        <title data-inertia>{{ config('app.name', 'FirstPost') }}</title>
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -47,10 +47,10 @@
 
         <!-- Fonts: Be Vietnam Pro (UI body and headings, Latin + Vietnamese), Inter
              (fallback for the Cyrillic, Greek, Arabic, CJK and Hebrew scripts),
-             JetBrains Mono (code/tokens), Roboto Slab (logo). -->
+             JetBrains Mono (code/tokens). The logo uses Be Vietnam Pro 800. -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400..700&family=Outfit:wght@400;500;600;700&family=Roboto+Slab:wght@700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400..700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
         @inertiaHead

@@ -26,6 +26,7 @@ import { useCalendarDragContext } from '@/composables/calendar/useCalendarDrag';
 import { usePostCardMenuActions } from '@/composables/publish/usePostCardMenuActions';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import date from '@/date';
+import { channelAccentClass } from '@/lib/channelAccent';
 import { isImage } from '@/lib/mediaType';
 import { postChannelLabel, postThumbnail } from '@/lib/postCard';
 import { isDeletedOnNetwork } from '@/lib/postNetwork';
@@ -133,7 +134,7 @@ const chipClass = computed(() => [
     props.compact ? 'justify-center gap-0.5' : 'gap-1.5',
     isDragging.value
         ? 'border-transparent bg-muted *:invisible hover:bg-muted'
-        : '',
+        : channelAccentClass(props.post.platform),
 ]);
 </script>
 
@@ -143,7 +144,7 @@ const chipClass = computed(() => [
             v-calendar-post="post"
             type="button"
             v-bind="$attrs"
-            class="flex h-7 min-w-0 shrink-0 items-center rounded-lg border border-border-strong bg-card px-1 text-start transition-control hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring [&[data-calendar-draggable=true]]:cursor-grab"
+            class="flex h-7 min-w-0 shrink-0 items-center rounded-md border border-l-3 border-border bg-card px-1 text-start transition-control hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring [&[data-calendar-draggable=true]]:cursor-grab"
             :class="chipClass"
             :aria-label="
                 [

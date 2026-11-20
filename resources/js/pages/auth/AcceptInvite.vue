@@ -50,7 +50,7 @@ const accessKey = computed(() =>
         <div class="flex flex-col gap-6">
             <template v-if="!expired && invite">
                 <dl
-                    class="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 text-sm"
+                    class="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 text-sm"
                 >
                     <div class="flex justify-between gap-3">
                         <dt class="shrink-0 text-muted-foreground">

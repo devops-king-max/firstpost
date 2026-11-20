@@ -20,7 +20,7 @@ defineProps<{
 
 <template>
     <section
-        class="min-w-0 overflow-hidden rounded-xl border border-border bg-card"
+        class="min-w-0 overflow-hidden rounded-lg border border-border bg-card"
         data-testid="analytics-section"
     >
         <div
@@ -29,7 +29,7 @@ defineProps<{
             <div class="flex min-w-0 flex-1 basis-48 flex-col gap-1">
                 <div class="-my-0.5 flex min-w-0 items-center gap-1">
                     <h2
-                        class="font-heading text-base leading-6 font-medium text-foreground"
+                        class="font-heading text-base leading-6 font-bold text-foreground"
                         data-testid="analytics-section-title"
                     >
                         {{ title }}

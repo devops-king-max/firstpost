@@ -30,7 +30,7 @@ const inputEmail = ref(props.email);
             :transform="(data) => ({ ...data, token, email })"
             :reset-on-success="['password', 'password_confirmation']"
             v-slot="{ errors, processing }"
-            class="flex flex-col gap-4"
+            class="flex flex-col gap-4 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
         >
             <div class="grid gap-2">
                 <Label for="email">{{ $t('auth.reset_password.email') }}</Label>

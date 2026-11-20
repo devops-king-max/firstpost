@@ -9,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-    <figure class="shrink-0 rounded-xl border border-border bg-card p-5">
+    <figure class="shrink-0 rounded-lg border border-border bg-card p-5">
         <div
             class="flex gap-0.5"
             role="img"

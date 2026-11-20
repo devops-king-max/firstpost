@@ -137,10 +137,10 @@ const isActive = (key: string): boolean => props.activeView === key;
 
 const viewLinkClass = (key: string): string => {
     if (isActive(key)) {
-        return 'bg-primary-selected text-primary-text';
+        return 'bg-primary text-primary-text dark:bg-primary-selected';
     }
 
-    return 'text-foreground hover:bg-accent';
+    return 'text-muted-foreground hover:bg-accent';
 };
 </script>
 
@@ -181,7 +181,7 @@ const viewLinkClass = (key: string): string => {
     >
         <TooltipProvider :delay-duration="0">
             <nav
-                class="inline-flex h-8 items-center gap-1 rounded-lg border border-border-strong bg-card p-[3px]"
+                class="inline-flex h-8 items-center gap-1 rounded-md border border-border-strong bg-card p-[3px]"
                 :aria-label="$t('posts.view_switcher')"
             >
                 <Tooltip
@@ -195,7 +195,7 @@ const viewLinkClass = (key: string): string => {
                             :aria-current="ariaCurrent(view.key)"
                             :data-testid="`schedule-view-${view.key}`"
                             @click="pickView(view.key)"
-                            class="inline-flex h-6 items-center justify-center gap-1 rounded-md border border-transparent px-2 text-sm font-medium transition-control"
+                            class="inline-flex h-6 items-center justify-center gap-1 rounded-sm border border-transparent px-2 text-sm font-medium transition-control"
                             :class="viewLinkClass(view.key)"
                         >
                             <component :is="view.icon" class="size-4" />

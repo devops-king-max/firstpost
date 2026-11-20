@@ -52,7 +52,9 @@ const pageErrors = usePageErrors();
     >
         <Head :title="$t('auth.login.page_title')" />
 
-        <div class="flex flex-col gap-6">
+        <div
+            class="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
+        >
             <SocialLogin mode="login" :invite="invite" />
 
             <Form

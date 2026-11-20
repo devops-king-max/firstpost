@@ -173,7 +173,7 @@ const previousStep = computed(() =>
                     />
                     <h1
                         v-if="title"
-                        class="motion-auth-reveal mx-auto max-w-xl font-heading text-[22px] leading-7 font-medium text-balance text-foreground sm:text-[32px] sm:leading-10"
+                        class="motion-auth-reveal mx-auto max-w-xl font-heading text-[22px] leading-7 font-extrabold tracking-tight text-balance text-foreground sm:text-[26px] sm:leading-8"
                         data-testid="welcome-title"
                     >
                         {{ title }}
