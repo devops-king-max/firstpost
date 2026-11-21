@@ -17,9 +17,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { filled } from '@/lib/helpers';
-import { type WorkspaceOption } from '@/types/members';
-
 import { store as storeInvite } from '@/routes/app/invites';
+import { type WorkspaceOption } from '@/types/members';
 
 const props = withDefaults(
     defineProps<{

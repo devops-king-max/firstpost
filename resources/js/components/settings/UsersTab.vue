@@ -24,15 +24,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import { copyToClipboard } from '@/lib/utils';
+import { destroy as destroyInvite } from '@/routes/app/invites';
+import { remove as removeMemberRoute } from '@/routes/app/members';
 import {
     memberAccessLabelKey,
     type WorkspaceInvitation,
     type WorkspaceMember,
     type WorkspaceOption,
 } from '@/types/members';
-
-import { destroy as destroyInvite } from '@/routes/app/invites';
-import { remove as removeMemberRoute } from '@/routes/app/members';
 
 const props = defineProps<{
     members: WorkspaceMember[];

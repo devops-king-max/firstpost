@@ -4,12 +4,11 @@ import { computed } from 'vue';
 
 import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { type SharedData } from '@/types';
-import { type MemberAccess, memberAccessLabelKey } from '@/types/members';
-
 import { login, register } from '@/routes';
 import { home } from '@/routes/app';
 import { accept, decline } from '@/routes/app/invites';
+import { type SharedData } from '@/types';
+import { type MemberAccess, memberAccessLabelKey } from '@/types/members';
 
 const props = defineProps<{
     expired: boolean;
