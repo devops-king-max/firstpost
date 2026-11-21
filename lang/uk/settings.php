@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'Запрошення для цієї адреси email уже існує.',
-            'email_belongs_to_account' => 'Цей email уже належить іншому обліковому запису FirstPost. Попросіть робочу адресу email.',
+            'already_member' => 'Ця людина вже є учасником усіх вибраних робочих просторів.',
             'cannot_remove_self' => 'Ви не можете видалити себе.',
             'cannot_remove_owner' => 'Ви не можете видалити власника акаунта.',
             'cannot_change_own_access' => 'Ви не можете змінити свій доступ.',

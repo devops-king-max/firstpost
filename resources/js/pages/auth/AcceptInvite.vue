@@ -4,11 +4,12 @@ import { computed } from 'vue';
 
 import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import { type SharedData } from '@/types';
+import { type MemberAccess, memberAccessLabelKey } from '@/types/members';
+
 import { login, register } from '@/routes';
 import { home } from '@/routes/app';
 import { accept, decline } from '@/routes/app/invites';
-import { type SharedData } from '@/types';
-import { type MemberAccess, memberAccessLabelKey } from '@/types/members';
 
 const props = defineProps<{
     expired: boolean;
@@ -16,10 +17,10 @@ const props = defineProps<{
         id: string;
         email: string;
         access: MemberAccess;
-        workspace: {
+        workspaces: {
             id: string;
             name: string;
-        };
+        }[];
     } | null;
 }>();
 
@@ -27,6 +28,11 @@ const page = usePage<SharedData>();
 const isLoggedIn = computed(() => Boolean(page.props.auth?.user));
 const accessKey = computed(() =>
     props.invite ? memberAccessLabelKey(props.invite.access) : '',
+);
+
+/** One invite can cover several workspaces of the account. */
+const workspaceNames = computed(
+    () => props.invite?.workspaces.map((workspace) => workspace.name).join(', ') ?? '',
 );
 </script>
 
@@ -43,7 +49,7 @@ const accessKey = computed(() =>
             expired
                 ? $t('auth.accept_invite.expired_description')
                 : $t('auth.accept_invite.description', {
-                      workspace: invite?.workspace.name ?? '',
+                      workspace: workspaceNames,
                   })
         "
     >
@@ -57,7 +63,7 @@ const accessKey = computed(() =>
                             {{ $t('auth.accept_invite.workspace') }}
                         </dt>
                         <dd class="min-w-0 truncate font-medium">
-                            {{ invite.workspace.name }}
+                            {{ workspaceNames }}
                         </dd>
                     </div>
                     <div class="flex justify-between gap-3">

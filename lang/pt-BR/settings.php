@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'Já existe um convite para este e-mail.',
-            'email_belongs_to_account' => 'Este e-mail já pertence a outra conta FirstPost. Peça um e-mail de trabalho dedicado.',
+            'already_member' => 'Esta pessoa já é membro de todos os workspaces selecionados.',
             'cannot_remove_self' => 'Você não pode remover a si mesmo.',
             'cannot_remove_owner' => 'Você não pode remover o dono da conta.',
             'cannot_change_own_access' => 'Você não pode alterar seu próprio acesso.',

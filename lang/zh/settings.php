@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => '该邮箱已有邀请。',
-            'email_belongs_to_account' => '该邮箱已属于另一个 FirstPost 账户。请改用专用工作邮箱。',
+            'already_member' => '此人已是所有所选工作区的成员。',
             'cannot_remove_self' => '你不能移除自己。',
             'cannot_remove_owner' => '你不能移除账户所有者。',
             'cannot_change_own_access' => '你不能更改自己的访问权限。',

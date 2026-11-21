@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'このメールアドレスには既に招待が存在します。',
-            'email_belongs_to_account' => 'このメールアドレスは既に別の FirstPost アカウントに属しています。専用の仕事用メールアドレスをご利用ください。',
+            'already_member' => 'この人は、選択したすべてのワークスペースのメンバーです。',
             'cannot_remove_self' => '自分自身を削除することはできません。',
             'cannot_remove_owner' => 'アカウントのオーナーは削除できません。',
             'cannot_change_own_access' => '自分のアクセス権は変更できません。',

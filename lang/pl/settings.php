@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'Zaproszenie dla tego adresu e-mail już istnieje.',
-            'email_belongs_to_account' => 'Ten adres e-mail należy już do innego konta FirstPost. Poproś o dedykowany służbowy adres e-mail.',
+            'already_member' => 'Ta osoba jest już członkiem wszystkich wybranych przestrzeni roboczych.',
             'cannot_remove_self' => 'Nie możesz usunąć samego siebie.',
             'cannot_remove_owner' => 'Nie możesz usunąć właściciela konta.',
             'cannot_change_own_access' => 'Nie możesz zmienić własnego dostępu.',

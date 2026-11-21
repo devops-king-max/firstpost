@@ -52,15 +52,16 @@ test('a second invite differing only by case is refused', function () {
     expect(Invite::query()->count())->toBe(1);
 });
 
-test('an invite to a registered email in another case is refused', function () {
+test('an invite to a registered email in another case reaches that user', function () {
     User::factory()->create(['email' => 'Bob@Acme.com']);
 
     $this->actingAs($this->owner)->post(route('app.invites.store'), [
         'email' => 'bob@acme.com',
         ...membershipPivot('member'),
-    ])->assertSessionHasErrors('email');
+    ])->assertSessionHasNoErrors();
 
-    expect(Invite::query()->exists())->toBeFalse();
+    expect(Invite::query()->sole()->email)->toBe('bob@acme.com');
+    Mail::assertQueued(WorkspaceInviteMail::class);
 });
 
 test('a user whose stored email differs in case accepts the invite', function () {

@@ -370,7 +370,8 @@ test('publish reports a YouTube download that came back empty, though it is a me
         'content_type' => ContentType::YouTubeShort,
         'scheduled_before_media_checks' => true,
     ]);
-    Http::fake(['https://example.com/video.mp4' => Http::response('tiny')]);
+    Storage::fake(config('filesystems.default'));
+    Storage::put('medias/video.mp4', 'tiny');
 
     (new PublishToSocialPlatform($channelPost))->handle();
 

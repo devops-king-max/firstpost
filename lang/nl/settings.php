@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'Er bestaat al een uitnodiging voor dit e-mailadres.',
-            'email_belongs_to_account' => 'Dit e-mailadres behoort al tot een ander FirstPost-account. Vraag om een speciaal werk-e-mailadres.',
+            'already_member' => 'Deze persoon is al lid van alle geselecteerde workspaces.',
             'cannot_remove_self' => 'Je kunt jezelf niet verwijderen.',
             'cannot_remove_owner' => 'Je kunt de accounteigenaar niet verwijderen.',
             'cannot_change_own_access' => 'Je kunt je eigen toegang niet wijzigen.',

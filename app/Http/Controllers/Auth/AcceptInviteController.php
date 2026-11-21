@@ -10,6 +10,7 @@ use App\Actions\Invite\ResolveInviteWorkspaces;
 use App\Actions\Invite\SettleAfterInvite;
 use App\Http\Controllers\Controller;
 use App\Models\Invite;
+use App\Models\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -34,17 +35,18 @@ class AcceptInviteController extends Controller
             ]);
         }
 
-        $workspace = $workspaces->first();
-
         return Inertia::render('auth/AcceptInvite', [
             'expired' => false,
             'invite' => [
                 'id' => $invite->id,
                 'email' => $invite->email,
-                'workspace' => [
-                    'id' => $workspace->id,
-                    'name' => $workspace->name,
-                ],
+                // One invite can cover several workspaces of the account.
+                'workspaces' => $workspaces
+                    ->map(fn (Workspace $workspace): array => [
+                        'id' => $workspace->id,
+                        'name' => $workspace->name,
+                    ])
+                    ->values(),
                 'access' => [
                     'is_admin' => $invite->is_admin,
                     'requires_approval' => $invite->requires_approval,

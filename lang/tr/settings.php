@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'Bu e-posta için zaten bir davet var.',
-            'email_belongs_to_account' => 'Bu e-posta zaten başka bir FirstPost hesabına ait. Bunun yerine özel bir iş e-postası isteyin.',
+            'already_member' => 'Bu kişi seçtiğiniz tüm çalışma alanlarının zaten üyesi.',
             'cannot_remove_self' => 'Kendinizi kaldıramazsınız.',
             'cannot_remove_owner' => 'Hesap sahibini kaldıramazsınız.',
             'cannot_change_own_access' => 'Kendi erişiminizi değiştiremezsiniz.',

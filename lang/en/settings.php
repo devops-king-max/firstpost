@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'An invite already exists for this email.',
-            'email_belongs_to_account' => 'This email already belongs to another FirstPost account. Ask for a dedicated work email instead.',
+            'already_member' => 'This person is already a member of every workspace you selected.',
             'cannot_remove_self' => 'You cannot remove yourself.',
             'cannot_remove_owner' => 'You cannot remove the account owner.',
             'cannot_change_own_access' => 'You cannot change your own access.',

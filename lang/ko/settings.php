@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => '이 이메일에 대한 초대가 이미 존재합니다.',
-            'email_belongs_to_account' => '이 이메일은 이미 다른 FirstPost 계정에 속해 있습니다. 전용 업무용 이메일을 사용해 주세요.',
+            'already_member' => '이 사람은 선택한 모든 워크스페이스의 멤버입니다.',
             'cannot_remove_self' => '자신을 제거할 수 없습니다.',
             'cannot_remove_owner' => '계정 소유자는 제거할 수 없습니다.',
             'cannot_change_own_access' => '자신의 접근 권한은 변경할 수 없습니다.',

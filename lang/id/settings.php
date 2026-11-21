@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'Sudah ada undangan untuk email ini.',
-            'email_belongs_to_account' => 'Email ini sudah dipakai akun FirstPost lain. Minta alamat email kerja khusus sebagai gantinya.',
+            'already_member' => 'Orang ini sudah menjadi anggota semua ruang kerja yang Anda pilih.',
             'cannot_remove_self' => 'Kamu tidak bisa mengeluarkan dirimu sendiri.',
             'cannot_remove_owner' => 'Kamu tidak bisa mengeluarkan pemilik akun.',
             'cannot_change_own_access' => 'Kamu tidak bisa mengubah aksesmu sendiri.',

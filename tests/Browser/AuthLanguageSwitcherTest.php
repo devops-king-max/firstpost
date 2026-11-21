@@ -33,7 +33,7 @@ test('the picked language survives navigating between auth screens', function ()
     waitFor($page, '@language-picker-trigger');
     $page->assertSee('Entrar no TryPost');
 
-    $page->click('@login-sign-up-link');
+    $page->click('@login-sign-up');
     waitFor($page, '@language-picker-trigger');
 
     $page->assertSee('Criar conta')->assertNoJavaScriptErrors();

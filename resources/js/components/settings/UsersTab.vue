@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/vue3';
 import {
     IconClock,
     IconDotsVertical,
+    IconLink,
     IconShield,
     IconTrash,
 } from '@tabler/icons-vue';
@@ -22,17 +23,22 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
-import { destroy as destroyInvite } from '@/routes/app/invites';
-import { remove as removeMemberRoute } from '@/routes/app/members';
+import { copyToClipboard } from '@/lib/utils';
 import {
     memberAccessLabelKey,
     type WorkspaceInvitation,
     type WorkspaceMember,
+    type WorkspaceOption,
 } from '@/types/members';
+
+import { destroy as destroyInvite } from '@/routes/app/invites';
+import { remove as removeMemberRoute } from '@/routes/app/members';
 
 const props = defineProps<{
     members: WorkspaceMember[];
     invitations: WorkspaceInvitation[];
+    workspaces: WorkspaceOption[];
+    currentWorkspaceId: string;
     ownerId: string | null;
 }>();
 
@@ -55,6 +61,11 @@ const isManageable = (member: WorkspaceMember): boolean =>
 const editMember = (member: WorkspaceMember): void => {
     editing.value = member;
     editOpen.value = true;
+};
+
+/** The invite link, for inviting without relying on the email. */
+const copyInviteLink = (invitation: WorkspaceInvitation): void => {
+    void copyToClipboard(invitation.accept_url);
 };
 </script>
 
@@ -156,6 +167,17 @@ const editMember = (member: WorkspaceMember): void => {
                     v-if="canManageTeam"
                     variant="ghost"
                     size="icon"
+                    class="shrink-0"
+                    :aria-label="$t('common.actions.copy')"
+                    :data-testid="`invite-copy-${invitation.id}`"
+                    @click="copyInviteLink(invitation)"
+                >
+                    <IconLink class="size-4" />
+                </Button>
+                <Button
+                    v-if="canManageTeam"
+                    variant="ghost"
+                    size="icon"
                     class="shrink-0 text-destructive-text"
                     :aria-label="$t('settings.members.cancel_invite_modal.action')"
                     @click="
@@ -170,7 +192,11 @@ const editMember = (member: WorkspaceMember): void => {
             </li>
         </ul>
 
-        <InviteMemberDialog v-model:open="inviteOpen" />
+        <InviteMemberDialog
+            v-model:open="inviteOpen"
+            :workspaces="workspaces"
+            :current-workspace-id="currentWorkspaceId"
+        />
         <EditMemberDialog v-model:open="editOpen" :member="editing" />
 
         <ConfirmDeleteModal
