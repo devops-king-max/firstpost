@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'workspaces' => 'Không gian làm việc',
+    'select_workspace' => 'Chọn không gian làm việc',
+    'create_workspace' => 'Tạo không gian làm việc',
+    'new' => 'Mới',
+    'unfinished_post' => 'Bạn có một bài đăng chưa hoàn tất',
+    'create' => 'Tạo',
+    'new_menu' => [
+        'post' => 'Bài đăng',
+        'post_description' => 'Xuất bản nội dung lên một kênh',
+        'idea' => 'Ý tưởng',
+        'idea_description' => 'Ghi lại một ý tưởng nội dung',
+        'channel' => 'Kết nối kênh mới',
+        'member' => 'Mời thành viên nhóm',
+    ],
+    'settings' => 'Cài đặt',
+    'plans_billing' => 'Gói và thanh toán',
+    'log_out' => 'Đăng xuất',
+    'help' => 'Trợ giúp',
+    'language' => 'Ngôn ngữ: :name',
+    'theme' => 'Chủ đề: :name',
+    'manage_team' => 'Quản lý thành viên',
+    'channels_count' => '{1} :count kênh|[0,*] :count kênh',
+    'groups' => [
+        'posts' => 'Xuất bản',
+        'others' => 'Khác',
+    ],
+    'channels' => 'Kênh',
+    'connect_channels' => 'Kết nối kênh',
+    'search_channels' => 'Tìm kiếm kênh',
+    'channel_submenu' => 'Menu con của :name',
+    'toggle' => 'Ẩn/hiện thanh bên',
+    'collapse' => 'Thu gọn thanh bên',
+    'expand' => 'Mở rộng thanh bên',
+    'mobile_title' => 'Điều hướng',
+    'mobile_description' => 'Điều hướng chính của ứng dụng.',
+    'repurposes' => 'Tái sử dụng',
+    'posts' => [
+        'all' => 'Tất cả',
+    ],
+    'support' => [
+        'menu' => 'Trợ giúp & hỗ trợ',
+        'help_center' => 'Trung tâm trợ giúp',
+        'feature_requests' => 'Đề xuất tính năng',
+        'github' => 'GitHub',
+        'status' => 'Trạng thái ứng dụng',
+        'chat' => 'Hỗ trợ trò chuyện',
+        'changelog' => 'Có gì mới',
+        'referral' => 'Nhận 30% từ giới thiệu',
+        'discord' => 'Cộng đồng Discord',
+        'community' => 'Cộng đồng',
+    ],
+];

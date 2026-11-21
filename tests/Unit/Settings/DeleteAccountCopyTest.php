@@ -29,6 +29,7 @@ $accountDeleteInvitedMemberMarkers = [
     'tr' => 'davet edilen üyeler',
     'ar' => 'الأعضاء المدعوون',
     'id' => 'anggota yang diundang',
+    'vi' => 'thành viên được mời',
 ];
 
 /**
@@ -52,6 +53,7 @@ $workspaceDeleteConditionalMemberMarkers = [
     'tr' => 'Başka bir FirstPost workspace',
     'ar' => 'مساحة عمل أخرى في FirstPost',
     'id' => 'tanpa workspace FirstPost lain',
+    'vi' => 'không có không gian làm việc FirstPost nào khác',
 ];
 
 test('workspace delete members warning describes conditional permanent deletion', function () {
