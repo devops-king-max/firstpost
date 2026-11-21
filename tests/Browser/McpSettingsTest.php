@@ -116,7 +116,7 @@ test('the MCP settings open on the connected tab, whose empty state leads to the
     $page->click('@mcp-connect-claude');
     waitFor($page, '@mcp-dialog-waiting');
 
-    $page->assertSeeIn('@mcp-dialog', 'Connect TryPost to Claude')
+    $page->assertSeeIn('@mcp-dialog', 'Connect FirstPost to Claude')
         ->assertSeeIn('@mcp-dialog-url', route('mcp.trypost'))
         ->keys('@mcp-dialog', 'Escape');
 

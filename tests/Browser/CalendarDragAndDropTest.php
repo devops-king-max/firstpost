@@ -304,7 +304,7 @@ test('dragging a queued post off its slot asks first; cancel leaves it', functio
         'width' => 480,
         'padding' => '24px 0px 16px',
         'gap' => '16px',
-        'radius' => '16px',
+        'radius' => '10px',
         'title' => ['16px', '20px', '550'],
         'strong' => ['650', 'italic'],
         'buttons' => [32, 32],

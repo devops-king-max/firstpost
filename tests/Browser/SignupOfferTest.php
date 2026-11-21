@@ -16,10 +16,10 @@ test('an offer opened on the register page survives a trip to login and back to 
     waitFor($page, '@register-log-in-link');
 
     $page->click('@register-log-in-link');
-    waitFor($page, '@login-sign-up-link');
+    waitFor($page, '@login-sign-up');
     $page->assertPathIs(parse_url(route('login'), PHP_URL_PATH));
 
-    $page->click('@login-sign-up-link');
+    $page->click('@login-sign-up');
     waitFor($page, '@register-name');
     $page->assertPathIs(parse_url(route('register'), PHP_URL_PATH));
 
@@ -41,9 +41,9 @@ test('an offer opened on the login page survives a trip to signup and back to lo
     $account->update(['owner_id' => $owner->id]);
 
     $page = visit(route('login', ['offer' => 'black-friday-2026']));
-    waitFor($page, '@login-sign-up-link');
+    waitFor($page, '@login-sign-up');
 
-    $page->click('@login-sign-up-link');
+    $page->click('@login-sign-up');
     waitFor($page, '@register-log-in-link');
     $page->assertPathIs(parse_url(route('register'), PHP_URL_PATH));
 
