@@ -242,11 +242,11 @@ A function that decides between several outcomes is a list of early returns, one
     - A composer opened from a page of the app (`lib/inAppHistory.ts`, `cameFromAppPage()`) leaves through history: closing goes back, and saving goes back once the saved page lands and reloads that page. So after a save or close, one browser Back reaches the page before the list, calendar or tab it was opened from. A composer reached by its link or a reload has nothing behind it and still replaces its entry with the list. Duplicating a post (a POST that lands on the copy's composer) counts as opened from the page it was duplicated from (`rememberInAppPush()`), so closing the copy goes back to that List, Calendar or Board.
     - "Is there unsaved work" is decided by the snapshot comparison alone, never by `isSubmitting` or another request flag.
     - Every change to the guard ships with a browser test in `tests/Browser/ComposerUnsavedChangesTest.php` that fails without it, checked by removing the change and running the test. History bugs here showed up only in a real browser (Inertia's own popstate handler is part of every flow).
-- **A post's status badge is always `PostStatusBadge`** (`components/publish/PostStatusBadge.vue`, owner decision November 2026). Never build one by hand from `<Badge>`, an icon and `posts.status.*`. It takes two props only: `status`, the status to show (a `PostDisplayStatus`: the post's status, or `pending_review` / `deleted_on_network`; read a post's with `postDisplayStatus(post)` from `composables/usePostStatus.ts`), and `compact`, the smaller badge of a dense card (the board), which changes the size only, never the text. Color and icon come from `getPostStatusConfig()` in `usePostStatus.ts`, the label from `posts.status.<status>`: one short label per status, the same at both sizes and in every place it shows (no long and short variants, no per-screen override). A new status adds its row there and its key in the 16 locales and in `tests/fixtures/single-line-copy.php`. The calendar chip's icon-only marker (`CalendarPostChip`, `calendar.post_status.*` in its tooltip) is a separate thing and stays as it is.
+- **A post's status badge is always `PostStatusBadge`** (`components/publish/PostStatusBadge.vue`, owner decision November 2026). Never build one by hand from `<Badge>`, an icon and `posts.status.*`. It takes two props only: `status`, the status to show (a `PostDisplayStatus`: the post's status, or `pending_review` / `deleted_on_network`; read a post's with `postDisplayStatus(post)` from `composables/usePostStatus.ts`), and `compact`, the smaller badge of a dense card (the board), which changes the size only, never the text. Color and icon come from `getPostStatusConfig()` in `usePostStatus.ts`, the label from `posts.status.<status>`: one short label per status, the same at both sizes and in every place it shows (no long and short variants, no per-screen override). A new status adds its row there and its key in the 18 locales and in `tests/fixtures/single-line-copy.php`. The calendar chip's icon-only marker (`CalendarPostChip`, `calendar.post_status.*` in its tooltip) is a separate thing and stays as it is.
 - **Composables are scoped by area.** A composable used by one area only lives in that area's folder, `resources/js/composables/<area>/` (e.g. `composables/composer/useComposerUnsavedChanges.ts`, `composables/echo/usePostEcho.ts`). Only composables shared across areas stay at the root of `resources/js/composables/`. When a scoped composable gains a consumer in another area, move it to the root in the same change.
 - Searching a list in the UI goes through `matchesSearch` / `filterBySearch` (`resources/js/lib/search.ts`): word by word, ignoring case and accents. Never hand-roll `.toLowerCase().includes(...)` for a search box.
 - **Value checks go through `@/lib/helpers`** (owner decision November 2026), the front-end mirror of Laravel's helpers, so a check reads the same on both sides: `blank()` / `filled()` for emptiness, `isEmpty()` (Laravel's `isEmpty()` on a string or a collection) when spaces count, instead of `=== ''` or `.length === 0`, `isString()` / `isNumber()` instead of `typeof x === 'string'`, `transform(value, callback, fallback)` instead of `value ? callback(value) : fallback`, and `clamp()` (Laravel's `Number::clamp`) instead of `Math.min(Math.max(...))`. Emptiness reads `filled(reply.media)`, not `reply.media.length > 0`; `filled(limits)`, not `limits !== null`. Every helper follows its PHP twin, kept equal by `tests/Unit/HelpersParityTest.php`: null, undefined, a whitespace-only string and an empty array or plain object are blank; numbers and booleans (zero and false included) never are. `filled()` narrows the type, so after `if (filled(reply))` the value is no longer null or undefined. Keep an exact `=== undefined` where an empty object is a real value (a poll or meta that may be `{}`), since `blank({})` is true. A new helper (Laravel's `transform`, `value`, …) goes in the same file with a case in the parity test. Existing hand-written checks move to the helpers when touched, not in a sweep.
-- **A translated sentence with markup (bold, italic, a link) goes through `TransSlots`** (`resources/js/components/TransSlots.vue`, owner decision October 2026), our take on vue-i18n's `<i18n-t>` component interpolation for laravel-vue-i18n's `:placeholder` syntax. The lang string holds plain text and `:placeholders` only, in all 16 locales; each placeholder is filled by a named slot, so the markup lives in the template and every value is escaped by Vue: `<TransSlots :message="$t('calendar.reschedule.custom_time.description')"><template #from><strong>{{ fromTime }}</strong></template></TransSlots>`. Never put HTML in a lang string rendered with `v-html`, never escape replacement values by hand, and never split one sentence across several keys to style part of it. The `v-html` translations that predate this rule (`LegalLinks`, `BlueskyConnect`) move to `TransSlots` when touched.
+- **A translated sentence with markup (bold, italic, a link) goes through `TransSlots`** (`resources/js/components/TransSlots.vue`, owner decision October 2026), our take on vue-i18n's `<i18n-t>` component interpolation for laravel-vue-i18n's `:placeholder` syntax. The lang string holds plain text and `:placeholders` only, in all 18 locales; each placeholder is filled by a named slot, so the markup lives in the template and every value is escaped by Vue: `<TransSlots :message="$t('calendar.reschedule.custom_time.description')"><template #from><strong>{{ fromTime }}</strong></template></TransSlots>`. Never put HTML in a lang string rendered with `v-html`, never escape replacement values by hand, and never split one sentence across several keys to style part of it. The `v-html` translations that predate this rule (`LegalLinks`, `BlueskyConnect`) move to `TransSlots` when touched.
 
 ## Inertia SSR
 
@@ -272,7 +272,7 @@ Do not add typing to a new dialog unless it meets that bar; when in doubt, ask.
 Typing the exact name is the stronger guard for the identity-bound ones, on purpose; do not switch those to the keyword. When the keyword is used:
 
 - The keyword is translated and **always fully uppercase** in every locale (`DELETE`, `EXCLUIR`, `ELIMINAR`, …), shown uppercase in the helper text, and compared **case-sensitively** after trimming: `delete` or `excluir` must not confirm.
-- It comes from one shared lang key in all 16 locales — never a literal, and never a per-feature copy of the word.
+- It comes from one shared lang key in all 18 locales — never a literal, and never a per-feature copy of the word.
 - Resolve it with `$t` in the template, not `trans()` in script (see `.ai/rules/js.md`).
 - Regenerating an API key uses its own keyword, `settings.api_keys.regenerate_modal.keyword` (`REGENERATE`, `REGENERAR`, …), under the same rules.
 - **Exception — disconnecting a channel** (`DisconnectChannelDialog`, user decision October 2026): its keyword, `channels.disconnect_modal.keyword`, is translated and **lowercase** (`disconnect`, `desconectar`, …), shown as the input placeholder and in the copyable keyword line `Type [disconnect ⧉] to confirm.` (same markup as `ConfirmDeleteModal`), and still compared case-sensitively after trimming (`DISCONNECT` must not confirm). The dialog ends its description with a bold `This cannot be undone.` and offers **Refresh connection** before disconnecting. Do not carry either into the other dialogs.
@@ -291,7 +291,7 @@ Everything the app keeps in the browser for a user lives in one key per user, `t
 
 A tour walks the user through a page the first time they see it, one step per control (owner decision November 2026). Use it to point at something new or easy to miss; never to explain a page that explains itself.
 
-- **One definition, three mirrors.** `TOURS` in `resources/js/lib/tours.ts` lists every tour and its steps in order; `App\Enums\Tour\Tour` mirrors the names, and each step's copy is `tours.<tour>.steps.<step>.title` and `.description` in `lang/<locale>/tours.php`, in all 16 locales. `tests/Unit/ToursTest.php` fails when the three drift. Tour names read like lang keys (`publish.views`); their components live in `components/tours` and are named after the tour (`McpPromptTour.vue`).
+- **One definition, three mirrors.** `TOURS` in `resources/js/lib/tours.ts` lists every tour and its steps in order; `App\Enums\Tour\Tour` mirrors the names, and each step's copy is `tours.<tour>.steps.<step>.title` and `.description` in `lang/<locale>/tours.php`, in all 18 locales. `tests/Unit/ToursTest.php` fails when the three drift. Tour names read like lang keys (`publish.views`); their components live in `components/tours` and are named after the tour (`McpPromptTour.vue`).
 - **A step wraps its control**: `<TourStep tour="publish.views" step="views">` around it, wherever it is rendered; the step type only accepts that tour's steps. The page goes dark around the control and the step opens next to it, above the backdrop. The backdrop and the card are one for every tour (`TourOverlay`, mounted in `AppSidebarLayout`; a `TourStep` only publishes its step and control), and the card is anchored to the backdrop's cut-out, so moving to the next step slides both to the next control together. One step says "Got it"; several show "2 of 3", Skip tour, Back and Next / Done, and the arrow keys move between the steps without ever ending the tour (on the last step the forward arrow does nothing; only Done closes it). Using the highlighted control moves the tour on (it completes a one-step tour), and the control still works. A step whose control is not on the page is left out, and a `disabled` step (a page where its copy does not fit, like the Instagram grid's switch) never opens. An optional `tag` (translated text) with `tag-color` is drawn like a label; `align` places the card along the control (`end` by default, `start` for a control on the left). `insights.filters` (period, channels, labels) is the reference multi-step tour.
 - **When it opens:** on its first step on the page, once per user in a browser, one tour at a time (the next one waiting on the page opens when it closes), never on a phone (below `sm`; narrowing the window to a phone's width hides the open tour without a record, and widening it again opens it at the same step), and never over something already open: it waits while the composer, any dialog, alert dialog or sheet of `components/ui`, or the "How did you find us?" survey is on screen, and opens once the page is free. The dialogs report to the tours through `composables/tours/useTourWaitsForDialogs.ts` (`trackDialogForTours()` in each dialog's content); it lives with the tours although `components/ui` calls it, since only the tours read it (owner decision November 2026). A tour put away without ending (a visit that remounts the page, like picking a period on Insights; a dialog opened over it, like the command palette; a window narrowed to a phone's width) opens again at the step it was on, kept per user and tour while the app stays open. Closing it (Got it, Done, Skip tour or Escape), here or in another tab, ends it; a click elsewhere on the page does nothing (owner decision November 2026); leaving the page midway does not, so it opens again. Everyone sees it once, new and existing users alike. The state lives in `composables/tours/useTour.ts`.
 - **Where it is kept:** the browser storage item `tours` (see "Browser storage"; the one item not named `area.thing`, owner decision November 2026: it holds every tour, keyed by tour name), one entry per tour, `{ "status": "completed" | "skipped", "step": <reached, from 1> }`, read and written through `useTourProgress()`. Never a database column.
@@ -328,7 +328,7 @@ Text inside the app (popovers, empty states, dialogs, tooltips that ask for an a
 
 ## Translated copy must fit its UI slot
 
-Every lang string is rendered in all 16 locales, and the longest one decides the layout. Menu items, buttons, tabs, badges and other single-line controls must not wrap onto a second line in any locale.
+Every lang string is rendered in all 18 locales, and the longest one decides the layout. Menu items, buttons, tabs, badges and other single-line controls must not wrap onto a second line in any locale.
 
 - When adding or changing a key, check the longest translations (French, German, Ukrainian, Russian, Polish and Portuguese usually run longest) against the slot, and shorten the copy in that locale rather than letting it wrap. A shorter natural phrase beats a literal one (`Ajustes do workspace`, not `Configurações do workspace`).
 - Never fix a wrap by truncating the text or widening one locale's layout; the label has to stay readable everywhere.
@@ -477,7 +477,7 @@ end, no limit; `allow_promotion_codes`, `first_subscription_only` and
   banner's tag), `headline` (the banner's sentence), `price`, `period` and an
   optional `unit` shown next to the price (`/month` for Black Friday; a trial or
   the `$1` first month has none, so their copy decides it, never the code), in all
-  16 locales, plus an optional `terms` for the line under the button (a trial
+  18 locales, plus an optional `terms` for the line under the button (a trial
   without a card says no card is needed; without it the line is
   `welcome.plan_terms`, "Then :price/month"); the price is display text per locale, like
   `billing.subscribe.prices.socials.monthly`. Nothing about the discount is
@@ -495,7 +495,7 @@ end, no limit; `allow_promotion_codes`, `first_subscription_only` and
   any locale.
 - **Adding an offer.** Create its coupon in Stripe when it has one (no dates, no
   limit), add its
-  copy to all 16 locales and deploy, then insert the `offers` row in each
+  copy to all 18 locales and deploy, then insert the `offers` row in each
   environment's database by hand (owner decision October 2026: no data
   migration, since the coupon id differs between Stripe test and live). Locally,
   `php artisan db:seed --class=OfferSeeder` adds the test-mode offers; it is not
@@ -678,6 +678,16 @@ publishes directly.
   every member of the workspace (owner decision October 2026; the owner is always
   a member); each user's notification preferences still decide whether it is sent.
 
+## Invitations
+
+An invite lives on `invites.workspaces` and may cover several workspaces of the same account: the invite dialog lets an admin pick them (`workspace_ids`), and `AcceptInvite` attaches every resolved workspace with the invite's access flags. `StoreWorkspaceInviteRequest::invitableWorkspaceIds()` drops ids from another account or ones the inviter does not administer, so a crafted request only ever falls back to the workspace the invite was sent from.
+
+An email that already belongs to a user can be invited. Accepting attaches the missing workspaces when the user is already on the account; otherwise `AcceptInvite` moves them onto the invite's account and deletes their empty personal shell. The members page exposes each pending invite's `accept_url` and the invite list has a copy button, so the email is not the only way in. `settings.members.errors.already_member` is the only refusal left: the person is already a member of every selected workspace.
+
+## Registration (self-hosted)
+
+`/register` is open on cloud and closed on a self-hosted install: `EnsureRegistrationEnabled` answers 404 unless the visitor arrives with a workspace invite (query param, posted field or session marker). `ALLOW_REGISTRATION=true` — `config('trypost.registration.allow')` — opens the public signup there, and each signup gets its own account and workspace through `CreateUser`. Self-hosted accounts always have app access, so the welcome flow redirects a new owner to the calendar instead of Stripe checkout. Invites keep working with the flag on or off; cloud ignores it.
+
 ## UI locale (`users.locale`)
 
 The user's UI language lives in the database, on `users.locale`, cast to
@@ -832,7 +842,7 @@ silent and retroactive.
 
 ## Emails (Maizzle + i18n)
 
-**Every email the app sends is fully translated into all 16 supported locales,
+**Every email the app sends is fully translated into all 18 supported locales,
 and every new email must be too.** There is no English-only email left in the
 codebase, and adding one is a regression — not a gap to fill in later.
 
@@ -850,7 +860,7 @@ codebase, and adding one is a regression — not a gap to fill in later.
 - **i18n, always.** No user-visible string may be a literal — not in the
   template, not in the Mailable, not in a notification closure. Subject, preview
   text, headings, body copy, button labels and footer chrome all resolve through
-  `__()` / `trans_choice()` against `lang/*/mail.php`, in all 16 locales. A
+  `__()` / `trans_choice()` against `lang/*/mail.php`, in all 18 locales. A
   literal is invisible to `LocalizationParityTest`, so it ships and stays broken.
 
 How that works in practice:
@@ -868,7 +878,7 @@ How that works in practice:
   to be threaded through PHP while the template gave no hint it was translatable.
 - **One `lang/*/mail.php` block per template**, keyed by the slug with dashes as
   underscores (`post-published.html` => `post_published`). Shared chrome (footer
-  tagline, sign-off) lives under `layout`. Keys go in all 16 locales;
+  tagline, sign-off) lives under `layout`. Keys go in all 18 locales;
   `LocalizationParityTest` fails on drift. Feature lang files must not carry email
   copy — `webhooks.mail.*` moved here for that reason.
 - **The recipient's locale is automatic.** `User` implements
@@ -881,7 +891,7 @@ How that works in practice:
   `[2,*]`: `PostAtRisk` can report a count of 0 when rows disappear between
   dispatch and send, and an unmatched count renders a stray leading space.
 
-New email checklist: add the template, add the `mail.<slug>` block to all 16
+New email checklist: add the template, add the `mail.<slug>` block to all 18
 locales, write a Mailable that passes data plus the three metadata strings, send
 with `Mail::to($user)`, run the Maizzle build, and cover it with a render test —
 `tests/Feature/Mail/MailRenderingTest.php` exists because copy moving into the
@@ -954,7 +964,7 @@ entry, and a "What's New" modal (Help menu) listing every published entry.
   tag labels (`Tag::label()`), the modal title, its empty state, the "Do you like it?" block (its
   `Like` / `Dislike` labels and its error toast), the card's "Read more" and the entry's "All updates" button are hard-coded English,
   never lang keys. The exception is the Help menu item, which is part
-  of the app menu and is translated (`sidebar.support.changelog`, all 16 locales). The close
+  of the app menu and is translated (`sidebar.support.changelog`, all 18 locales). The close
   button's `aria-label` reuses `common.close`. An open entry's header drops the "What's New"
   title for an "← All updates" button (English, like the rest) and the X; the dialog's title
   for screen readers is then the entry's title (`sr-only`).

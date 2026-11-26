@@ -90,7 +90,7 @@ const loopedReviews = [
                     >
                         <h1
                             v-if="title"
-                            class="font-heading text-xl font-medium tracking-tight text-balance text-foreground"
+                            class="font-heading text-[22px] leading-7 font-extrabold tracking-tight text-balance text-foreground"
                             data-testid="auth-title"
                         >
                             {{ title }}
@@ -130,11 +130,11 @@ const loopedReviews = [
             class="hidden p-8 ps-0 lg:sticky lg:top-0 lg:block lg:h-svh lg:self-start"
         >
             <div
-                class="relative flex h-full flex-col items-center overflow-hidden rounded-[20px] bg-primary-subtle px-12 pt-14 text-center xl:px-16"
+                class="relative flex h-full flex-col items-center overflow-hidden rounded-lg border border-border bg-primary-subtle px-12 pt-14 text-center xl:px-16"
             >
 
                 <h2
-                    class="motion-auth-reveal max-w-lg font-heading text-[clamp(30px,3.2vw,48px)] leading-[1.12] font-normal tracking-[-0.03em] text-balance text-foreground"
+                    class="motion-auth-reveal max-w-lg font-heading text-[clamp(30px,3.2vw,48px)] leading-[1.12] font-extrabold tracking-[-0.02em] text-balance text-foreground"
                 >
                     {{ $t('auth.reviews.heading') }}
                 </h2>

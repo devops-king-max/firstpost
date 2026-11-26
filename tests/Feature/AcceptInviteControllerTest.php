@@ -38,7 +38,8 @@ test('show invite displays invite details for guest when not self_hosted', funct
         ->has('invite')
         ->where('invite.id', $invite->id)
         ->where('invite.email', 'newuser@example.com')
-        ->where('invite.workspace.name', $this->workspace->name)
+        ->has('invite.workspaces', 1)
+        ->where('invite.workspaces.0.name', $this->workspace->name)
         ->missing('invite.account')
     );
 });
@@ -157,6 +158,52 @@ test('accept invite adds user to account and workspaces', function () {
     // Invite should be marked as accepted
     $invite->refresh();
     expect($invite->accepted_at)->not->toBeNull();
+});
+
+test('accept invite joins every workspace listed on a multi-workspace invite', function () {
+    $second = Workspace::factory()->create([
+        'account_id' => $this->account->id,
+        'user_id' => $this->owner->id,
+    ]);
+    $user = User::factory()->create(['email' => 'invitee@example.com']);
+
+    $invite = Invite::factory()->create([
+        'account_id' => $this->account->id,
+        'invited_by' => $this->owner->id,
+        'email' => 'invitee@example.com',
+        'workspaces' => [$this->workspace->id, $second->id],
+        ...membershipPivot('member'),
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('app.invites.accept', $invite))
+        ->assertRedirect(route('app.calendar'));
+
+    expect($this->workspace->members()->where('user_id', $user->id)->exists())->toBeTrue()
+        ->and($second->members()->where('user_id', $user->id)->exists())->toBeTrue()
+        ->and($invite->fresh()->accepted_at)->not->toBeNull();
+});
+
+test('show invite lists every workspace on a multi-workspace invite', function () {
+    $second = Workspace::factory()->create([
+        'account_id' => $this->account->id,
+        'user_id' => $this->owner->id,
+    ]);
+
+    $invite = Invite::factory()->create([
+        'account_id' => $this->account->id,
+        'invited_by' => $this->owner->id,
+        'email' => 'newuser@example.com',
+        'workspaces' => [$this->workspace->id, $second->id],
+    ]);
+
+    $this->get(route('app.invites.show', $invite))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('invite.workspaces', 2)
+            ->where('invite.workspaces.0.name', $this->workspace->name)
+            ->where('invite.workspaces.1.name', $second->name)
+        );
 });
 
 test('accept invite assigns the exact access from the invite', function (string $access) {

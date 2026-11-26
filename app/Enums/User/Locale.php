@@ -23,6 +23,7 @@ enum Locale: string
     case Turkish = 'tr';
     case Arabic = 'ar';
     case Indonesian = 'id';
+    case Vietnamese = 'vi';
 
     public const DEFAULT = self::English;
 
@@ -46,6 +47,7 @@ enum Locale: string
             self::Turkish => 'Türkçe',
             self::Arabic => 'العربية',
             self::Indonesian => 'Indonesia',
+            self::Vietnamese => 'Tiếng Việt',
         };
     }
 
@@ -69,6 +71,7 @@ enum Locale: string
             self::Turkish => 'TR',
             self::Arabic => 'SA',
             self::Indonesian => 'ID',
+            self::Vietnamese => 'VN',
         };
     }
 
@@ -92,6 +95,7 @@ enum Locale: string
             self::Turkish => 'Turkish',
             self::Arabic => 'Arabic',
             self::Indonesian => 'Indonesian',
+            self::Vietnamese => 'Vietnamese',
         };
     }
 

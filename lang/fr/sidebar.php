@@ -30,7 +30,7 @@ return [
         'others' => 'Autres',
     ],
     'channels' => 'Canaux',
-    'connect_channels' => 'Connecter des canaux',
+    'connect_channels' => 'Ajouter des canaux',
     'search_channels' => 'Rechercher des canaux',
     'channel_submenu' => 'Sous-menu de :name',
     'toggle' => 'Afficher ou masquer la barre latérale',

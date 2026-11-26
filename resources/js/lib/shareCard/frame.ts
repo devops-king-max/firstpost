@@ -103,29 +103,27 @@ export const paintPanel = (context: CanvasRenderingContext2D): Box => {
     return panel;
 };
 
-/** The grid the logo's paths are drawn on. */
-const LOGO_GRID = 410;
+/** The grid the logo's paths are drawn on: the three chevrons of `AppLogo.vue`. */
+const LOGO_GRID = { width: 232, height: 186 };
 
-/** The TryPost mark, the four quarters of `AppLogo.vue`. */
+/** The FirstPost mark, the three chevrons of `AppLogo.vue`, each with its own logo gradient. */
 const paintLogo = (context: CanvasRenderingContext2D, at: Point, size: number): void => {
-    const quarters: [string, string][] = [
-        ['M410 109.736V410H128.863L410 109.736Z', '#3660E0'],
-        ['M410 0H281.138L205 81.3178L410 300.264V0Z', '#855ED4'],
-        ['M0 0V300.264L205 81.3178L281.138 0H0Z', '#FFCC33'],
-        ['M0 109.736V410H128.862L205 328.682L0 109.736Z', '#F39200'],
+    const chevrons: [string, string[]][] = [
+        ['M100 54 205 4l25 15v18l-20-12-106 50z', ['#9BD34A', '#2FB7C7', '#9BD34A']],
+        ['M52 108 157 58l25 15v18l-20-12-106 50z', ['#17A3A8', '#D9C23A', '#3CC3C0']],
+        ['M4 162 109 112l25 15v18l-20-12L8 183z', ['#7EE0D6', '#F4A7C6', '#7EE0D6']],
     ];
+    const scale = size / LOGO_GRID.width;
 
     context.save();
-    context.beginPath();
-    context.arc(at.x + size / 2, at.y + size / 2, size / 2, 0, Math.PI * 2);
-    context.clip();
-    context.fillStyle = surface();
-    context.fillRect(at.x, at.y, size, size);
-    context.translate(at.x, at.y);
-    context.scale(size / LOGO_GRID, size / LOGO_GRID);
+    context.translate(at.x, at.y + (size - LOGO_GRID.height * scale) / 2);
+    context.scale(scale, scale);
 
-    for (const [path, color] of quarters) {
-        context.fillStyle = color;
+    for (const [path, stops] of chevrons) {
+        const gradient = context.createLinearGradient(0, 0, LOGO_GRID.width, 0);
+
+        stops.forEach((color, index) => gradient.addColorStop(index / (stops.length - 1), color));
+        context.fillStyle = gradient;
         context.fill(new Path2D(path));
     }
 

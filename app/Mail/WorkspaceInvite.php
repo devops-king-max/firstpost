@@ -52,6 +52,8 @@ class WorkspaceInvite extends Mailable implements ShouldQueue
 
     private function workspaceName(): string
     {
-        return ResolveInviteWorkspaces::execute($this->invite)->first()?->name ?? '';
+        return ResolveInviteWorkspaces::execute($this->invite)
+            ->pluck('name')
+            ->implode(', ');
     }
 }

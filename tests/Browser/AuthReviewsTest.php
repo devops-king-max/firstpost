@@ -56,7 +56,7 @@ test('the reviews panel sits beside login and register only', function (string $
     ['password.request', false],
 ]);
 
-test('the auth column keeps a 16px gutter without overflow on phones', function (string $route) {
+test('the auth form keeps its gutter inside the card without overflow on phones', function (string $route) {
     config(['trypost.self_hosted' => false]);
 
     $page = visit(route($route))->resize(390, 844);
@@ -74,5 +74,5 @@ test('the auth column keeps a 16px gutter without overflow on phones', function 
         })()
     JS);
 
-    expect($layout)->toBe(['overflow' => false, 'left' => 16, 'right' => 16, 'height' => 32]);
+    expect($layout)->toBe(['overflow' => false, 'left' => 37, 'right' => 37, 'height' => 32]);
 })->with(['login']);

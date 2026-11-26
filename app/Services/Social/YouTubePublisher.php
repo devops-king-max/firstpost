@@ -27,8 +27,8 @@ use Google\Service\YouTube\VideoSnippet;
 use Google\Service\YouTube\VideoStatus;
 use Google_Http_MediaFileUpload;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class YouTubePublisher
 {
@@ -240,15 +240,36 @@ class YouTubePublisher
 
     private function downloadVideo(MediaItem $media, string $path): void
     {
-        $response = Http::withOptions(['sink' => $path])
-            ->timeout(600)
-            ->get($media->url);
+        $stream = Storage::readStream($media->path);
 
-        if ($response->failed()) {
+        if (! is_resource($stream)) {
             throw new YouTubePublishException(
-                userMessage: 'Failed to download video for YouTube upload: HTTP '.$response->status(),
+                userMessage: 'Failed to read video for YouTube upload.',
                 category: ErrorCategory::ServerError,
             );
+        }
+
+        $destination = fopen($path, 'wb');
+
+        if ($destination === false) {
+            fclose($stream);
+
+            throw new YouTubePublishException(
+                userMessage: 'Failed to prepare video for YouTube upload.',
+                category: ErrorCategory::ServerError,
+            );
+        }
+
+        try {
+            if (stream_copy_to_stream($stream, $destination) === false) {
+                throw new YouTubePublishException(
+                    userMessage: 'Failed to read video for YouTube upload.',
+                    category: ErrorCategory::ServerError,
+                );
+            }
+        } finally {
+            fclose($stream);
+            fclose($destination);
         }
     }
 

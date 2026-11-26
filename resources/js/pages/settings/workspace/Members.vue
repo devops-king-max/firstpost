@@ -7,13 +7,18 @@ import UsersTab from '@/components/settings/UsersTab.vue';
 import { Button } from '@/components/ui/button';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
-import type { WorkspaceInvitation, WorkspaceMember } from '@/types/members';
+import type {
+    WorkspaceInvitation,
+    WorkspaceMember,
+    WorkspaceOption,
+} from '@/types/members';
 
 defineProps<{
     workspace: { id: string; name: string };
     owner: { id: string | null; name: string | null; email: string | null };
     members: WorkspaceMember[];
     invites: WorkspaceInvitation[];
+    workspaces: WorkspaceOption[];
 }>();
 
 const { canManageTeam } = useWorkspaceAbilities();
@@ -43,6 +48,8 @@ const openInviteDialog = (): void => {
             v-model:invite-open="inviteOpen"
             :members="members"
             :invitations="invites"
+            :workspaces="workspaces"
+            :current-workspace-id="workspace.id"
             :owner-id="owner.id"
         />
     </SettingsLayout>

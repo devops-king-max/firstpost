@@ -12,6 +12,7 @@ use App\Http\Requests\App\Invite\StoreWorkspaceInviteRequest;
 use App\Http\Requests\App\Invite\UpdateWorkspaceMemberRequest;
 use App\Models\Invite;
 use App\Models\User;
+use App\Models\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,7 +31,26 @@ class WorkspaceInviteController extends Controller
             'workspace' => $workspace,
             'invites' => $workspace->invites()
                 ->latest()
-                ->get(),
+                ->get()
+                ->map(fn (Invite $invite): array => [
+                    'id' => $invite->id,
+                    'email' => $invite->email,
+                    'is_admin' => (bool) $invite->is_admin,
+                    'requires_approval' => (bool) $invite->requires_approval,
+                    'accept_url' => route('app.invites.show', $invite),
+                ]),
+            // The invite dialog lets an admin cover several workspaces at once.
+            'workspaces' => $workspace->account
+                ?->workspaces()
+                ->orderBy('name')
+                ->get()
+                ->filter(fn (Workspace $candidate): bool => $request->user()->can('inviteMember', $candidate))
+                ->map(fn (Workspace $candidate): array => [
+                    'id' => $candidate->id,
+                    'name' => $candidate->name,
+                ])
+                ->values()
+                ?? [],
             'members' => $workspace->members()
                 ->get()
                 ->map(fn (User $member): array => [
@@ -65,16 +85,27 @@ class WorkspaceInviteController extends Controller
             ]);
         }
 
-        // Accounts are closed: a user always belongs to exactly one account.
-        // Block invites to an email already registered, or two accounts would
-        // hold the same person. Employees use a dedicated work email instead.
-        if (User::query()->whereLike('email', addcslashes($request->email, '%_\\'))->exists()) {
+        $workspaceIds = $request->invitableWorkspaceIds($workspace);
+
+        // An existing user is invited like anyone else: accepting attaches the
+        // workspaces they are still missing, or moves them onto this account
+        // when they come from their own (AcceptInvite). Only an invite that
+        // could not add anything is refused.
+        $existing = User::query()
+            ->whereLike('email', addcslashes($request->email, '%_\\'))
+            ->first();
+
+        if ($existing && $this->isMemberOfEvery($existing, $workspaceIds)) {
             return back()->withErrors([
-                'email' => __('settings.members.errors.email_belongs_to_account'),
+                'email' => __('settings.members.errors.already_member'),
             ]);
         }
 
-        CreateInvite::execute($workspace, [...$request->validated(), ...$request->memberAccess()]);
+        CreateInvite::execute($workspace, [
+            ...$request->validated(),
+            ...$request->memberAccess(),
+            'workspace_ids' => $workspaceIds,
+        ]);
 
         session()->flash('flash.banner', __('settings.members.flash.invite_sent'));
         session()->flash('flash.bannerStyle', 'success');
@@ -143,5 +174,16 @@ class WorkspaceInviteController extends Controller
         RevokeWorkspaceApiKeys::forUserUnlessAdmin($userId, $workspace, $access['is_admin']);
 
         return back();
+    }
+
+    /**
+     * @param  list<string>  $workspaceIds
+     */
+    private function isMemberOfEvery(User $user, array $workspaceIds): bool
+    {
+        return Workspace::query()
+            ->whereIn('id', $workspaceIds)
+            ->get()
+            ->every(fn (Workspace $workspace): bool => $workspace->hasMember($user));
     }
 }

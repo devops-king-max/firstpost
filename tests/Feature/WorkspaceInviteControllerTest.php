@@ -57,6 +57,13 @@ test('members page shows members and invites', function () {
             ->hasAll(['id', 'name', 'email', 'photo_url', 'is_admin', 'requires_approval'])
         )
         ->has('invites')
+        ->has('invites.0', fn ($invite) => $invite
+            ->hasAll(['id', 'email', 'is_admin', 'requires_approval', 'accept_url'])
+        )
+        ->has('workspaces', 1)
+        ->has('workspaces.0', fn ($workspace) => $workspace
+            ->hasAll(['id', 'name'])
+        )
         ->has('owner')
         ->missing('roles')
     );
@@ -88,7 +95,7 @@ test('store invite creates invite and sends email', function () {
     Mail::assertQueued(WorkspaceInviteMail::class);
 });
 
-test('store invite blocks an email that already belongs to a registered user', function () {
+test('store invite reaches an email that already belongs to a registered user', function () {
     User::factory()->create(['email' => 'existing@example.com']);
 
     $response = $this->actingAs($this->user)->post(route('app.invites.store'), [
@@ -96,9 +103,45 @@ test('store invite blocks an email that already belongs to a registered user', f
         ...membershipPivot('member'),
     ]);
 
-    $response->assertSessionHasErrors('email');
-    $this->assertDatabaseMissing('invites', ['email' => 'existing@example.com']);
-    Mail::assertNothingQueued();
+    $response->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('invites', ['email' => 'existing@example.com']);
+    Mail::assertQueued(WorkspaceInviteMail::class);
+});
+
+test('store invite records every workspace picked in the dialog', function () {
+    $second = Workspace::factory()->create([
+        'account_id' => $this->account->id,
+        'user_id' => $this->user->id,
+    ]);
+
+    $this->actingAs($this->user)->post(route('app.invites.store'), [
+        'email' => 'multi@example.com',
+        'workspace_ids' => [$this->workspace->id, $second->id],
+        ...membershipPivot('member'),
+    ])->assertSessionHasNoErrors();
+
+    $invite = Invite::query()->where('email', 'multi@example.com')->sole();
+
+    expect($invite->workspaces)
+        ->toEqualCanonicalizing([$this->workspace->id, $second->id]);
+});
+
+test('store invite drops a workspace from another account', function () {
+    $otherAccount = Account::factory()->create();
+    $foreign = Workspace::factory()->create([
+        'account_id' => $otherAccount->id,
+        'user_id' => $this->user->id,
+    ]);
+
+    $this->actingAs($this->user)->post(route('app.invites.store'), [
+        'email' => 'foreign@example.com',
+        'workspace_ids' => [$foreign->id],
+        ...membershipPivot('member'),
+    ])->assertSessionHasNoErrors();
+
+    $invite = Invite::query()->where('email', 'foreign@example.com')->sole();
+
+    expect($invite->workspaces)->toBe([$this->workspace->id]);
 });
 
 test('store invite requires both access flags', function () {

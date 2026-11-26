@@ -11,54 +11,55 @@
 :root,
 [data-light-theme] {
     --background: #ffffff;
-    --foreground: #292928;
+    --raised: #ffffff;
+    --foreground: #2b2540;
     --card: #ffffff;
-    --card-foreground: #292928;
+    --card-foreground: #2b2540;
     --popover: #ffffff;
-    --popover-foreground: #292928;
-    --tooltip: #292928;
+    --popover-foreground: #2b2540;
+    --tooltip: #2b2540;
     --tooltip-foreground: #ffffff;
-    --primary: #ddd6fe;
-    --primary-foreground: #292928;
-    --primary-hover: #c4b5fd;
-    --primary-strong: #6d28d9;
+    --primary: #e3f6f6;
+    --primary-foreground: #2b2540;
+    --primary-hover: #cdeeee;
+    --primary-strong: #0e7c80;
     --primary-strong-foreground: #ffffff;
-    --primary-subtle: #ede9fe;
-    --primary-selected: #8b5cf633;
-    --secondary: #eae8e5;
-    --secondary-foreground: #292928;
-    --muted: #f7f6f3;
-    --muted-foreground: #5a5a59;
-    --subtle-foreground: #6f6e6c;
-    --accent: #f3f2f0;
-    --accent-foreground: #292928;
+    --primary-subtle: #f1fafa;
+    --primary-selected: #17a3a826;
+    --secondary: #f2f7f7;
+    --secondary-foreground: #2b2540;
+    --muted: #f8fcfc;
+    --muted-foreground: #5f5a75;
+    --subtle-foreground: #6e6987;
+    --accent: #eef6f6;
+    --accent-foreground: #2b2540;
     --destructive: #c02e1c;
     --destructive-foreground: #ffffff;
-    --destructive-text: #7f0f00;
-    --critical: #ffb2a8;
-    --critical-hover: #ff8575;
-    --critical-subtle: #ffdbd6;
-    --success: #4e975b;
-    --success-subtle: #d9f1d1;
-    --success-text: #337046;
+    --destructive-text: #a32615;
+    --critical: #fcc5c9;
+    --critical-hover: #f9a9af;
+    --critical-subtle: #ffe3e8;
+    --success: #2f8a5b;
+    --success-subtle: #dcf5e6;
+    --success-text: #1f6b44;
     --error: #c02e1c;
-    --warning: #d97706;
-    --info: #2563eb;
-    --info-subtle: #def0ff;
-    --info-text: #004781;
-    --border: #eae8e5;
-    --border-strong: #dedcd9;
-    --input: #8c8b88;
-    --ring: #7c3aed;
-    --primary-text: #6d28d9;
-    --primary-text-hover: #5b21b6;
-    --rating: #b45309;
-    --chart-1: #4c1d95;
-    --chart-2: #6d28d9;
-    --chart-3: #7c3aed;
-    --chart-4: #a78bfa;
-    --chart-5: #ddd6fe;
-    --series-1: #7c3aed;
+    --warning: #a15a19;
+    --info: #1f5fb4;
+    --info-subtle: #e2f0ff;
+    --info-text: #174a8c;
+    --border: #e2eeee;
+    --border-strong: #cbe0e0;
+    --input: #728f90;
+    --ring: #139a9f;
+    --primary-text: #0b6f73;
+    --primary-text-hover: #09595c;
+    --rating: #a85808;
+    --chart-1: #0a4f52;
+    --chart-2: #0e7c80;
+    --chart-3: #17a3a8;
+    --chart-4: #5cc4c4;
+    --chart-5: #a9e2e2;
+    --series-1: #17a3a8;
     --series-2: #eb6834;
     --series-3: #1baf7a;
     --series-4: #eda100;
@@ -68,101 +69,105 @@
     --series-8: #e34948;
     --series-9: #0891b2;
     --series-10: #a16207;
-    --sidebar: #f7f6f3;
-    --sidebar-foreground: #292928;
-    --sidebar-primary: #ddd6fe;
-    --sidebar-primary-foreground: #292928;
-    --sidebar-accent: #eae8e5;
-    --sidebar-accent-foreground: #292928;
-    --sidebar-action-hover: rgb(51 34 0 / 0.06);
-    --sidebar-border: #eae8e5;
-    --sidebar-ring: #7c3aed;
+    --sidebar: #f7fbfb;
+    --sidebar-foreground: #2b2540;
+    --sidebar-primary: #e3f6f6;
+    --sidebar-primary-foreground: #2b2540;
+    --sidebar-accent: #e6f2f2;
+    --sidebar-accent-foreground: #2b2540;
+    --sidebar-action-hover: rgb(14 60 62 / 0.06);
+    --sidebar-border: #e2eeee;
+    --sidebar-ring: #139a9f;
     --font-sans:
-        'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+        'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
     --font-mono:
         'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
         'Liberation Mono', 'Courier New', monospace;
     --font-heading:
-        'Outfit', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+        sans-serif;
     --font-display: var(--font-heading);
-    --font-logo: 'Roboto Slab', ui-serif, Georgia, serif;
-    --radius: 0.5rem;
-    --shadow-2xs: 0 1px 2px #0000000a;
-    --shadow-xs: 0 1px 2px #0000000f;
-    --shadow-sm: 0 1px 2px #0000000f, 0 1px 3px #0000001a;
-    --shadow: 0 1px 2px #0000000f, 0 1px 3px #0000001a;
+    --font-logo: 'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --radius: 0.375rem;
+    --shadow-2xs: 0 1px 2px rgb(30 58 58 / 0.05);
+    --shadow-xs: 0 1px 2px rgb(30 58 58 / 0.06);
+    --shadow-sm: 0 1px 1px rgb(30 58 58 / 0.04), 0 1px 2px rgb(30 58 58 / 0.06);
+    --shadow: 0 1px 1px rgb(30 58 58 / 0.04), 0 1px 2px rgb(30 58 58 / 0.06);
     --shadow-md:
-        0 0 1px 1px #331f0017, 0 4px 8px -4px #2e1c001f,
-        0 16px 24px -8px #2e1c001f;
+        0 0 1px 1px rgb(30 58 58 / 0.07), 0 4px 8px -4px rgb(30 58 58 / 0.1),
+        0 16px 24px -8px rgb(30 58 58 / 0.12);
     --shadow-lg:
-        0 0 0 1px #00000014, 0 1px 1px #00000005, 0 4px 8px -4px #0000000a,
-        0 16px 24px -8px #0000000f;
+        0 0 0 1px rgb(30 58 58 / 0.06), 0 1px 1px rgb(30 58 58 / 0.04),
+        0 4px 8px -4px rgb(30 58 58 / 0.08),
+        0 16px 24px -8px rgb(30 58 58 / 0.1);
     --shadow-xl:
-        0 0 0 1px #00000014, 0 1px 1px #00000005, 0 4px 8px -4px #0000000a,
-        0 16px 24px -8px #0000000f;
+        0 0 0 1px rgb(30 58 58 / 0.06), 0 1px 1px rgb(30 58 58 / 0.04),
+        0 4px 8px -4px rgb(30 58 58 / 0.08),
+        0 16px 24px -8px rgb(30 58 58 / 0.1);
     --shadow-2xl:
-        0 0 0 1px #00000014, 0 1px 1px #00000005, 0 4px 8px -4px #0000000a,
-        0 16px 24px -8px #0000000f;
+        0 0 0 1px rgb(30 58 58 / 0.06), 0 1px 1px rgb(30 58 58 / 0.04),
+        0 4px 8px -4px rgb(30 58 58 / 0.08),
+        0 16px 24px -8px rgb(30 58 58 / 0.1);
     --tracking-normal: 0em;
     --spacing: 0.25rem;
 }
 
 .dark {
-    --background: #111111;
-    --raised: #1e1e1e;
-    --foreground: #f7f6f3;
-    --card: #191919;
-    --card-foreground: #f7f6f3;
-    --popover: #232323;
-    --popover-foreground: #f7f6f3;
-    --tooltip: #3a3a39;
-    --tooltip-foreground: #ffffff;
-    --primary: #c4b5fd;
-    --primary-foreground: #292928;
-    --primary-hover: #ddd6fe;
-    --primary-strong: #a78bfa;
-    --primary-strong-foreground: #1e1530;
-    --primary-subtle: #2e1065;
-    --primary-selected: #8b5cf633;
-    --secondary: #2e2e2e;
-    --secondary-foreground: #f7f6f3;
-    --muted: #202020;
-    --muted-foreground: #bcbab6;
-    --subtle-foreground: #8c8b88;
-    --accent: #2a2a2a;
-    --accent-foreground: #f7f6f3;
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
-    --destructive-text: #f87171;
-    --critical: #7f1d1d;
-    --critical-hover: #991b1b;
-    --critical-subtle: #2a1210;
-    --success: #74c079;
-    --success-subtle: #29493c;
-    --success-text: #b0ec9c;
-    --error: #ef4444;
-    --warning: #d97706;
-    --info: #2563eb;
-    --info-subtle: #0c2a4a;
-    --info-text: #9fd0ff;
-    --border: #2e2e2e;
-    --border-strong: #3a3a3a;
-    --input: #6b6a68;
-    --ring: #a78bfa;
-    --primary-text: #c4b5fd;
-    --primary-text-hover: #ddd6fe;
+    --background: #0f1a1b;
+    --raised: #172526;
+    --foreground: #e8f3f3;
+    --card: #142123;
+    --card-foreground: #e8f3f3;
+    --popover: #1a2a2c;
+    --popover-foreground: #e8f3f3;
+    --tooltip: #24383a;
+    --tooltip-foreground: #e8f3f3;
+    --primary: #5fd0cf;
+    --primary-foreground: #0f1a1b;
+    --primary-hover: #48c3c2;
+    --primary-strong: #5cc8c7;
+    --primary-strong-foreground: #0f1a1b;
+    --primary-subtle: #12302f;
+    --primary-selected: #17a3a83d;
+    --secondary: #1b2b2c;
+    --secondary-foreground: #e8f3f3;
+    --muted: #182627;
+    --muted-foreground: #a9c0c0;
+    --subtle-foreground: #8fa8a9;
+    --accent: #213436;
+    --accent-foreground: #e8f3f3;
+    --destructive: #f5836f;
+    --destructive-foreground: #0f1a1b;
+    --destructive-text: #fbb0a2;
+    --critical: #7f2d24;
+    --critical-hover: #993a2e;
+    --critical-subtle: #33120e;
+    --success: #6fcf97;
+    --success-subtle: #133526;
+    --success-text: #a8e8c2;
+    --error: #f5836f;
+    --warning: #e2a13f;
+    --info: #7fb2f5;
+    --info-subtle: #12283d;
+    --info-text: #b3d6ff;
+    --border: #23393a;
+    --border-strong: #2f4a4b;
+    --input: #5f8384;
+    --ring: #5cc8c7;
+    --primary-text: #6fd3d2;
+    --primary-text-hover: #a3e6e5;
     --rating: #facc15;
-    --chart-1: #ddd6fe;
-    --chart-2: #c4b5fd;
-    --chart-3: #a78bfa;
-    --chart-4: #7c3aed;
-    --chart-5: #5b21b6;
-    --series-1: #9d7af5;
+    --chart-1: #c6f0ef;
+    --chart-2: #8fdedd;
+    --chart-3: #4cc4c3;
+    --chart-4: #17a3a8;
+    --chart-5: #0e7c80;
+    --series-1: #4cc4c3;
     --series-2: #d95926;
     --series-3: #199e70;
     --series-4: #c98500;
@@ -172,46 +177,47 @@
     --series-8: #e66767;
     --series-9: #1f9bb8;
     --series-10: #b07a1a;
-    --sidebar: #111111;
-    --sidebar-foreground: #f7f6f3;
-    --sidebar-primary: #c4b5fd;
-    --sidebar-primary-foreground: #292928;
-    --sidebar-accent: #2a2a2a;
-    --sidebar-accent-foreground: #f7f6f3;
-    --sidebar-action-hover: rgb(255 255 255 / 0.08);
-    --sidebar-border: #2e2e2e;
-    --sidebar-ring: #a78bfa;
+    --sidebar: #0c1617;
+    --sidebar-foreground: #e8f3f3;
+    --sidebar-primary: #5fd0cf;
+    --sidebar-primary-foreground: #0f1a1b;
+    --sidebar-accent: #1b2c2d;
+    --sidebar-accent-foreground: #e8f3f3;
+    --sidebar-action-hover: rgb(220 255 255 / 0.07);
+    --sidebar-border: #23393a;
+    --sidebar-ring: #5cc8c7;
     --font-sans:
-        'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+        'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
     --font-mono:
         'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
         'Liberation Mono', 'Courier New', monospace;
     --font-heading:
-        'Outfit', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+        sans-serif;
     --font-display: var(--font-heading);
-    --font-logo: 'Roboto Slab', ui-serif, Georgia, serif;
-    --radius: 0.5rem;
-    --shadow-2xs: 0 1px 2px #0000000a;
-    --shadow-xs: 0 1px 2px #0000000f;
-    --shadow-sm: 0 1px 2px #0000000f, 0 1px 3px #0000001a;
-    --shadow: 0 1px 2px #0000000f, 0 1px 3px #0000001a;
+    --font-logo: 'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --radius: 0.375rem;
+    --shadow-2xs: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.4);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.4);
     --shadow-md:
-        0 0 1px 1px #331f0017, 0 4px 8px -4px #2e1c001f,
-        0 16px 24px -8px #2e1c001f;
+        0 0 1px 1px rgb(0 0 0 / 0.4), 0 4px 8px -4px rgb(0 0 0 / 0.45),
+        0 16px 24px -8px rgb(0 0 0 / 0.45);
     --shadow-lg:
-        0 0 0 1px #00000014, 0 1px 1px #00000005, 0 4px 8px -4px #0000000a,
-        0 16px 24px -8px #0000000f;
+        0 0 0 1px rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.2),
+        0 4px 8px -4px rgb(0 0 0 / 0.35), 0 16px 24px -8px rgb(0 0 0 / 0.4);
     --shadow-xl:
-        0 0 0 1px #00000014, 0 1px 1px #00000005, 0 4px 8px -4px #0000000a,
-        0 16px 24px -8px #0000000f;
+        0 0 0 1px rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.2),
+        0 4px 8px -4px rgb(0 0 0 / 0.35), 0 16px 24px -8px rgb(0 0 0 / 0.4);
     --shadow-2xl:
-        0 0 0 1px #00000014, 0 1px 1px #00000005, 0 4px 8px -4px #0000000a,
-        0 16px 24px -8px #0000000f;
+        0 0 0 1px rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.2),
+        0 4px 8px -4px rgb(0 0 0 / 0.35), 0 16px 24px -8px rgb(0 0 0 / 0.4);
 }
 
 .dark
@@ -222,7 +228,7 @@
         [data-slot='drawer-content']
     ) {
     --background: var(--raised);
-    --muted: #0f0f0f;
+    --muted: #0b1314;
 }
 
 @theme inline {
@@ -297,6 +303,7 @@
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 6px);
 
     --shadow-2xs: var(--shadow-2xs);
     --shadow-xs: var(--shadow-xs);

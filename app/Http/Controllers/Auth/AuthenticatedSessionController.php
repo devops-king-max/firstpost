@@ -9,6 +9,7 @@ use App\Http\Requests\App\Auth\LoginRequest;
 use App\Jobs\PostHog\SyncUser;
 use App\Models\Invite;
 use App\Services\PostHogService;
+use App\Support\Auth\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,7 @@ class AuthenticatedSessionController extends Controller
             'status' => session('status'),
             'email' => $request->query('email'),
             'invite' => $request->query('invite'),
+            'canRegister' => Registration::enabled(),
         ]);
     }
 

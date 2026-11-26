@@ -26,6 +26,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public registration
+    |--------------------------------------------------------------------------
+    |
+    | A self-hosted install answers 404 on /register, so a stranger cannot
+    | create an account on someone else's instance; a workspace invite always
+    | opens the page. Set ALLOW_REGISTRATION=true to let anyone sign up and
+    | get their own account and workspace. The cloud signup ignores this.
+    |
+    */
+
+    'registration' => [
+        'allow' => (bool) env('ALLOW_REGISTRATION', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Changelog ("What's New")
     |--------------------------------------------------------------------------
     |

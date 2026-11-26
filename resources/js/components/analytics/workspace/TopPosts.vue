@@ -113,7 +113,7 @@ const thumbnailFor = (post: TopPost): string | null => {
                 <div class="mb-1 flex items-stretch justify-between gap-2">
                     <div class="flex min-w-0 flex-col">
                         <span
-                            class="font-heading text-2xl leading-8 font-medium text-foreground tabular-nums"
+                            class="font-heading text-2xl leading-8 font-extrabold tracking-tight text-foreground tabular-nums"
                             >{{ formatNumberCompact(post[metric] ?? 0) }}</span
                         >
                         <span class="text-xs leading-4 text-muted-foreground">{{
@@ -174,7 +174,7 @@ const thumbnailFor = (post: TopPost): string | null => {
                         }}</span>
                         <template v-if="post.origin === 'trypost'">
                             <AppLogo variant="mark" class="text-[13px]" />
-                            <span class="shrink-0">TryPost</span>
+                            <span class="shrink-0">FirstPost</span>
                         </template>
                         <template v-else>
                             <PlatformBrandIcon

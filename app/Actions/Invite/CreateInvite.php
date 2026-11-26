@@ -24,7 +24,7 @@ class CreateInvite
             'email' => data_get($data, 'email'),
             'is_admin' => (bool) data_get($data, 'is_admin'),
             'requires_approval' => (bool) data_get($data, 'requires_approval'),
-            'workspaces' => [$workspace->id],
+            'workspaces' => self::workspaceIds($workspace, $data),
         ]);
 
         Mail::to($invite->email)
@@ -45,5 +45,32 @@ class CreateInvite
         });
 
         return $invite;
+    }
+
+    /**
+     * The workspaces the invite covers. Only ids of the inviter's own account
+     * are kept, so a crafted request can never seat someone in another tenant.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<string>
+     */
+    private static function workspaceIds(Workspace $workspace, array $data): array
+    {
+        $picked = collect(data_get($data, 'workspace_ids', []))
+            ->filter(fn (mixed $id): bool => is_string($id))
+            ->unique()
+            ->values();
+
+        if ($picked->isEmpty()) {
+            return [$workspace->id];
+        }
+
+        $ids = Workspace::query()
+            ->whereIn('id', $picked->all())
+            ->where('account_id', $workspace->account_id)
+            ->pluck('id')
+            ->all();
+
+        return $ids === [] ? [$workspace->id] : $ids;
     }
 }

@@ -16,10 +16,10 @@ const props = defineProps<{
         id: string;
         email: string;
         access: MemberAccess;
-        workspace: {
+        workspaces: {
             id: string;
             name: string;
-        };
+        }[];
     } | null;
 }>();
 
@@ -27,6 +27,11 @@ const page = usePage<SharedData>();
 const isLoggedIn = computed(() => Boolean(page.props.auth?.user));
 const accessKey = computed(() =>
     props.invite ? memberAccessLabelKey(props.invite.access) : '',
+);
+
+/** One invite can cover several workspaces of the account. */
+const workspaceNames = computed(
+    () => props.invite?.workspaces.map((workspace) => workspace.name).join(', ') ?? '',
 );
 </script>
 
@@ -43,21 +48,21 @@ const accessKey = computed(() =>
             expired
                 ? $t('auth.accept_invite.expired_description')
                 : $t('auth.accept_invite.description', {
-                      workspace: invite?.workspace.name ?? '',
+                      workspace: workspaceNames,
                   })
         "
     >
         <div class="flex flex-col gap-6">
             <template v-if="!expired && invite">
                 <dl
-                    class="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 text-sm"
+                    class="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 text-sm"
                 >
                     <div class="flex justify-between gap-3">
                         <dt class="shrink-0 text-muted-foreground">
                             {{ $t('auth.accept_invite.workspace') }}
                         </dt>
                         <dd class="min-w-0 truncate font-medium">
-                            {{ invite.workspace.name }}
+                            {{ workspaceNames }}
                         </dd>
                     </div>
                     <div class="flex justify-between gap-3">

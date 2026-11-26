@@ -56,7 +56,9 @@ const hasSocial = computed(
     >
         <Head :title="$t('auth.register.page_title')" />
 
-        <div class="flex flex-col gap-6">
+        <div
+            class="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
+        >
             <div v-if="hasSocial" class="flex flex-col gap-2">
                 <SocialLogin mode="signup" hide-divider :invite="invite" />
             </div>

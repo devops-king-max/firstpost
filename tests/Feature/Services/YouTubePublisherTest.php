@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Dto\MediaItem;
 use App\Enums\PostPlatform\ContentType;
 use App\Enums\SocialAccount\Platform;
 use App\Exceptions\TokenExpiredException;
@@ -10,6 +11,7 @@ use App\Models\SocialAccount;
 use App\Models\Workspace;
 use App\Services\Social\YouTubePublisher;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->workspace = Workspace::factory()->create();
@@ -44,6 +46,32 @@ test('youtube publisher throws exception for non video media', function () {
 
     expect(fn () => $publisher->publish($this->post))
         ->toThrow(Exception::class, 'YouTube Shorts only supports video content.');
+});
+
+test('youtube publisher reads video media directly from the configured storage disk', function () {
+    Storage::fake(config('filesystems.default'));
+
+    $videoContents = random_bytes(2048);
+    Storage::put('medias/test.mp4', $videoContents);
+
+    $media = new MediaItem(
+        id: 'test-video',
+        path: 'medias/test.mp4',
+        url: '/storage/medias/test.mp4',
+        mime_type: 'video/mp4',
+    );
+    $destination = tempnam(sys_get_temp_dir(), 'yt_upload_test_');
+
+    expect($destination)->not->toBeFalse();
+
+    try {
+        $method = new ReflectionMethod(YouTubePublisher::class, 'downloadVideo');
+        $method->invoke(new YouTubePublisher, $media, $destination);
+
+        expect(file_get_contents($destination))->toBe($videoContents);
+    } finally {
+        @unlink($destination);
+    }
 });
 
 test('youtube publisher throws exception when no refresh token for expired token', function () {

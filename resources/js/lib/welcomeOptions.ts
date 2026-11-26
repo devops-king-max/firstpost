@@ -14,7 +14,7 @@ export interface WelcomeOptionArt {
 }
 
 const TINTS = {
-    violet: 'bg-violet-100 dark:bg-violet-400/15',
+    cyan: 'bg-cyan-100 dark:bg-cyan-400/15',
     rose: 'bg-rose-100 dark:bg-rose-400/15',
     amber: 'bg-amber-100 dark:bg-amber-400/15',
     emerald: 'bg-emerald-100 dark:bg-emerald-400/15',
@@ -47,7 +47,7 @@ const icon = (component: Component): WelcomeOptionArt => ({
 const FALLBACK = emoji('✨', 'slate');
 
 export const personaArt: Record<string, WelcomeOptionArt> = {
-    creator: emoji('🎬', 'violet'),
+    creator: emoji('🎬', 'cyan'),
     freelancer: emoji('💼', 'amber'),
     developer: emoji('💻', 'sky'),
     startup: emoji('🚀', 'rose'),

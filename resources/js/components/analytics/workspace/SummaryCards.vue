@@ -198,7 +198,7 @@ const buildShareOption = (): ShareMetricOption =>
                 :class="{ 'max-md:col-span-2': spansPhoneRow(index) }"
             >
                 <div class="flex min-h-6 items-center gap-0.5">
-                    <p class="truncate text-sm text-muted-foreground">
+                    <p class="truncate text-[13px] font-semibold text-muted-foreground">
                         {{ $t(card.label) }}
                     </p>
                     <InfoTip
@@ -208,7 +208,7 @@ const buildShareOption = (): ShareMetricOption =>
                 </div>
                 <div :class="valueRowClass(index)">
                     <span
-                        class="font-heading text-2xl leading-8 font-medium text-foreground tabular-nums"
+                        class="font-heading text-[28px] leading-8 font-extrabold tracking-tight text-foreground tabular-nums"
                         :data-testid="`${testId(card.key)}-value`"
                         >{{ display(card.metric.value, card.percent) }}</span
                     >

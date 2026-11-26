@@ -88,7 +88,7 @@ const submit = (): void => {
         <WelcomeOfferBanner v-if="offer?.has_banner" :offer-key="offer.key" />
 
         <article
-            class="grid overflow-hidden rounded-xl text-start sm:grid-cols-[2fr_3fr]"
+            class="grid overflow-hidden rounded-lg text-start sm:grid-cols-[2fr_3fr]"
             :data-testid="`plan-card-${plan.slug}`"
         >
             <div
@@ -198,7 +198,7 @@ const submit = (): void => {
             <PlanFeatureList
                 :scope="plan.slug"
                 spacious
-                class="rounded-b-xl border border-border bg-card p-5 max-sm:border-t-0 sm:rounded-e-xl sm:rounded-es-none sm:border-s-0 sm:p-6"
+                class="rounded-b-lg border border-border bg-card p-5 max-sm:border-t-0 sm:rounded-e-lg sm:rounded-es-none sm:border-s-0 sm:p-6"
             />
         </article>
 

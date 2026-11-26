@@ -170,11 +170,11 @@ test('with several browser languages the first one TryPost supports wins', funct
     config()->set('trypost.self_hosted', false);
 
     $page = visit(route('login'))->withLocale('en-US');
-    waitFor($page, '@login-sign-up-link');
+    waitFor($page, '@login-sign-up');
 
     $languages = json_encode($browserLanguages);
     $page->script("Object.defineProperty(navigator, 'languages', { get: () => {$languages} })");
-    $page->click('@login-sign-up-link');
+    $page->click('@login-sign-up');
     waitForState($page, '@register-locale', "element.value !== ''");
 
     $page->assertValue('@register-locale', $expected)

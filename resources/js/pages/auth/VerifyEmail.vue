@@ -25,7 +25,9 @@ defineProps<{
     >
         <Head :title="$t('auth.verify_email.page_title')" />
 
-        <div class="flex flex-col gap-6">
+        <div
+            class="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
+        >
             <Form v-bind="send.form()" v-slot="{ processing }">
                 <Button type="submit" :disabled="processing" class="w-full">
                     <Spinner v-if="processing" />

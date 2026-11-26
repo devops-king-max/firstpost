@@ -23,7 +23,6 @@ use Illuminate\Support\Facades\Log;
 function fakeYouTubeUpload(array $responses = []): YouTubePublisher
 {
     Http::fake(array_replace([
-        'https://example.com/video.mp4' => fn () => Http::response(str_repeat('x', 2048)),
         'https://youtube.googleapis.com/upload/youtube/v3/videos*' => Http::response('', 200, [
             'Location' => 'https://upload.example.test/session',
         ]),
@@ -64,14 +63,7 @@ test('youtube description reaches the resumable upload request', function (?stri
         ]],
     ]);
     $this->post->update(['meta' => ['description' => $description]]);
-    $tempFile = null;
-    $publisher = fakeYouTubeUpload([
-        'https://example.com/video.mp4' => function (Request $request, array $options) use (&$tempFile) {
-            $tempFile = $options['sink'];
-
-            return Http::response(str_repeat('x', 2048));
-        },
-    ]);
+    $publisher = fakeYouTubeUpload();
 
     $result = $publisher->publish($this->post->fresh());
 
@@ -80,7 +72,6 @@ test('youtube description reaches the resumable upload request', function (?stri
         'url' => 'https://www.youtube.com/shorts/short-id',
     ]);
     expect(app(Client::class)->shouldDefer())->toBeFalse();
-    $this->assertFileDoesNotExist($tempFile);
 
     Http::assertSent(function (Request $request) use ($expected): bool {
         if (! str_contains($request->url(), '/upload/youtube/v3/videos')) {
@@ -153,6 +144,10 @@ test('youtube description builds independent upload metadata', function () {
 });
 
 beforeEach(function () {
+    Storage::fake(config('filesystems.default'));
+    Storage::put('medias/video.mp4', random_bytes(2048));
+    Storage::put('media/2026-01/test-video.mp4', random_bytes(2048));
+
     $this->user = User::factory()->create();
     $this->workspace = Workspace::factory()->create(['user_id' => $this->user->id]);
 
@@ -182,36 +177,23 @@ test('youtube publisher throws exception when no media', function () {
         ->toThrow(Exception::class, 'YouTube Shorts requires a video to publish.');
 });
 
-test('youtube publisher cleans up unusable downloads without starting an upload', function (int $status, string $body, string $message) {
+test('youtube publisher fails without starting an upload when the stored video cannot be read', function () {
     $this->post->update([
         'media' => [[
             'id' => 'video-1',
-            'path' => 'medias/video.mp4',
+            'path' => 'medias/missing.mp4',
             'url' => 'https://example.com/video.mp4',
             'mime_type' => 'video/mp4',
             'original_filename' => 'video.mp4',
         ]],
     ]);
-    $tempFile = null;
-    $publisher = fakeYouTubeUpload([
-        'https://example.com/video.mp4' => function (Request $request, array $options) use (&$tempFile, $status, $body) {
-            $tempFile = $options['sink'];
+    Http::fake();
 
-            return Http::response($body, $status);
-        },
-    ]);
+    expect(fn () => $this->publisher->publish($this->post->fresh()))
+        ->toThrow(YouTubePublishException::class, 'Failed to read video for YouTube upload.');
 
-    expect(fn () => $publisher->publish($this->post->fresh()))
-        ->toThrow(YouTubePublishException::class, $message);
-
-    $this->assertFileDoesNotExist($tempFile);
-    Http::assertSentCount(1);
-    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/upload/youtube/v3/videos'));
-})->with([
-    'failed download' => [503, '', 'Failed to download video for YouTube upload: HTTP 503'],
-    'empty download' => [200, '', 'Downloaded video is too small or empty'],
-    'incomplete download' => [200, 'video', 'Downloaded video is too small or empty'],
-]);
+    Http::assertNothingSent();
+});
 
 test('youtube publisher throws exception for non-video content', function () {
     $this->post->update([
@@ -303,13 +285,7 @@ test('youtube publisher reports Google upload errors', function (string $url, in
         ],
     ]);
 
-    $tempFile = null;
     $publisher = fakeYouTubeUpload([
-        'https://example.com/video.mp4' => function (Request $request, array $options) use (&$tempFile) {
-            $tempFile = $options['sink'];
-
-            return Http::response(str_repeat('x', 2048));
-        },
         $url => Http::response([
             'error' => [
                 'code' => $status,
@@ -322,7 +298,6 @@ test('youtube publisher reports Google upload errors', function (string $url, in
     expect(fn () => $publisher->publish($this->post->fresh()))
         ->toThrow($exception, $message);
     expect(app(Client::class)->shouldDefer())->toBeFalse();
-    $this->assertFileDoesNotExist($tempFile);
 
     Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/upload/youtube/v3/videos'));
 })->with([
@@ -504,9 +479,9 @@ test('a long youtube content becomes the description while the title stays short
 
 test('a Google server error before the final chunk retries the upload', function (string $url, array $video) {
     Log::spy();
+    Storage::put('medias/video.mp4', random_bytes($video['size']));
     $this->post->update(['media' => [$video]]);
     $publisher = fakeYouTubeUpload([
-        'https://example.com/video.mp4' => fn () => Http::response(str_repeat('x', $video['size'])),
         $url => Http::response([
             'error' => ['code' => 503, 'message' => 'Backend Error', 'errors' => [['reason' => 'backendError', 'message' => 'Backend Error']]],
         ], 503),
@@ -519,11 +494,11 @@ test('a Google server error before the final chunk retries the upload', function
 })->with([
     'starting the upload session' => [
         'https://youtube.googleapis.com/upload/youtube/v3/videos*',
-        ['id' => 'v', 'url' => 'https://example.com/video.mp4', 'mime_type' => 'video/mp4', 'original_filename' => 'v.mp4', 'size' => 2048],
+        ['id' => 'v', 'path' => 'medias/video.mp4', 'url' => 'https://example.com/video.mp4', 'mime_type' => 'video/mp4', 'original_filename' => 'v.mp4', 'size' => 2048],
     ],
     'a chunk before the last one' => [
         'https://upload.example.test/session',
-        ['id' => 'v', 'url' => 'https://example.com/video.mp4', 'mime_type' => 'video/mp4', 'original_filename' => 'v.mp4', 'size' => 10 * 1024 * 1024 + 2048],
+        ['id' => 'v', 'path' => 'medias/video.mp4', 'url' => 'https://example.com/video.mp4', 'mime_type' => 'video/mp4', 'original_filename' => 'v.mp4', 'size' => 10 * 1024 * 1024 + 2048],
     ],
 ]);
 
@@ -534,7 +509,7 @@ test('a Google backendError below 500 retries the upload without an http status'
         ], 400),
     ]);
     $this->post->update(['media' => [[
-        'id' => 'v', 'url' => 'https://example.com/video.mp4', 'mime_type' => 'video/mp4', 'original_filename' => 'v.mp4',
+        'id' => 'v', 'path' => 'medias/video.mp4', 'url' => 'https://example.com/video.mp4', 'mime_type' => 'video/mp4', 'original_filename' => 'v.mp4',
     ]]]);
 
     expect(fn () => $publisher->publish($this->post->fresh()))
@@ -543,7 +518,7 @@ test('a Google backendError below 500 retries the upload without an http status'
 
 test('a Google server error on the final chunk fails without retrying because the video may exist', function () {
     $this->post->update(['media' => [[
-        'id' => 'v', 'url' => 'https://example.com/video.mp4', 'mime_type' => 'video/mp4', 'original_filename' => 'v.mp4',
+        'id' => 'v', 'path' => 'medias/video.mp4', 'url' => 'https://example.com/video.mp4', 'mime_type' => 'video/mp4', 'original_filename' => 'v.mp4',
     ]]]);
     $publisher = fakeYouTubeUpload([
         'https://upload.example.test/session' => Http::response([

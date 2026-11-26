@@ -11,21 +11,21 @@ beforeEach(fn () => config(['trypost.self_hosted' => false]));
 
 test('login shows the new title without a description and links to register', function () {
     $page = visit(route('login'));
-    waitFor($page, '@login-sign-up-link');
+    waitFor($page, '@login-sign-up');
 
-    $page->assertSeeIn('@auth-title', 'Log in to TryPost')
+    $page->assertSeeIn('@auth-title', 'Log in to FirstPost')
         ->assertDontSee('Enter your email and password below to log in')
-        ->click('@login-sign-up-link');
+        ->click('@login-sign-up');
 
     waitFor($page, '@register-log-in-link');
 
-    $page->assertSeeIn('@auth-title', 'Create a TryPost account')
+    $page->assertSeeIn('@auth-title', 'Create a FirstPost account')
         ->assertDontSee('Create your account and start scheduling posts across every network.')
         ->click('@register-log-in-link');
 
-    waitFor($page, '@login-sign-up-link');
+    waitFor($page, '@login-sign-up');
 
-    $page->assertSeeIn('@auth-title', 'Log in to TryPost')->assertNoJavaScriptErrors();
+    $page->assertSeeIn('@auth-title', 'Log in to FirstPost')->assertNoJavaScriptErrors();
 });
 
 test('typing a password ticks each requirement', function () {

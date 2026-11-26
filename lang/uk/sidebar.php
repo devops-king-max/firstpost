@@ -30,7 +30,7 @@ return [
         'others' => 'Інше',
     ],
     'channels' => 'Канали',
-    'connect_channels' => 'Підключити канали',
+    'connect_channels' => 'Додати канали',
     'search_channels' => 'Пошук каналів',
     'channel_submenu' => 'Підменю :name',
     'toggle' => 'Показати або сховати бічну панель',

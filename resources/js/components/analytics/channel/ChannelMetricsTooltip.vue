@@ -52,7 +52,7 @@ const display = (
 
 <template>
     <div
-        class="min-w-52 overflow-hidden rounded-xl bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/5 dark:ring-border"
+        class="min-w-52 overflow-hidden rounded-lg bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/5 dark:ring-border"
         data-testid="insights-metrics-tooltip"
     >
         <div

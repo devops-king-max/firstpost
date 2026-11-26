@@ -23,7 +23,7 @@ const hasTotal = computed((): boolean => {
     <div class="flex min-w-0 items-center gap-2">
         <span
             v-if="icon"
-            class="flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-border-strong bg-card text-foreground"
+            class="flex size-[42px] shrink-0 items-center justify-center rounded-lg border border-border-strong bg-card text-foreground"
             data-testid="header-icon"
             aria-hidden="true"
         >
@@ -34,7 +34,7 @@ const hasTotal = computed((): boolean => {
             <slot>
                 <h1
                     v-if="title"
-                    class="truncate font-heading text-xl leading-tight font-medium text-foreground"
+                    class="truncate font-heading text-[26px] leading-tight font-extrabold tracking-tight text-foreground"
                     data-testid="header-title"
                 >
                     {{ title }}

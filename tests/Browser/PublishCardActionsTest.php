@@ -101,9 +101,12 @@ test('a queued card shows publish now, edit and the menu in order', function () 
         "post-card-menu-{$queued->id}",
     ])
         ->and($page->script("!!document.querySelector('[data-testid=\"post-publish-now-{$queued->id}\"] svg')"))->toBeTrue()
+        // The outline variant's edge. Redesign B phase 2 moved it from --border-strong
+        // to --input, because --border-strong measures 1.27:1 on the cream ground and
+        // 1.62:1 on the dark one, an edge nobody can see; --input clears 3:1 on both.
         ->and($page->script(<<<JS
             ['post-publish-now', 'post-edit', 'post-card-menu']
-                .every((id) => document.querySelector(`[data-testid="\${id}-{$queued->id}"]`).classList.contains('border-border-strong'))
+                .every((id) => document.querySelector(`[data-testid="\${id}-{$queued->id}"]`).classList.contains('border-input'))
         JS))->toBeTrue()
         ->and($page->script(<<<JS
             ['post-edit', 'post-card-menu'].every((id) => {

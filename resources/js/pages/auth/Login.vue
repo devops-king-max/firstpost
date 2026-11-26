@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, usePage } from '@inertiajs/vue3';
+import { Form, Head, Link } from '@inertiajs/vue3';
 import { IconEye, IconEyeOff } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
 
@@ -25,10 +25,11 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
-defineProps<{
+const props = defineProps<{
     status?: string;
     email?: string | null;
     invite?: string | null;
+    canRegister?: boolean;
 }>();
 
 const { chosen } = useGuestLocale();
@@ -39,9 +40,15 @@ const togglePasswordVisibility = (): void => {
     showPassword.value = !showPassword.value;
 };
 
-const page = usePage();
-const isSelfHosted = computed(() => Boolean(page.props.selfHosted));
 const pageErrors = usePageErrors();
+
+/** Signup is closed on a self-hosted install unless its operator opens it. */
+const canRegister = computed(() => Boolean(props.canRegister));
+
+/** Keep a workspace invite attached when the visitor signs up instead. */
+const registerHref = computed(() =>
+    props.invite ? register({ query: { invite: props.invite } }) : register(),
+);
 </script>
 
 <template>
@@ -52,7 +59,9 @@ const pageErrors = usePageErrors();
     >
         <Head :title="$t('auth.login.page_title')" />
 
-        <div class="flex flex-col gap-6">
+        <div
+            class="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
+        >
             <SocialLogin mode="login" :invite="invite" />
 
             <Form
@@ -168,18 +177,20 @@ const pageErrors = usePageErrors();
                 </Button>
             </Form>
 
-            <p
-                v-if="!isSelfHosted"
-                class="text-center text-sm text-muted-foreground"
+            <Button
+                v-if="canRegister"
+                as-child
+                variant="outline"
+                class="w-full bg-card"
             >
-                {{ $t('auth.login.no_account') }}
-                <TextLink
-                    :href="register()"
+                <Link
+                    :href="registerHref"
                     :tabindex="5"
-                    data-testid="login-sign-up-link"
-                    >{{ $t('auth.login.sign_up') }}</TextLink
+                    data-testid="login-sign-up"
                 >
-            </p>
+                    {{ $t('auth.login.sign_up') }}
+                </Link>
+            </Button>
         </div>
 
         <template #footer>

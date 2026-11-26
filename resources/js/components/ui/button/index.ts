@@ -13,9 +13,9 @@ export const buttonVariants = cva(
         destructive:
           "bg-critical text-foreground hover:bg-critical-hover active:translate-y-px disabled:bg-border-strong disabled:text-subtle-foreground disabled:opacity-100",
         outline:
-          "border border-border-strong bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent",
+          "border border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-border-strong",
+          "border border-input bg-secondary text-secondary-foreground hover:bg-border-strong",
         ghost:
           "text-foreground hover:bg-accent hover:text-accent-foreground disabled:text-subtle-foreground disabled:opacity-100",
         link: "text-primary-text underline-offset-4 hover:text-primary-text-hover hover:underline",

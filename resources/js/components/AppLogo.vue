@@ -1,34 +1,56 @@
 <script setup lang="ts">
+import { useId } from 'vue';
+
 withDefaults(
     defineProps<{
-        /** `full` is the mark and the "trypost.it" wordmark, `mark` the round mark alone. */
+        /** `full` is the mark and the "FIRST POST" wordmark, `mark` the three chevrons alone. */
         variant?: 'full' | 'mark';
     }>(),
     { variant: 'full' },
 );
+
+/** Gradient ids must be unique: the sidebar renders the logo twice (full and collapsed). */
+const gradientId = useId();
 </script>
 
 <template>
     <span
-        class="inline-flex shrink-0 items-center gap-[0.32em] font-logo leading-none font-bold tracking-[-0.01em] text-foreground"
+        class="inline-flex shrink-0 items-center gap-[0.36em] font-logo leading-none font-extrabold tracking-[0.01em]"
         role="img"
-        aria-label="TryPost"
+        aria-label="FirstPost"
         data-testid="app-logo"
     >
         <svg
-            viewBox="0 0 410 410"
-            class="size-[1.15em] shrink-0 [clip-path:circle(50%)]"
+            viewBox="0 0 232 186"
+            class="h-[1.15em] w-auto shrink-0"
             aria-hidden="true"
         >
-            <rect width="410" height="410" class="fill-white dark:fill-[#040000]" />
-            <path d="M410 109.736V410H128.863L410 109.736Z" fill="#3660E0" />
-            <path d="M410 0H281.138L205 81.3178L410 300.264V0Z" fill="#855ED4" />
-            <path d="M0 0V300.264L205 81.3178L281.138 0H0Z" fill="#FFCC33" />
-            <path
-                d="M0 109.736V410H128.862L205 328.682L0 109.736Z"
-                fill="#F39200"
-            />
+            <defs>
+                <linearGradient :id="`${gradientId}-top`" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#9BD34A" />
+                    <stop offset="0.55" stop-color="#2FB7C7" />
+                    <stop offset="1" stop-color="#9BD34A" />
+                </linearGradient>
+                <linearGradient :id="`${gradientId}-middle`" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#17A3A8" />
+                    <stop offset="0.6" stop-color="#D9C23A" />
+                    <stop offset="1" stop-color="#3CC3C0" />
+                </linearGradient>
+                <linearGradient :id="`${gradientId}-bottom`" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#7EE0D6" />
+                    <stop offset="0.55" stop-color="#F4A7C6" />
+                    <stop offset="1" stop-color="#7EE0D6" />
+                </linearGradient>
+            </defs>
+            <path :fill="`url(#${gradientId}-top)`" d="M100 54 205 4l25 15v18l-20-12-106 50z" />
+            <path :fill="`url(#${gradientId}-middle)`" d="M52 108 157 58l25 15v18l-20-12-106 50z" />
+            <path :fill="`url(#${gradientId}-bottom)`" d="M4 162 109 112l25 15v18l-20-12L8 183z" />
         </svg>
-        <span v-if="variant === 'full'" aria-hidden="true">trypost.it</span>
+        <span
+            v-if="variant === 'full'"
+            class="bg-linear-to-r from-[#17A3A8] via-[#3CC3C0] to-[#9BC93C] bg-clip-text text-transparent"
+            aria-hidden="true"
+            >FIRST POST</span
+        >
     </span>
 </template>

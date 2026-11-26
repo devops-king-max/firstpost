@@ -183,7 +183,13 @@ function fullPostImage(array $meta = ['width' => 1080, 'height' => 1080]): Media
 
 function fullPostVideo(): Media
 {
-    return Media::factory()->temporaryUpload(test()->workspace)->stored()->video()->create(['meta' => ['duration' => 20, 'width' => 1080, 'height' => 1920], 'size' => 5_000_000]);
+    $media = Media::factory()->temporaryUpload(test()->workspace)->stored()->video()->create(['meta' => ['duration' => 20, 'width' => 1080, 'height' => 1920], 'size' => 5_000_000]);
+
+    // YouTube reads the video from its storage disk now and refuses anything
+    // under a kilobyte, so the stored placeholder has to be a real byte range.
+    Storage::put($media->path, str_repeat("\x00\xff", 2048));
+
+    return $media;
 }
 
 function fullPostDocument(): Media

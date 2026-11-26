@@ -31,9 +31,9 @@ test('the picked language survives navigating between auth screens', function ()
     $page->click('@language-picker-option-pt-BR');
 
     waitFor($page, '@language-picker-trigger');
-    $page->assertSee('Entrar no TryPost');
+    $page->assertSee('Entrar no FirstPost');
 
-    $page->click('@login-sign-up-link');
+    $page->click('@login-sign-up');
     waitFor($page, '@language-picker-trigger');
 
     $page->assertSee('Criar conta')->assertNoJavaScriptErrors();

@@ -51,7 +51,7 @@ const reachCurve =
 <template>
     <div class="flex min-w-0 flex-col gap-6">
         <section
-            class="relative flex min-h-[334px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-primary-subtle/70 px-6 py-12 text-center dark:bg-primary-strong/15"
+            class="relative flex min-h-[334px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-lg bg-primary-subtle/70 px-6 py-12 text-center dark:bg-primary-strong/15"
             data-testid="analytics-empty-state"
         >
             <div
@@ -68,7 +68,7 @@ const reachCurve =
                 <div
                     v-for="(tile, index) in tiles"
                     :key="index"
-                    class="group absolute flex size-10 items-center justify-center rounded-[8px] text-2xl leading-none"
+                    class="group absolute flex size-10 items-center justify-center rounded-md text-2xl leading-none"
                     :class="tile.tone"
                     :style="{ left: `${tile.left}%`, top: `${tile.top}%` }"
                     data-testid="analytics-empty-tile"

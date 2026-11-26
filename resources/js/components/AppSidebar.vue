@@ -128,7 +128,7 @@ const mainNavItems = computed<NavItem[]>(() => [
                 data-testid="sidebar-logo"
             >
                 <span class="inline-flex group-data-[collapsible=icon]:hidden">
-                    <AppLogo class="text-[20px]" />
+                    <AppLogo class="text-[23px]" />
                 </span>
                 <span class="hidden group-data-[collapsible=icon]:inline-flex">
                     <AppLogo variant="mark" class="text-[21px]" />
