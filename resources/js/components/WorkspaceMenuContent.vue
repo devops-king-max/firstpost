@@ -1,18 +1,14 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
-    IconBrandDiscord,
-    IconBrandGithub,
-    IconBulb,
     IconCheck,
     IconCoin,
-    IconHelpCircle,
-    IconLayoutGrid,
-    IconLifebuoy,
-    IconMessageChatbot,
     IconDeviceDesktop,
+    IconHelpCircle,
     IconLanguage,
+    IconLayoutGrid,
     IconLogout,
+    IconMessageChatbot,
     IconMoon,
     IconPlus,
     IconSettings,
@@ -75,9 +71,7 @@ const page = usePage();
 const { canManageBilling, canManageTeam, canManageWorkspace } =
     useWorkspaceAbilities();
 const selfHosted = computed(() => Boolean(page.props.selfHosted));
-const showBilling = computed(
-    () => canManageBilling.value && !selfHosted.value,
-);
+const showBilling = computed(() => canManageBilling.value && !selfHosted.value);
 const showChannels = computed(() => canManageWorkspace.value);
 const planName = computed(() =>
     showBilling.value ? (page.props.auth.plan?.name ?? null) : null,
@@ -118,8 +112,7 @@ const themes = [
 const currentTheme = ref<Theme>(props.user.theme);
 const currentThemeOption = computed(
     () =>
-        themes.find((theme) => theme.value === currentTheme.value) ??
-        themes[2],
+        themes.find((theme) => theme.value === currentTheme.value) ?? themes[2],
 );
 
 const switchTheme = (theme: Theme): void => {
@@ -163,41 +156,6 @@ const handleLogout = (): void => {
 const showChatSupport = computed(() => page.props.selfHosted === false);
 const showChangelog = computed(() => Boolean(page.props.changelog));
 const { openList: openChangelog } = useChangelogDialog();
-
-const statusTheme = computed(() =>
-    currentTheme.value === 'dark' ||
-    (currentTheme.value === 'system' &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches)
-        ? 'dark'
-        : 'light',
-);
-
-const supportLinks = [
-    {
-        key: 'help-center',
-        label: 'sidebar.support.help_center',
-        href: 'https://docs.trypost.it',
-        icon: IconLifebuoy,
-    },
-    {
-        key: 'discord',
-        label: 'sidebar.support.discord',
-        href: 'https://trypost.it/discord',
-        icon: IconBrandDiscord,
-    },
-    {
-        key: 'feature-requests',
-        label: 'sidebar.support.feature_requests',
-        href: 'https://github.com/orgs/trypostit/discussions/categories/feature-requests',
-        icon: IconBulb,
-    },
-    {
-        key: 'github',
-        label: 'sidebar.support.github',
-        href: 'https://github.com/trypostit',
-        icon: IconBrandGithub,
-    },
-];
 </script>
 
 <template>
@@ -264,7 +222,9 @@ const supportLinks = [
                     class="size-4 shrink-0 rounded-sm"
                     fallback-class="text-[8px] bg-primary-subtle text-primary-text font-bold"
                 />
-                <span class="min-w-0 truncate">{{ currentWorkspace?.name }}</span>
+                <span class="min-w-0 truncate">{{
+                    currentWorkspace?.name
+                }}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
                 <DropdownMenuSubContent class="w-64">
@@ -368,7 +328,9 @@ const supportLinks = [
                 }}
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
-                <DropdownMenuSubContent class="w-[306px] max-w-[calc(100vw-2rem)] p-3">
+                <DropdownMenuSubContent
+                    class="w-[306px] max-w-[calc(100vw-2rem)] p-3"
+                >
                     <LanguagePicker
                         :languages="languages"
                         :selected="currentLanguageCode"
@@ -428,21 +390,6 @@ const supportLinks = [
                         {{ $t('sidebar.help') }}
                     </DropdownMenuLabel>
                     <DropdownMenuItem
-                        v-for="link in supportLinks.slice(0, 1)"
-                        :key="link.key"
-                        as-child
-                    >
-                        <a
-                            :href="link.href"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            :data-testid="`sidebar-support-${link.key}`"
-                        >
-                            <component :is="link.icon" />
-                            {{ $t(link.label) }}
-                        </a>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
                         v-if="showChatSupport"
                         data-testid="sidebar-support-chat"
                         @click="openSupportChat"
@@ -458,63 +405,10 @@ const supportLinks = [
                         <IconSparkles />
                         {{ $t('sidebar.support.changelog') }}
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuLabel
-                        class="px-2 py-1.5 text-xs font-medium tracking-normal text-muted-foreground normal-case"
-                        data-testid="sidebar-support-community-title"
-                    >
-                        {{ $t('sidebar.support.community') }}
-                    </DropdownMenuLabel>
-                    <DropdownMenuItem
-                        v-for="link in supportLinks.slice(1)"
-                        :key="link.key"
-                        as-child
-                    >
-                        <a
-                            :href="link.href"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            :data-testid="`sidebar-support-${link.key}`"
-                        >
-                            <component :is="link.icon" />
-                            {{ $t(link.label) }}
-                        </a>
-                    </DropdownMenuItem>
-                    <template v-if="showChatSupport">
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel
-                            class="px-2 py-1.5 text-xs font-medium tracking-normal text-muted-foreground normal-case"
-                            data-testid="sidebar-support-status-title"
-                        >
-                            {{ $t('sidebar.support.status') }}
-                        </DropdownMenuLabel>
-                        <DropdownMenuItem as-child>
-                            <a
-                                href="https://status.trypost.it"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                :aria-label="$t('sidebar.support.status')"
-                                data-testid="sidebar-support-status"
-                            >
-                                <iframe
-                                    :src="`https://status.trypost.it/badge?theme=${statusTheme}`"
-                                    :title="$t('sidebar.support.status')"
-                                    width="250"
-                                    height="30"
-                                    frameborder="0"
-                                    scrolling="no"
-                                    tabindex="-1"
-                                    class="pointer-events-none"
-                                    style="color-scheme: normal"
-                                />
-                            </a>
-                        </DropdownMenuItem>
-                    </template>
                 </DropdownMenuSubContent>
             </DropdownMenuPortal>
         </DropdownMenuSub>
     </DropdownMenuGroup>
-
 
     <DropdownMenuSeparator />
 

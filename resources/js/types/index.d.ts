@@ -9,10 +9,18 @@ import type {
     TimeFormat,
     WeekStart,
 } from '@/preferences';
-import type { ScrollChangelogEntries, SharedChangelog } from '@/types/changelog';
+import type {
+    ScrollChangelogEntries,
+    SharedChangelog,
+} from '@/types/changelog';
 import type { AuthPlan, Features, PlanOption } from '@/types/plan';
 
-export type { AuthPlan, BillingInterval, Features, PlanOption } from '@/types/plan';
+export type {
+    AuthPlan,
+    BillingInterval,
+    Features,
+    PlanOption,
+} from '@/types/plan';
 export type { WelcomeStep } from '@/types/welcome';
 
 export interface Workspace {
@@ -75,8 +83,8 @@ export interface NavItem {
 }
 
 export interface LegalLinks {
-    terms: string;
-    privacy: string;
+    terms: string | null;
+    privacy: string | null;
 }
 
 export interface CanvaPresetOption {

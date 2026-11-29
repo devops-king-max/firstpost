@@ -26,30 +26,6 @@ return [
 
     'legal' => 'Khi tiếp tục, bạn đồng ý với <a href=":terms_url" target="_blank">Điều khoản dịch vụ</a> và <a href=":privacy_url" target="_blank">Chính sách quyền riêng tư</a> của chúng tôi.',
 
-    'reviews' => [
-        'eyebrow' => '5/5 trên G2',
-        'heading' => 'Được những người đăng bài mỗi ngày yêu thích',
-        'paulo_dantas' => [
-            'role' => 'Nhà sáng lập, chatadv.com.br',
-            'quote' => 'Sự đơn giản khi tạo, sắp xếp và phân phối nội dung trên mọi mạng xã hội. Với MCP, chúng tôi có thể dùng AI mình thích như Claude hoặc ChatGPT để tạo nội dung và lên lịch ngay từ đó.',
-        ],
-        'diego' => [
-            'role' => 'Giám đốc điều hành, Globalfy.com',
-            'quote' => 'Tôi thích cách TryPost dễ dùng. Tôi có thể tạo bài ngay trong Claude, rồi dùng MCP để đăng và lên lịch cho tương lai. Tôi thiết lập chỉ trong năm phút.',
-        ],
-        'luiz' => [
-            'role' => 'Nhà sáng tạo nội dung',
-            'quote' => 'Tôi rất thích việc kết nối các công cụ và tác nhân AI của mình, rồi chỉ trong vài phút lên lịch đăng bài trên 9 nền tảng mạng xã hội thật dễ dàng.',
-        ],
-        'pedro' => [
-            'role' => 'Nhà sáng lập, templated.io',
-            'quote' => 'Rất dễ dùng và tích hợp. Với MCP, tôi chỉ cần giao diện để kết nối các tài khoản mạng xã hội.',
-        ],
-        'paulo_castellano' => [
-            'role' => 'Nhà sáng lập, changelogfy.com',
-            'quote' => 'Tôi rất thích tích hợp MCP vì nó giúp tôi sắp xếp mọi tài khoản mạng xã hội ngay từ Claude hoặc ChatGPT.',
-        ],
-    ],
 
     'or_continue_with' => 'Hoặc tiếp tục với',
     'or_continue_with_email' => 'Hoặc tiếp tục với email',

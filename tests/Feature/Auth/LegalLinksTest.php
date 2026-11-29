@@ -37,3 +37,10 @@ test('the legal sentence carries a url placeholder rather than a hardcoded host'
     fn (string $path) => basename(dirname($path)),
     glob(dirname(__DIR__, 3).'/lang/*/auth.php'),
 ));
+
+test('the legal links have no default document', function () {
+    $config = require base_path('config/trypost.php');
+
+    expect(data_get($config, 'legal.terms_url'))->toBeNull()
+        ->and(data_get($config, 'legal.privacy_url'))->toBeNull();
+})->skip(fn (): bool => filled(env('LEGAL_TERMS_URL')) || filled(env('LEGAL_PRIVACY_URL')), 'The legal URLs are set in this environment.');

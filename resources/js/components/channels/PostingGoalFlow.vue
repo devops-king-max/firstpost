@@ -27,7 +27,6 @@ import { Stepper } from '@/components/ui/stepper';
 import date from '@/date';
 import dayjs from '@/dayjs';
 import { activeLocale } from '@/language';
-import { DOCS_URL } from '@/lib/docs';
 import { hourWindow, MAX_GOAL } from '@/lib/postingSchedule';
 import { orderedWeekdays } from '@/preferences';
 import { generate } from '@/routes/app/channels/posting-schedule';
@@ -153,7 +152,9 @@ const goal = computed(() =>
 );
 
 const perWeek = (count: number): string =>
-    transChoice('channels.goal_dialog.per_week', count, { count: String(count) });
+    transChoice('channels.goal_dialog.per_week', count, {
+        count: String(count),
+    });
 
 const setChoice = (value: unknown): void => {
     choice.value = value === 'custom' ? 'custom' : (Number(value) as Choice);
@@ -231,8 +232,12 @@ const rows = computed(() =>
     </div>
 
     <div v-else class="flex flex-col sm:min-h-[660px]">
-        <div class="flex flex-1 flex-col px-6 pt-12 pb-6 sm:px-10 sm:pt-20 sm:pb-10">
-            <div class="mx-auto flex w-full max-w-[640px] flex-col items-center">
+        <div
+            class="flex flex-1 flex-col px-6 pt-12 pb-6 sm:px-10 sm:pt-20 sm:pb-10"
+        >
+            <div
+                class="mx-auto flex w-full max-w-[640px] flex-col items-center"
+            >
                 <div ref="avatar" class="shrink-0" data-testid="goal-avatar">
                     <ChannelAvatar
                         :status="channel.status"
@@ -252,7 +257,9 @@ const rows = computed(() =>
 
                 <template v-if="step === 'goal'">
                     <div class="mt-8 text-center" data-testid="goal-flow">
-                        <DialogTitle class="text-[22px]">{{ $t('channels.goal_dialog.title') }}</DialogTitle>
+                        <DialogTitle class="text-[22px]">{{
+                            $t('channels.goal_dialog.title')
+                        }}</DialogTitle>
                         <p
                             class="mt-2 text-[15px] text-muted-foreground"
                             data-testid="goal-description"
@@ -281,26 +288,48 @@ const rows = computed(() =>
                                     :class="option.badge"
                                     data-testid="goal-option-badge"
                                 >
-                                    <template v-if="option.value !== 'custom'">{{ option.value }}x</template>
-                                    <template v-else-if="choice === 'custom'">{{ custom }}x</template>
+                                    <template v-if="option.value !== 'custom'"
+                                        >{{ option.value }}x</template
+                                    >
+                                    <template v-else-if="choice === 'custom'"
+                                        >{{ custom }}x</template
+                                    >
                                     <IconPencil v-else class="size-5" />
                                 </span>
                                 <span
                                     class="flex min-w-0 flex-1 flex-col text-base font-medium text-foreground sm:block"
                                     data-testid="goal-option-label"
                                 >
-                                    <span>{{ $t(`channels.goal_dialog.options.${option.label}`) }}</span>
+                                    <span>{{
+                                        $t(
+                                            `channels.goal_dialog.options.${option.label}`,
+                                        )
+                                    }}</span>
                                     <span
                                         v-if="option.value !== 'custom'"
                                         class="text-sm font-normal whitespace-nowrap text-muted-foreground sm:text-base sm:font-medium sm:text-foreground"
-                                    ><span class="hidden sm:inline"> · </span>{{ perWeek(option.value) }}</span>
+                                        ><span class="hidden sm:inline">
+                                            · </span
+                                        >{{ perWeek(option.value) }}</span
+                                    >
                                 </span>
                                 <Stepper
-                                    v-if="option.value === 'custom' && choice === 'custom'"
+                                    v-if="
+                                        option.value === 'custom' &&
+                                        choice === 'custom'
+                                    "
                                     v-model="custom"
                                     :max="MAX_GOAL"
-                                    :decrease-label="$t('channels.settings_page.goal_decrease')"
-                                    :increase-label="$t('channels.settings_page.goal_increase')"
+                                    :decrease-label="
+                                        $t(
+                                            'channels.settings_page.goal_decrease',
+                                        )
+                                    "
+                                    :increase-label="
+                                        $t(
+                                            'channels.settings_page.goal_increase',
+                                        )
+                                    "
                                     decrease-test-id="goal-custom-decrease"
                                     increase-test-id="goal-custom-increase"
                                     value-test-id="goal-custom-value"
@@ -318,22 +347,24 @@ const rows = computed(() =>
                 </template>
 
                 <template v-else>
-                    <div class="mt-8 text-center" data-testid="goal-recommended">
-                        <DialogTitle class="text-[22px]">{{ $t('channels.goal_dialog.recommended_title') }}</DialogTitle>
+                    <div
+                        class="mt-8 text-center"
+                        data-testid="goal-recommended"
+                    >
+                        <DialogTitle class="text-[22px]">{{
+                            $t('channels.goal_dialog.recommended_title')
+                        }}</DialogTitle>
                         <p
                             class="mt-2 text-[15px] text-muted-foreground"
                             data-testid="goal-description"
                         >
-                            {{ $t('channels.goal_dialog.recommended_description') }}
+                            {{
+                                $t(
+                                    'channels.goal_dialog.recommended_description',
+                                )
+                            }}
                             <br />
                             {{ $t('channels.goal_dialog.recommended_note') }}
-                            <a
-                                :href="DOCS_URL"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="text-primary-text underline underline-offset-2 hover:text-primary-text-hover"
-                                data-testid="goal-learn-more"
-                            >{{ $t('channels.goal_dialog.learn_more') }}</a>
                         </p>
                     </div>
 
@@ -347,11 +378,20 @@ const rows = computed(() =>
                             <IconCheck class="size-4 shrink-0" />
                             <span>
                                 <template
-                                    v-for="(segment, index) in windowSegments($t('channels.goal_dialog.window'), row.params)"
+                                    v-for="(segment, index) in windowSegments(
+                                        $t('channels.goal_dialog.window'),
+                                        row.params,
+                                    )"
                                     :key="index"
                                 >
-                                    <strong v-if="segment.strong" class="font-semibold">{{ segment.text }}</strong>
-                                    <template v-else>{{ segment.text }}</template>
+                                    <strong
+                                        v-if="segment.strong"
+                                        class="font-semibold"
+                                        >{{ segment.text }}</strong
+                                    >
+                                    <template v-else>{{
+                                        segment.text
+                                    }}</template>
                                 </template>
                             </span>
                         </li>
@@ -389,25 +429,27 @@ const rows = computed(() =>
                         </p>
                         <div class="mt-3 flex items-center justify-end gap-2">
                             <Button
-                                as="a"
-                                variant="ghost"
-                                :href="DOCS_URL"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                data-testid="goal-help-learn-more"
+                                data-testid="goal-help-close"
+                                @click="closeHelp"
                             >
-                                {{ $t('channels.goal_dialog.learn_more') }}
-                            </Button>
-                            <Button data-testid="goal-help-close" @click="closeHelp">
                                 {{ $t('channels.goal_dialog.done') }}
                             </Button>
                         </div>
                     </PopoverContent>
                 </Popover>
-                <Button size="lg" class="w-full sm:w-auto" :disabled="saving" data-testid="goal-next" @click="save">
+                <Button
+                    size="lg"
+                    class="w-full sm:w-auto"
+                    :disabled="saving"
+                    data-testid="goal-next"
+                    @click="save"
+                >
                     <IconLoader2 v-if="saving" class="size-4 animate-spin" />
                     {{ $t('channels.goal_dialog.next') }}
-                    <IconArrowRight v-if="!saving" class="size-4 rtl:rotate-180" />
+                    <IconArrowRight
+                        v-if="!saving"
+                        class="size-4 rtl:rotate-180"
+                    />
                 </Button>
             </template>
 
@@ -422,7 +464,9 @@ const rows = computed(() =>
                     <IconArrowLeft class="size-4 rtl:rotate-180" />
                     {{ $t('channels.goal_dialog.change_goal') }}
                 </Button>
-                <div class="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center">
+                <div
+                    class="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center"
+                >
                     <Button
                         size="lg"
                         variant="ghost"
@@ -432,7 +476,12 @@ const rows = computed(() =>
                     >
                         {{ $t('channels.goal_dialog.customize') }}
                     </Button>
-                    <Button size="lg" class="w-full sm:w-auto" data-testid="goal-done" @click="emit('done')">
+                    <Button
+                        size="lg"
+                        class="w-full sm:w-auto"
+                        data-testid="goal-done"
+                        @click="emit('done')"
+                    >
                         {{ $t('channels.goal_dialog.done') }}
                     </Button>
                 </div>

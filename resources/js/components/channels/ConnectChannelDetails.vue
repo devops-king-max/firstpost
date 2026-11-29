@@ -1,28 +1,15 @@
 <script setup lang="ts">
-import {
-    IconArrowLeft,
-    IconBook,
-    IconCheck,
-    IconChevronDown,
-    IconPhoto,
-} from '@tabler/icons-vue';
+import { IconArrowLeft, IconCheck } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import PlatformLogo from '@/components/PlatformLogo.vue';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
     getContentTypeOptions,
     getPlatformLabel,
     hasMultipleContentTypes,
 } from '@/composables/usePlatformLogo';
-import { DOCS_URL, mediaLimitsDocsUrl, platformGuideDocsUrl } from '@/lib/docs';
 import { MediaType } from '@/lib/mediaType';
 import { Platform, type PlatformValue } from '@/types/platform';
 import type { AvailablePlatform } from '@/types/social-account';
@@ -40,17 +27,33 @@ const emit = defineEmits<{
 const WORKS_WELL_WITH: Record<string, PlatformValue[]> = {
     [Platform.Bluesky]: [Platform.X, Platform.Threads, Platform.Mastodon],
     [Platform.Discord]: [Platform.Telegram, Platform.X],
-    [Platform.Facebook]: [Platform.Instagram, Platform.LinkedIn, Platform.YouTube],
+    [Platform.Facebook]: [
+        Platform.Instagram,
+        Platform.LinkedIn,
+        Platform.YouTube,
+    ],
     [Platform.GoogleBusiness]: [Platform.Facebook, Platform.Instagram],
-    [Platform.Instagram]: [Platform.Pinterest, Platform.TikTok, Platform.YouTube],
+    [Platform.Instagram]: [
+        Platform.Pinterest,
+        Platform.TikTok,
+        Platform.YouTube,
+    ],
     [Platform.LinkedIn]: [Platform.X, Platform.Facebook],
     [Platform.Mastodon]: [Platform.Bluesky, Platform.X, Platform.LinkedIn],
     [Platform.Pinterest]: [Platform.Instagram, Platform.TikTok],
     [Platform.Telegram]: [Platform.Discord, Platform.X],
-    [Platform.Threads]: [Platform.Instagram, Platform.Mastodon, Platform.Bluesky],
+    [Platform.Threads]: [
+        Platform.Instagram,
+        Platform.Mastodon,
+        Platform.Bluesky,
+    ],
     [Platform.TikTok]: [Platform.YouTube, Platform.Instagram],
     [Platform.X]: [Platform.Threads, Platform.Bluesky, Platform.LinkedIn],
-    [Platform.YouTube]: [Platform.TikTok, Platform.Instagram, Platform.Facebook],
+    [Platform.YouTube]: [
+        Platform.TikTok,
+        Platform.Instagram,
+        Platform.Facebook,
+    ],
 };
 
 const MEDIA_FEATURE_KEYS: Record<MediaType, string> = {
@@ -65,11 +68,15 @@ const copyKey = computed(() => `channels.details.networks.${value.value}`);
 
 const featureKeys = computed<string[]>(() => [
     ...(props.platform.text_only ? ['channels.details.features.text'] : []),
-    ...(props.platform.media_types ?? []).map((type) => MEDIA_FEATURE_KEYS[type]),
+    ...(props.platform.media_types ?? []).map(
+        (type) => MEDIA_FEATURE_KEYS[type],
+    ),
     ...(hasMultipleContentTypes(value.value)
         ? getContentTypeOptions(value.value).map((option) => option.labelKey)
         : []),
-    ...(props.platform.analytics ? ['channels.details.features.analytics'] : []),
+    ...(props.platform.analytics
+        ? ['channels.details.features.analytics']
+        : []),
 ]);
 
 const siblings = computed(() =>
@@ -77,16 +84,10 @@ const siblings = computed(() =>
         props.platforms.some((platform) => platform.value === sibling),
     ),
 );
-
-const guideUrl = computed(() => platformGuideDocsUrl(value.value));
-const mediaUrl = computed(() => mediaLimitsDocsUrl(value.value));
 </script>
 
 <template>
-    <div
-        class="flex min-h-0 flex-1 flex-col"
-        data-testid="connect-details"
-    >
+    <div class="flex min-h-0 flex-1 flex-col" data-testid="connect-details">
         <Button
             variant="ghost"
             size="icon"
@@ -121,8 +122,12 @@ const mediaUrl = computed(() => mediaLimitsDocsUrl(value.value));
                 </header>
 
                 <section class="flex flex-col gap-3">
-                    <h3 class="text-sm leading-[21px] font-medium text-foreground">
-                        {{ $t('channels.details.why', { network: networkName }) }}
+                    <h3
+                        class="text-sm leading-[21px] font-medium text-foreground"
+                    >
+                        {{
+                            $t('channels.details.why', { network: networkName })
+                        }}
                     </h3>
                     <ul class="flex flex-col gap-3">
                         <li
@@ -145,18 +150,6 @@ const mediaUrl = computed(() => mediaLimitsDocsUrl(value.value));
                     <blockquote class="text-sm leading-[21px] text-foreground">
                         {{ $t(`${copyKey}.tip`) }}
                     </blockquote>
-                    <figcaption class="flex items-center gap-2">
-                        <img
-                            src="/images/reviews/paulo-castellano.jpg"
-                            alt=""
-                            class="size-8 rounded-lg object-cover"
-                            loading="lazy"
-                        />
-                        <span
-                            class="text-sm leading-[21px] font-medium text-foreground"
-                            >{{ $t('channels.details.signature') }}</span
-                        >
-                    </figcaption>
                 </figure>
 
                 <div class="grid gap-6 sm:grid-cols-2 sm:gap-4">
@@ -201,57 +194,8 @@ const mediaUrl = computed(() => mediaLimitsDocsUrl(value.value));
         </div>
 
         <footer
-            class="flex items-center justify-between gap-3 border-t border-border bg-muted px-4 py-4 sm:mt-2 sm:rounded-lg sm:border-t-0 sm:px-6"
+            class="flex items-center justify-end gap-3 border-t border-border bg-muted px-4 py-4 sm:mt-2 sm:rounded-lg sm:border-t-0 sm:px-6"
         >
-            <DropdownMenu>
-                <DropdownMenuTrigger as-child>
-                    <Button
-                        variant="ghost"
-                        size="lg"
-                        data-testid="connect-details-help"
-                    >
-                        {{ $t('channels.details.help') }}
-                        <IconChevronDown class="size-4" aria-hidden="true" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" side="top" class="w-72">
-                    <DropdownMenuItem as-child>
-                        <a
-                            :href="guideUrl ?? DOCS_URL"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="cursor-pointer"
-                            data-testid="connect-details-help-guide"
-                        >
-                            <IconBook class="size-4" aria-hidden="true" />
-                            <span>{{
-                                guideUrl
-                                    ? $t('channels.details.help_guide', {
-                                          network: networkName,
-                                      })
-                                    : $t('channels.details.help_docs')
-                            }}</span>
-                        </a>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem v-if="guideUrl" as-child>
-                        <a
-                            :href="mediaUrl"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="cursor-pointer"
-                            data-testid="connect-details-help-media"
-                        >
-                            <IconPhoto class="size-4" aria-hidden="true" />
-                            <span>{{
-                                $t('channels.details.help_media', {
-                                    network: networkName,
-                                })
-                            }}</span>
-                        </a>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
             <Button
                 size="lg"
                 data-testid="connect-details-connect"

@@ -162,7 +162,7 @@ test('switching theme in the sidebar applies it in place and saves it', function
         ->assertNoJavaScriptErrors();
 });
 
-test('the user menu has a help and support submenu with the support links', function (bool $selfHosted) {
+test('the user menu has a help and support submenu', function (bool $selfHosted) {
     config(['trypost.self_hosted' => $selfHosted]);
     $user = User::factory()->create();
     $workspace = Workspace::factory()->create([
@@ -177,7 +177,7 @@ test('the user menu has a help and support submenu with the support links', func
     $page = visit(route('app.calendar'));
     waitFor($page, '@sidebar-workspace-menu');
 
-    openSidebarSubmenu($page, '@sidebar-support-trigger', '@sidebar-support-help-center');
+    openSidebarSubmenu($page, '@sidebar-support-trigger', '@sidebar-support-help-title');
 
     $links = [
         'links' => array_merge(...array_map(
@@ -192,15 +192,11 @@ test('the user menu has a help and support submenu with the support links', func
         )),
     ];
 
-    expect($links['titles'])->toBe($selfHosted ? ['help', 'community'] : ['help', 'community', 'status'])
+    // FirstPost links to none of TryPost's docs, community or status pages.
+    expect($links['titles'])->toBe(['help'])
         ->and($links['chat'])->toBe(! $selfHosted)
-        ->and($links['status'])->toBe($selfHosted ? null : 'https://status.trypost.it/badge?theme=light')
-        ->and($links['links'])->toBe([
-            'https://docs.trypost.it',
-            'https://trypost.it/discord',
-            'https://github.com/orgs/trypostit/discussions/categories/feature-requests',
-            'https://github.com/trypostit',
-        ]);
+        ->and($links['status'])->toBeNull()
+        ->and($links['links'])->toBe([]);
 
     $page->assertNoJavaScriptErrors();
 })->with(['cloud' => false]);

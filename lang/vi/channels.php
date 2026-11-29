@@ -66,7 +66,6 @@ return [
         'help_media' => 'Yêu cầu về media cho :network',
         'help_docs' => 'Tài liệu FirstPost',
         'connect' => 'Kết nối :network',
-        'signature' => 'Paulo từ FirstPost.it',
         'features' => [
             'text' => 'Văn bản',
             'image' => 'Hình ảnh',

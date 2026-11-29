@@ -67,8 +67,8 @@ return [
     */
 
     'legal' => [
-        'terms_url' => $url('LEGAL_TERMS_URL', 'https://trypost.it/terms'),
-        'privacy_url' => $url('LEGAL_PRIVACY_URL', 'https://trypost.it/privacy'),
+        'terms_url' => filled(env('LEGAL_TERMS_URL')) ? $url('LEGAL_TERMS_URL', '') : null,
+        'privacy_url' => filled(env('LEGAL_PRIVACY_URL')) ? $url('LEGAL_PRIVACY_URL', '') : null,
     ],
 
     /*
@@ -308,7 +308,7 @@ return [
     |
     */
 
-    'user_agent' => env('TRYPOST_USER_AGENT', 'TryPost.it/1.0 (+https://trypost.it)'),
+    'user_agent' => env('TRYPOST_USER_AGENT', 'FirstPost/1.0'),
 
     /*
     |--------------------------------------------------------------------------

@@ -26,30 +26,6 @@ return [
 
     'legal' => 'Dengan melanjutkan, kamu menyetujui <a href=":terms_url" target="_blank">Ketentuan Layanan</a> dan <a href=":privacy_url" target="_blank">Kebijakan Privasi</a> kami.',
 
-    'reviews' => [
-        'eyebrow' => '5/5 di G2',
-        'heading' => 'Disukai mereka yang memposting konten setiap hari',
-        'paulo_dantas' => [
-            'role' => 'Founder, chatadv.com.br',
-            'quote' => 'Membuat, mengatur, dan menyebarkan konten ke semua media sosial jadi sangat sederhana. Dengan MCP, kami bisa memakai AI pilihan kami, seperti Claude atau ChatGPT, untuk membuat konten dan menjadwalkannya langsung dari sana.',
-        ],
-        'diego' => [
-            'role' => 'CEO, Globalfy.com',
-            'quote' => 'Saya suka karena TryPost gampang dipakai. Saya bisa membuat postingan langsung di Claude, lalu memakai MCP untuk menerbitkan dan menjadwalkannya untuk nanti. Saya menyiapkannya cuma dalam lima menit.',
-        ],
-        'luiz' => [
-            'role' => 'Content Creator',
-            'quote' => 'Saya sangat suka betapa mudahnya menghubungkan tool dan agen AI saya, lalu menjadwalkan postingan di 9 platform media sosial hanya dalam beberapa menit.',
-        ],
-        'pedro' => [
-            'role' => 'Founder, templated.io',
-            'quote' => 'Sangat gampang dipakai dan diintegrasikan. Dengan MCP, saya hanya butuh antarmukanya untuk menghubungkan akun media sosial.',
-        ],
-        'paulo_castellano' => [
-            'role' => 'Founder, changelogfy.com',
-            'quote' => 'Saya sangat suka integrasi MCP-nya karena saya bisa mengelola semua akun media sosial saya langsung dari Claude atau ChatGPT.',
-        ],
-    ],
 
     'or_continue_with' => 'Atau lanjutkan dengan',
     'or_continue_with_email' => 'Atau lanjutkan dengan email',

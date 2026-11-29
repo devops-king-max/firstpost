@@ -23,7 +23,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import date from '@/date';
 import SettingsLayout from '@/layouts/SettingsLayout.vue';
-import { DOCS_URL } from '@/lib/docs';
 import {
     claudeMcpClient,
     mcpAppLogos,
@@ -46,13 +45,12 @@ const props = defineProps<{
     connectedClients: ConnectedClient[];
 }>();
 
-const docsUrl = `${DOCS_URL}/ai/introduction`;
-
 /** The app's brand mark when it is one we know. */
 const connectedRows = computed(() =>
     props.connectedClients.map((client) => {
         const name = client.name.toLowerCase();
-        const brand = mcpAppLogos.find((app) => name.includes(app.name)) ?? null;
+        const brand =
+            mcpAppLogos.find((app) => name.includes(app.name)) ?? null;
 
         return { ...client, brand };
     }),
@@ -115,11 +113,7 @@ onBeforeUnmount(() => {
 <template>
     <Head :title="$t('mcp.title')" />
 
-    <SettingsLayout
-        :title="$t('mcp.title')"
-        :description="$t('mcp.subtitle')"
-        :learn-more-url="docsUrl"
-    >
+    <SettingsLayout :title="$t('mcp.title')" :description="$t('mcp.subtitle')">
         <Tabs v-model="tab" class="flex flex-col gap-6">
             <TabsList variant="line">
                 <TabsTrigger value="connected" data-testid="mcp-tab-connected">
@@ -154,7 +148,10 @@ onBeforeUnmount(() => {
                                 <component
                                     :is="client.brand.logo"
                                     aria-hidden="true"
-                                    :class="['size-5 text-foreground', client.brand.logoClass]"
+                                    :class="[
+                                        'size-5 text-foreground',
+                                        client.brand.logoClass,
+                                    ]"
                                     :data-testid="`mcp-connected-logo-${client.brand.id}`"
                                 />
                             </span>
@@ -192,7 +189,9 @@ onBeforeUnmount(() => {
                                         @click="
                                             confirmDisconnect(
                                                 client,
-                                                $t('channels.disconnect_modal.keyword'),
+                                                $t(
+                                                    'channels.disconnect_modal.keyword',
+                                                ),
                                             )
                                         "
                                     >
@@ -249,7 +248,11 @@ onBeforeUnmount(() => {
                         <p
                             class="truncate text-sm leading-tight font-emphasis text-foreground"
                         >
-                            {{ client.labelKey ? $t(client.label) : client.label }}
+                            {{
+                                client.labelKey
+                                    ? $t(client.label)
+                                    : client.label
+                            }}
                         </p>
                         <p
                             v-if="client.labelKey"
@@ -268,14 +271,14 @@ onBeforeUnmount(() => {
                                 {{
                                     client.labelKey
                                         ? $t('mcp.connect_other')
-                                        : $t('mcp.connect', { client: client.label })
+                                        : $t('mcp.connect', {
+                                              client: client.label,
+                                          })
                                 }}
                             </Button>
                         </template>
                     </SettingsListRow>
-
                 </ul>
-
             </TabsContent>
         </Tabs>
 

@@ -262,31 +262,6 @@ test('the close button leaves without connecting, back to where the connection s
     $page->assertNoJavaScriptErrors();
 });
 
-test('need help opens the connection guide, the docs and what to do when an account is missing', function () {
-    $this->actingAs(connectConfirmAdmin());
-    connectConfirmFacebookPages();
-
-    $page = visit(route('app.social.facebook.connect'))->resize(1280, 900);
-    waitForConnectConfirmTestId($page, 'connect-help');
-
-    $page->click('@connect-help');
-    waitForConnectConfirmTestId($page, 'connect-help-guide');
-
-    expect($page->script(<<<'JS'
-        (() => ({
-            guide: document.querySelector('[data-testid="connect-help-guide"]').href,
-            docs: document.querySelector('[data-testid="connect-help-docs"]').href,
-            target: document.querySelector('[data-testid="connect-help-guide"]').target,
-        }))()
-    JS))->toBe([
-        'guide' => 'https://docs.trypost.it/platforms/facebook',
-        'docs' => 'https://docs.trypost.it/',
-        'target' => '_blank',
-    ]);
-
-    $page->assertSeeIn('@connect-help-missing', __('accounts.connect.help.missing'))->assertNoJavaScriptErrors();
-});
-
 test('on a phone the cards fill the width and the footer stays in view', function () {
     $this->actingAs(connectConfirmAdmin());
     connectConfirmFacebookPages();

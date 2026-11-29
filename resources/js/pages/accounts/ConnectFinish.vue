@@ -4,7 +4,6 @@ import {
     IconAlertTriangle,
     IconArrowLeft,
     IconCheck,
-    IconChevronDown,
     IconClockHour4,
     IconLock,
     IconMinus,
@@ -15,21 +14,11 @@ import {
 } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
 
-import PlatformLogo from '@/components/PlatformLogo.vue';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { getPlatformLabel } from '@/composables/usePlatformLogo';
 import ConnectLayout from '@/layouts/ConnectLayout.vue';
-import { DOCS_URL, platformGuideDocsUrl } from '@/lib/docs';
 import { cn } from '@/lib/utils';
 import { finish } from '@/routes/app/social/connect';
 
@@ -121,10 +110,6 @@ const allSelected = computed<boolean | 'indeterminate'>(() => {
         : 'indeterminate';
 });
 
-const guideUrl = computed(
-    () => platformGuideDocsUrl(props.platform) ?? DOCS_URL,
-);
-
 const stateIcon = computed(() =>
     props.state === 'select' ? undefined : STATE_ICONS[props.state],
 );
@@ -150,9 +135,7 @@ const toggleIdentity = (identity: ConnectIdentity): void => {
 
 const toggleAll = (): void => {
     form.identities =
-        allSelected.value === true
-            ? []
-            : [...selectableKeys.value];
+        allSelected.value === true ? [] : [...selectableKeys.value];
 };
 
 const subtitle = computed(() =>
@@ -195,7 +178,8 @@ const identityCardClass = (identity: ConnectIdentity): string =>
         identity.locked
             ? 'cursor-default'
             : 'cursor-pointer hover:bg-accent/40',
-        isSelected(identity) && 'border-primary-strong ring-1 ring-primary-strong',
+        isSelected(identity) &&
+            'border-primary-strong ring-1 ring-primary-strong',
     );
 </script>
 
@@ -223,7 +207,10 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                 data-testid="connect-switch-account"
                 @click="openSwitchAccount"
             >
-                <IconSwitchHorizontal class="size-4 shrink-0" aria-hidden="true" />
+                <IconSwitchHorizontal
+                    class="size-4 shrink-0"
+                    aria-hidden="true"
+                />
                 <span
                     class="whitespace-nowrap sm:hidden"
                     data-testid="connect-switch-account-short"
@@ -261,7 +248,12 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                     class="text-sm text-muted-foreground"
                     data-testid="connect-switch-description"
                 >
-                    {{ $t('accounts.connect.switch.description', { site: loginSiteName, network: networkName }) }}
+                    {{
+                        $t('accounts.connect.switch.description', {
+                            site: loginSiteName,
+                            network: networkName,
+                        })
+                    }}
                 </p>
             </div>
         </div>
@@ -285,7 +277,11 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                     class="text-sm text-muted-foreground"
                     data-testid="connect-all-connected"
                 >
-                    {{ $t('accounts.connect.all_connected', { network: networkName }) }}
+                    {{
+                        $t('accounts.connect.all_connected', {
+                            network: networkName,
+                        })
+                    }}
                 </p>
             </div>
 
@@ -298,7 +294,11 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                         class="text-muted-foreground"
                         data-testid="connect-selected-count"
                     >
-                        {{ $t('accounts.connect.selected', { count: String(selectedCount) }) }}
+                        {{
+                            $t('accounts.connect.selected', {
+                                count: String(selectedCount),
+                            })
+                        }}
                     </span>
                     <label
                         class="flex cursor-pointer items-center gap-2 font-medium"
@@ -322,11 +322,18 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                     </label>
                 </div>
 
-                <ul class="flex flex-col gap-2" data-testid="connect-identities">
+                <ul
+                    class="flex flex-col gap-2"
+                    data-testid="connect-identities"
+                >
                     <li v-for="identity in identities" :key="identity.key">
                         <component
                             :is="identity.locked ? 'div' : 'label'"
-                            :for="identity.locked ? undefined : `connect-identity-${identity.key}`"
+                            :for="
+                                identity.locked
+                                    ? undefined
+                                    : `connect-identity-${identity.key}`
+                            "
                             :class="identityCardClass(identity)"
                             :data-testid="`connect-identity-${identity.key}`"
                             :data-selected="isSelected(identity)"
@@ -340,12 +347,23 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                             />
                             <span class="flex min-w-0 flex-1 flex-col">
                                 <span
-                                    :class="cn('font-semibold break-words', identity.locked ? 'text-muted-foreground' : 'text-foreground')"
+                                    :class="
+                                        cn(
+                                            'font-semibold break-words',
+                                            identity.locked
+                                                ? 'text-muted-foreground'
+                                                : 'text-foreground',
+                                        )
+                                    "
                                 >
                                     {{ identity.name }}
                                 </span>
                                 <span class="text-sm text-muted-foreground">
-                                    {{ $t(`accounts.connect.types.${identity.type}`) }}
+                                    {{
+                                        $t(
+                                            `accounts.connect.types.${identity.type}`,
+                                        )
+                                    }}
                                 </span>
                             </span>
                             <span
@@ -353,7 +371,10 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                                 class="flex shrink-0 items-center gap-1 text-sm font-medium whitespace-nowrap text-muted-foreground"
                                 :data-testid="`connect-identity-connected-${identity.key}`"
                             >
-                                <IconCheck class="size-4 shrink-0" aria-hidden="true" />
+                                <IconCheck
+                                    class="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
                                 {{ $t('accounts.connect.connected') }}
                             </span>
                             <Checkbox
@@ -378,7 +399,10 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                 class="flex size-12 items-center justify-center rounded-full bg-muted"
                 aria-hidden="true"
             >
-                <component :is="stateIcon" class="size-6 text-muted-foreground" />
+                <component
+                    :is="stateIcon"
+                    class="size-6 text-muted-foreground"
+                />
             </span>
             <div class="flex flex-col gap-2">
                 <h1 class="text-xl leading-tight font-medium text-foreground">
@@ -395,7 +419,9 @@ const identityCardClass = (identity: ConnectIdentity): string =>
                     }}
                 </p>
             </div>
-            <div class="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+            <div
+                class="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row"
+            >
                 <Button as-child variant="outline" size="lg">
                     <Link :href="backUrl" data-testid="connect-back">
                         {{ $t('accounts.connect.actions.back') }}
@@ -416,54 +442,13 @@ const identityCardClass = (identity: ConnectIdentity): string =>
         </div>
 
         <template #footer>
-            <DropdownMenu>
-                <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="lg" data-testid="connect-help">
-                        {{ $t('accounts.connect.help.label') }}
-                        <IconChevronDown class="size-4" aria-hidden="true" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" class="w-72">
-                    <DropdownMenuItem as-child>
-                        <a
-                            :href="guideUrl"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="cursor-pointer"
-                            data-testid="connect-help-guide"
-                        >
-                            <PlatformLogo :platform="platform" size="xs" />
-                            {{ $t('channels.details.help_guide', { network: networkName }) }}
-                        </a>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem as-child>
-                        <a
-                            :href="DOCS_URL"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="cursor-pointer"
-                            data-testid="connect-help-docs"
-                        >
-                            {{ $t('channels.details.help_docs') }}
-                        </a>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuLabel
-                        class="text-xs font-normal text-muted-foreground"
-                        data-testid="connect-help-missing"
-                    >
-                        {{ $t('accounts.connect.help.missing') }}
-                    </DropdownMenuLabel>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            <Button
-                v-if="isSwitchingAccount && switchUrl"
-                as-child
-                size="lg"
-            >
+            <Button v-if="isSwitchingAccount && switchUrl" as-child size="lg">
                 <a :href="switchUrl" data-testid="connect-switch-connect">
-                    {{ $t('accounts.connect.switch.connect', { network: networkName }) }}
+                    {{
+                        $t('accounts.connect.switch.connect', {
+                            network: networkName,
+                        })
+                    }}
                 </a>
             </Button>
             <Button

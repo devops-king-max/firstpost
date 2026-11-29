@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { IconAlertTriangle, IconExternalLink } from '@tabler/icons-vue';
+import { IconAlertTriangle } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import {
     getMediaValidationWarning,
     mediaWarningParams,
 } from '@/composables/useMedia';
-import { mediaLimitsDocsUrl } from '@/lib/docs';
 import type { MediaItem } from '@/types/media';
 
 const props = defineProps<{
@@ -42,15 +41,6 @@ const warning = computed(() => {
                     mediaWarningParams(warning, contentType, $t),
                 )
             }}
-            <a
-                :href="mediaLimitsDocsUrl(platform)"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-0.5 underline underline-offset-2"
-            >
-                {{ $t('posts.edit.compliance.media_limits_docs') }}
-                <IconExternalLink class="size-3" />
-            </a>
         </span>
     </p>
 </template>

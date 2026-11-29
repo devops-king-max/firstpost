@@ -71,7 +71,6 @@ return [
         'help_media' => ':networkのメディア要件',
         'help_docs' => 'FirstPostドキュメント',
         'connect' => ':networkを接続',
-        'signature' => 'FirstPostチーム',
         'features' => [
             'text' => 'テキスト',
             'image' => '画像',

@@ -71,7 +71,6 @@ return [
         'help_media' => 'Medienanforderungen für :network',
         'help_docs' => 'FirstPost-Dokumentation',
         'connect' => ':network verbinden',
-        'signature' => 'Das FirstPost-Team',
         'features' => [
             'text' => 'Text',
             'image' => 'Bilder',

@@ -278,7 +278,7 @@ test('on a phone the recommended step stacks Done, Customize and Change goal in 
     $page->assertNoJavaScriptErrors();
 });
 
-test('the recommended-time help opens above its trigger and links to the docs', function () {
+test('the recommended-time help opens above its trigger', function () {
     [$user, $channel] = postingGoalSetup();
     $this->actingAs($user);
 
@@ -290,12 +290,9 @@ test('the recommended-time help opens above its trigger and links to the docs', 
     $trigger = postingGoalRect($page, 'goal-help');
     $card = postingGoalRect($page, 'goal-help-popover');
 
-    expect($card['bottom'])->toBeLessThanOrEqual($trigger['top'])
-        ->and(postingGoalRect($page, 'goal-help-learn-more')['right'])->toBeLessThan(postingGoalRect($page, 'goal-help-close')['left']);
+    expect($card['bottom'])->toBeLessThanOrEqual($trigger['top']);
 
-    $page->assertAttribute('@goal-help-learn-more', 'href', 'https://docs.trypost.it')
-        ->assertAttribute('@goal-help-learn-more', 'target', '_blank')
-        ->assertAttributeContains('@goal-help-learn-more', 'rel', 'noopener');
+    $page->assertNotPresent('@goal-help-learn-more');
 
     $page->click('@goal-help-close');
     waitForGone($page, '@goal-help-popover');
@@ -321,7 +318,7 @@ test('the recommended step bolds the times, orders its footer and shows no succe
         ->and(postingGoalRect($page, 'goal-change')['left'])->toBeLessThan(postingGoalRect($page, 'goal-customize')['left'])
         ->and(postingGoalRect($page, 'goal-customize')['left'])->toBeLessThan(postingGoalRect($page, 'goal-done')['left']);
 
-    $page->assertAttribute('@goal-learn-more', 'href', 'https://docs.trypost.it')
+    $page->assertNotPresent('@goal-learn-more')
         ->assertNotPresent('[data-sonner-toast]');
 
     $page->click('@goal-change');

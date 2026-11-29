@@ -71,7 +71,6 @@ return [
         'help_media' => ':network medya gereksinimleri',
         'help_docs' => 'FirstPost belgeleri',
         'connect' => ':network bağla',
-        'signature' => 'FirstPost ekibi',
         'features' => [
             'text' => 'Metin',
             'image' => 'Görseller',

@@ -45,11 +45,7 @@ const pageErrors = usePageErrors();
 </script>
 
 <template>
-    <AuthBase
-        :title="$t('auth.login.title')"
-        :status="status"
-        panel
-    >
+    <AuthBase :title="$t('auth.login.title')" :status="status">
         <Head :title="$t('auth.login.page_title')" />
 
         <div

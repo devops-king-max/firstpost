@@ -140,7 +140,6 @@ test('the info button opens the network details and back returns to the grid', f
     waitFor($page, '@connect-details');
 
     $page->assertVisible('@connect-details')
-        ->assertVisible('@connect-details-help')
         ->assertSeeIn('@connect-details-connect', 'Connect Bluesky')
         ->assertMissing('@channel-platform-grid');
 
