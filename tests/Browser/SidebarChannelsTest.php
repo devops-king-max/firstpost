@@ -441,3 +441,19 @@ test('a long channel name stops before its post count and ends in an ellipsis', 
     expect($layout)->toBe(['clearsCount' => true, 'ellipsis' => true]);
     $page->assertNoJavaScriptErrors();
 });
+
+test('a channel avatar that fails to load shows the initials', function () {
+    $user = sidebarChannelsUser('admin');
+    $channel = SocialAccount::factory()->linkedin()->create([
+        'workspace_id' => $user->current_workspace_id,
+        'display_name' => 'Thuan Dao',
+        'avatar_url' => 'social-accounts/missing-avatar.jpg',
+    ]);
+    $this->actingAs($user);
+
+    $page = visit(route('app.posts.index'));
+    waitForText($page, "@sidebar-channel-{$channel->id} @avatar-fallback", 'TD');
+    waitForGone($page, "@sidebar-channel-{$channel->id} @avatar-image");
+
+    $page->assertNoJavaScriptErrors();
+});
