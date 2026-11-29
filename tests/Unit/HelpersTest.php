@@ -36,6 +36,29 @@ test('uploadFromUrl uploads image and returns path', function () {
     Storage::assertExists($result);
 });
 
+test('uploadFromUrl returns null when storage refuses the write', function () {
+    Http::fake([
+        '*' => Http::response('fake-image-content', 200, ['Content-Type' => 'image/jpeg']),
+    ]);
+
+    Storage::shouldReceive('put')->once()->andReturnFalse();
+
+    expect(uploadFromUrl('https://example.com/image.jpg'))->toBeNull();
+});
+
+test('uploadFromUrl writes without an object ACL', function () {
+    Http::fake([
+        '*' => Http::response('fake-image-content', 200, ['Content-Type' => 'image/jpeg']),
+    ]);
+
+    Storage::shouldReceive('put')
+        ->once()
+        ->withArgs(fn (string $path, string $contents, ...$options): bool => $options === [])
+        ->andReturnTrue();
+
+    expect(uploadFromUrl('https://example.com/image.jpg'))->toStartWith('social-accounts/');
+});
+
 test('uploadFromUrl detects png content type', function () {
     Storage::fake();
 

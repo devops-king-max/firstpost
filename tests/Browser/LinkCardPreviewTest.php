@@ -347,3 +347,18 @@ test('a dropped link card comes back when the link changes', function () {
 
     expect(data_get($post->fresh()->meta, 'link_preview'))->toBeNull();
 });
+
+test('a preview avatar that fails to load shows the initials', function () {
+    [$post, $account] = seedLinkCardPreviewPost(Platform::Facebook);
+    $account->update([
+        'display_name' => 'Thuan Dao',
+        'avatar_url' => 'social-accounts/missing-avatar.jpg',
+    ]);
+
+    $page = visit(route('app.posts.edit', $post));
+    waitForOpen($page, '@post-composer-dialog');
+    waitForText($page, '@composer-preview-frame @preview-avatar-fallback', 'TD');
+    waitForGone($page, '@composer-preview-frame @preview-avatar-image');
+
+    $page->assertNoJavaScriptErrors();
+});

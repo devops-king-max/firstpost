@@ -50,7 +50,16 @@ if (! function_exists('uploadFromUrl')) {
                 $extension
             );
 
-            Storage::put($filename, $response->body(), 'public');
+            // No object ACL: buckets with ACLs disabled refuse it, and the
+            // bucket policy decides who can read the file.
+            if (! Storage::put($filename, $response->body())) {
+                Log::warning('uploadFromUrl: Storage refused the write', [
+                    'url' => $url,
+                    'path' => $filename,
+                ]);
+
+                return null;
+            }
 
             return $filename;
         } catch (Exception $e) {
