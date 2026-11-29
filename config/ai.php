@@ -182,6 +182,10 @@ return [
             'driver' => 'openai-compatible',
             'url' => env('OPENAI_COMPATIBLE_URL'),
             'key' => env('OPENAI_COMPATIBLE_API_KEY'),
+            // OpenCode Go refuses chat requests without a session id to route them by.
+            'headers' => array_filter([
+                'x-opencode-session' => env('OPENAI_COMPATIBLE_SESSION_ID'),
+            ]),
             'models' => [
                 'text' => ['default' => env('OPENAI_COMPATIBLE_TEXT_MODEL')],
                 'embeddings' => ['default' => env('OPENAI_COMPATIBLE_EMBEDDINGS_MODEL')],
