@@ -93,6 +93,7 @@ test('a published facebook photo is not imported again when publishing returned 
 
     Http::fake([
         "{$base}/{$account->platform_user_id}/photos" => Http::response(['id' => 'photo-123']),
+        "{$base}/photo-123?fields=permalink_url*" => Http::response(['permalink_url' => 'https://www.facebook.com/photo/?fbid=123']),
         "{$base}/{$account->platform_user_id}/published_posts*" => Http::response(['data' => [[
             'id' => 'page_post-123',
             'status_type' => 'added_photos',
@@ -117,7 +118,7 @@ test('a published facebook photo is not imported again when publishing returned 
     expect(ImportExternalPosts::execute($account))->toBe([])
         ->and(Post::query()->imported()->count())->toBe(0)
         ->and($target->refresh()->status)->toBe(PostStatus::Published);
-    Http::assertSentCount(2);
+    Http::assertSentCount(3);
     Exceptions::assertNothingReported();
 });
 

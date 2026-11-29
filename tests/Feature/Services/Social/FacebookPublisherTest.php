@@ -15,6 +15,7 @@ use App\Models\Workspace;
 use App\Services\Media\MediaOptimizer;
 use App\Services\Social\FacebookPublisher;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -70,6 +71,16 @@ dataset('facebook resumable video formats', [
 beforeEach(function () {
     Sleep::fake();
 
+    // Every feed post reads its permalink once it is live; a post id containing
+    // "unreadable" stands for a lookup Facebook refuses.
+    Http::fake(function (Request $request) {
+        if (! str_contains($request->url(), 'fields=permalink_url') || str_contains($request->url(), 'unreadable')) {
+            return null;
+        }
+
+        return Http::response(['permalink_url' => 'https://www.facebook.com/122171283351016169/posts/456']);
+    });
+
     $this->user = User::factory()->create();
     $this->workspace = Workspace::factory()->create(['user_id' => $this->user->id]);
 
@@ -106,13 +117,29 @@ test('facebook publisher can publish text only post', function () {
     expect($result)->toHaveKey('id');
     expect($result)->toHaveKey('url');
     expect($result['id'])->toBe('page_123_post_456');
-    expect($result['url'])->toBe('https://www.facebook.com/page_123_post_456');
+    expect($result['url'])->toBe('https://www.facebook.com/122171283351016169/posts/456');
+
+    Http::assertSent(fn ($request): bool => $request->method() === 'GET'
+        && str_contains($request->url(), '/page_123_post_456?')
+        && $request['fields'] === 'permalink_url');
 
     Http::assertSent(function ($request) {
         return str_contains($request->url(), '/page_123/feed')
             && $request['message'] === 'Check out this Facebook post!'
             && ! array_key_exists('link', $request->data());
     });
+});
+
+test('a feed post whose permalink cannot be read still publishes with a permalink.php link', function () {
+    Http::fake([
+        '*/page_123/feed' => Http::response(['id' => 'page_123_unreadable'], 200),
+        '*/page_123_unreadable?*' => Http::response(['error' => ['message' => 'Unsupported get request']], 400),
+    ]);
+
+    $result = $this->publisher->publish($this->post);
+
+    expect($result['id'])->toBe('page_123_unreadable');
+    expect($result['url'])->toBe('https://www.facebook.com/permalink.php?story_fbid=unreadable&id=page_123');
 });
 
 test('facebook publisher can publish single image post', function () {
@@ -1043,7 +1070,7 @@ test('facebook single image post publishes the original image and ignores a lega
     expect($result['id'])->toBe('post_1')
         ->and(Storage::allFiles())->toBeEmpty();
 
-    Http::assertSentCount(1);
+    Http::assertSentCount(2); // the post, then its permalink lookup
     Http::assertSent(fn ($request) => str_contains($request->url(), '/page_123/photos')
         && $request['url'] === 'https://example.com/media/a.jpg');
     Http::assertNotSent(fn ($request) => $request->url() === 'https://example.com/media/a.jpg');
@@ -1313,7 +1340,7 @@ test('facebook publisher does not send a facebook-owned url as the link', functi
         && $request['message'] === "See {$url}"
         && ! array_key_exists('link', $request->data()));
 
-    Http::assertSentCount(1);
+    Http::assertSentCount(2); // the post, then its permalink lookup
 })->with([
     'www' => 'https://www.facebook.com/somepage',
     'mobile' => 'https://m.facebook.com/somepage',

@@ -22,6 +22,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Support\Sleep;
 
 class FacebookPublisher
@@ -108,7 +109,7 @@ class FacebookPublisher
             ? $this->postTextToFeed($pageId, $accessToken, $content, null)
             : $this->postTextWithLink($pageId, $accessToken, $content, $link);
 
-        return $this->feedPostResult(data_get($response->json(), 'id'));
+        return $this->feedPostResult($pageId, $accessToken, data_get($response->json(), 'id'));
     }
 
     /**
@@ -170,7 +171,7 @@ class FacebookPublisher
 
         $data = $response->json();
 
-        return $this->feedPostResult(data_get($data, 'post_id') ?? data_get($data, 'id'));
+        return $this->feedPostResult($pageId, $accessToken, data_get($data, 'post_id') ?? data_get($data, 'id'));
     }
 
     /**
@@ -204,7 +205,7 @@ class FacebookPublisher
                 ->all(),
         ], 'multi-image post');
 
-        return $this->feedPostResult(data_get($response->json(), 'id'));
+        return $this->feedPostResult($pageId, $accessToken, data_get($response->json(), 'id'));
     }
 
     private function uploadUnpublishedPhoto(string $pageId, string $accessToken, MediaItem $media, ?string $url = null): ?string
@@ -638,14 +639,59 @@ class FacebookPublisher
     }
 
     /**
+     * Facebook no longer opens a feed post by its `{pageId}_{postId}` id
+     * (facebook.com/{id} shows "This content isn't available"), and a Page on
+     * the new Pages experience links its posts under another profile id. The
+     * post's own `permalink_url` is the link that works, so it is read once
+     * the post is live. The post is already published at this point: a failed
+     * read must never fail the publish (a retry would post it twice), so it
+     * falls back to the permalink.php form.
+     *
      * @return array{id: mixed, url: string}
      */
-    private function feedPostResult(mixed $postId): array
+    private function feedPostResult(string $pageId, string $accessToken, mixed $postId): array
     {
         return [
             'id' => $postId,
-            'url' => "https://www.facebook.com/{$postId}",
+            'url' => $this->feedPostPermalink($accessToken, (string) $postId)
+                ?? $this->fallbackFeedPostUrl($pageId, (string) $postId),
         ];
+    }
+
+    private function feedPostPermalink(string $accessToken, string $postId): ?string
+    {
+        try {
+            $response = $this->socialHttp()->get("{$this->baseUrl}/{$postId}", [
+                'fields' => 'permalink_url',
+                'access_token' => $accessToken,
+            ]);
+        } catch (ConnectionException $exception) {
+            Log::warning('Facebook permalink lookup unreachable', [
+                'error' => $this->redactResponseBody($exception->getMessage()),
+            ]);
+
+            return null;
+        }
+
+        $permalink = data_get($response->json(), 'permalink_url');
+
+        if ($response->failed() || ! is_string($permalink) || ! str_starts_with($permalink, 'https://')) {
+            Log::warning('Facebook permalink lookup failed', [
+                'status' => $response->status(),
+                'body' => $this->redactResponseBody($response->body()),
+            ]);
+
+            return null;
+        }
+
+        return $permalink;
+    }
+
+    private function fallbackFeedPostUrl(string $pageId, string $postId): string
+    {
+        $storyId = Str::after($postId, "{$pageId}_");
+
+        return 'https://www.facebook.com/permalink.php?'.http_build_query(['story_fbid' => $storyId, 'id' => $pageId]);
     }
 
     private function handleApiError(Response $response): never
