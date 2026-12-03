@@ -31,6 +31,8 @@ class CollectAccountDailySnapshot implements ShouldQueue
     public function __construct(
         public string $socialAccountId,
         public string $observationDate,
+        /** Read again even when today already has a reading, to keep the count current through the day. */
+        public bool $refresh = false,
     ) {
         $this->onQueue('analytics');
     }
@@ -86,7 +88,7 @@ class CollectAccountDailySnapshot implements ShouldQueue
             ->where('provenance', ObservationProvenance::Actual)
             ->exists();
 
-        if ($alreadyCollected) {
+        if ($alreadyCollected && ! $this->refresh) {
             return;
         }
 

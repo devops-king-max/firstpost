@@ -12,7 +12,7 @@ test('each mode renders its own task', function (PostAssistantMode $mode, string
 
     expect($instructions)->toContain($phrase);
 })->with([
-    'generate' => [PostAssistantMode::Generate, 'Write a new social media caption from the request'],
+    'generate' => [PostAssistantMode::Generate, 'Write a new social media post from the request'],
     'regenerate' => [PostAssistantMode::Regenerate, 'clearly different'],
     'rephrase' => [PostAssistantMode::Rephrase, 'Rephrase the existing caption'],
     'shorten' => [PostAssistantMode::Shorten, 'noticeably shorter'],
@@ -60,3 +60,22 @@ test('the previous suggestion reaches the prompt verbatim', function () {
 
     expect($instructions)->toContain('Sale & more at https://example.com/?a=1&b=2');
 });
+
+test('generating treats the request as a brief and never echoes it', function (PostAssistantMode $mode) {
+    $instructions = (new PostWritingAssistant($mode, '', Locale::Vietnamese))->instructions();
+
+    expect($instructions)
+        ->toContain('not the post itself')
+        ->toContain('restate');
+})->with([PostAssistantMode::Generate, PostAssistantMode::Regenerate]);
+
+test('the workspace writing guide is sent with every mode', function (PostAssistantMode $mode) {
+    $guide = "Voice: expert, friendly.\nAlways end with #FirstPostMarketing";
+    $with = (new PostWritingAssistant($mode, 'Existing caption', Locale::Vietnamese, writingGuide: $guide))->instructions();
+    $without = (new PostWritingAssistant($mode, 'Existing caption', Locale::Vietnamese, writingGuide: '  '))->instructions();
+
+    expect($with)
+        ->toContain('<writing_guide>')
+        ->toContain('Always end with #FirstPostMarketing')
+        ->and($without)->not->toContain('<writing_guide>');
+})->with(PostAssistantMode::cases());

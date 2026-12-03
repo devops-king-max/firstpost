@@ -3,10 +3,10 @@ import { router, useForm } from '@inertiajs/vue3';
 import {
     IconCheck,
     IconChevronDown,
+    IconLayoutCards,
     IconMoodSmile,
     IconSearch,
     IconSparkles,
-    IconLayoutCards,
     IconTag,
     IconX,
 } from '@tabler/icons-vue';
@@ -35,12 +35,18 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { openPostComposer } from '@/composables/useGlobalPostComposer';
-import { useMediaEditSwap, withMediaAdded } from '@/composables/useMediaEditSwap';
+import {
+    useMediaEditSwap,
+    withMediaAdded,
+} from '@/composables/useMediaEditSwap';
 import {
     type MediaImportStarted,
     useMediaImport,
 } from '@/composables/useMediaImport';
-import { mediaUploadLimits, useMediaUpload } from '@/composables/useMediaUpload';
+import {
+    mediaUploadLimits,
+    useMediaUpload,
+} from '@/composables/useMediaUpload';
 import { filled } from '@/lib/helpers';
 import { editorTabsFor, rulesFor } from '@/lib/mediaEditor';
 import { isGooglePickerOpen } from '@/lib/mediaSources/googleDrive';
@@ -180,13 +186,11 @@ const emojiOpen = ref(false);
 const body = ref<HTMLTextAreaElement | null>(null);
 
 const isEmpty = computed(
-    () =>
-        !form.title.trim() && !form.body.trim() && media.value.length === 0,
+    () => !form.title.trim() && !form.body.trim() && media.value.length === 0,
 );
 
 const currentStage = computed(
-    () =>
-        props.stages.find((stage) => stage.id === form.idea_stage_id) ?? null,
+    () => props.stages.find((stage) => stage.id === form.idea_stage_id) ?? null,
 );
 
 const filteredStages = computed(() =>
@@ -203,9 +207,7 @@ watch(
 );
 
 const selectedLabels = computed(() =>
-    availableLabels.value.filter((label) =>
-        form.label_ids.includes(label.id),
-    ),
+    availableLabels.value.filter((label) => form.label_ids.includes(label.id)),
 );
 
 const hasSelectedLabels = computed(() => filled(selectedLabels.value));
@@ -266,10 +268,7 @@ const insertEmoji = (emoji: string): void => {
 
     void nextTick(() => {
         element?.focus();
-        element?.setSelectionRange(
-            start + emoji.length,
-            start + emoji.length,
-        );
+        element?.setSelectionRange(start + emoji.length, start + emoji.length);
     });
 };
 
@@ -331,7 +330,9 @@ const mediaErrors = computed<Record<number, string>>(() => {
         form.errors as Record<string, string>,
     )) {
         const match = mediaErrorKey.exec(key);
-        const id = match ? submittedMediaIds.value[Number(match[1])] : undefined;
+        const id = match
+            ? submittedMediaIds.value[Number(match[1])]
+            : undefined;
         if (id && !byId.has(id)) byId.set(id, message);
     }
 
@@ -388,6 +389,7 @@ const iconButtonClass =
                     <WritingAssistantPanel
                         :content="form.body"
                         :channel="null"
+                        :brief="{ title: form.title, body: form.body }"
                         @insert="insertIntoBody"
                         @replace="replaceBody"
                     />
@@ -398,7 +400,7 @@ const iconButtonClass =
                 class="flex min-h-0 w-full flex-1 flex-col sm:w-[632px] sm:flex-none"
             >
                 <header
-                    class="flex shrink-0 flex-wrap items-center gap-2 px-6 pt-6 pe-14 pb-4"
+                    class="flex shrink-0 flex-wrap items-center gap-2 px-6 pe-14 pt-6 pb-4"
                 >
                     <DialogTitle class="w-full sm:me-auto sm:w-auto">
                         {{
@@ -436,7 +438,9 @@ const iconButtonClass =
                                     v-model="stageSearch"
                                     type="search"
                                     data-testid="idea-editor-stage-search"
-                                    :aria-label="$t('create.ideas.stages_search')"
+                                    :aria-label="
+                                        $t('create.ideas.stages_search')
+                                    "
                                     :placeholder="
                                         $t('create.ideas.stages_search')
                                     "
@@ -520,12 +524,35 @@ const iconButtonClass =
                     </LabelFilter>
                 </header>
 
+                <div
+                    v-if="idea?.approval_feedback && idea.approval_status"
+                    class="mx-6 mb-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm"
+                    data-testid="idea-editor-approval-feedback"
+                >
+                    <p class="font-emphasis">
+                        {{ $t('create.ideas.approval.feedback_label') }}
+                        <span
+                            v-if="idea.approval_edited"
+                            class="ms-1 text-xs font-normal text-muted-foreground"
+                        >
+                            · ✎ {{ $t('create.ideas.approval.edited') }}
+                        </span>
+                    </p>
+                    <p
+                        class="mt-1 break-words whitespace-pre-line text-muted-foreground"
+                    >
+                        {{ idea.approval_feedback }}
+                    </p>
+                </div>
+
                 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-6">
                     <input
                         v-model="form.title"
                         type="text"
                         data-testid="idea-editor-title"
-                        :aria-label="$t('create.ideas.editor.title_placeholder')"
+                        :aria-label="
+                            $t('create.ideas.editor.title_placeholder')
+                        "
                         :placeholder="
                             $t('create.ideas.editor.title_placeholder')
                         "
@@ -619,16 +646,15 @@ const iconButtonClass =
                         data-testid="idea-editor-media-menu-file-input"
                         @change="onFilesSelected"
                     />
-                    <span
-                        class="mx-1 h-6 w-px bg-border"
-                        aria-hidden="true"
-                    />
+                    <span class="mx-1 h-6 w-px bg-border" aria-hidden="true" />
                     <Popover v-model:open="emojiOpen">
                         <PopoverTrigger as-child>
                             <button
                                 type="button"
                                 :class="iconButtonClass"
-                                :aria-label="$t('posts.edit.emoji_picker.search')"
+                                :aria-label="
+                                    $t('posts.edit.emoji_picker.search')
+                                "
                                 :title="$t('posts.edit.emoji_picker.search')"
                                 data-testid="idea-editor-emoji"
                             >

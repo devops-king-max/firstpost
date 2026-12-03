@@ -8,6 +8,7 @@ use App\Actions\Mcp\ListChatGptEgressRanges;
 use App\Models\AccessToken;
 use App\Models\Account;
 use App\Models\AnalyticsAccountDailySnapshot;
+use App\Models\AnalyticsPageDailyInsight;
 use App\Models\AnalyticsPublication;
 use App\Models\AnalyticsPublicationDailySnapshot;
 use App\Models\AnalyticsSyncState;
@@ -126,6 +127,7 @@ class AppServiceProvider extends ServiceProvider
             'accessToken' => AccessToken::class,
             'account' => Account::class,
             'analyticsAccountDailySnapshot' => AnalyticsAccountDailySnapshot::class,
+            'analyticsPageDailyInsight' => AnalyticsPageDailyInsight::class,
             'analyticsPublication' => AnalyticsPublication::class,
             'analyticsPublicationDailySnapshot' => AnalyticsPublicationDailySnapshot::class,
             'analyticsSyncState' => AnalyticsSyncState::class,

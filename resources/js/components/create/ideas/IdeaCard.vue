@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { IconPlayerPlayFilled } from '@tabler/icons-vue';
+import { IconMailForward, IconPlayerPlayFilled } from '@tabler/icons-vue';
 import { computed, inject, ref } from 'vue';
 
 import IdeaCardMenu from '@/components/create/ideas/IdeaCardMenu.vue';
 import LabelBadge from '@/components/labels/LabelBadge.vue';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { isImage, isVideo } from '@/lib/mediaType';
 import {
+    ideaApprovalKey,
     ideaCardActionsKey,
     type IdeaCard,
-    type IdeaStage,
     type IdeaLabel,
+    type IdeaStage,
     type IdeasView,
 } from '@/types/idea';
 
@@ -26,7 +28,26 @@ const props = defineProps<{
 
 const actions = inject(ideaCardActionsKey)!;
 
+const approval = inject(ideaApprovalKey, null);
+
 const menuOpen = ref(false);
+
+const APPROVAL_BADGE: Record<string, string> = {
+    pending: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+    approved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    rejected: 'bg-red-500/15 text-red-700 dark:text-red-300',
+};
+
+const canSendForApproval = computed(
+    () =>
+        !props.preview &&
+        !props.selecting &&
+        approval !== null &&
+        approval.in_progress_stage_id !== null &&
+        props.card.idea_stage_id === approval.in_progress_stage_id &&
+        props.card.approval_status !== 'pending' &&
+        props.card.approval_status !== 'approved',
+);
 
 const cardLabels = computed(() =>
     props.card.label_ids
@@ -51,12 +72,14 @@ const onClick = (): void => {
 
 <template>
     <article
-        class="group/card relative flex w-full cursor-pointer flex-col gap-2 overflow-hidden border bg-card p-4 text-start dark:bg-accent transition-[border-color,opacity] duration-150"
+        class="group/card relative flex w-full cursor-pointer flex-col gap-2 overflow-hidden border bg-card p-4 text-start transition-[border-color,opacity] duration-150 dark:bg-accent"
         :class="[
             view === 'gallery' ? 'rounded-md' : 'rounded-lg',
             selected ? 'border-primary-strong' : 'border-border',
         ]"
-        :data-testid="preview ? 'idea-card-placeholder-preview' : `idea-card-${card.id}`"
+        :data-testid="
+            preview ? 'idea-card-placeholder-preview' : `idea-card-${card.id}`
+        "
         :data-idea-id="preview ? undefined : card.id"
         :role="preview ? undefined : 'button'"
         :aria-pressed="selecting && !preview ? selected : undefined"
@@ -122,6 +145,55 @@ const onClick = (): void => {
             />
         </div>
 
+        <span
+            v-if="card.approval_status"
+            class="self-start rounded-full px-2 py-0.5 text-xs font-emphasis"
+            :class="APPROVAL_BADGE[card.approval_status]"
+            :data-testid="`idea-card-approval-${card.id}`"
+        >
+            {{ $t(`create.ideas.approval.status.${card.approval_status}`) }}
+        </span>
+
+        <span
+            v-if="card.approval_edited && card.approval_status"
+            class="self-start text-xs text-muted-foreground"
+            :data-testid="`idea-card-approval-edited-${card.id}`"
+        >
+            ✎ {{ $t('create.ideas.approval.edited') }}
+        </span>
+
+        <div
+            v-if="card.approval_feedback && card.approval_status"
+            class="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-xs leading-5"
+            :data-testid="`idea-card-approval-feedback-${card.id}`"
+        >
+            <p class="font-emphasis text-foreground">
+                {{ $t('create.ideas.approval.feedback_label') }}
+            </p>
+            <p
+                class="line-clamp-4 break-words whitespace-pre-line text-muted-foreground"
+            >
+                {{ card.approval_feedback }}
+            </p>
+        </div>
+
+        <Button
+            v-if="canSendForApproval"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="self-start"
+            :data-testid="`idea-card-send-approval-${card.id}`"
+            @click.stop="actions.requestApproval(card)"
+        >
+            <IconMailForward class="size-4" />
+            {{
+                card.approval_status === 'rejected'
+                    ? $t('create.ideas.approval.resend')
+                    : $t('create.ideas.approval.send')
+            }}
+        </Button>
+
         <div
             v-if="selecting && !preview"
             class="absolute top-2 left-2 flex rounded-sm bg-card"
@@ -149,6 +221,7 @@ const onClick = (): void => {
                 @move="(stageId) => actions.move(card, stageId)"
                 @duplicate="actions.duplicate(card)"
                 @delete="actions.remove(card)"
+                @request-approval="actions.requestApproval(card)"
             />
         </div>
     </article>

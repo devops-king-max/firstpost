@@ -9,14 +9,17 @@ import SettingsSection from '@/components/settings/SettingsSection.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
-import { uploadLogo, deleteLogo } from '@/routes/app/workspace';
+import { deleteLogo, uploadLogo } from '@/routes/app/workspace';
 
 interface Workspace {
     id: string;
     name: string;
     has_logo: boolean;
     logo_url: string | null;
+    idea_approver_email: string | null;
+    writing_guide: string | null;
 }
 
 defineProps<{
@@ -65,6 +68,44 @@ const { canManageBilling } = useWorkspaceAbilities();
                         name="name"
                         :default-value="workspace.name"
                         :placeholder="$t('settings.workspace.name_placeholder')"
+                    />
+                </SettingsField>
+
+                <SettingsField
+                    :label="$t('settings.workspace.approver_email')"
+                    for="idea_approver_email"
+                    :hint="$t('settings.workspace.approval_description')"
+                    :error="errors.idea_approver_email"
+                >
+                    <Input
+                        id="idea_approver_email"
+                        name="idea_approver_email"
+                        type="email"
+                        :default-value="workspace.idea_approver_email ?? ''"
+                        :placeholder="
+                            $t('settings.workspace.approver_email_placeholder')
+                        "
+                        data-testid="workspace-approver-email"
+                    />
+                </SettingsField>
+
+                <SettingsField
+                    :label="$t('settings.workspace.writing_guide')"
+                    for="writing_guide"
+                    :hint="$t('settings.workspace.writing_guide_description')"
+                    :error="errors.writing_guide"
+                >
+                    <Textarea
+                        id="writing_guide"
+                        name="writing_guide"
+                        rows="10"
+                        maxlength="20000"
+                        :default-value="workspace.writing_guide ?? ''"
+                        :placeholder="
+                            $t('settings.workspace.writing_guide_placeholder')
+                        "
+                        class="font-mono text-sm"
+                        data-testid="workspace-writing-guide"
                     />
                 </SettingsField>
 

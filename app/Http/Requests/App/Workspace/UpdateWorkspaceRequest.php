@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\App\Workspace;
 
+use App\Models\Workspace;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateWorkspaceRequest extends FormRequest
@@ -17,6 +18,8 @@ class UpdateWorkspaceRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'idea_approver_email' => ['nullable', 'email', 'max:255'],
+            'writing_guide' => ['nullable', 'string', 'max:'.Workspace::WRITING_GUIDE_MAX_LENGTH],
         ];
     }
 }

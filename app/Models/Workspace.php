@@ -22,10 +22,15 @@ class Workspace extends Model
     /** @use HasFactory<WorkspaceFactory> */
     use HasFactory, HasMedia, HasUuids;
 
+    /** The brand writing guide is sent with every AI writing request, so it stays within a prompt's comfortable size. */
+    public const int WRITING_GUIDE_MAX_LENGTH = 20000;
+
     protected $fillable = [
         'account_id',
         'user_id',
         'name',
+        'idea_approver_email',
+        'writing_guide',
     ];
 
     protected $appends = ['has_logo', 'logo_url'];

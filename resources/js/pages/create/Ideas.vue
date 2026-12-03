@@ -9,6 +9,7 @@ import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue';
 import CreateHeader from '@/components/create/CreateHeader.vue';
 import CreateTabs from '@/components/create/CreateTabs.vue';
 import GenerateIdeasDialog from '@/components/create/ideas/GenerateIdeasDialog.vue';
+import IdeaApprovalDialog from '@/components/create/ideas/IdeaApprovalDialog.vue';
 import IdeaBoard from '@/components/create/ideas/IdeaBoard.vue';
 import IdeaEditorDialog from '@/components/create/ideas/IdeaEditorDialog.vue';
 import IdeaGallery from '@/components/create/ideas/IdeaGallery.vue';
@@ -34,15 +35,17 @@ import {
 } from '@/routes/app/create/ideas';
 import {
     columnKey,
+    ideaApprovalKey,
     ideaCardActionsKey,
     UNASSIGNED,
+    type IdeaApprovalContext,
     type IdeaCard,
     type IdeaCardPage,
     type IdeaDraft,
     type IdeaEditorState,
     type IdeaFilters,
-    type IdeaStage,
     type IdeaLabel,
+    type IdeaStage,
     type IdeasView,
 } from '@/types/idea';
 
@@ -56,6 +59,7 @@ const props = defineProps<{
     editor: IdeaEditorState | null;
     columns?: Record<string, IdeaCardPage>;
     ideas?: IdeaCardPage;
+    approval: IdeaApprovalContext;
 }>();
 
 type Query = Record<string, string | string[] | undefined>;
@@ -488,7 +492,16 @@ const openBulkDelete = (): void => {
     });
 };
 
+const approvalCard = ref<IdeaCard | null>(null);
+const approvalOpen = ref(false);
+
+provide(ideaApprovalKey, props.approval);
+
 provide(ideaCardActionsKey, {
+    requestApproval: (card) => {
+        approvalCard.value = card;
+        approvalOpen.value = true;
+    },
     open: (card) => {
         router.visit(show.url(card.id, { query: query() }), {
             preserveState: true,
@@ -577,9 +590,13 @@ const galleryCards = computed(() => props.ideas?.data ?? []);
                 >
                     <IconTrash class="size-4" />
                     {{
-                        $tChoice('create.ideas.delete_selected', selectedIds.size, {
-                            count: String(selectedIds.size),
-                        })
+                        $tChoice(
+                            'create.ideas.delete_selected',
+                            selectedIds.size,
+                            {
+                                count: String(selectedIds.size),
+                            },
+                        )
                     }}
                 </Button>
             </div>
@@ -683,6 +700,13 @@ const galleryCards = computed(() => props.ideas?.data ?? []);
         :stages="localStages"
         :labels="labels"
         :close-url="closeUrl"
+        :list-reload="listReload"
+    />
+
+    <IdeaApprovalDialog
+        v-model:open="approvalOpen"
+        :card="approvalCard"
+        :approval="approval"
         :list-reload="listReload"
     />
 

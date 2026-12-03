@@ -25,6 +25,9 @@ class IdeaResource extends JsonResource
             'body' => $this->body,
             'media' => $this->media ?? [],
             'label_ids' => $this->labels->pluck('id')->values(),
+            'approval_status' => $this->approval_status?->value,
+            'approval_feedback' => $this->approval_feedback,
+            'approval_edited' => (bool) $this->approval_edited,
         ];
     }
 }

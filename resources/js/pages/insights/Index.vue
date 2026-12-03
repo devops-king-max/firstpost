@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { IconTrendingUp } from '@tabler/icons-vue';
+import { Head, router, usePoll } from '@inertiajs/vue3';
+import { IconRefresh, IconTrendingUp } from '@tabler/icons-vue';
 import { computed, ref, watch } from 'vue';
 
 import AnalyticsRangePresets from '@/components/analytics/AnalyticsRangePresets.vue';
@@ -18,11 +18,13 @@ import HeaderTitle from '@/components/HeaderTitle.vue';
 import LabelFilter from '@/components/labels/LabelFilter.vue';
 import PostChannelFilter from '@/components/posts/PostChannelFilter.vue';
 import TourStep from '@/components/tours/TourStep.vue';
+import { Button } from '@/components/ui/button';
 import { useAnalyticsCoveragePoll } from '@/composables/useAnalyticsCoveragePoll';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { accountColor } from '@/lib/analyticsColors';
 import { filled } from '@/lib/helpers';
 import { insights as insightsRoute } from '@/routes/app';
+import { sync as insightsSync } from '@/routes/app/insights';
 import type {
     AnalyticsChannelOption,
     InsightsSyncCadence,
@@ -140,6 +142,24 @@ watch(
 
 useAnalyticsCoveragePoll(() => props.report.coverage);
 
+/** Keeps the open page current: the numbers are re-read every 15 minutes in the background. */
+usePoll(60_000, { only: ['report'] });
+
+const syncing = ref(false);
+const syncNow = (): void => {
+    syncing.value = true;
+    router.post(
+        insightsSync.url(),
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                syncing.value = false;
+            },
+        },
+    );
+};
+
 const accountColors = computed<Record<string, string>>(() => {
     const keys = [
         ...new Set([
@@ -173,6 +193,19 @@ const accountColors = computed<Record<string, string>>(() => {
                         :icon="IconTrendingUp"
                     />
                     <div class="flex shrink-0 items-center gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="syncing"
+                            data-testid="insights-sync-now"
+                            @click="syncNow"
+                        >
+                            <IconRefresh
+                                class="size-4"
+                                :class="{ 'animate-spin': syncing }"
+                            />
+                            {{ $t('performance.sync') }}
+                        </Button>
                         <InsightsSyncStatus
                             :cadence="sync"
                             :coverage="report.coverage"

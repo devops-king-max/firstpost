@@ -26,6 +26,9 @@ class IdeaCardResource extends JsonResource
             'excerpt' => Str::substr((string) $this->body, 0, Idea::EXCERPT_LENGTH),
             'cover' => data_get($this->media, 0),
             'label_ids' => $this->labels->pluck('id')->values(),
+            'approval_status' => $this->approval_status?->value,
+            'approval_feedback' => $this->approval_feedback,
+            'approval_edited' => (bool) $this->approval_edited,
         ];
     }
 }

@@ -396,3 +396,54 @@ test('ai assist still returns the content when tracking it fails', function () {
         ->assertOk()
         ->assertJsonPath('content', 'A fresh caption');
 });
+
+test('the assistant writes with the workspace writing guide and the configured writing model', function () {
+    config(['ai.writing_model' => 'claude-sonnet-5-5']);
+    $this->workspace->update(['writing_guide' => "Xưng First Post, gọi khách là bạn.\nKết thúc bằng #FirstPostMarketing"]);
+    PostWritingAssistant::fake(['Bài viết hoàn chỉnh']);
+
+    $this->actingAs($this->user)
+        ->postJson(route('app.posts.ai.assist'), [
+            'mode' => 'generate',
+            'prompt' => "Chủ đề: In-house hay agency\n\nĐịnh hướng và ghi chú:\nso sánh chi phí và hiệu quả",
+        ])
+        ->assertOk()
+        ->assertJsonPath('content', 'Bài viết hoàn chỉnh');
+
+    PostWritingAssistant::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'claude-sonnet-5-5'
+        && str_contains($prompt->agent->instructions(), 'Kết thúc bằng #FirstPostMarketing')
+        && str_contains($prompt->agent->instructions(), 'not the post itself'));
+});
+
+test('workspace settings save the writing guide', function () {
+    $this->workspace->members()->updateExistingPivot($this->user->id, membershipPivot('admin'));
+
+    $this->actingAs($this->user)
+        ->put(route('app.workspace.settings.update'), [
+            'name' => $this->workspace->name,
+            'writing_guide' => 'Giọng văn chuyên gia, gần gũi.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($this->workspace->fresh()->writing_guide)->toBe('Giọng văn chuyên gia, gần gũi.');
+
+    $this->actingAs($this->user)
+        ->put(route('app.workspace.settings.update'), [
+            'name' => $this->workspace->name,
+            'writing_guide' => str_repeat('a', Workspace::WRITING_GUIDE_MAX_LENGTH + 1),
+        ])
+        ->assertSessionHasErrors('writing_guide');
+});
+
+test('a writing request sent straight to Anthropic leaves out the sampling temperature', function () {
+    config(['ai.writing_provider' => 'anthropic', 'ai.writing_model' => 'claude-sonnet-5-5']);
+    PostWritingAssistant::fake(['Bài viết']);
+
+    $this->actingAs($this->user)
+        ->postJson(route('app.posts.ai.assist'), ['mode' => 'generate', 'prompt' => 'Viết bài về in-house hay agency'])
+        ->assertOk();
+
+    PostWritingAssistant::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->agent->temperature() === null
+        && $prompt->agent->maxTokens() === 16_000);
+    expect((new PostWritingAssistant(PostAssistantMode::Generate, '', Locale::English))->temperature())->toBe(0.7);
+});

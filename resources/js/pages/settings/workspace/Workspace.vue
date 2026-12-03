@@ -9,6 +9,8 @@ interface Workspace {
     name: string;
     has_logo: boolean;
     logo_url: string | null;
+    idea_approver_email: string | null;
+    writing_guide: string | null;
 }
 
 defineProps<{

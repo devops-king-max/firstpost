@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Actions\Idea;
 
+use App\Actions\Idea\Approval\ResolveIdeaWorkflowStages;
 use App\Http\Requests\App\Idea\ListIdeasRequest;
 use App\Http\Resources\App\IdeaCardResource;
 use App\Http\Resources\App\IdeaStageResource;
 use App\Models\Idea;
+use App\Models\SocialAccount;
 use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Builder;
 use Inertia\Inertia;
@@ -43,6 +45,7 @@ class BuildIdeasPageProps
             'labels' => $workspace->labels()->orderBy('name')->get(['id', 'name', 'color']),
             'filters' => $filters,
             'editor' => $editor,
+            'approval' => self::approval($workspace),
         ];
 
         if ($isGallery) {
@@ -65,6 +68,31 @@ class BuildIdeasPageProps
             ->all();
 
         return $props;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function approval(Workspace $workspace): array
+    {
+        $stages = ResolveIdeaWorkflowStages::execute($workspace);
+
+        return [
+            'approver_email' => $workspace->idea_approver_email,
+            'in_progress_stage_id' => $stages['in_progress'],
+            'done_stage_id' => $stages['done'],
+            'channels' => $workspace->socialAccounts()->get()
+                ->map(fn (SocialAccount $channel): array => [
+                    'id' => $channel->id,
+                    'name' => $channel->accountDisplayName(),
+                    'platform' => $channel->platform->value,
+                    'platform_label' => $channel->platform->label(),
+                    'avatar_url' => $channel->avatar_url,
+                    'has_schedule' => $channel->hasPostingSchedule(),
+                ])
+                ->values()
+                ->all(),
+        ];
     }
 
     public static function columnPageName(?string $stageId): string

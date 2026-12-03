@@ -16,6 +16,7 @@ use App\Http\Controllers\App\ComposerLiveDataController;
 use App\Http\Controllers\App\DiscordController as AppDiscordController;
 use App\Http\Controllers\App\GoogleMediaController;
 use App\Http\Controllers\App\GooglePhotosSessionController;
+use App\Http\Controllers\App\IdeaApprovalController;
 use App\Http\Controllers\App\IdeaController;
 use App\Http\Controllers\App\IdeaGenerateController;
 use App\Http\Controllers\App\IdeaStageController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\App\MediaAltTextController;
 use App\Http\Controllers\App\MediaFileController;
 use App\Http\Controllers\App\MediaImportController;
 use App\Http\Controllers\App\MediaUploadController;
+use App\Http\Controllers\App\PerformanceController;
 use App\Http\Controllers\App\PinterestBoardController;
 use App\Http\Controllers\App\PostAiAssistantController;
 use App\Http\Controllers\App\PostApprovalController;
@@ -239,6 +241,13 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::get('insights/download/{format}', [InsightsController::class, 'download'])
         ->whereIn('format', ExportFormat::values())
         ->name('app.insights.download');
+    Route::get('insights/performance', [PerformanceController::class, 'index'])->name('app.insights.performance');
+    Route::post('insights/sync', [PerformanceController::class, 'sync'])
+        ->middleware('throttle:6,1')
+        ->name('app.insights.sync');
+    Route::post('insights/performance/sync', [PerformanceController::class, 'sync'])
+        ->middleware('throttle:6,1')
+        ->name('app.insights.performance.sync');
     Route::get('insights/publications/{publication}/details', [InsightsController::class, 'publication'])
         ->whereUuid('publication')
         ->name('app.insights.publications.details');
@@ -360,6 +369,7 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::delete('create/ideas/{idea}', [IdeaController::class, 'destroy'])->whereUuid('idea')->name('app.create.ideas.destroy');
     Route::post('create/ideas/{idea}/duplicate', [IdeaController::class, 'duplicate'])->whereUuid('idea')->name('app.create.ideas.duplicate');
     Route::put('create/ideas/{idea}/move', [IdeaController::class, 'move'])->whereUuid('idea')->name('app.create.ideas.move');
+    Route::post('create/ideas/{idea}/approval', [IdeaApprovalController::class, 'store'])->whereUuid('idea')->middleware('throttle:10,1')->name('app.create.ideas.approval.store');
 
     Route::get('create/feeds', [RssFeedController::class, 'index'])->name('app.create.feeds.index');
     Route::get('create/feeds/collections/{rssFeedCollection}', [RssFeedController::class, 'collection'])->whereUuid('rssFeedCollection')->name('app.create.feeds.collections.show');

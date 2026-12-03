@@ -30,8 +30,24 @@ final class AssistPostContent
         $platform = $account->platform ?? $platform;
         $limit = transform($platform, fn (Platform $platform): int => ContentType::maxContentLengthFor($account, $platform, $contentType));
 
-        $response = (new PostWritingAssistant($mode, $currentContent, $user->locale, $platform, $previousContent, $limit))
-            ->prompt($mode->requiresPrompt() ? trim((string) $prompt) : 'Revise the existing caption as instructed.');
+        $provider = filled(config('ai.writing_provider')) ? (string) config('ai.writing_provider') : null;
+        $driver = config('ai.providers.'.($provider ?? config('ai.default')).'.driver');
+
+        $response = (new PostWritingAssistant(
+            $mode,
+            $currentContent,
+            $user->locale,
+            $platform,
+            $previousContent,
+            $limit,
+            $workspace->writing_guide,
+            allowsSampling: $driver !== 'anthropic',
+        ))->prompt(
+            $mode->requiresPrompt() ? trim((string) $prompt) : 'Revise the existing caption as instructed.',
+            provider: $provider,
+            model: filled(config('ai.writing_model')) ? (string) config('ai.writing_model') : null,
+            timeout: 180,
+        );
 
         $text = trim((string) $response);
 

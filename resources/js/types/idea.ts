@@ -17,6 +17,9 @@ export interface Idea {
     body: string | null;
     media: MediaItem[];
     label_ids: string[];
+    approval_status: IdeaApprovalStatus | null;
+    approval_feedback: string | null;
+    approval_edited: boolean;
 }
 
 export interface IdeaCard {
@@ -26,6 +29,27 @@ export interface IdeaCard {
     excerpt: string;
     cover: MediaItem | null;
     label_ids: string[];
+    approval_status: IdeaApprovalStatus | null;
+    approval_feedback: string | null;
+    approval_edited: boolean;
+}
+
+export type IdeaApprovalStatus = 'pending' | 'approved' | 'rejected';
+
+export interface IdeaApprovalChannel {
+    id: string;
+    name: string;
+    platform: string;
+    platform_label: string;
+    avatar_url: string | null;
+    has_schedule: boolean;
+}
+
+export interface IdeaApprovalContext {
+    approver_email: string | null;
+    in_progress_stage_id: string | null;
+    done_stage_id: string | null;
+    channels: IdeaApprovalChannel[];
 }
 
 export type IdeasView = 'board' | 'gallery';
@@ -68,7 +92,11 @@ export interface IdeaCardActions {
     move: (card: IdeaCard, stageId: string | null) => void;
     duplicate: (card: IdeaCard) => void;
     remove: (card: IdeaCard) => void;
+    requestApproval: (card: IdeaCard) => void;
 }
+
+export const ideaApprovalKey: InjectionKey<IdeaApprovalContext> =
+    Symbol('ideaApproval');
 
 export const ideaCardActionsKey: InjectionKey<IdeaCardActions> =
     Symbol('ideaCardActions');

@@ -7,11 +7,9 @@ namespace App\Ai\Agents;
 use App\Enums\Ai\PostAssistantMode;
 use App\Enums\SocialAccount\Platform;
 use App\Enums\User\Locale;
-use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Promptable;
 
-#[Temperature(0.7)]
 class PostWritingAssistant implements Agent
 {
     use Promptable;
@@ -23,7 +21,22 @@ class PostWritingAssistant implements Agent
         public ?Platform $platform = null,
         public ?string $previousContent = null,
         public ?int $hardMaxChars = null,
+        /** The workspace's own writing guide (voice, structure, sample posts), sent with every request. */
+        public ?string $writingGuide = null,
+        /** Current Claude models reject sampling parameters, so a request sent straight to Anthropic leaves them out. */
+        public bool $allowsSampling = true,
     ) {}
+
+    public function temperature(): ?float
+    {
+        return $this->allowsSampling ? 0.7 : null;
+    }
+
+    /** A post plus the model's thinking fits easily; a smaller ceiling keeps a non-streamed request quick. */
+    public function maxTokens(): int
+    {
+        return 16_000;
+    }
 
     public function instructions(): string
     {
@@ -37,6 +50,7 @@ class PostWritingAssistant implements Agent
             'platform_label' => $this->platform?->label(),
             'hard_max_chars' => $this->hardMaxChars ?? $this->platform?->maxContentLength(),
             'target_chars' => $this->platform?->recommendedAiContentLength(),
+            'writing_guide' => filled($this->writingGuide) ? trim($this->writingGuide) : null,
         ])->render();
     }
 }

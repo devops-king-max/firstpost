@@ -24,7 +24,16 @@ class WorkspaceLabel extends Model
         'workspace_id',
         'name',
         'color',
+        'pillar_code',
+        'pillar_target',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'pillar_target' => 'float',
+        ];
+    }
 
     public function workspace(): BelongsTo
     {

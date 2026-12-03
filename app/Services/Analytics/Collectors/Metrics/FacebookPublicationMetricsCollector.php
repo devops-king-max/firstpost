@@ -76,14 +76,15 @@ class FacebookPublicationMetricsCollector extends AbstractMetaPublicationMetrics
         $fields = match (true) {
             $isStory => ['page_story_impressions_by_story_id', 'page_story_impressions_by_story_id_unique', 'story_interaction', 'pages_fb_story_thread_lightweight_reactions', 'pages_fb_story_replies', 'pages_fb_story_shares'],
             $isVideo => ['fb_reels_total_plays', 'post_video_likes_by_reaction_type', 'post_video_social_actions'],
-            default => ['post_media_view', 'post_total_media_view_unique', 'post_reactions_like_total', 'post_clicks'],
+            default => ['post_media_view', 'post_total_media_view_unique', 'post_reactions_like_total', 'post_reactions_by_type_total', 'post_activity_by_action_type', 'post_clicks'],
         };
         $values = [];
 
         if ($account->missingScope('read_insights') === null) {
-            $values = $this->insights($this->optionalInsightItems($account, "{$graph}/{$insightsId}/{$edge}", $fields, [
+            $items = $this->optionalInsightItems($account, "{$graph}/{$insightsId}/{$edge}", $fields, [
                 'period' => 'lifetime',
-            ]));
+            ]);
+            $values = [...$this->insights($items), ...$this->activityCounts($items)];
         } else {
             $this->refusals[] = 'permission';
         }
@@ -115,13 +116,19 @@ class FacebookPublicationMetricsCollector extends AbstractMetaPublicationMetrics
             $this->count(MetricKey::Impressions, $values, $isStory ? 'page_story_impressions_by_story_id' : 'post_media_view'),
             $this->count(MetricKey::Reach, $values, $isStory ? 'page_story_impressions_by_story_id_unique' : 'post_total_media_view_unique'),
             $this->count(MetricKey::Views, $values, 'fb_reels_total_plays'),
-            $this->count(MetricKey::Reactions, $values, 'reactions_count') ?? $this->count(MetricKey::Reactions, $values, match (true) {
-                $isStory => 'pages_fb_story_thread_lightweight_reactions',
-                $isVideo => 'post_video_likes_by_reaction_type',
-                default => 'post_reactions_like_total',
-            }),
-            $this->count(MetricKey::Comments, $values, 'comments_count') ?? $this->count(MetricKey::Comments, $values, 'pages_fb_story_replies'),
-            $this->count(MetricKey::Shares, $values, 'shares_count') ?? $this->count(MetricKey::Shares, $values, 'pages_fb_story_shares'),
+            $this->count(MetricKey::Reactions, $values, 'reactions_count')
+                ?? $this->count(MetricKey::Reactions, $values, 'post_reactions_by_type_total')
+                ?? $this->count(MetricKey::Reactions, $values, match (true) {
+                    $isStory => 'pages_fb_story_thread_lightweight_reactions',
+                    $isVideo => 'post_video_likes_by_reaction_type',
+                    default => 'post_reactions_like_total',
+                }),
+            $this->count(MetricKey::Comments, $values, 'comments_count')
+                ?? $this->count(MetricKey::Comments, $values, 'activity_comment')
+                ?? $this->count(MetricKey::Comments, $values, 'pages_fb_story_replies'),
+            $this->count(MetricKey::Shares, $values, 'shares_count')
+                ?? $this->count(MetricKey::Shares, $values, 'activity_share')
+                ?? $this->count(MetricKey::Shares, $values, 'pages_fb_story_shares'),
             $this->count(MetricKey::Clicks, $values, 'post_clicks'),
             $this->count(MetricKey::TotalInteractions, $values, $isStory ? 'story_interaction' : 'post_video_social_actions'),
         ]));
@@ -131,6 +138,37 @@ class FacebookPublicationMetricsCollector extends AbstractMetaPublicationMetrics
         }
 
         return $this->observation($date, $metrics);
+    }
+
+    /**
+     * `post_activity_by_action_type` splits a post's activity by kind ({like, comment, share}),
+     * which reads comments and shares with `read_insights` alone, without the
+     * `pages_read_user_content` permission the post's own comment and share fields need.
+     * A kind missing from a present answer means none of it.
+     *
+     * @param  list<mixed>  $items
+     * @return array<string, int>
+     */
+    private function activityCounts(array $items): array
+    {
+        foreach ($items as $item) {
+            if (data_get($item, 'name') !== 'post_activity_by_action_type') {
+                continue;
+            }
+
+            $activity = data_get($item, 'values.0.value');
+
+            if (! is_array($activity)) {
+                return [];
+            }
+
+            return [
+                'activity_comment' => (int) data_get($activity, 'comment', 0),
+                'activity_share' => (int) data_get($activity, 'share', 0),
+            ];
+        }
+
+        return [];
     }
 
     /**

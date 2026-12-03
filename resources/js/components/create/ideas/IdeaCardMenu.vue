@@ -3,6 +3,7 @@ import {
     IconArrowsExchange,
     IconCopyPlus,
     IconDots,
+    IconMailForward,
     IconSquareCheck,
     IconTrash,
 } from '@tabler/icons-vue';
@@ -30,6 +31,7 @@ const emit = defineEmits<{
     move: [stageId: string | null];
     duplicate: [];
     delete: [];
+    requestApproval: [];
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
@@ -85,6 +87,17 @@ const open = defineModel<boolean>('open', { default: false });
                     </DropdownMenuItem>
                 </DropdownMenuSubContent>
             </DropdownMenuSub>
+            <DropdownMenuItem
+                v-if="
+                    card.approval_status !== 'pending' &&
+                    card.approval_status !== 'approved'
+                "
+                :data-testid="`idea-request-approval-${card.id}`"
+                @click="emit('requestApproval')"
+            >
+                <IconMailForward class="size-4" />
+                {{ $t('create.ideas.approval.send') }}
+            </DropdownMenuItem>
             <DropdownMenuItem
                 :data-testid="`idea-duplicate-${card.id}`"
                 @click="emit('duplicate')"

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Dto\MediaItem;
+use App\Enums\Idea\ApprovalStatus;
 use Database\Factories\IdeaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -35,6 +36,14 @@ class Idea extends Model
         'body',
         'media',
         'position',
+        'approval_status',
+        'approval_channel_ids',
+        'approval_requested_by',
+        'approval_requested_at',
+        'approval_decided_at',
+        'approval_post_group_id',
+        'approval_feedback',
+        'approval_edited',
     ];
 
     protected function casts(): array
@@ -42,6 +51,11 @@ class Idea extends Model
         return [
             'media' => 'array',
             'position' => 'integer',
+            'approval_status' => ApprovalStatus::class,
+            'approval_channel_ids' => 'array',
+            'approval_requested_at' => 'datetime',
+            'approval_decided_at' => 'datetime',
+            'approval_edited' => 'boolean',
         ];
     }
 
@@ -64,7 +78,7 @@ class Idea extends Model
      */
     public function scopeForCards(Builder $query): void
     {
-        $query->select(['id', 'workspace_id', 'idea_stage_id', 'title', 'media', 'position', 'created_at'])
+        $query->select(['id', 'workspace_id', 'idea_stage_id', 'title', 'media', 'position', 'created_at', 'approval_status', 'approval_feedback', 'approval_edited'])
             ->selectRaw('SUBSTR(body, 1, ?) as body', [self::EXCERPT_LENGTH]);
     }
 
@@ -76,6 +90,11 @@ class Idea extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function approvalRequester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approval_requested_by');
     }
 
     public function stage(): BelongsTo

@@ -1,0 +1,37 @@
+<x-main>
+  <x-message authenticated="true">
+    <x-heading>
+      @{{ $heading }}
+    </x-heading>
+
+    <p class="m-0 leading-6">@{{ $intro }}</p>
+
+    @if($feedback !== '')
+      <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+        @{{ __('mail.idea_approval_decided.feedback_label') }}
+      </p>
+      <div class="email-context">
+        <p class="m-0 leading-6 text-sm text-foreground" style="white-space: pre-line;">@{{ $feedback }}</p>
+      </div>
+    @endif
+
+    @if($edited)
+      <p class="m-0 mt-4 leading-6 text-sm">
+        @{{ __('mail.idea_approval_decided.edited') }}
+      </p>
+    @endif
+
+    @if($approved && $scheduledAt !== null)
+      <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+        @{{ __('mail.idea_approval_decided.scheduled_label') }}
+      </p>
+      <p class="m-0 mt-2 leading-6 text-sm">@{{ $scheduledAt }}</p>
+    @endif
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}">
+      @{{ __('mail.idea_approval_decided.button') }}
+    </x-button>
+  </x-message>
+</x-main>

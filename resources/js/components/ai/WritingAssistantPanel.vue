@@ -47,6 +47,8 @@ const REWRITE_MODES: RewriteMode[] = [
 const props = defineProps<{
     content: string;
     channel: AssistantChannel | null;
+    /** An idea's title and notes: when given, the panel can write the whole post from them. */
+    brief?: { title: string; body: string } | null;
 }>();
 
 const emit = defineEmits<{
@@ -150,8 +152,37 @@ const regenerate = (): void => {
             prompt: lastPrompt.value,
             previous_content: suggestion.value,
         },
-        'insert',
+        suggestionAction.value,
     );
+};
+
+/** The idea's title and notes as the request: what the post is about, and how to write it. */
+const briefPrompt = computed((): string => {
+    const title = props.brief?.title.trim() ?? '';
+    const body = props.brief?.body.trim() ?? '';
+    const parts = [
+        title
+            ? `${trans('posts.composer.assistant_brief_topic')}: ${title}`
+            : '',
+        body
+            ? `${trans('posts.composer.assistant_brief_notes')}:\n${body}`
+            : '',
+    ];
+
+    return parts.filter(Boolean).join('\n\n');
+});
+const canWriteFromBrief = computed(
+    () =>
+        !busy.value &&
+        countPromptWords(briefPrompt.value) >= PROMPT_MIN_WORDS &&
+        briefPrompt.value.length <= PROMPT_MAX_LENGTH,
+);
+
+/** Writes the whole post from the idea, to replace the notes in the body. */
+const writeFromBrief = (): void => {
+    if (!canWriteFromBrief.value) return;
+    lastPrompt.value = briefPrompt.value;
+    void request({ mode: 'generate', prompt: lastPrompt.value }, 'replace');
 };
 
 const rewrite = (mode: RewriteMode): void => {
@@ -184,6 +215,26 @@ const accept = (): void => {
                 {{ $t('posts.composer.assistant_question') }}
             </p>
             <div class="space-y-2">
+                <div
+                    v-if="brief"
+                    class="space-y-1.5 rounded-lg border border-primary/30 bg-primary-subtle p-3"
+                >
+                    <Button
+                        type="button"
+                        class="w-full justify-start"
+                        data-testid="writing-assistant-write-from-idea"
+                        :disabled="!canWriteFromBrief"
+                        @click="writeFromBrief"
+                    >
+                        <IconSparkles class="size-4" />
+                        {{ $t('posts.composer.assistant_write_from_idea') }}
+                    </Button>
+                    <p class="text-xs text-muted-foreground">
+                        {{
+                            $t('posts.composer.assistant_write_from_idea_hint')
+                        }}
+                    </p>
+                </div>
                 <Button
                     type="button"
                     variant="outline"
@@ -352,7 +403,9 @@ const accept = (): void => {
             {{ error }}
         </p>
 
-        <div class="mt-auto space-y-2 border-t pt-4 text-xs text-muted-foreground">
+        <div
+            class="mt-auto space-y-2 border-t pt-4 text-xs text-muted-foreground"
+        >
             <p
                 v-if="channel && channel.limit !== null"
                 data-testid="writing-assistant-channel"

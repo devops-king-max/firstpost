@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Console\Commands\Analytics\DispatchAccountDailyAnalytics;
+use App\Console\Commands\Analytics\DispatchPageInsights;
 use App\Console\Commands\Analytics\DispatchPublicationDiscovery;
 use App\Console\Commands\Analytics\DispatchPublicationMetrics;
+use App\Console\Commands\Analytics\RefreshRecentAnalyticsCommand;
 use App\Console\Commands\CheckSocialConnections;
 use App\Console\Commands\CheckUpcomingPostConnections;
 use App\Console\Commands\ProcessScheduledPosts;
@@ -39,6 +41,15 @@ Schedule::command(PollRssFeeds::class)->everyFiveMinutes()->withoutOverlapping()
 Schedule::command(SyncPostHogLifecycleStages::class)->hourly()->when(PostHogService::isEnabled(...))->withoutOverlapping()->onOneServer();
 Schedule::command(DispatchAccountDailyAnalytics::class)
     ->dailyAt('02:00')
+    ->timezone('UTC')
+    ->withoutOverlapping()
+    ->onOneServer();
+Schedule::command(RefreshRecentAnalyticsCommand::class)
+    ->everyFifteenMinutes()
+    ->withoutOverlapping()
+    ->onOneServer();
+Schedule::command(DispatchPageInsights::class)
+    ->dailyAt('02:30')
     ->timezone('UTC')
     ->withoutOverlapping()
     ->onOneServer();

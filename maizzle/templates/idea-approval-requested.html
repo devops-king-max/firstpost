@@ -1,0 +1,60 @@
+<x-main>
+  <x-message>
+    <x-heading>
+      @{{ __('mail.idea_approval_requested.heading') }}
+    </x-heading>
+
+    <p class="m-0 leading-6">
+      @{{ __('mail.idea_approval_requested.body', ['name' => $requesterName, 'workspace' => $workspaceName]) }}
+    </p>
+
+    @if($ideaTitle !== '')
+      <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+        @{{ __('mail.idea_approval_requested.title_label') }}
+      </p>
+      <p class="m-0 mt-2 leading-6 text-sm">@{{ $ideaTitle }}</p>
+    @endif
+
+    <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+      @{{ __('mail.idea_approval_requested.content_label') }}
+    </p>
+    <div class="email-context">
+      <p class="m-0 leading-6 text-sm text-foreground" style="white-space: pre-line;">@{{ $ideaBody !== '' ? $ideaBody : __('mail.idea_approval_requested.no_text') }}</p>
+    </div>
+
+    @if(count($images) > 0)
+      <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+        @{{ __('mail.idea_approval_requested.images_label', ['count' => count($images)]) }}
+      </p>
+      @foreach($images as $image)
+        <img src="@{{ $image }}" alt="" width="488" class="mt-2 block w-full max-w-full rounded-lg" style="height: auto;">
+      @endforeach
+    @endif
+
+    @if($videoCount > 0)
+      <p class="m-0 mt-2 leading-6 text-sm">
+        @{{ __('mail.idea_approval_requested.videos', ['count' => $videoCount]) }}
+      </p>
+    @endif
+
+    <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+      @{{ __('mail.idea_approval_requested.channels_label') }}
+    </p>
+    <p class="m-0 mt-2 leading-6 text-sm">@{{ $channelNames }}</p>
+    <p class="m-0 mt-2 leading-6 text-sm text-muted-foreground">
+      @{{ __('mail.idea_approval_requested.schedule_note') }}
+    </p>
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $approveUrl }}">
+      @{{ __('mail.idea_approval_requested.approve') }}
+    </x-button>
+
+    <x-spacer height="12px" />
+
+    <x-button href="@{{ $rejectUrl }}" variant="secondary">
+      @{{ __('mail.idea_approval_requested.reject') }}
+    </x-button>
+  </x-message>
+</x-main>

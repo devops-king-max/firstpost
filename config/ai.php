@@ -16,6 +16,15 @@ return [
     */
 
     'default' => env('AI_TEXT_PROVIDER', 'openai'),
+    /*
+    | The provider and model the post writing assistant uses. Writing a whole
+    | post in a team's own voice benefits from a stronger model than the quick
+    | helpers (e.g. AI_WRITING_PROVIDER=anthropic, AI_WRITING_MODEL=claude-sonnet-5-5).
+    | Leave both empty to use the default text provider and its default model.
+    */
+    'writing_provider' => env('AI_WRITING_PROVIDER'),
+    'writing_model' => env('AI_WRITING_MODEL'),
+
     'default_for_audio' => env('AI_AUDIO_PROVIDER', 'openai'),
     'default_for_transcription' => env('AI_TRANSCRIPTION_PROVIDER', 'openai'),
     'default_for_embeddings' => env('AI_EMBEDDINGS_PROVIDER', 'openai'),
@@ -182,6 +191,10 @@ return [
             'driver' => 'openai-compatible',
             'url' => env('OPENAI_COMPATIBLE_URL'),
             'key' => env('OPENAI_COMPATIBLE_API_KEY'),
+            // OpenCode Go refuses chat requests without a session id to route them by.
+            'headers' => array_filter([
+                'x-opencode-session' => env('OPENAI_COMPATIBLE_SESSION_ID'),
+            ]),
             'models' => [
                 'text' => ['default' => env('OPENAI_COMPATIBLE_TEXT_MODEL')],
                 'embeddings' => ['default' => env('OPENAI_COMPATIBLE_EMBEDDINGS_MODEL')],
