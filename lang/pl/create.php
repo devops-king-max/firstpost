@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Użyj asystenta AI',
             'create_post' => 'Utwórz post',
             'save' => 'Zapisz pomysł',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Grupa',
             'labels' => 'Etykiety',
         ],

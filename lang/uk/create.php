@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Використати ШІ-помічника',
             'create_post' => 'Створити допис',
             'save' => 'Зберегти ідею',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Група',
             'labels' => 'Мітки',
         ],

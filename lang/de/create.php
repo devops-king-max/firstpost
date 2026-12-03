@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'KI-Assistenten verwenden',
             'create_post' => 'Beitrag erstellen',
             'save' => 'Idee speichern',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Gruppe',
             'labels' => 'Labels',
         ],

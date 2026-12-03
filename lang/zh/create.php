@@ -54,6 +54,7 @@ return [
             'use_assistant' => '使用 AI 助手',
             'create_post' => '创建帖子',
             'save' => '保存想法',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => '分组',
             'labels' => '标签',
         ],

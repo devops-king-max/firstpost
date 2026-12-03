@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Use the AI assistant',
             'create_post' => 'Create post',
             'save' => 'Save idea',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Group',
             'labels' => 'Labels',
         ],

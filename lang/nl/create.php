@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'AI-assistent gebruiken',
             'create_post' => 'Bericht maken',
             'save' => 'Idee opslaan',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Groep',
             'labels' => 'Labels',
         ],

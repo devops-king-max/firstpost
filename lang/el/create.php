@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Χρήση του βοηθού AI',
             'create_post' => 'Δημιουργία ανάρτησης',
             'save' => 'Αποθήκευση ιδέας',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Ομάδα',
             'labels' => 'Ετικέτες',
         ],

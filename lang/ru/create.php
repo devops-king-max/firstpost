@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Использовать ИИ-помощника',
             'create_post' => 'Создать пост',
             'save' => 'Сохранить идею',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Группа',
             'labels' => 'Метки',
         ],

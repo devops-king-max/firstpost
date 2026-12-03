@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Pakai asisten AI',
             'create_post' => 'Buat postingan',
             'save' => 'Simpan ide',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Grup',
             'labels' => 'Label',
         ],
