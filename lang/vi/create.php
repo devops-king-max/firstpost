@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Dùng trợ lý AI',
             'create_post' => 'Tạo bài đăng',
             'save' => 'Lưu ý tưởng',
+            'save_and_move' => 'Lưu và chuyển sang :stage',
             'stage' => 'Nhóm',
             'labels' => 'Nhãn',
         ],

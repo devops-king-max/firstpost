@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'استخدام مساعد الذكاء الاصطناعي',
             'create_post' => 'إنشاء منشور',
             'save' => 'حفظ الفكرة',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'المجموعة',
             'labels' => 'التصنيفات',
         ],

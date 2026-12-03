@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'AIアシスタントを使う',
             'create_post' => '投稿を作成',
             'save' => 'アイデアを保存',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'グループ',
             'labels' => 'ラベル',
         ],

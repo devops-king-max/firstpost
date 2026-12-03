@@ -193,6 +193,23 @@ const currentStage = computed(
     () => props.stages.find((stage) => stage.id === form.idea_stage_id) ?? null,
 );
 
+/**
+ * The column after the idea's current one, for "Save and move on". An idea with
+ * no stage yet goes to the first column; one already in the last column has
+ * nowhere further to go, so the button is not offered.
+ */
+const nextStage = computed((): IdeaStage | null => {
+    if (form.idea_stage_id === null) {
+        return props.stages[0] ?? null;
+    }
+
+    const index = props.stages.findIndex(
+        (stage) => stage.id === form.idea_stage_id,
+    );
+
+    return index === -1 ? null : (props.stages[index + 1] ?? null);
+});
+
 const filteredStages = computed(() =>
     filterBySearch(props.stages, stageSearch.value, (stage) => [stage.name]),
 );
@@ -280,7 +297,7 @@ const insertIntoBody = (text: string): void => {
     form.body = form.body.trim() ? `${form.body}\n\n${text}` : text;
 };
 
-const save = (): void => {
+const save = (onError?: () => void): void => {
     if (isEmpty.value || form.processing || mediaBlocked.value) {
         return;
     }
@@ -292,6 +309,7 @@ const save = (): void => {
         preserveState: true,
         only: ['editor'],
         onSuccess: () => close(true),
+        onError,
     };
 
     if (idea) {
@@ -299,6 +317,22 @@ const save = (): void => {
     } else {
         form.post(store.url(), options);
     }
+};
+
+/** Saves the idea and moves it to the next column in the same step. */
+const saveAndAdvance = (): void => {
+    const target = nextStage.value;
+
+    if (!target) {
+        return;
+    }
+
+    const previous = form.idea_stage_id;
+
+    form.idea_stage_id = target.id;
+    save(() => {
+        form.idea_stage_id = previous;
+    });
 };
 
 const createPost = (): void => {
@@ -697,10 +731,24 @@ const iconButtonClass =
                         {{ $t('create.ideas.editor.create_post') }}
                     </Button>
                     <Button
+                        v-if="nextStage"
+                        type="button"
+                        variant="outline"
+                        data-testid="idea-editor-save-advance"
+                        :disabled="isEmpty || form.processing || mediaBlocked"
+                        @click="saveAndAdvance"
+                    >
+                        {{
+                            $t('create.ideas.editor.save_and_move', {
+                                stage: nextStage.name,
+                            })
+                        }}
+                    </Button>
+                    <Button
                         type="button"
                         data-testid="idea-editor-save"
                         :disabled="isEmpty || form.processing || mediaBlocked"
-                        @click="save"
+                        @click="save()"
                     >
                         {{ $t('create.ideas.editor.save') }}
                     </Button>

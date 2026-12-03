@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Yapay zeka asistanını kullan',
             'create_post' => 'Gönderi oluştur',
             'save' => 'Fikri kaydet',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Grup',
             'labels' => 'Etiketler',
         ],

@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'Usa l\'assistente IA',
             'create_post' => 'Crea post',
             'save' => 'Salva idea',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => 'Gruppo',
             'labels' => 'Etichette',
         ],

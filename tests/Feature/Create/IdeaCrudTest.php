@@ -395,3 +395,37 @@ test('creating a post from an idea copies its media and the idea keeps its own',
         ->and($idea->ownedMedia()->pluck('id')->all())->toBe([$first->id, $second->id])
         ->and(Storage::exists($first->path))->toBeTrue();
 });
+
+test('saving an idea with the next stage keeps the edits and puts it at the end of that column', function () {
+    $this->workspace->ideaStages()->delete();
+    $todo = IdeaStage::factory()->create(['workspace_id' => $this->workspace->id, 'name' => 'Cần làm', 'position' => 0]);
+    $doing = IdeaStage::factory()->create(['workspace_id' => $this->workspace->id, 'name' => 'Đang làm', 'position' => 1]);
+    $existing = Idea::factory()->inStage($doing)->create(['workspace_id' => $this->workspace->id, 'user_id' => $this->user->id, 'position' => 0]);
+    $idea = Idea::factory()->inStage($todo)->create(['workspace_id' => $this->workspace->id, 'user_id' => $this->user->id, 'title' => 'Draft', 'position' => 0]);
+
+    $this->actingAs($this->user)
+        ->put(route('app.create.ideas.update', $idea), [
+            'title' => 'Written up',
+            'body' => 'Ready to work on',
+            'idea_stage_id' => $doing->id,
+        ])
+        ->assertSessionHasNoErrors();
+
+    $idea->refresh();
+
+    expect($idea->title)->toBe('Written up')
+        ->and($idea->body)->toBe('Ready to work on')
+        ->and($idea->idea_stage_id)->toBe($doing->id)
+        ->and($idea->position)->toBeGreaterThan($existing->fresh()->position);
+});
+
+test('an idea cannot be saved into a stage of another workspace', function () {
+    $idea = Idea::factory()->create(['workspace_id' => $this->workspace->id, 'user_id' => $this->user->id]);
+    $foreign = IdeaStage::factory()->create();
+
+    $this->actingAs($this->user)
+        ->putJson(route('app.create.ideas.update', $idea), ['title' => 'x', 'idea_stage_id' => $foreign->id])
+        ->assertJsonValidationErrors('idea_stage_id');
+
+    expect($idea->fresh()->idea_stage_id)->not->toBe($foreign->id);
+});

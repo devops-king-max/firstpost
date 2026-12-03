@@ -54,6 +54,7 @@ return [
             'use_assistant' => 'AI 어시스턴트 사용',
             'create_post' => '게시물 만들기',
             'save' => '아이디어 저장',
+            'save_and_move' => 'Save and move to :stage',
             'stage' => '그룹',
             'labels' => '라벨',
         ],
