@@ -34,6 +34,7 @@ const emit = defineEmits<{
 }>();
 
 const ROW_HEIGHT = 106;
+const EMPTY_ROW_HEIGHT = 30;
 
 const compact = useBelowBreakpoint('md');
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
@@ -154,10 +155,36 @@ const compose = (column: number, hour: number): void => {
     emit('compose', hourSlots.value[column][hour].start.utc().format());
 };
 
-const scrollToCurrentHour = (): void => {
-    if (scroller.value) {
-        scroller.value.scrollTop = nowInZone.value.hour() * ROW_HEIGHT;
+/** Hours holding at least one post or slot in any visible day; the rest shrink so the busy times show at once. */
+const busyHours = computed(() => {
+    const hours = new Set<number>();
+
+    for (const column of columns.value) {
+        for (const [hour, items] of column.byHour) {
+            if (items.length > 0) {
+                hours.add(hour);
+            }
+        }
     }
+
+    return hours;
+});
+
+const rowHeight = (hour: number): number =>
+    busyHours.value.has(hour) ? ROW_HEIGHT : EMPTY_ROW_HEIGHT;
+
+const scrollToCurrentHour = (): void => {
+    if (!scroller.value) {
+        return;
+    }
+
+    const first = HOURS.find((hour) => busyHours.value.has(hour)) ?? null;
+    const target = first ?? nowInZone.value.hour();
+
+    scroller.value.scrollTop = HOURS.slice(0, target).reduce(
+        (sum, hour) => sum + rowHeight(hour),
+        0,
+    );
 };
 
 onMounted(scrollToCurrentHour);
@@ -217,16 +244,15 @@ watch(
                     :class="{
                         'bg-accent': isPastSlot(index, hour),
                         'bg-primary/15': isHourOver(index, hour),
-                        'border-t border-border-strong':
-                            hour > 0 && (index > 0 || hour % 2 === 1),
+                        'border-t border-border-strong': hour > 0,
                         'border-l border-border-strong': index > 0,
                     }"
-                    :style="{ height: `${ROW_HEIGHT}px` }"
+                    :style="{ height: `${rowHeight(hour)}px` }"
                     :data-drop-over="isHourOver(index, hour) || undefined"
                     :data-testid="`calendar-slot-${column.key}-${hourLabel(hour)}`"
                 >
                     <div
-                        v-if="index === 0 && hour > 0 && hour % 2 === 0"
+                        v-if="index === 0 && hour > 0"
                         class="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-px items-center"
                         aria-hidden="true"
                     >

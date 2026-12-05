@@ -1,0 +1,22 @@
+{
+    "name": "FirstPost",
+    "short_name": "FirstPost",
+    "description": "Tạo, duyệt và đăng bài lên các kênh, theo dõi số liệu ngay trên điện thoại.",
+    "id": "/",
+    "start_url": "/?source=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#ffffff",
+    "theme_color": "#05C9C2",
+    "lang": "vi",
+    "icons": [
+        { "src": "/images/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/images/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/images/pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Phê duyệt", "url": "/approvals" },
+        { "name": "Lịch", "url": "/schedule/calendar/week" }
+    ]
+}

@@ -118,6 +118,7 @@ function mcpExpectedToolAnnotations(): array
         'rotate-webhook-secret-tool' => [false, true, false],
         'list-webhook-logs-tool' => [true, false, false],
         'replay-webhook-log-tool' => [false, true, true],
+        'request-idea-approval-tool' => [false, false, true],
 
         // Workspace and API keys
         'get-workspace-tool' => [true, false, false],

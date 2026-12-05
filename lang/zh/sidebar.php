@@ -9,6 +9,7 @@ return [
     'new' => '新建',
     'unfinished_post' => '你有一篇未完成的帖子',
     'create' => '创建',
+    'calendar' => 'Calendar',
     'new_menu' => [
         'post' => '帖子',
         'post_description' => '向频道发布内容',

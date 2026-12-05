@@ -10,6 +10,7 @@ interface Workspace {
     has_logo: boolean;
     logo_url: string | null;
     idea_approver_email: string | null;
+    require_boss_approval?: boolean | null;
     writing_guide: string | null;
 }
 

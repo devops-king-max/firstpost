@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App;
 
+use App\Actions\Analytics\Performance\BuildChannelScorecards;
 use App\Actions\Analytics\Performance\BuildPerformanceDashboard;
+use App\Actions\Analytics\Performance\BuildPerformanceInsights;
 use App\Actions\Analytics\Performance\RefreshRecentAnalytics;
 use App\Enums\SocialAccount\Platform;
 use App\Http\Controllers\Controller;
@@ -17,8 +19,12 @@ use Inertia\Response;
 
 class PerformanceController extends Controller
 {
-    public function index(Request $request, BuildPerformanceDashboard $dashboard): Response
-    {
+    public function index(
+        Request $request,
+        BuildPerformanceDashboard $dashboard,
+        BuildChannelScorecards $scorecards,
+        BuildPerformanceInsights $insights,
+    ): Response {
         $workspace = $request->user()->currentWorkspace;
         $this->authorize('view', $workspace);
 
@@ -32,8 +38,19 @@ class PerformanceController extends Controller
             ->where('platform', Platform::Facebook)
             ->orderBy('display_name')
             ->get();
-        $channel = $channels->firstWhere('id', data_get($validated, 'channel')) ?? $channels->first();
+
+        // No channel picked means every Facebook Page of the workspace, added up.
+        $channel = $channels->firstWhere('id', data_get($validated, 'channel'));
+        $selected = $channel === null ? $channels : collect([$channel]);
         $days = (int) (data_get($validated, 'days') ?? 28);
+
+        $data = $dashboard->execute($workspace, $selected, $days, $timezone);
+        $cards = $scorecards->execute($workspace, $channels, $days, $timezone);
+        $summary = $scorecards->summary(
+            collect($cards)->when($channel !== null, fn ($cards) => $cards->where('id', $channel->id))->values()->all(),
+            $workspace,
+            $days,
+        );
 
         return Inertia::render('insights/Performance', [
             'facebookChannels' => $channels->map(fn (SocialAccount $account): array => [
@@ -46,8 +63,41 @@ class PerformanceController extends Controller
                 'days' => $days,
             ],
             'ranges' => BuildPerformanceDashboard::RANGES,
-            'dashboard' => $dashboard->execute($workspace, $channel, $days, $timezone),
+            'dashboard' => $data,
+            'scorecards' => $cards,
+            'goals' => [
+                ...$summary,
+                'base_days' => BuildChannelScorecards::TARGET_BASE_DAYS,
+                'targets' => array_intersect_key((array) ($workspace->performance_targets ?? []), array_flip(BuildChannelScorecards::TARGET_KEYS)),
+                'channels' => $selected->count(),
+            ],
+            'insights' => $insights->execute($data, $cards, $summary, $timezone),
         ]);
+    }
+
+    /**
+     * Sets the KPI goals every Page is measured against, counted per Page for 28 days.
+     * A blank goal clears it.
+     */
+    public function updateTargets(Request $request): RedirectResponse
+    {
+        $workspace = $request->user()->currentWorkspace;
+        $this->authorize('update', $workspace);
+
+        $rules = collect(BuildChannelScorecards::TARGET_KEYS)
+            ->mapWithKeys(fn (string $key): array => [$key => ['nullable', 'integer', 'min:1', 'max:100000000']])
+            ->all();
+
+        $validated = $request->validate($rules);
+
+        $workspace->update([
+            'performance_targets' => collect(BuildChannelScorecards::TARGET_KEYS)
+                ->filter(fn (string $key): bool => filled($validated[$key] ?? null))
+                ->mapWithKeys(fn (string $key): array => [$key => (int) $validated[$key]])
+                ->all() ?: null,
+        ]);
+
+        return back()->with('flash.success', __('performance.goals.saved'));
     }
 
     /**

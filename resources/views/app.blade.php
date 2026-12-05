@@ -45,6 +45,14 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
+        {{-- Installable app (PWA): "Add to Home Screen" on the phone opens FirstPost like a native app. --}}
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="theme-color" content="#05C9C2">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="FirstPost">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
         <!-- Fonts: Be Vietnam Pro (UI body and headings, Latin + Vietnamese), Inter
              (fallback for the Cyrillic, Greek, Arabic, CJK and Hebrew scripts),
              JetBrains Mono (code/tokens). The logo uses Be Vietnam Pro 800. -->

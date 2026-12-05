@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace App\Actions\Idea\Approval;
 
 use App\Enums\Idea\ApprovalStatus;
-use App\Mail\IdeaApprovalRequested;
 use App\Models\Idea;
 use App\Models\SocialAccount;
 use App\Models\User;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Emails the workspace's approver an idea with Approve / Reject links and marks it pending.
+ * Puts an idea in the approver's inbox (the Approvals page) and marks it pending.
  * The chosen channels are kept so approval can queue the post on them.
  */
 class RequestIdeaApproval
@@ -69,9 +67,5 @@ class RequestIdeaApproval
             'approval_feedback' => null,
             'approval_edited' => false,
         ]);
-
-        Mail::to($approverEmail)
-            ->locale($requester->locale?->value ?? app()->getLocale())
-            ->queue(new IdeaApprovalRequested($idea->id, $requester->name));
     }
 }

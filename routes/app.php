@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Analytics\ExportFormat;
 use App\Http\Controllers\App\ApiKeyController;
+use App\Http\Controllers\App\ApprovalController;
 use App\Http\Controllers\App\BillingController;
 use App\Http\Controllers\App\CanvaController;
 use App\Http\Controllers\App\ChangelogEntryReactionController;
@@ -245,6 +246,8 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('insights/sync', [PerformanceController::class, 'sync'])
         ->middleware('throttle:6,1')
         ->name('app.insights.sync');
+    Route::put('insights/performance/targets', [PerformanceController::class, 'updateTargets'])
+        ->name('app.insights.performance.targets');
     Route::post('insights/performance/sync', [PerformanceController::class, 'sync'])
         ->middleware('throttle:6,1')
         ->name('app.insights.performance.sync');
@@ -370,6 +373,10 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('create/ideas/{idea}/duplicate', [IdeaController::class, 'duplicate'])->whereUuid('idea')->name('app.create.ideas.duplicate');
     Route::put('create/ideas/{idea}/move', [IdeaController::class, 'move'])->whereUuid('idea')->name('app.create.ideas.move');
     Route::post('create/ideas/{idea}/approval', [IdeaApprovalController::class, 'store'])->whereUuid('idea')->middleware('throttle:10,1')->name('app.create.ideas.approval.store');
+
+    Route::get('approvals', [ApprovalController::class, 'index'])->name('app.approvals.index');
+    Route::post('approvals/ideas/{idea}/{decision}', [ApprovalController::class, 'decideIdea'])->whereUuid('idea')->whereIn('decision', ['approve', 'reject'])->name('app.approvals.ideas.decide');
+    Route::post('approvals/posts/{post}/{decision}', [ApprovalController::class, 'decidePost'])->whereUuid('post')->whereIn('decision', ['approve', 'reject'])->name('app.approvals.posts.decide');
 
     Route::get('create/feeds', [RssFeedController::class, 'index'])->name('app.create.feeds.index');
     Route::get('create/feeds/collections/{rssFeedCollection}', [RssFeedController::class, 'collection'])->whereUuid('rssFeedCollection')->name('app.create.feeds.collections.show');

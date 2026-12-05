@@ -5,7 +5,13 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import AudienceDonut from '@/components/analytics/performance/AudienceDonut.vue';
+import CadenceChart from '@/components/analytics/performance/CadenceChart.vue';
+import ChannelScoreboard from '@/components/analytics/performance/ChannelScoreboard.vue';
+import FormatChart from '@/components/analytics/performance/FormatChart.vue';
+import GoalsPanel from '@/components/analytics/performance/GoalsPanel.vue';
+import InsightsPanel from '@/components/analytics/performance/InsightsPanel.vue';
 import KpiCard from '@/components/analytics/performance/KpiCard.vue';
+import SectionCard from '@/components/analytics/performance/SectionCard.vue';
 import TopPostsTable from '@/components/analytics/performance/TopPostsTable.vue';
 import TrendChart from '@/components/analytics/performance/TrendChart.vue';
 import WeekdayChart from '@/components/analytics/performance/WeekdayChart.vue';
@@ -20,7 +26,10 @@ import { sync as syncRoute } from '@/routes/app/insights/performance';
 import type {
     PerformanceChannel,
     PerformanceDashboard,
+    PerformanceGoals,
+    PerformanceInsight,
     PerformanceMetric,
+    PerformanceScorecard,
 } from '@/types/performance';
 
 const barAccent = `linear-gradient(180deg, ${BRAND.turquoise}, ${BRAND.banana})`;
@@ -30,6 +39,9 @@ const props = defineProps<{
     filters: { channel: string | null; days: number };
     ranges: number[];
     dashboard: PerformanceDashboard;
+    scorecards: PerformanceScorecard[];
+    goals: PerformanceGoals;
+    insights: PerformanceInsight[];
 }>();
 
 /** Keeps the open page current while the background sync runs every 15 minutes. */
@@ -46,14 +58,10 @@ const reload = (changes: Partial<typeof props.filters>): void => {
 };
 
 const sync = (): void => {
-    if (!props.filters.channel) {
-        return;
-    }
-
     syncing.value = true;
     router.post(
         syncRoute.url(),
-        { channel: props.filters.channel },
+        props.filters.channel ? { channel: props.filters.channel } : {},
         {
             preserveScroll: true,
             onFinish: () => {
@@ -120,18 +128,21 @@ const rangeLabel = computed(() =>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select
-                            v-if="facebookChannels.length > 1"
+                            v-if="facebookChannels.length > 0"
                             :value="filters.channel ?? ''"
                             class="h-9 rounded-md border border-border-strong bg-card px-3 text-sm"
                             data-testid="performance-channel"
                             @change="
                                 reload({
-                                    channel: (
-                                        $event.target as HTMLSelectElement
-                                    ).value,
+                                    channel:
+                                        ($event.target as HTMLSelectElement)
+                                            .value || null,
                                 })
                             "
                         >
+                            <option value="">
+                                {{ $t('performance.all_channels') }}
+                            </option>
                             <option
                                 v-for="channel in facebookChannels"
                                 :key="channel.id"
@@ -140,18 +151,6 @@ const rangeLabel = computed(() =>
                                 {{ channel.name }}
                             </option>
                         </select>
-                        <span
-                            v-else-if="facebookChannels[0]"
-                            class="flex items-center gap-2 rounded-md border border-border-strong px-3 py-1.5 text-sm"
-                        >
-                            <img
-                                v-if="facebookChannels[0].avatar_url"
-                                :src="facebookChannels[0].avatar_url"
-                                alt=""
-                                class="size-5 rounded-full"
-                            />
-                            {{ facebookChannels[0].name }}
-                        </span>
                         <div
                             class="flex rounded-md border border-border-strong p-0.5"
                             role="group"
@@ -182,7 +181,7 @@ const rangeLabel = computed(() =>
                             </button>
                         </div>
                         <Button
-                            v-if="filters.channel"
+                            v-if="facebookChannels.length > 0"
                             variant="outline"
                             size="sm"
                             :disabled="syncing"
@@ -223,7 +222,7 @@ const rangeLabel = computed(() =>
             </header>
 
             <div
-                v-if="!filters.channel"
+                v-if="facebookChannels.length === 0"
                 class="rounded-xl border border-dashed border-border-strong p-10 text-center"
             >
                 <p class="font-semibold">
@@ -248,8 +247,41 @@ const rangeLabel = computed(() =>
                     </p>
                 </div>
 
+                <SectionCard
+                    v-if="kpis?.has_data && insights.length > 0"
+                    :title="$t('performance.insights.title')"
+                    :hint="$t('performance.insights.hint')"
+                >
+                    <InsightsPanel :insights="insights" />
+                </SectionCard>
+
+                <SectionCard
+                    v-if="kpis?.has_data"
+                    :title="$t('performance.goals.title')"
+                    :hint="
+                        $t('performance.goals.hint', {
+                            days: String(filters.days),
+                            channels: String(goals.channels),
+                        })
+                    "
+                >
+                    <GoalsPanel :goals="goals" :days="filters.days" />
+                </SectionCard>
+
+                <SectionCard
+                    v-if="kpis?.has_data && scorecards.length > 1"
+                    :title="$t('performance.scoreboard.title')"
+                    :hint="$t('performance.scoreboard.hint')"
+                >
+                    <ChannelScoreboard
+                        :cards="scorecards"
+                        :selected="filters.channel"
+                        @select="(id) => reload({ channel: id })"
+                    />
+                </SectionCard>
+
                 <section
-                    v-else
+                    v-if="kpis?.has_data"
                     class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
                     data-testid="performance-kpis"
                 >
@@ -379,7 +411,10 @@ const rangeLabel = computed(() =>
                         <p class="mb-4 text-xs text-muted-foreground">
                             {{ $t('performance.charts.trend_hint') }}
                         </p>
-                        <TrendChart :series="series" />
+                        <TrendChart
+                            :series="series"
+                            :previous="dashboard.previous_series"
+                        />
                     </div>
                     <div class="flex flex-col gap-4">
                         <div
@@ -425,10 +460,37 @@ const rangeLabel = computed(() =>
                         </div>
                     </div>
                 </section>
+
+                <section
+                    v-if="kpis?.has_data"
+                    class="grid gap-4 xl:grid-cols-2"
+                >
+                    <SectionCard
+                        :title="$t('performance.cadence.title')"
+                        :hint="$t('performance.cadence.hint')"
+                    >
+                        <CadenceChart
+                            :cadence="dashboard.cadence"
+                            :daily="dashboard.range.days <= 7"
+                        />
+                    </SectionCard>
+                    <SectionCard
+                        :title="$t('performance.formats.title')"
+                        :hint="$t('performance.formats.hint')"
+                    >
+                        <FormatChart
+                            v-if="dashboard.formats.length > 0"
+                            :formats="dashboard.formats"
+                        />
+                        <p v-else class="text-sm text-muted-foreground">
+                            {{ $t('performance.formats.empty') }}
+                        </p>
+                    </SectionCard>
+                </section>
             </template>
 
             <section
-                v-if="filters.channel && kpis?.has_data"
+                v-if="kpis?.has_data"
                 class="rounded-xl border border-border-strong bg-card p-5"
             >
                 <h2 class="flex items-center gap-2 text-base font-semibold">

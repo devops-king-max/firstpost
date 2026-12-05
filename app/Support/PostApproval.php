@@ -33,11 +33,44 @@ class PostApproval
     /** @var array<string, true> */
     private static array $held = [];
 
+    /** True while the approver's own decision is being carried out, so it is not held for approval again. */
+    private static bool $approverDecided = false;
+
     public static function isRequired(Workspace $workspace, ?User $actor, string $requestedStatus): bool
     {
         return $actor !== null
             && in_array($requestedStatus, [PostStatus::Scheduled->value, PostStatus::Publishing->value], true)
-            && $actor->requiresApprovalIn($workspace);
+            && (self::needsApproverReview($workspace) || $actor->requiresApprovalIn($workspace));
+    }
+
+    /**
+     * The workspace's approver (the boss) must say yes to every post, whoever writes it:
+     * member, admin, API key or MCP.
+     */
+    public static function needsApproverReview(Workspace $workspace): bool
+    {
+        return ! self::$approverDecided && $workspace->requiresBossApproval();
+    }
+
+    /**
+     * Carries out something the approver already approved (an idea they accepted, a post they approved),
+     * which must not be held for approval a second time.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public static function asApproverDecision(Closure $work): mixed
+    {
+        $previous = self::$approverDecided;
+        self::$approverDecided = true;
+
+        try {
+            return $work();
+        } finally {
+            self::$approverDecided = $previous;
+        }
     }
 
     /**

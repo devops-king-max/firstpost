@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly(false)]
 #[IsDestructive(true)]
 #[IsOpenWorld(false)]
-#[Description('Move an idea to a stage (or to no stage) and set the order of that column. Pass in idea_ids every idea of the target stage, including the moved one, in the new order; a stale list is refused. Ideas cannot be turned into posts through MCP; use create-post-tool with the idea text if needed.')]
+#[Description('Move an idea to a stage (or to no stage) and set the order of that column. Pass in idea_ids every idea of the target stage, including the moved one, in the new order; a stale list is refused. To turn an idea into posts on channels, call request-idea-approval-tool: the approver (boss) is emailed and, once they approve, the idea is queued on the chosen channels. The result lists the approval_status of the idea and its posts per channel.')]
 class MoveIdeasTool extends Tool
 {
     use AuthorizesMcpTool;
@@ -53,7 +53,7 @@ class MoveIdeasTool extends Tool
 
         MoveIdea::execute($idea, data_get($validated, 'idea_stage_id'), data_get($validated, 'idea_ids'));
 
-        return Response::structured((new IdeaResource($idea->fresh()->load('labels')))->resolve());
+        return Response::structured((new IdeaResource($idea->fresh()->load(['labels', 'approvalPosts.socialAccount'])))->resolve());
     }
 
     public function schema(JsonSchema $schema): array

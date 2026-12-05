@@ -27,6 +27,7 @@ import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue';
 import LabelFilter from '@/components/labels/LabelFilter.vue';
 import PostChannelFilter from '@/components/posts/PostChannelFilter.vue';
 import ScheduleViewSwitch from '@/components/posts/ScheduleViewSwitch.vue';
+import CalendarChannelWeek from '@/components/publish/CalendarChannelWeek.vue';
 import CalendarCustomTimeDialog from '@/components/publish/CalendarCustomTimeDialog.vue';
 import CalendarDragAnnouncer from '@/components/publish/CalendarDragAnnouncer.vue';
 import CalendarMonthGrid from '@/components/publish/CalendarMonthGrid.vue';
@@ -721,8 +722,19 @@ const goToDay = (key: string): void => {
                     :aria-busy="isRescheduling || undefined"
                     data-testid="calendar-grid"
                 >
+                    <CalendarChannelWeek
+                        v-if="view === 'week'"
+                        :days="periodDays"
+                        :posts="posts"
+                        :slots="visibleSlots"
+                        :channels="slotChannels"
+                        :timezone="timezone"
+                        :now="now"
+                        :can-create-post="canCreatePost"
+                    />
+
                     <CalendarTimeGrid
-                        v-if="view !== 'month'"
+                        v-else-if="view !== 'month'"
                         :days="periodDays"
                         :posts="posts"
                         :slots="visibleSlots"

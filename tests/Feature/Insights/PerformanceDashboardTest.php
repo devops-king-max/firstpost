@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Actions\Analytics\Performance\BuildChannelScorecards;
 use App\Actions\Analytics\Performance\BuildPerformanceDashboard;
+use App\Actions\Analytics\Performance\BuildPerformanceInsights;
 use App\Actions\Analytics\Performance\SyncFacebookPageInsights;
 use App\Exceptions\Analytics\AnalyticsCollectionException;
 use App\Jobs\Analytics\SyncPageInsights;
@@ -186,19 +188,137 @@ test('viewers over 90 days are an estimate summed from daily counts', function (
         ->and($kpis['viewers_estimated'])->toBeTrue();
 });
 
-test('the performance page renders the dashboard for the workspace Facebook Page', function () {
-    insightRow($this->page, '2026-11-30', ['views' => 12]);
+test('the performance page adds up every Facebook Page of the workspace by default', function () {
+    $second = SocialAccount::factory()->facebook()->create([
+        'workspace_id' => $this->workspace->id,
+        'display_name' => 'Luxe Hotel',
+        'platform_user_id' => '67890',
+    ]);
+    insightRow($this->page, '2026-11-30', ['views' => 12, 'followers' => 100]);
+    insightRow($second, '2026-11-30', ['views' => 30, 'followers' => 40]);
 
     $this->actingAs($this->user)
         ->get(route('app.insights.performance', ['days' => 7]))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('insights/Performance')
-            ->where('filters.channel', $this->page->id)
+            ->where('filters.channel', null)
             ->where('filters.days', 7)
-            ->where('facebookChannels.0.name', 'First Post')
-            ->where('dashboard.kpis.views.value', 12)
-            ->has('channels'));
+            ->has('facebookChannels', 2)
+            ->where('dashboard.kpis.views.value', 42)
+            ->where('dashboard.kpis.followers', 140)
+            ->where('dashboard.kpis.viewers_estimated', true)
+            ->has('scorecards', 2)
+            ->where('goals.channels', 2));
+});
+
+test('picking a Page shows that Page alone', function () {
+    $second = SocialAccount::factory()->facebook()->create([
+        'workspace_id' => $this->workspace->id,
+        'display_name' => 'Luxe Hotel',
+        'platform_user_id' => '67890',
+    ]);
+    insightRow($this->page, '2026-11-30', ['views' => 12]);
+    insightRow($second, '2026-11-30', ['views' => 30]);
+
+    $this->actingAs($this->user)
+        ->get(route('app.insights.performance', ['days' => 7, 'channel' => $second->id]))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('filters.channel', $second->id)
+            ->where('dashboard.kpis.views.value', 30)
+            ->where('goals.channels', 1));
+});
+
+test('KPI goals are scaled to the period and measured per Page', function () {
+    $this->workspace->update(['performance_targets' => ['views' => 100, 'engagements' => 10]]);
+    insightRow($this->page, '2026-11-30', ['views' => 50, 'engagements' => 12]);
+
+    $cards = app(BuildChannelScorecards::class)->execute($this->workspace->fresh(), collect([$this->page]), 7, 'UTC');
+
+    // 100 views per 28 days is 25 for 7 days; 50 views is double the goal, capped at 100 in the score.
+    expect($cards[0]['progress']['views'])->toMatchArray(['value' => 50.0, 'target' => 25, 'pct' => 200])
+        ->and($cards[0]['progress']['engagements'])->toMatchArray(['target' => 3, 'pct' => 400])
+        ->and($cards[0]['progress']['posts']['target'])->toBeNull()
+        ->and($cards[0]['score'])->toBe(100)
+        ->and($cards[0]['status'])->toBe('achieved');
+});
+
+test('one big number cannot hide a goal that fell short', function () {
+    $this->workspace->update(['performance_targets' => ['views' => 28, 'follows' => 28]]);
+    insightRow($this->page, '2026-11-30', ['views' => 1000, 'follows' => 0]);
+
+    $cards = app(BuildChannelScorecards::class)->execute($this->workspace->fresh(), collect([$this->page]), 28, 'UTC');
+
+    expect($cards[0]['score'])->toBe(50)->and($cards[0]['status'])->toBe('behind');
+});
+
+test('goals of several Pages are added up for the whole selection', function () {
+    $this->workspace->update(['performance_targets' => ['views' => 100]]);
+    $second = SocialAccount::factory()->facebook()->create(['workspace_id' => $this->workspace->id]);
+    insightRow($this->page, '2026-11-30', ['views' => 60]);
+    insightRow($second, '2026-11-30', ['views' => 40]);
+
+    $action = app(BuildChannelScorecards::class);
+    $cards = $action->execute($this->workspace->fresh(), collect([$this->page, $second]), 28, 'UTC');
+    $summary = $action->summary($cards, $this->workspace->fresh(), 28);
+
+    expect($summary['metrics']['views'])->toMatchArray(['value' => 100.0, 'target' => 200, 'pct' => 50]);
+});
+
+test('goals are saved from the performance page and cleared when left blank', function () {
+    $this->actingAs($this->user)
+        ->put(route('app.insights.performance.targets'), ['posts' => 8, 'views' => 500, 'engagements' => '', 'follows' => null])
+        ->assertRedirect();
+
+    expect($this->workspace->fresh()->performance_targets)->toBe(['posts' => 8, 'views' => 500]);
+
+    $this->actingAs($this->user)
+        ->put(route('app.insights.performance.targets'), [])
+        ->assertRedirect();
+
+    expect($this->workspace->fresh()->performance_targets)->toBeNull();
+});
+
+test('goals must be whole positive numbers', function () {
+    $this->actingAs($this->user)
+        ->put(route('app.insights.performance.targets'), ['posts' => -3, 'views' => 'lots'])
+        ->assertSessionHasErrors(['posts', 'views']);
+});
+
+test('the dashboard lines the previous period up with the current one and splits posts by format', function () {
+    insightRow($this->page, '2026-11-30', ['views' => 40, 'engagements' => 4]);
+    insightRow($this->page, '2026-11-23', ['views' => 20, 'engagements' => 1]);
+
+    $dashboard = app(BuildPerformanceDashboard::class)->execute($this->workspace, $this->page, 7, 'UTC');
+
+    expect($dashboard['previous_series'])->toHaveCount(7)
+        ->and($dashboard['series'])->toHaveCount(7)
+        ->and(collect($dashboard['previous_series'])->sum('views'))->toBe(20.0)
+        ->and($dashboard['cadence'])->toHaveCount(7)
+        ->and($dashboard['formats'])->toBe([]);
+});
+
+test('insights name what changed and what to do', function () {
+    // 4000 views per 28 days is 1000 for the 7 days on screen, so 300 views is 30%.
+    $this->workspace->update(['performance_targets' => ['views' => 4000]]);
+    insightRow($this->page, '2026-11-30', ['views' => 300, 'engagements' => 30, 'follows' => 5]);
+    insightRow($this->page, '2026-11-23', ['views' => 100, 'engagements' => 5]);
+
+    $dashboard = app(BuildPerformanceDashboard::class)->execute($this->workspace, $this->page, 7, 'UTC');
+    $cards = app(BuildChannelScorecards::class)->execute($this->workspace->fresh(), collect([$this->page]), 7, 'UTC');
+    $summary = app(BuildChannelScorecards::class)->summary($cards, $this->workspace->fresh(), 7);
+    $insights = collect(app(BuildPerformanceInsights::class)->execute($dashboard, $cards, $summary, 'UTC'));
+
+    expect($insights->pluck('key')->all())->toContain('views_up', 'no_posts', 'goal_behind')
+        ->and($insights->firstWhere('key', 'views_up')['params']['percent'])->toBe(200.0)
+        ->and($insights->first()['level'])->toBe('warn');
+});
+
+test('without data there is nothing to say', function () {
+    $dashboard = app(BuildPerformanceDashboard::class)->execute($this->workspace, $this->page, 7, 'UTC');
+
+    expect(app(BuildPerformanceInsights::class)->execute($dashboard, [], ['score' => null, 'status' => null, 'metrics' => []], 'UTC'))->toBe([]);
 });
 
 test('the performance page rejects an unknown range', function () {

@@ -15,12 +15,20 @@ import { computed, ref } from 'vue';
 import date from '@/date';
 import { BRAND } from '@/lib/brandColors';
 import { formatFullNumber, formatNumberCompact } from '@/lib/utils';
-import type { PerformancePoint } from '@/types/performance';
+import type {
+    PerformancePoint,
+    PerformancePreviousPoint,
+} from '@/types/performance';
 
 type MetricKey = 'views' | 'page_visits' | 'engagements' | 'follows';
 type Metric = { key: MetricKey; label: string; from: string; to: string };
 
-const props = defineProps<{ series: PerformancePoint[] }>();
+const props = defineProps<{
+    series: PerformancePoint[];
+    previous?: PerformancePreviousPoint[];
+}>();
+
+const showPrevious = ref(true);
 
 /** Each metric draws as one of the banner's sweeps. */
 const metrics: Metric[] = [
@@ -70,13 +78,20 @@ const svgDefs = computed(
     </linearGradient>`,
 );
 
-type Point = { index: number; date: string; value: number; posts: number };
+type Point = {
+    index: number;
+    date: string;
+    value: number;
+    before: number | null;
+    posts: number;
+};
 
 const data = computed((): Point[] =>
     props.series.map((point, index) => ({
         index,
         date: point.date,
         value: point[selected.value] ?? 0,
+        before: props.previous?.[index]?.[selected.value] ?? null,
         posts: point.posts,
     })),
 );
@@ -84,6 +99,10 @@ const dotSize = (point: Point): number => (point.posts > 0 ? 12 : 0);
 
 const x = (point: Point): number => point.index;
 const y = (point: Point): number => point.value;
+const yBefore = (point: Point): number => point.before ?? 0;
+const hasPrevious = computed(() =>
+    (props.previous ?? []).some((point) => point[selected.value] !== null),
+);
 const tickFormat = (tick: number): string => {
     const point = data.value[Math.round(tick)];
 
@@ -104,6 +123,7 @@ const tooltip = (point: Point): string => {
     return `<div style="font-size:12px;line-height:1.6">
         <div style="font-weight:600">${date.formatMonthDayYear(point.date)}</div>
         <div><span style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:linear-gradient(90deg,${active.value.from},${active.value.to});margin-right:6px"></span>${trans(active.value.label)}: <b>${formatFullNumber(point.value)}</b></div>
+        ${hasPrevious.value && showPrevious.value ? `<div style="color:#6b7280">┄ ${trans('performance.charts.previous')}: <b>${formatFullNumber(point.before ?? 0)}</b></div>` : ''}
         ${posts}
     </div>`;
 };
@@ -153,6 +173,15 @@ const tooltip = (point: Point): string => {
                     :opacity="1"
                 />
                 <VisLine
+                    v-if="hasPrevious && showPrevious"
+                    :curve-type="CurveType.MonotoneX"
+                    :x="x"
+                    :y="yBefore"
+                    color="#9ca3af"
+                    :line-width="2"
+                    :line-dash-array="[5, 5]"
+                />
+                <VisLine
                     :curve-type="CurveType.MonotoneX"
                     :x="x"
                     :y="y"
@@ -184,12 +213,30 @@ const tooltip = (point: Point): string => {
                 <VisTooltip />
             </VisXYContainer>
         </div>
-        <p class="flex items-center gap-2 text-xs text-muted-foreground">
-            <span
-                class="inline-block size-3 rounded-full border-2 border-white shadow"
-                :style="{ background: BRAND.pink }"
-            />
-            {{ $t('performance.charts.posts') }}
-        </p>
+        <div
+            class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground"
+        >
+            <span class="flex items-center gap-2">
+                <span
+                    class="inline-block size-3 rounded-full border-2 border-white shadow"
+                    :style="{ background: BRAND.pink }"
+                />
+                {{ $t('performance.charts.posts') }}
+            </span>
+            <label
+                v-if="hasPrevious"
+                class="flex cursor-pointer items-center gap-2"
+            >
+                <input
+                    v-model="showPrevious"
+                    type="checkbox"
+                    data-testid="trend-previous"
+                />
+                <span
+                    class="inline-block w-5 border-t-2 border-dashed border-gray-400"
+                />
+                {{ $t('performance.charts.previous') }}
+            </label>
+        </div>
     </div>
 </template>

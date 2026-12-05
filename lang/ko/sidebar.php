@@ -9,6 +9,7 @@ return [
     'new' => '새로 만들기',
     'unfinished_post' => '완료하지 않은 게시물이 있습니다',
     'create' => '만들기',
+    'calendar' => 'Calendar',
     'new_menu' => [
         'post' => '게시물',
         'post_description' => '채널에 콘텐츠 게시',

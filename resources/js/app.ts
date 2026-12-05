@@ -17,6 +17,12 @@ import type { Auth } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'FirstPost';
 
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    });
+}
+
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) =>

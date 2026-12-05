@@ -23,6 +23,7 @@ use App\Mcp\Tools\Idea\ListIdeaStagesTool;
 use App\Mcp\Tools\Idea\ListIdeasTool;
 use App\Mcp\Tools\Idea\MoveIdeasTool;
 use App\Mcp\Tools\Idea\ReorderIdeaStagesTool;
+use App\Mcp\Tools\Idea\RequestIdeaApprovalTool;
 use App\Mcp\Tools\Idea\UpdateIdeaStageTool;
 use App\Mcp\Tools\Idea\UpdateIdeaTool;
 use App\Mcp\Tools\Label\CreateLabelTool;
@@ -101,7 +102,7 @@ use Laravel\Mcp\Server\Attributes\Version;
 #[Name('FirstPost')]
 #[Version('1.0.0')]
 #[Icon('images/trypost/icon.png', mimeType: 'image/png')]
-#[Instructions('TryPost is a social media scheduling platform. Use this server to manage posts (drafts, custom times, the channel queue and its free slots, recurrence, a thread (X, Bluesky, Mastodon) or one comment (LinkedIn) through meta.thread_replies, previews, notes and approvals), ideas, analytics, signatures, labels, social accounts and their posting times, workspaces, outgoing webhooks, repurposes (auto-replicating videos posted outside TryPost), and API keys. Call list-content-types-tool before choosing a content_type or attaching media: it lists the media rules, text and hashtag limits, thread support and the meta each network requires. Media is attached to a post by upload or URL; an upload is temporary, kept for 24 hours and single-use, and every post keeps its own copy of its files. Times are UTC. Members who need approval in a workspace can create and edit posts, but scheduling, queueing or publishing stores their post with status pending_approval until a member who publishes directly calls approve-post-tool or reject-post-tool; get-workspace-tool tells the caller which applies.')]
+#[Instructions('TryPost is a social media scheduling platform. Use this server to manage posts (drafts, custom times, the channel queue and its free slots, recurrence, a thread (X, Bluesky, Mastodon) or one comment (LinkedIn) through meta.thread_replies, previews, notes and approvals), ideas, analytics, signatures, labels, social accounts and their posting times, workspaces, outgoing webhooks, repurposes (auto-replicating videos posted outside TryPost), and API keys. Call list-content-types-tool before choosing a content_type or attaching media: it lists the media rules, text and hashtag limits, thread support and the meta each network requires. Media is attached to a post by upload or URL; an upload is temporary, kept for 24 hours and single-use, and every post keeps its own copy of its files. Times are UTC. Members who need approval in a workspace can create and edit posts, but scheduling, queueing or publishing stores their post with status pending_approval until a member who publishes directly calls approve-post-tool or reject-post-tool; get-workspace-tool tells the caller which applies. When the workspace has an approver (require_boss_approval), every post from any member, API key or MCP waits as pending_approval for the boss, who approves in the in-app Approvals page. Recommended flow: create-idea-tool, then request-idea-approval-tool with channel_ids from list-social-accounts-tool; the boss approves in the Approvals page and the posts are queued on those channels; read get-idea-tool for approval_status and the posts per channel, and list-posts-tool to see every channel schedule.')]
 class TryPostServer extends Server
 {
     public int $defaultPaginationLength = 200;
@@ -150,6 +151,7 @@ class TryPostServer extends Server
         DeleteIdeasTool::class,
         DuplicateIdeaTool::class,
         MoveIdeasTool::class,
+        RequestIdeaApprovalTool::class,
 
         ListIdeaStagesTool::class,
         CreateIdeaStageTool::class,

@@ -9,6 +9,7 @@ return [
     'new' => 'Νέο',
     'unfinished_post' => 'Έχετε μια ανάρτηση που δεν ολοκληρώσατε',
     'create' => 'Δημιουργία',
+    'calendar' => 'Calendar',
     'new_menu' => [
         'post' => 'Ανάρτηση',
         'post_description' => 'Δημοσιεύστε περιεχόμενο σε ένα κανάλι',

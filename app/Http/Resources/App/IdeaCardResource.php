@@ -29,6 +29,15 @@ class IdeaCardResource extends JsonResource
             'approval_status' => $this->approval_status?->value,
             'approval_feedback' => $this->approval_feedback,
             'approval_edited' => (bool) $this->approval_edited,
+            'posts' => $this->approval_post_group_id === null
+                ? []
+                : $this->approvalPosts->map(fn ($post): array => [
+                    'id' => $post->id,
+                    'status' => $post->status->value,
+                    'scheduled_at' => $post->scheduled_at?->toIso8601String(),
+                    'platform' => $post->platform?->value,
+                    'channel' => $post->socialAccount?->accountDisplayName() ?? $post->platform_name,
+                ])->values(),
         ];
     }
 }

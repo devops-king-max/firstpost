@@ -11,6 +11,7 @@ use App\Enums\Post\QueuePosition;
 use App\Enums\Post\Status as PostStatus;
 use App\Models\Idea;
 use App\Models\Post;
+use App\Support\PostApproval;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -42,7 +43,8 @@ class ApproveIdea
         $idea->refresh();
 
         try {
-            $posts = self::createPosts($idea);
+            // The approver just said yes to this very post, so it is not held for approval again.
+            $posts = PostApproval::asApproverDecision(fn (): Collection => self::createPosts($idea));
         } catch (Throwable $exception) {
             $idea->update(['approval_status' => ApprovalStatus::Pending, 'approval_decided_at' => null]);
 
