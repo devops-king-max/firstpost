@@ -118,7 +118,7 @@ test('staff cannot decide and only see feedback on their own posts', function ()
 
     $this->actingAs($this->user)->post(route('app.approvals.posts.decide', [$post, 'approve']))->assertForbidden();
 
-    $post->update(['approval_feedback' => 'Looks good']);
+    $this->actingAs(bossActing())->post(route('app.approvals.posts.decide', [$post, 'reject']), ['feedback' => 'Looks good'])->assertSessionHasNoErrors();
 
     $this->actingAs($this->user)->get(route('app.approvals.index'))
         ->assertInertia(fn ($page) => $page->where('isApprover', false)->where('items.0.feedback', 'Looks good'));
@@ -138,4 +138,41 @@ test('the approver can also approve inside the app when they have an account', f
     ApprovePost::execute($post, $boss);
 
     expect($post->fresh()->status)->toBe(PostStatus::Scheduled);
+});
+
+test('a post sent for approval appears on the Create board and follows the decision', function () {
+    $post = scheduleAPost();
+
+    $idea = App\Models\Idea::query()->where('approval_post_group_id', $post->post_group_id)->sole();
+    expect($idea->approval_status)->toBe(App\Enums\Idea\ApprovalStatus::Pending)
+        ->and($idea->body)->toBe('Hello from the app');
+
+    $boss = bossActing();
+    $this->actingAs($boss)->get(route('app.approvals.index'))
+        ->assertInertia(fn ($page) => $page->has('items', 1)->where('items.0.kind', 'idea'));
+
+    $this->actingAs($boss)->post(route('app.approvals.ideas.decide', [$idea, 'approve']), ['feedback' => 'ok'])->assertSessionHasNoErrors();
+
+    expect($post->fresh()->status)->toBe(PostStatus::Scheduled)
+        ->and($idea->fresh()->approval_status)->toBe(App\Enums\Idea\ApprovalStatus::Approved)
+        ->and(Post::count())->toBe(1);
+});
+
+test('approving the post itself also moves its Create board card', function () {
+    $post = scheduleAPost();
+
+    $this->actingAs(bossActing())->post(route('app.approvals.posts.decide', [$post, 'approve']))->assertSessionHasNoErrors();
+
+    expect(App\Models\Idea::query()->where('approval_post_group_id', $post->post_group_id)->sole()->approval_status)
+        ->toBe(App\Enums\Idea\ApprovalStatus::Approved);
+});
+
+test('rejecting from the card sends the posts back and marks the card', function () {
+    $post = scheduleAPost();
+    $idea = App\Models\Idea::query()->where('approval_post_group_id', $post->post_group_id)->sole();
+
+    $this->actingAs(bossActing())->post(route('app.approvals.ideas.decide', [$idea, 'reject']), ['feedback' => 'No'])->assertSessionHasNoErrors();
+
+    expect($post->fresh()->status)->toBe(PostStatus::Draft)
+        ->and($idea->fresh()->approval_status)->toBe(App\Enums\Idea\ApprovalStatus::Rejected);
 });

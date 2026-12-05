@@ -48,7 +48,7 @@ class ApprovalController extends Controller
             ->where('workspace_id', $workspace->id)
             ->whereNotNull('approval_status')
             ->when(! $isApprover, fn ($query) => $query->where('approval_requested_by', $user->id))
-            ->with('approvalRequester:id,name')
+            ->with(['approvalRequester:id,name', 'approvalPosts.socialAccount'])
             ->orderByDesc('approval_requested_at')
             ->limit(self::LIMIT)
             ->get();
@@ -56,6 +56,11 @@ class ApprovalController extends Controller
         $posts = Post::query()
             ->where('workspace_id', $workspace->id)
             ->whereNotNull('approval_requested_at')
+            // A post that has a card on the Create board is shown through that card.
+            ->where(fn ($query) => $query->whereNull('post_group_id')->orWhereNotIn(
+                'post_group_id',
+                Idea::query()->where('workspace_id', $workspace->id)->whereNotNull('approval_post_group_id')->select('approval_post_group_id'),
+            ))
             ->where(fn ($query) => $query->where('status', PostStatus::PendingApproval->value)->orWhereNotNull('approval_feedback'))
             ->when(! $isApprover, fn ($query) => $query->where('approval_requested_by', $user->id))
             ->with(['socialAccount', 'approvalRequestedBy:id,name'])
@@ -94,6 +99,13 @@ class ApprovalController extends Controller
 
         if ($idea->approval_status !== ApprovalStatus::Pending) {
             throw ValidationException::withMessages(['idea' => __('create.ideas.approval.errors.not_pending')]);
+        }
+
+        // A card that mirrors posts sent straight from the composer, API or MCP decides those posts.
+        if ($idea->approval_post_group_id !== null) {
+            $this->decideMirroredPosts($request, $idea, $decision, $validated);
+
+            return back();
         }
 
         // The boss's edits are kept even if scheduling fails below.
@@ -136,6 +148,34 @@ class ApprovalController extends Controller
         return back();
     }
 
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function decideMirroredPosts(Request $request, Idea $idea, string $decision, array $validated): void
+    {
+        ApplyApproverReview::execute($idea, $validated['title'] ?? null, $validated['body'] ?? null, $validated['feedback'] ?? null);
+        $idea->refresh();
+
+        $posts = Post::query()
+            ->where('post_group_id', $idea->approval_post_group_id)
+            ->where('status', PostStatus::PendingApproval->value)
+            ->get();
+
+        foreach ($posts as $post) {
+            $post->update(array_filter([
+                'content' => $idea->approval_edited ? (string) $idea->body : null,
+                'approval_feedback' => $idea->approval_feedback,
+            ], fn ($value): bool => $value !== null));
+
+            if ($decision === 'approve') {
+                $timed = $post->schedule_mode === ScheduleMode::Queue || $post->scheduled_at?->isFuture() === true;
+                ApprovePost::execute($post->refresh(), $request->user(), $timed ? [] : ['publish_now' => true]);
+            } else {
+                RejectPost::execute($post, $request->user());
+            }
+        }
+    }
+
     private function approverWorkspace(Request $request): Workspace
     {
         $workspace = $request->user()->currentWorkspace;
@@ -162,7 +202,11 @@ class ApprovalController extends Controller
             'status' => $idea->approval_status?->value,
             'feedback' => $idea->approval_feedback,
             'edited' => (bool) $idea->approval_edited,
-            'images' => $idea->mediaItems->filter(fn (MediaItem $item): bool => $item->isImage())->map(fn (MediaItem $item): string => (string) $item->url)->values(),
+            'images' => $idea->mediaItems
+                ->concat($idea->approvalPosts->first()?->mediaItems ?? [])
+                ->filter(fn (MediaItem $item): bool => $item->isImage())
+                ->map(fn (MediaItem $item): string => (string) $item->url)
+                ->values(),
         ];
     }
 

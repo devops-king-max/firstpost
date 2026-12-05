@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Post\Approval;
 
+use App\Actions\Idea\Approval\MirrorPostsAsIdea;
 use App\Enums\Notification\Type;
 use App\Jobs\SendNotification;
 use App\Mail\PostApprovalRequested;
@@ -27,6 +28,8 @@ final class NotifyApprovalRequested
         if (blank($workspace)) {
             return;
         }
+
+        MirrorPostsAsIdea::execute($posts, $requester);
 
         $approvers = $workspace->approvers()->reject(fn (User $approver): bool => $approver->id === $requester->id);
 

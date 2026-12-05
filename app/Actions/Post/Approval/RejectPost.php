@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Post\Approval;
 
+use App\Actions\Idea\Approval\SyncIdeaWithPostApproval;
 use App\Enums\Post\ApprovalDecision;
 use App\Enums\Post\Status as PostStatus;
 use App\Models\Post;
@@ -27,6 +28,8 @@ class RejectPost
             ]);
 
             NotifyApprovalDecision::execute($post, ApprovalDecision::Rejected, $approver, $requester);
+
+            SyncIdeaWithPostApproval::execute($post, false);
 
             return $post;
         });

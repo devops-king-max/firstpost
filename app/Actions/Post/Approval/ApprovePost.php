@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Post\Approval;
 
+use App\Actions\Idea\Approval\SyncIdeaWithPostApproval;
 use App\Actions\Post\UpdatePost;
 use App\Enums\Post\Action as PostAction;
 use App\Enums\Post\QueuePosition;
@@ -87,7 +88,11 @@ class ApprovePost
 
             PostStatusRules::assertStoredPostPublishable($post);
 
-            return UpdatePost::execute($post->workspace, $post, $data, $approver);
+            $result = UpdatePost::execute($post->workspace, $post, $data, $approver);
+
+            SyncIdeaWithPostApproval::execute($result['post'], true);
+
+            return $result;
         }));
     }
 }
