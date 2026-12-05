@@ -9,6 +9,7 @@ return [
     'new' => 'Создать',
     'unfinished_post' => 'У вас есть незавершённый пост',
     'create' => 'Создание',
+    'calendar' => 'Calendar',
     'new_menu' => [
         'post' => 'Пост',
         'post_description' => 'Опубликуйте контент в канале',

@@ -9,6 +9,7 @@ return [
     'new' => 'Nieuw',
     'unfinished_post' => 'Je hebt een bericht dat je nog niet hebt afgemaakt',
     'create' => 'Maken',
+    'calendar' => 'Calendar',
     'new_menu' => [
         'post' => 'Bericht',
         'post_description' => 'Publiceer content op een kanaal',

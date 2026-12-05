@@ -50,7 +50,11 @@ if (! function_exists('uploadFromUrl')) {
                 $extension
             );
 
-            Storage::put($filename, $response->body(), 'public');
+            if (! Storage::put($filename, $response->body())) {
+                Log::warning('uploadFromUrl: Storage refused the write', ['url' => $url, 'path' => $filename]);
+
+                return null;
+            }
 
             return $filename;
         } catch (Exception $e) {

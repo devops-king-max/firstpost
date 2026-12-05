@@ -9,6 +9,7 @@ return [
     'new' => 'Yeni',
     'unfinished_post' => 'Bitirmediğin bir gönderin var',
     'create' => 'Oluştur',
+    'calendar' => 'Calendar',
     'new_menu' => [
         'post' => 'Gönderi',
         'post_description' => 'Bir kanalda içerik yayınla',

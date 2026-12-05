@@ -52,6 +52,7 @@ export type PerformancePostLabel = {
 
 export type PerformanceTopPost = {
     id: string;
+    channel: string | null;
     excerpt: string | null;
     permalink: string | null;
     thumbnail: string | null;
@@ -77,6 +78,9 @@ export type PerformanceDashboard = {
     };
     kpis: PerformanceKpis | null;
     series: PerformancePoint[];
+    previous_series: PerformancePreviousPoint[];
+    cadence: PerformanceCadence[];
+    formats: PerformanceFormat[];
     weekdays: PerformanceWeekday[];
     top_posts: PerformanceTopPost[];
     synced_at: string | null;
@@ -86,4 +90,70 @@ export type PerformanceChannel = {
     id: string;
     name: string;
     avatar_url: string | null;
+};
+
+export type PerformancePreviousPoint = {
+    views: number | null;
+    page_visits: number | null;
+    engagements: number | null;
+    follows: number | null;
+};
+
+export type PerformanceCadence = {
+    start: string;
+    posts: number;
+    views: number;
+    engagements: number;
+};
+
+export type PerformanceFormat = {
+    type: string;
+    posts: number;
+    impressions: number;
+    engagements: number;
+    engagement_rate: number | null;
+    avg_engagements: number;
+};
+
+export type GoalKey = 'posts' | 'views' | 'engagements' | 'follows';
+
+export type GoalProgress = {
+    value: number;
+    target: number | null;
+    pct: number | null;
+};
+
+export type GoalStatus = 'achieved' | 'on_track' | 'behind' | null;
+
+export type PerformanceScorecard = {
+    id: string;
+    name: string;
+    avatar_url: string | null;
+    posts: number;
+    views: number;
+    engagements: number;
+    engagement_rate: number | null;
+    follows: number;
+    followers: number | null;
+    last_post_at: string | null;
+    has_data: boolean;
+    changes: Record<GoalKey, number | null>;
+    progress: Record<GoalKey, GoalProgress>;
+    score: number | null;
+    status: GoalStatus;
+};
+
+export type PerformanceGoals = {
+    metrics: Record<GoalKey, GoalProgress>;
+    score: number | null;
+    status: GoalStatus;
+    base_days: number;
+    targets: Partial<Record<GoalKey, number>>;
+    channels: number;
+};
+
+export type PerformanceInsight = {
+    level: 'good' | 'warn' | 'info';
+    key: string;
+    params: Record<string, string | number>;
 };

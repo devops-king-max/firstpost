@@ -9,6 +9,7 @@ return [
     'new' => 'Neu',
     'unfinished_post' => 'Du hast einen Beitrag nicht fertiggestellt',
     'create' => 'Erstellen',
+    'calendar' => 'Calendar',
     'new_menu' => [
         'post' => 'Beitrag',
         'post_description' => 'Inhalte in einem Kanal veröffentlichen',

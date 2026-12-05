@@ -9,6 +9,7 @@ return [
     'new' => '新規',
     'unfinished_post' => '完成していない投稿があります',
     'create' => '作成',
+    'calendar' => 'Calendar',
     'new_menu' => [
         'post' => '投稿',
         'post_description' => 'チャンネルにコンテンツを公開',

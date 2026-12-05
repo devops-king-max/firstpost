@@ -3,9 +3,11 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     IconBulb,
     IconCalendarEvent,
+    IconChecks,
     IconChartBar,
     IconFileText,
     IconLayoutGrid,
+    IconListDetails,
     IconPlus,
     IconRepeat,
     IconTrendingUp,
@@ -46,7 +48,7 @@ import { useConnectChannelDialog } from '@/composables/useConnectChannelDialog';
 import { openPostComposer } from '@/composables/useGlobalPostComposer';
 import { usePublishView } from '@/composables/usePublishView';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
-import { insights } from '@/routes/app';
+import { calendar as allChannelsCalendar, insights } from '@/routes/app';
 import {
     create as createIdea,
     index as ideasIndex,
@@ -95,9 +97,21 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: trans('sidebar.groups.posts'),
         href: publishUrl.value,
         activePattern: postsIndex.url(),
-        icon: IconCalendarEvent,
+        excludeActive: [allChannelsCalendar.url()],
+        icon: IconListDetails,
         count: scheduledPostsCount.value,
         countTestId: 'sidebar-publish-count',
+    },
+    {
+        title: trans('sidebar.calendar'),
+        href: allChannelsCalendar.url({ view: 'week' }),
+        activePattern: allChannelsCalendar.url(),
+        icon: IconCalendarEvent,
+    },
+    {
+        title: trans('approvals.nav'),
+        href: '/approvals',
+        icon: IconChecks,
     },
     {
         title: trans('channels.insights'),

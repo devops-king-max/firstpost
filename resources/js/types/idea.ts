@@ -22,6 +22,14 @@ export interface Idea {
     approval_edited: boolean;
 }
 
+export interface IdeaLinkedPost {
+    id: string;
+    status: string;
+    scheduled_at: string | null;
+    platform: string | null;
+    channel: string | null;
+}
+
 export interface IdeaCard {
     id: string;
     idea_stage_id: string | null;
@@ -32,6 +40,7 @@ export interface IdeaCard {
     approval_status: IdeaApprovalStatus | null;
     approval_feedback: string | null;
     approval_edited: boolean;
+    posts: IdeaLinkedPost[];
 }
 
 export type IdeaApprovalStatus = 'pending' | 'approved' | 'rejected';

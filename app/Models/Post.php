@@ -66,6 +66,8 @@ class Post extends Model
         'approval_requested_by',
         'approved_by',
         'approved_at',
+        'approved_by_email',
+        'approval_feedback',
         'approval_queue_position',
         'platform',
         'content_type',

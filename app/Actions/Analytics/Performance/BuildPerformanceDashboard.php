@@ -10,6 +10,7 @@ use App\Models\AnalyticsPageDailyInsight;
 use App\Models\SocialAccount;
 use App\Models\Workspace;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -34,10 +35,17 @@ class BuildPerformanceDashboard
     ) {}
 
     /**
+     * @param  SocialAccount|Collection<int, SocialAccount>|null  $accounts  One Page, or several to add them up.
      * @return array<string, mixed>
      */
-    public function execute(Workspace $workspace, ?SocialAccount $account, int $days, string $timezone): array
+    public function execute(Workspace $workspace, SocialAccount|Collection|null $accounts, int $days, string $timezone): array
     {
+        $accounts = match (true) {
+            $accounts instanceof SocialAccount => collect([$accounts]),
+            $accounts === null => collect(),
+            default => $accounts->values(),
+        };
+
         $end = CarbonImmutable::now($timezone)->subDay()->startOfDay();
         $start = $end->subDays($days - 1);
         $previousEnd = $start->subDay();
@@ -53,28 +61,155 @@ class BuildPerformanceDashboard
             ],
         ];
 
-        if ($account === null) {
-            return [...$base, 'kpis' => null, 'series' => [], 'weekdays' => [], 'top_posts' => [], 'synced_at' => null];
+        if ($accounts->isEmpty()) {
+            return [
+                ...$base, 'kpis' => null, 'series' => [], 'previous_series' => [], 'cadence' => [], 'weekdays' => [],
+                'formats' => [], 'top_posts' => [], 'synced_at' => null,
+            ];
         }
 
-        $rows = AnalyticsPageDailyInsight::query()
-            ->where('social_account_id', $account->id)
+        $raw = AnalyticsPageDailyInsight::query()
+            ->whereIn('social_account_id', $accounts->pluck('id')->all())
             ->whereBetween('date', [$previousStart->toDateString(), $end->toDateString()])
             ->orderBy('date')
-            ->get()
-            ->keyBy(fn (AnalyticsPageDailyInsight $row): string => $row->date->toDateString());
+            ->get();
+
+        $rows = $this->mergeByDate($raw);
 
         $current = $rows->filter(fn ($row, string $date): bool => $date >= $start->toDateString());
         $previous = $rows->filter(fn ($row, string $date): bool => $date <= $previousEnd->toDateString());
+        $series = $this->series($current, $start, $end, $accounts, $timezone);
 
         return [
             ...$base,
-            'kpis' => $this->kpis($current, $previous, $days, $end, $previousEnd),
-            'series' => $this->series($current, $start, $end, $account, $timezone),
+            'kpis' => $this->kpis($current, $previous, $days, $end, $previousEnd, $this->followers($raw, $start), $accounts->count() > 1),
+            'series' => $series,
+            'previous_series' => $this->previousSeries($previous, $previousStart, $days),
+            'cadence' => $this->cadence($series, $days),
             'weekdays' => $this->weekdays($current),
-            'top_posts' => $this->topPosts($workspace, $account, $start, $end, $timezone),
-            'synced_at' => $rows->max('collected_at')?->toIso8601String(),
+            'formats' => $this->formats($workspace, $accounts, $start, $end),
+            'top_posts' => $this->topPosts($workspace, $accounts, $start, $end, $timezone),
+            'synced_at' => $raw->max('collected_at')?->toIso8601String(),
         ];
+    }
+
+    /**
+     * Several Pages become one: a day's numbers are the sum of every Page's numbers for that day.
+     *
+     * @param  EloquentCollection<int, AnalyticsPageDailyInsight>  $raw
+     * @return Collection<string, AnalyticsPageDailyInsight>
+     */
+    private function mergeByDate(EloquentCollection $raw): Collection
+    {
+        return $raw->groupBy(fn (AnalyticsPageDailyInsight $row): string => $row->date->toDateString())
+            ->map(function (Collection $day): AnalyticsPageDailyInsight {
+                if ($day->count() === 1) {
+                    return $day->first();
+                }
+
+                $merged = new AnalyticsPageDailyInsight;
+                $merged->date = $day->first()->date;
+                $merged->collected_at = $day->max('collected_at');
+                $metrics = [];
+
+                foreach ($day as $row) {
+                    foreach ((array) $row->metrics as $key => $value) {
+                        if (is_numeric($value)) {
+                            $metrics[$key] = ($metrics[$key] ?? 0) + (float) $value;
+                        }
+                    }
+                }
+
+                $merged->metrics = $metrics;
+
+                return $merged;
+            });
+    }
+
+    /** Each Page's latest follower count in the period, added up. */
+    private function followers(EloquentCollection $raw, CarbonImmutable $start): ?float
+    {
+        $latest = $raw
+            ->filter(fn (AnalyticsPageDailyInsight $row): bool => $row->date->toDateString() >= $start->toDateString() && $row->metric('followers') !== null)
+            ->groupBy('social_account_id')
+            ->map(fn (Collection $rows): float => (float) $rows->sortBy(fn (AnalyticsPageDailyInsight $row): string => $row->date->toDateString())->last()->metric('followers'));
+
+        return $latest->isEmpty() ? null : (float) $latest->sum();
+    }
+
+    /**
+     * The previous period day by day, lined up with the current one so a chart can lay one over the other.
+     *
+     * @param  Collection<string, AnalyticsPageDailyInsight>  $rows
+     * @return list<array<string, float|null>>
+     */
+    private function previousSeries(Collection $rows, CarbonImmutable $start, int $days): array
+    {
+        $points = [];
+
+        for ($i = 0; $i < $days; $i++) {
+            $row = $rows->get($start->addDays($i)->toDateString());
+
+            $points[] = [
+                'views' => $row?->metric('views'),
+                'page_visits' => $row?->metric('page_visits'),
+                'engagements' => $row?->metric('engagements'),
+                'follows' => $row?->metric('follows'),
+            ];
+        }
+
+        return $points;
+    }
+
+    /**
+     * Posts against results in equal slices of the period (weeks, or days for a week):
+     * shows whether posting more or less moved the numbers.
+     *
+     * @param  list<array<string, mixed>>  $series
+     * @return list<array{start: string, posts: int, views: float, engagements: float}>
+     */
+    private function cadence(array $series, int $days): array
+    {
+        $size = $days <= 7 ? 1 : 7;
+
+        return collect($series)->chunk($size)->map(fn (Collection $slice): array => [
+            'start' => (string) $slice->first()['date'],
+            'posts' => (int) $slice->sum('posts'),
+            'views' => (float) $slice->sum(fn (array $point): float => (float) ($point['views'] ?? 0)),
+            'engagements' => (float) $slice->sum(fn (array $point): float => (float) ($point['engagements'] ?? 0)),
+        ])->values()->all();
+    }
+
+    /**
+     * How each kind of post (image, video, text...) did, from the posts published in the period.
+     *
+     * @param  Collection<int, SocialAccount>  $accounts
+     * @return list<array{type: string, posts: int, impressions: int, engagements: int, engagement_rate: float|null, avg_engagements: float}>
+     */
+    private function formats(Workspace $workspace, Collection $accounts, CarbonImmutable $start, CarbonImmutable $end): array
+    {
+        $rows = $this->snapshots
+            ->execute($workspace->id, $accounts->map(fn (SocialAccount $account): string => $this->accountKeys->for($account))->all(), $start, $end->endOfDay())
+            ->select(['publication.content_type', 'metric.impressions_count', 'metric.engagement_count'])
+            ->get();
+
+        return $rows->groupBy(fn (object $row): string => (string) ($row->content_type ?: 'other'))
+            ->map(function (Collection $group, string $type): array {
+                $impressions = (int) $group->sum(fn (object $row): int => (int) $row->impressions_count);
+                $engagements = (int) $group->sum(fn (object $row): int => (int) $row->engagement_count);
+
+                return [
+                    'type' => $type,
+                    'posts' => $group->count(),
+                    'impressions' => $impressions,
+                    'engagements' => $engagements,
+                    'engagement_rate' => $impressions > 0 ? round($engagements / $impressions * 100, 1) : null,
+                    'avg_engagements' => round($engagements / max($group->count(), 1), 1),
+                ];
+            })
+            ->sortByDesc('avg_engagements')
+            ->values()
+            ->all();
     }
 
     /**
@@ -82,7 +217,7 @@ class BuildPerformanceDashboard
      * @param  Collection<string, AnalyticsPageDailyInsight>  $previous
      * @return array<string, array{value: float|null, previous: float|null, change: float|null}|bool|int|null>
      */
-    private function kpis(Collection $current, Collection $previous, int $days, CarbonImmutable $end, CarbonImmutable $previousEnd): array
+    private function kpis(Collection $current, Collection $previous, int $days, CarbonImmutable $end, CarbonImmutable $previousEnd, ?float $followers, bool $merged): array
     {
         $now = $this->totals($current);
         $before = $this->totals($previous);
@@ -99,7 +234,6 @@ class BuildPerformanceDashboard
             ? round($totals['engagements'] / $totals['views'] * 100, 2)
             : null;
         $share = fn (?float $part): ?float => ($now['views'] ?? 0) > 0 && $part !== null ? round($part / $now['views'] * 100, 1) : null;
-        $followers = $current->sortKeys()->last()?->metric('followers');
 
         return [
             'has_data' => $current->isNotEmpty(),
@@ -107,7 +241,7 @@ class BuildPerformanceDashboard
             'views_from_followers_pct' => $share($now['views_from_followers']),
             'views_from_non_followers_pct' => $share($now['views_from_non_followers']),
             'viewers' => $metric($viewers['value'], $previousViewers['value']),
-            'viewers_estimated' => $viewers['estimated'],
+            'viewers_estimated' => $viewers['estimated'] || $merged,
             'page_visits' => $metric($now['page_visits'], $before['page_visits']),
             'follows' => $metric($now['follows'], $before['follows']),
             'unfollows' => $metric($now['unfollows'], $before['unfollows']),
@@ -188,10 +322,10 @@ class BuildPerformanceDashboard
      * @param  Collection<string, AnalyticsPageDailyInsight>  $rows
      * @return list<array<string, mixed>>
      */
-    private function series(Collection $rows, CarbonImmutable $start, CarbonImmutable $end, SocialAccount $account, string $timezone): array
+    private function series(Collection $rows, CarbonImmutable $start, CarbonImmutable $end, Collection $accounts, string $timezone): array
     {
         $posts = DB::table('analytics_publications')
-            ->where('social_account_id', $account->id)
+            ->whereIn('social_account_id', $accounts->pluck('id')->all())
             ->whereBetween('provider_published_at', [$start->utc(), $end->endOfDay()->utc()])
             ->pluck('provider_published_at')
             ->countBy(fn (string $at): string => CarbonImmutable::parse($at, 'UTC')->setTimezone($timezone)->toDateString());
@@ -245,12 +379,12 @@ class BuildPerformanceDashboard
     /**
      * @return list<array<string, mixed>>
      */
-    private function topPosts(Workspace $workspace, SocialAccount $account, CarbonImmutable $start, CarbonImmutable $end, string $timezone): array
+    private function topPosts(Workspace $workspace, Collection $accounts, CarbonImmutable $start, CarbonImmutable $end, string $timezone): array
     {
         $rows = $this->snapshots
-            ->execute($workspace->id, [$this->accountKeys->for($account)], $start, $end->endOfDay())
+            ->execute($workspace->id, $accounts->map(fn (SocialAccount $account): string => $this->accountKeys->for($account))->all(), $start, $end->endOfDay())
             ->select([
-                'publication.id', 'publication.post_id', 'publication.excerpt', 'publication.permalink',
+                'publication.id', 'publication.account_display_name', 'publication.post_id', 'publication.excerpt', 'publication.permalink',
                 'publication.provider_published_at', 'publication.preview_metadata',
                 'metric.impressions_count', 'metric.reach_count', 'metric.reactions_count',
                 'metric.comments_count', 'metric.shares_count', 'metric.engagement_count', 'metric.metrics',
@@ -273,6 +407,7 @@ class BuildPerformanceDashboard
 
             return [
                 'id' => $row->id,
+                'channel' => $row->account_display_name,
                 'excerpt' => $row->excerpt,
                 'permalink' => $row->permalink,
                 'thumbnail' => data_get(json_decode((string) $row->preview_metadata, true), 'thumbnail_url')

@@ -26,6 +26,17 @@ class IdeaResource extends JsonResource
             'position' => $this->position,
             'media' => $this->media ?? [],
             'labels' => LabelResource::collection($this->whenLoaded('labels')),
+            'approval_status' => $this->approval_status?->value,
+            'approval_feedback' => $this->approval_feedback,
+            'posts' => $this->approval_post_group_id === null
+                ? []
+                : $this->approvalPosts->map(fn ($post): array => [
+                    'id' => $post->id,
+                    'channel' => $post->socialAccount?->accountDisplayName() ?? $post->platform_name,
+                    'social_account_id' => $post->social_account_id,
+                    'status' => $post->status->value,
+                    'scheduled_at' => $post->scheduled_at?->toIso8601String(),
+                ])->values(),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at->format('Y-m-d H:i:s'),
         ];

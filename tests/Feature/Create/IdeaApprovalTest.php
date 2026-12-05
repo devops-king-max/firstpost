@@ -6,8 +6,6 @@ use App\Enums\Idea\ApprovalStatus;
 use App\Enums\Post\ScheduleMode;
 use App\Enums\Post\Status as PostStatus;
 use App\Enums\SocialAccount\Platform;
-use App\Mail\IdeaApprovalDecided;
-use App\Mail\IdeaApprovalRequested;
 use App\Models\Idea;
 use App\Models\IdeaStage;
 use App\Models\Post;
@@ -16,7 +14,6 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Support\PostingSchedule;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
@@ -63,12 +60,15 @@ function sendIdeaForApproval(array $channelIds): TestResponse
         ->post(route('app.create.ideas.approval.store', test()->idea), ['channel_ids' => $channelIds]);
 }
 
-function ideaApprovalUrl(Idea $idea, string $decision): string
+function decideIdea(Idea $idea, string $decision, array $data = []): TestResponse
 {
-    return IdeaApprovalRequested::decisionUrl($idea->fresh(), $decision);
+    $boss = User::query()->where('email', 'boss@example.com')->first()
+        ?? workspaceMember(test()->workspace, 'member', ['email' => 'boss@example.com']);
+
+    return test()->actingAs($boss)->post(route('app.approvals.ideas.decide', [$idea, $decision]), $data);
 }
 
-test('sending an idea for approval emails the approver and marks it pending', function () {
+test('sending an idea for approval marks it pending in the approver inbox', function () {
     sendIdeaForApproval([$this->channel->id])->assertRedirect()->assertSessionHasNoErrors();
 
     $idea = $this->idea->fresh();
@@ -76,18 +76,7 @@ test('sending an idea for approval emails the approver and marks it pending', fu
         ->and($idea->approval_channel_ids)->toBe([$this->channel->id])
         ->and($idea->approval_requested_by)->toBe($this->user->id);
 
-    Mail::assertQueued(IdeaApprovalRequested::class, fn (IdeaApprovalRequested $mail) => $mail->hasTo('boss@example.com') && $mail->ideaId === $idea->id);
-});
-
-test('the approval email renders the idea and signed decision links', function () {
-    sendIdeaForApproval([$this->channel->id]);
-
-    $html = (new IdeaApprovalRequested($this->idea->id, $this->user->name))->render();
-
-    expect($html)->toContain('Our new product is live!')
-        ->toContain('Launch post')
-        ->toContain('idea-approvals/'.$this->idea->id.'/approve')
-        ->toContain('signature=');
+    Mail::assertNothingQueued();
 });
 
 test('sending fails without an approver email', function () {
@@ -113,14 +102,11 @@ test('sending fails for a channel of another workspace', function () {
     sendIdeaForApproval([$foreign->id])->assertSessionHasErrors('channel_ids');
 });
 
-test('approving from the email queues the post on the schedule and moves the idea to Done', function () {
+test('approving in the inbox queues the post on the schedule and moves the idea to Done', function () {
     sendIdeaForApproval([$this->channel->id]);
-    $url = ideaApprovalUrl($this->idea, 'approve');
-
-    $this->get($url)->assertOk()->assertSee('Our new product is live!');
     expect(Post::count())->toBe(0);
 
-    $this->post($url)->assertOk();
+    decideIdea($this->idea, 'approve')->assertSessionHasNoErrors();
 
     $idea = $this->idea->fresh();
     expect($idea->approval_status)->toBe(ApprovalStatus::Approved)
@@ -139,10 +125,9 @@ test('approving from the email queues the post on the schedule and moves the ide
 
 test('approving twice creates only one post', function () {
     sendIdeaForApproval([$this->channel->id]);
-    $url = ideaApprovalUrl($this->idea, 'approve');
 
-    $this->post($url)->assertOk();
-    $this->post($url)->assertOk()->assertSee(__('mail.idea_approval_decision.already'));
+    decideIdea($this->idea, 'approve')->assertSessionHasNoErrors();
+    decideIdea($this->idea, 'approve')->assertSessionHasErrors('idea');
 
     expect(Post::count())->toBe(1);
 });
@@ -150,7 +135,7 @@ test('approving twice creates only one post', function () {
 test('rejecting marks the idea rejected without creating a post', function () {
     sendIdeaForApproval([$this->channel->id]);
 
-    $this->post(ideaApprovalUrl($this->idea, 'reject'), ['feedback' => 'Add the price please'])->assertOk();
+    decideIdea($this->idea, 'reject', ['feedback' => 'Add the price please'])->assertSessionHasNoErrors();
 
     $idea = $this->idea->fresh();
     expect($idea->approval_status)->toBe(ApprovalStatus::Rejected)
@@ -158,39 +143,6 @@ test('rejecting marks the idea rejected without creating a post', function () {
         ->and($idea->approval_edited)->toBeFalse()
         ->and($idea->idea_stage_id)->toBe($this->inProgress->id)
         ->and(Post::count())->toBe(0);
-});
-
-test('a link from an earlier request no longer decides after the idea is sent again', function () {
-    sendIdeaForApproval([$this->channel->id]);
-    $oldUrl = ideaApprovalUrl($this->idea, 'approve');
-
-    $this->travel(5)->seconds();
-    sendIdeaForApproval([$this->channel->id]);
-
-    $this->post($oldUrl)->assertOk()->assertSee(__('mail.idea_approval_decision.already'));
-
-    expect($this->idea->fresh()->approval_status)->toBe(ApprovalStatus::Pending)
-        ->and(Post::count())->toBe(0);
-});
-
-test('decision links require a valid signature', function () {
-    sendIdeaForApproval([$this->channel->id]);
-
-    $this->post(route('ideas.approval.decide', ['idea' => $this->idea->id, 'decision' => 'approve']))->assertForbidden();
-    $this->post(ideaApprovalUrl($this->idea, 'approve').'tampered')->assertForbidden();
-
-    expect(Post::count())->toBe(0);
-});
-
-test('expired decision links are refused', function () {
-    sendIdeaForApproval([$this->channel->id]);
-    $url = URL::temporarySignedRoute('ideas.approval.show', now()->subMinute(), [
-        'idea' => $this->idea->id,
-        'decision' => 'approve',
-        'requested' => $this->idea->fresh()->approval_requested_at->getTimestamp(),
-    ]);
-
-    $this->get($url)->assertForbidden();
 });
 
 test('the approver email is saved from workspace settings', function () {
@@ -222,9 +174,8 @@ test('the ideas page exposes approval context and card status', function () {
 
 test('sending back for changes requires feedback', function () {
     sendIdeaForApproval([$this->channel->id]);
-    $url = ideaApprovalUrl($this->idea, 'reject');
 
-    $this->from($url)->post($url, ['feedback' => ''])->assertRedirect($url)->assertSessionHasErrors('feedback');
+    decideIdea($this->idea, 'reject', ['feedback' => ''])->assertSessionHasErrors('feedback');
 
     expect($this->idea->fresh()->approval_status)->toBe(ApprovalStatus::Pending);
 });
@@ -232,11 +183,11 @@ test('sending back for changes requires feedback', function () {
 test('the approver can edit the text and the edited text is what gets scheduled', function () {
     sendIdeaForApproval([$this->channel->id]);
 
-    $this->post(ideaApprovalUrl($this->idea, 'approve'), [
+    decideIdea($this->idea, 'approve', [
         'title' => 'Launch post',
         'body' => 'Our new product is live! Only 199k.',
         'feedback' => 'Added the price.',
-    ])->assertOk();
+    ])->assertSessionHasNoErrors();
 
     $idea = $this->idea->fresh();
     expect($idea->approval_status)->toBe(ApprovalStatus::Approved)
@@ -249,28 +200,33 @@ test('the approver can edit the text and the edited text is what gets scheduled'
 test('submitting the unchanged text does not flag the idea as edited', function () {
     sendIdeaForApproval([$this->channel->id]);
 
-    $this->post(ideaApprovalUrl($this->idea, 'approve'), [
+    decideIdea($this->idea, 'approve', [
         'title' => 'Launch post',
         'body' => "Our new product is live!\r\n",
-    ])->assertOk();
+    ])->assertSessionHasNoErrors();
 
     expect($this->idea->fresh()->approval_edited)->toBeFalse();
 });
 
-test('the requester is emailed the decision with the feedback', function () {
+test('the requester sees the decision and feedback in their own inbox, read-only', function () {
     sendIdeaForApproval([$this->channel->id]);
+    decideIdea($this->idea, 'reject', ['feedback' => 'Use a brighter photo'])->assertSessionHasNoErrors();
 
-    $this->post(ideaApprovalUrl($this->idea, 'reject'), ['feedback' => 'Use a brighter photo'])->assertOk();
+    $this->actingAs($this->user)->get(route('app.approvals.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('isApprover', false)
+            ->where('items.0.status', 'rejected')
+            ->where('items.0.feedback', 'Use a brighter photo'));
 
-    Mail::assertQueued(IdeaApprovalDecided::class, fn (IdeaApprovalDecided $mail) => $mail->hasTo($this->user->email));
-
-    $html = (new IdeaApprovalDecided($this->idea->id))->render();
-    expect($html)->toContain('Use a brighter photo');
+    $this->actingAs($this->user)
+        ->post(route('app.approvals.ideas.decide', [$this->idea, 'approve']))
+        ->assertForbidden();
 });
 
 test('sending again clears the previous feedback', function () {
     sendIdeaForApproval([$this->channel->id]);
-    $this->post(ideaApprovalUrl($this->idea, 'reject'), ['feedback' => 'Shorter please'])->assertOk();
+    decideIdea($this->idea, 'reject', ['feedback' => 'Shorter please'])->assertSessionHasNoErrors();
 
     $this->travel(5)->seconds();
     sendIdeaForApproval([$this->channel->id])->assertSessionHasNoErrors();

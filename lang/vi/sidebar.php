@@ -9,6 +9,7 @@ return [
     'new' => 'Mới',
     'unfinished_post' => 'Bạn có một bài đăng chưa hoàn tất',
     'create' => 'Tạo',
+    'calendar' => 'Lịch',
     'new_menu' => [
         'post' => 'Bài đăng',
         'post_description' => 'Xuất bản nội dung lên một kênh',

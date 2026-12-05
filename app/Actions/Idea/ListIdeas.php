@@ -95,7 +95,7 @@ class ListIdeas
     private static function filtered(Workspace $workspace, array $filters): Builder
     {
         return self::applyLabelFilter(
-            Idea::query()->where('workspace_id', $workspace->id)->with('labels:id'),
+            Idea::query()->where('workspace_id', $workspace->id)->with(['labels:id', 'approvalPosts.socialAccount']),
             $filters,
         );
     }

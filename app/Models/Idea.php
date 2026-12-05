@@ -78,7 +78,7 @@ class Idea extends Model
      */
     public function scopeForCards(Builder $query): void
     {
-        $query->select(['id', 'workspace_id', 'idea_stage_id', 'title', 'media', 'position', 'created_at', 'approval_status', 'approval_feedback', 'approval_edited'])
+        $query->select(['id', 'workspace_id', 'idea_stage_id', 'title', 'media', 'position', 'created_at', 'approval_status', 'approval_feedback', 'approval_edited', 'approval_post_group_id'])
             ->selectRaw('SUBSTR(body, 1, ?) as body', [self::EXCERPT_LENGTH]);
     }
 
@@ -110,5 +110,15 @@ class Idea extends Model
     public function labels(): BelongsToMany
     {
         return $this->belongsToMany(WorkspaceLabel::class);
+    }
+
+    /**
+     * Posts created when the approver accepted this idea (one per channel, sharing a post group).
+     *
+     * @return HasMany<Post, $this>
+     */
+    public function approvalPosts(): HasMany
+    {
+        return $this->hasMany(Post::class, 'post_group_id', 'approval_post_group_id');
     }
 }

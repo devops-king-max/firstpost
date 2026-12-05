@@ -19,6 +19,7 @@ interface Workspace {
     has_logo: boolean;
     logo_url: string | null;
     idea_approver_email: string | null;
+    require_boss_approval?: boolean | null;
     writing_guide: string | null;
 }
 
@@ -88,6 +89,33 @@ const { canManageBilling } = useWorkspaceAbilities();
                         data-testid="workspace-approver-email"
                     />
                 </SettingsField>
+
+                <label
+                    class="flex items-start gap-3 rounded-lg border border-border-strong p-4"
+                    :class="{ 'opacity-60': !workspace.idea_approver_email }"
+                >
+                    <input type="hidden" name="require_boss_approval" value="0" />
+                    <input
+                        type="checkbox"
+                        name="require_boss_approval"
+                        value="1"
+                        class="mt-1 size-4"
+                        :checked="workspace.require_boss_approval !== false"
+                        data-testid="workspace-require-boss-approval"
+                    />
+                    <span class="flex flex-col gap-1">
+                        <span class="text-sm font-medium">
+                            {{ $t('boss_approval.settings.toggle') }}
+                        </span>
+                        <span class="text-sm text-muted-foreground">
+                            {{
+                                workspace.idea_approver_email
+                                    ? $t('boss_approval.settings.hint')
+                                    : $t('boss_approval.settings.needs_email')
+                            }}
+                        </span>
+                    </span>
+                </label>
 
                 <SettingsField
                     :label="$t('settings.workspace.writing_guide')"

@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly(true)]
 #[IsDestructive(false)]
 #[IsOpenWorld(false)]
-#[Description('Get one idea with its title, body, stage, media and labels. Ideas cannot be turned into posts through MCP; use create-post-tool with the idea text if needed.')]
+#[Description('Get one idea with its title, body, stage, media and labels. To turn an idea into posts on channels, call request-idea-approval-tool: the approver (boss) is emailed and, once they approve, the idea is queued on the chosen channels. The result lists the approval_status of the idea and its posts per channel.')]
 class GetIdeaTool extends Tool
 {
     use AuthorizesMcpTool;
@@ -47,7 +47,7 @@ class GetIdeaTool extends Tool
             return $denied;
         }
 
-        return Response::structured((new IdeaResource($idea->load('labels')))->resolve());
+        return Response::structured((new IdeaResource($idea->load(['labels', 'approvalPosts.socialAccount'])))->resolve());
     }
 
     public function schema(JsonSchema $schema): array

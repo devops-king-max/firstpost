@@ -177,6 +177,26 @@ const onClick = (): void => {
             </p>
         </div>
 
+        <ul
+            v-if="card.posts?.length"
+            class="flex flex-col gap-1"
+            :data-testid="`idea-card-posts-${card.id}`"
+        >
+            <li
+                v-for="post in card.posts"
+                :key="post.id"
+                class="flex items-center justify-between gap-2 rounded-md bg-muted px-2 py-1 text-xs"
+            >
+                <span class="truncate font-emphasis">{{ post.channel }}</span>
+                <span class="shrink-0 text-muted-foreground">
+                    {{ $t(`posts.status.${post.status}`) }}
+                    <template v-if="post.scheduled_at">
+                        · {{ new Date(post.scheduled_at).toLocaleString() }}
+                    </template>
+                </span>
+            </li>
+        </ul>
+
         <Button
             v-if="canSendForApproval"
             type="button"
