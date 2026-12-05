@@ -171,7 +171,7 @@ return [
         'name' => 'Nome',
         'name_placeholder' => 'Meu Workspace',
         'approval_heading' => 'Idea approval',
-        'approval_description' => 'Who receives ideas sent for approval from the Ideas board',
+        'approval_description' => 'The account with this email approves ideas and posts. It must belong to a member.',
         'approver_email' => 'Approver email',
         'approver_email_placeholder' => 'boss@gmail.com',
         'writing_guide' => 'AI writing guide',

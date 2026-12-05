@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Post;
 
-use App\Actions\Post\Approval\NotifyApprovalRequested;
 use App\Actions\Post\Queue\ReflowChannelQueue;
 use App\Enums\Post\Status as PostStatus;
 use App\Jobs\PublishPost;
@@ -91,10 +90,6 @@ class CreatePosts
         $posts = $queueSlot === null && ($resolved['queue'] === null || $pending)
             ? $create()
             : ReflowChannelQueue::withLock($channelIds, $create);
-
-        if ($pending) {
-            NotifyApprovalRequested::execute($posts, $user);
-        }
 
         return $posts;
     }

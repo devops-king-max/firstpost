@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Actions\Post;
 
 use App\Actions\Media\SyncOwnedMedia;
-use App\Actions\Post\Approval\NotifyApprovalDecision;
-use App\Actions\Post\Approval\NotifyApprovalRequested;
 use App\Actions\Post\Queue\ReflowChannelQueue;
 use App\Enums\Post\Action as PostAction;
-use App\Enums\Post\ApprovalDecision;
 use App\Enums\Post\QueuePosition;
 use App\Enums\Post\ScheduleMode;
 use App\Enums\Post\Status as PostStatus;
@@ -266,14 +263,6 @@ class UpdatePost
      */
     private static function finish(Post $post, PostStatus $previousStatus, PostStatus $storedStatus, ?CarbonInterface $occurrence, ?User $actor): array
     {
-        if ($actor !== null && PostApproval::isRequest($previousStatus, $storedStatus)) {
-            NotifyApprovalRequested::execute(collect([$post]), $actor);
-        }
-
-        if ($actor !== null && PostApproval::isApproval($previousStatus, $storedStatus)) {
-            NotifyApprovalDecision::execute($post, ApprovalDecision::Approved, $actor, $post->approvalRequester());
-        }
-
         if ($storedStatus === PostStatus::Publishing) {
             $post->moveScheduleToNow($occurrence);
             PublishPost::dispatch($post)->afterCommit();

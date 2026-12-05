@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Jobs\Repurpose;
 
 use App\Actions\Media\DeleteOwnedMedia;
-use App\Actions\Post\Approval\NotifyApprovalRequested;
 use App\Actions\Post\CreateChannelPost;
 use App\Enums\Post\CreatedVia;
 use App\Enums\Post\ScheduleMode;
@@ -85,7 +84,7 @@ class ProcessRepurposeItem implements ShouldBeUnique, ShouldQueue
         $handedOff = $this->item->posts()->with('workspace')->where('status', '!=', PostStatus::Draft)->get();
 
         if ($handedOff->isNotEmpty()) {
-            $this->finishHandOff($handedOff, $user);
+            $this->finishHandOff();
 
             return;
         }
@@ -164,20 +163,14 @@ class ProcessRepurposeItem implements ShouldBeUnique, ShouldQueue
             }
         });
 
-        $this->finishHandOff(new Collection($posts), $user);
+        $this->finishHandOff();
     }
 
     /**
      * @param  Collection<int, Post>  $posts
      */
-    private function finishHandOff(Collection $posts, User $requester): void
+    private function finishHandOff(): void
     {
-        $pending = $posts->filter(fn (Post $post): bool => $post->status === PostStatus::PendingApproval)->values();
-
-        if ($pending->isNotEmpty()) {
-            NotifyApprovalRequested::execute($pending, $requester);
-        }
-
         $this->item->update(['status' => ItemStatus::Published, 'reason' => null, 'error' => null]);
     }
 

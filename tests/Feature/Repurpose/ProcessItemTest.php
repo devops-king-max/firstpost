@@ -22,7 +22,6 @@ use App\Jobs\Analytics\CollectAccountDailySnapshot;
 use App\Jobs\PublishPost;
 use App\Jobs\Repurpose\ProcessRepurposeItem;
 use App\Jobs\SendNotification;
-use App\Mail\PostApprovalRequested;
 use App\Models\Media;
 use App\Models\Post;
 use App\Models\Repurpose;
@@ -683,35 +682,8 @@ test('repurpose auto-posts of a requester wait for approval', function () {
     Bus::assertNotDispatched(PublishPost::class);
 });
 
-test('a requester repurpose run emails each approver once with every post, never the creator', function () {
+test('a requester repurpose run puts the posts up for approval without emailing anyone', function () {
     Queue::fake([BootstrapAccountAnalytics::class, CollectAccountDailySnapshot::class, SendNotification::class]);
-    Bus::fake([PublishPost::class]);
-    fakeVideoDownload();
-    $item = repurposeWithTwoDestinations();
-    $workspace = $item->repurpose->workspace;
-    $publisher = workspaceMember($workspace, 'member');
-    $requester = workspaceMember($workspace, 'approval');
-    workspaceMember($workspace, 'approval');
-    $item->repurpose->update(['user_id' => $requester->id]);
-    $ownerId = $workspace->account->owner_id;
-
-    processItem($item->fresh());
-
-    $postIds = Post::where('repurpose_item_id', $item->id)->pluck('id')->sort()->values()->all();
-    $notifications = Queue::pushed(SendNotification::class)
-        ->filter(fn (SendNotification $job): bool => $job->mailable instanceof PostApprovalRequested);
-
-    expect($ownerId)->not->toBeNull()
-        ->and($postIds)->toHaveCount(2)
-        ->and($notifications->map(fn (SendNotification $job): string => "{$job->user->id}:{$job->mailable->postId}")->sort()->values()->all())
-        ->toBe(collect([$ownerId, $publisher->id])->crossJoin($postIds)->map(fn (array $pair): string => implode(':', $pair))->sort()->values()->all());
-
-    $notifications->each(fn (SendNotification $job) => expect($job->type)->toBe(Type::Collaboration)
-        ->and($job->mailable->requester->is($requester))->toBeTrue());
-    expect(Post::whereIn('id', $postIds)->pluck('approval_requested_by')->unique()->values()->all())->toBe([$requester->id]);
-});
-
-test('a retry after the approval request was lost still emails the approvers', function () {
     Bus::fake([PublishPost::class]);
     fakeVideoDownload();
     $item = repurposeWithTwoDestinations();
@@ -720,18 +692,11 @@ test('a retry after the approval request was lost still emails the approvers', f
 
     processItem($item->fresh());
 
-    Queue::fake([SendNotification::class]);
-    $item->update(['status' => ItemStatus::Processing]);
+    $postIds = Post::where('repurpose_item_id', $item->id)->pluck('id')->all();
 
-    processItem($item->fresh());
-
-    $postIds = Post::where('repurpose_item_id', $item->id)->pluck('id')->sort()->values()->all();
-
-    expect($item->fresh()->status)->toBe(ItemStatus::Published)
-        ->and($postIds)->toHaveCount(2);
-
-    expect(Queue::pushed(SendNotification::class, fn (SendNotification $job): bool => $job->mailable instanceof PostApprovalRequested)
-        ->map(fn (SendNotification $job): string => $job->mailable->postId)->unique()->sort()->values()->all())->toBe($postIds);
+    expect($postIds)->toHaveCount(2)
+        ->and(Post::whereIn('id', $postIds)->pluck('approval_requested_by')->unique()->values()->all())->toBe([$requester->id]);
+    Queue::assertNotPushed(SendNotification::class);
 });
 
 test('a requester repurpose in draft mode sends no approval email', function () {

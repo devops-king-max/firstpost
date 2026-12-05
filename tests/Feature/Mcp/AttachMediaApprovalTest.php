@@ -10,7 +10,6 @@ use App\Enums\Post\Status as PostStatus;
 use App\Enums\PostPlatform\ContentType;
 use App\Exceptions\Post\QueueBusyException;
 use App\Jobs\SendNotification;
-use App\Mail\PostApprovalRequested;
 use App\Mcp\Servers\TryPostServer;
 use App\Mcp\Tools\Post\AttachMediaFromUploadTool;
 use App\Mcp\Tools\Post\AttachMediaFromUrlTool;
@@ -96,8 +95,7 @@ test('a requester attaching media to an approved post sends it back for approval
     expect($post->media)->toHaveCount(1)
         ->and($post->status)->toBe(PostStatus::PendingApproval)
         ->and($post->approval_requested_by)->toBe($this->requester->id);
-    Queue::assertPushed(SendNotification::class, fn (SendNotification $job): bool => $job->mailable instanceof PostApprovalRequested
-        && $job->user->is($this->owner));
+    Queue::assertNotPushed(SendNotification::class);
 })->with([
     'from url' => [AttachMediaFromUrlTool::class],
     'from upload' => [AttachMediaFromUploadTool::class],

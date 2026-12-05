@@ -171,7 +171,7 @@ return [
         'name' => 'Tên',
         'name_placeholder' => 'Không gian làm việc của tôi',
         'approval_heading' => 'Duyệt ý tưởng',
-        'approval_description' => 'Email nhận các ý tưởng được gửi duyệt từ board Ý tưởng',
+        'approval_description' => 'Tài khoản có email này sẽ duyệt ý tưởng và bài đăng. Phải là email của một thành viên.',
         'approver_email' => 'Email người duyệt',
         'approver_email_placeholder' => 'sep@gmail.com',
         'writing_guide' => 'Hướng dẫn viết bài cho AI',
