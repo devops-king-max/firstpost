@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Actions\Analytics\ResolveAnalyticsAccountKey;
+use App\Actions\Idea\Approval\MirrorPostApproval;
 use App\Dto\Analytics\TryPostPublicationIdentity;
 use App\Enums\Post\PublishStatus;
 use App\Enums\Post\Status as PostStatus;
@@ -24,6 +25,8 @@ class PostObserver
 {
     public function created(Post $post): void
     {
+        MirrorPostApproval::requested($post);
+
         DB::afterCommit(fn () => PostCreated::dispatch($post));
     }
 
@@ -36,11 +39,39 @@ class PostObserver
 
     public function saved(Post $post): void
     {
+        $this->mirrorApprovalOnIdeasBoard($post);
+
         if ($post->wasChanged('status')) {
             $previousStatus = $post->getOriginal('status');
 
             DB::afterCommit(fn () => PostStatusChanged::dispatch($post, $previousStatus));
         }
+    }
+
+    /**
+     * A post waiting for the approver has a card on the ideas board that follows the request.
+     * Rejections are mirrored by RejectPost before the status moves, so a plain move to drafts is a withdrawal.
+     */
+    private function mirrorApprovalOnIdeasBoard(Post $post): void
+    {
+        // A new post has no recorded changes here; `created` already mirrored it if it was born pending.
+        $previousStatus = $post->wasChanged('status') ? $post->getOriginal('status') : $post->status;
+
+        if ($post->status === PostStatus::PendingApproval) {
+            match (true) {
+                $previousStatus !== PostStatus::PendingApproval => MirrorPostApproval::requested($post),
+                $post->wasChanged('content') => MirrorPostApproval::edited($post),
+                default => null,
+            };
+
+            return;
+        }
+
+        if ($previousStatus !== PostStatus::PendingApproval) {
+            return;
+        }
+
+        $post->status === PostStatus::Draft ? MirrorPostApproval::withdrawn($post) : MirrorPostApproval::approved($post);
     }
 
     /**

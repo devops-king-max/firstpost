@@ -47,6 +47,7 @@ class ApprovalController extends Controller
         $ideas = Idea::query()
             ->where('workspace_id', $workspace->id)
             ->whereNotNull('approval_status')
+            ->whereNull('source_post_id')
             ->when(! $isApprover, fn ($query) => $query->where('approval_requested_by', $user->id))
             ->with('approvalRequester:id,name')
             ->orderByDesc('approval_requested_at')
@@ -84,7 +85,7 @@ class ApprovalController extends Controller
     public function decideIdea(Request $request, Idea $idea, string $decision): RedirectResponse
     {
         $workspace = $this->approverWorkspace($request);
-        abort_unless($idea->workspace_id === $workspace->id, 404);
+        abort_unless($idea->workspace_id === $workspace->id && $idea->source_post_id === null, 404);
 
         $validated = $request->validate([
             'title' => ['nullable', 'string', 'max:255'],
