@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import { computed } from "vue"
+import { computed, ref, watch } from "vue"
 import { AvatarRoot } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { getInitials } from "@/composables/useInitials"
@@ -13,6 +13,17 @@ const props = defineProps<{
 }>()
 
 const hasProps = computed(() => props.src !== undefined || props.name !== undefined)
+
+// A picture that fails to load (deleted file, expired link) shows the initials instead of a broken-image icon.
+const imageFailed = ref(false)
+
+const markImageFailed = (): void => {
+  imageFailed.value = true
+}
+
+watch(() => props.src, () => {
+  imageFailed.value = false
+})
 </script>
 
 <template>
@@ -22,10 +33,11 @@ const hasProps = computed(() => props.src !== undefined || props.name !== undefi
   >
     <template v-if="hasProps">
       <img
-        v-if="src"
+        v-if="src && !imageFailed"
         :src="src"
         :alt="name"
         class="aspect-square size-full object-cover"
+        @error="markImageFailed"
       />
       <div
         v-else

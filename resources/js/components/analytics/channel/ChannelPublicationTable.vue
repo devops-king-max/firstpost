@@ -190,6 +190,13 @@ const pages = computed<PageItem[]>(() => {
 
 const isReloading = ref(false);
 
+// A thumbnail that fails to load (expired or removed link) shows the placeholder icon instead of a broken image.
+const failedThumbnails = ref<Set<string>>(new Set());
+
+const markThumbnailFailed = (rowId: string): void => {
+    failedThumbnails.value = new Set(failedThumbnails.value).add(rowId);
+};
+
 const reload = (
     changes: Partial<{
         period: PublicationPeriod;
@@ -469,11 +476,18 @@ const display = (row: ChannelPublicationRow, key: SummaryMetric): string => {
                                                 :data-testid="`insights-posts-video-${row.id}`"
                                             />
                                             <img
-                                                v-else-if="row.thumbnail_url"
+                                                v-else-if="
+                                                    row.thumbnail_url &&
+                                                    !failedThumbnails.has(row.id)
+                                                "
                                                 :src="row.thumbnail_url"
                                                 alt=""
                                                 class="size-full object-cover"
                                                 loading="lazy"
+                                                referrerpolicy="no-referrer"
+                                                @error="
+                                                    markThumbnailFailed(row.id)
+                                                "
                                             />
                                             <IconPhoto
                                                 v-else
