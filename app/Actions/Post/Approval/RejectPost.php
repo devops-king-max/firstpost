@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Post\Approval;
 
+use App\Actions\Idea\Approval\MirrorPostApproval;
 use App\Enums\Post\Status as PostStatus;
 use App\Models\Post;
 use App\Models\User;
@@ -17,6 +18,8 @@ class RejectPost
     public static function execute(Post $post, User $approver): Post
     {
         return PostApproval::whilePending($post, function () use ($post, $approver): Post {
+            MirrorPostApproval::rejected($post);
+
             $post->update([
                 'status' => PostStatus::Draft,
                 'schedule_mode' => null,

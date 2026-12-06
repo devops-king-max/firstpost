@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Idea\Approval;
 
+use App\Actions\Idea\MoveIdea;
 use App\Enums\Idea\ApprovalStatus;
 use App\Models\Idea;
 use App\Models\SocialAccount;
@@ -22,6 +23,14 @@ class RequestIdeaApproval
     public static function execute(Idea $idea, User $requester, array $channelIds): void
     {
         $workspace = $idea->workspace;
+
+        // A card that mirrors a pending post is decided through that post.
+        if ($idea->source_post_id !== null) {
+            throw ValidationException::withMessages([
+                'idea' => __('create.ideas.approval.errors.not_pending'),
+            ]);
+        }
+
         $approverEmail = $workspace->idea_approver_email;
 
         if (blank($approverEmail)) {
@@ -67,5 +76,12 @@ class RequestIdeaApproval
             'approval_feedback' => null,
             'approval_edited' => false,
         ]);
+
+        // Whatever column it was sent from, a card waiting for the approver belongs in In Progress.
+        $inProgressId = ResolveIdeaWorkflowStages::execute($workspace)['in_progress'];
+
+        if ($inProgressId !== null && $idea->idea_stage_id !== $inProgressId) {
+            MoveIdea::after($idea, $inProgressId, null);
+        }
     }
 }

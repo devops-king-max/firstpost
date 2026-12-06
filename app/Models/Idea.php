@@ -44,6 +44,7 @@ class Idea extends Model
         'approval_post_group_id',
         'approval_feedback',
         'approval_edited',
+        'source_post_id',
     ];
 
     protected function casts(): array
