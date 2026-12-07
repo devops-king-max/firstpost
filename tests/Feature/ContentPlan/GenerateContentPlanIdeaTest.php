@@ -11,6 +11,7 @@ use App\Enums\Post\ScheduleMode;
 use App\Enums\Post\Status as PostStatus;
 use App\Enums\SocialAccount\Platform;
 use App\Events\ContentPlan\ContentPlanIdeaImported;
+use App\Exceptions\ContentPlan\ContentPlanImageException;
 use App\Jobs\ContentPlan\GenerateContentPlanIdea;
 use App\Jobs\PublishPost;
 use App\Jobs\SendNotification;
@@ -24,7 +25,10 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Support\PostingSchedule;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -83,7 +87,36 @@ beforeEach(function () {
     ]);
 
     $this->png = base64_encode(UploadedFile::fake()->image('cover.png', 64, 36)->getContent());
+    $this->jpeg = base64_encode(UploadedFile::fake()->image('cover.jpg', 64, 36)->getContent());
+
+    config([
+        'trypost.content_plan.cloudflare.account_id' => 'account-1',
+        'trypost.content_plan.cloudflare.token' => 'cloudflare-secret-token',
+        'ai.providers.cloudflare.key' => 'cloudflare-secret-token',
+        'ai.providers.cloudflare.url' => config('trypost.content_plan.cloudflare.api').'/client/v4/accounts/account-1/ai/v1',
+    ]);
 });
+
+function cloudflareImageUrl(): string
+{
+    return config('trypost.content_plan.cloudflare.api').'/client/v4/accounts/account-1/ai/run/@cf/black-forest-labs/flux-1-schnell';
+}
+
+function cloudflareChatUrl(): string
+{
+    return config('ai.providers.cloudflare.url').'/chat/completions';
+}
+
+/**
+ * @param  array<string, mixed>  $responses
+ */
+function fakeCloudflare(array $responses = []): void
+{
+    Http::fake([
+        cloudflareImageUrl() => Http::response(['result' => ['image' => test()->jpeg], 'success' => true, 'errors' => [], 'messages' => []]),
+        ...$responses,
+    ]);
+}
 
 function decideContentPlanIdea(Idea $idea, string $decision, array $data = []): TestResponse
 {
@@ -92,7 +125,7 @@ function decideContentPlanIdea(Idea $idea, string $decision, array $data = []): 
 
 test('an imported idea is written, drawn and sent to the approver inbox with an email', function () {
     ContentPlanCaptionWriter::fake(['Is your Fanpage ready? Here are 5 checks.']);
-    Image::fake([$this->png]);
+    fakeCloudflare();
 
     ContentPlanIdeaImported::dispatch($this->idea);
 
@@ -102,13 +135,17 @@ test('an imported idea is written, drawn and sent to the approver inbox with an 
         ->and($idea->body)->toBe('Is your Fanpage ready? Here are 5 checks.')
         ->and($idea->media)->toHaveCount(1)
         ->and(data_get($idea->media, '0.type'))->toBe('image')
+        ->and(data_get($idea->media, '0.mime_type'))->toBe('image/jpeg')
         ->and($idea->approval_status)->toBe(ApprovalStatus::Pending)
         ->and($idea->approval_channel_ids)->toBe([$this->channel->id])
         ->and($idea->approval_requested_by)->toBe($this->user->id);
 
     ContentPlanCaptionWriter::assertPrompted(fn (AgentPrompt $prompt): bool => str_contains($prompt->agent->instructions(), 'Do not quote prices')
         && str_contains($prompt->agent->instructions(), 'Comment AUDIT for a free check'));
-    Image::assertGenerated(fn ($prompt): bool => str_contains($prompt->prompt, 'IS YOUR FANPAGE READY?'));
+    Http::assertSent(fn (Request $request): bool => $request->url() === cloudflareImageUrl()
+        && $request->hasHeader('Authorization', 'Bearer cloudflare-secret-token')
+        && str_contains((string) $request['prompt'], 'IS YOUR FANPAGE READY?')
+        && $request['steps'] === 4);
 
     Queue::assertPushed(SendNotification::class, fn (SendNotification $job): bool => $job->user->is($this->boss)
         && $job->type === Type::Collaboration
@@ -119,7 +156,7 @@ test('an imported idea is written, drawn and sent to the approver inbox with an 
 
 test('a generation that keeps failing marks the idea failed and emails nobody', function () {
     ContentPlanCaptionWriter::fake(fn () => throw new RuntimeException('Gemini is down'));
-    Image::fake([$this->png]);
+    fakeCloudflare();
 
     expect(fn () => GenerateContentPlanIdea::dispatch($this->idea))->toThrow(RuntimeException::class);
 
@@ -182,7 +219,7 @@ test('the inbox carries the planned time and says when it has passed', function 
 
 test('rejecting with feedback writes the idea again with that feedback and asks again', function () {
     ContentPlanCaptionWriter::fake(['A new caption without prices.']);
-    Image::fake([$this->png]);
+    fakeCloudflare();
     $this->idea->update(['body' => 'Old caption', 'generation_status' => GenerationStatus::Generated, 'approval_status' => ApprovalStatus::Pending, 'approval_channel_ids' => [$this->channel->id], 'approval_requested_by' => $this->user->id]);
 
     decideContentPlanIdea($this->idea, 'reject', ['feedback' => 'Make the CTA shorter'])->assertSessionHasNoErrors();
@@ -201,7 +238,7 @@ test('rejecting with feedback writes the idea again with that feedback and asks 
 
 test('after the last allowed regeneration a rejection stays rejected for a person', function () {
     ContentPlanCaptionWriter::fake(['Never used']);
-    Image::fake([$this->png]);
+    fakeCloudflare();
     $this->idea->update(['body' => 'Caption', 'regeneration_count' => 3, 'generation_status' => GenerationStatus::Generated, 'approval_status' => ApprovalStatus::Pending, 'approval_channel_ids' => [$this->channel->id], 'approval_requested_by' => $this->user->id]);
 
     decideContentPlanIdea($this->idea, 'reject', ['feedback' => 'Still not right'])->assertSessionHasNoErrors();
@@ -241,4 +278,88 @@ test('content-plan:generate queues pending and failed ideas only', function () {
     Queue::assertPushed(GenerateContentPlanIdea::class, fn (GenerateContentPlanIdea $job): bool => $job->idea->is($this->idea));
     Queue::assertPushed(GenerateContentPlanIdea::class, fn (GenerateContentPlanIdea $job): bool => $job->idea->is($failed));
     Queue::assertPushed(GenerateContentPlanIdea::class, 2);
+});
+
+test('an image the provider will not hand back fails the job without leaking the token', function (array $answer, int $status, string $reason) {
+    ContentPlanCaptionWriter::fake(['Caption']);
+    Http::fake([cloudflareImageUrl() => Http::response($answer, $status)]);
+
+    expect(fn () => GenerateContentPlanIdea::dispatch($this->idea))->toThrow(ContentPlanImageException::class);
+
+    $idea = $this->idea->fresh();
+
+    expect($idea->generation_status)->toBe(GenerationStatus::Failed)
+        ->and($idea->generation_error)->toContain($reason)
+        ->and($idea->generation_error)->not->toContain('cloudflare-secret-token')
+        ->and($idea->media)->toBe([])
+        ->and($idea->approval_status)->toBeNull();
+
+    Queue::assertNotPushed(SendNotification::class);
+})->with([
+    'an error answer' => [['success' => false, 'errors' => [['code' => 7003, 'message' => 'No route for that URI']], 'result' => null], 400, '7003: No route for that URI'],
+    'a gateway error without the envelope' => [['error' => 'Bad Gateway'], 502, 'refused the image (502)'],
+    'success false on a 200' => [['success' => false, 'errors' => [['code' => 5006, 'message' => 'Capacity']], 'result' => null], 200, '5006: Capacity'],
+    'no image' => [['success' => true, 'errors' => [], 'result' => []], 200, 'without a readable image'],
+    'data that is not base64' => [['success' => true, 'errors' => [], 'result' => ['image' => '%%% not base64 %%%']], 200, 'without a readable image'],
+]);
+
+test('the image is drawn by Gemini when the install picks it', function () {
+    config(['trypost.content_plan.image_provider' => 'gemini']);
+    ContentPlanCaptionWriter::fake(['Caption']);
+    Image::fake([$this->png]);
+    Http::fake();
+
+    GenerateContentPlanIdea::dispatch($this->idea);
+
+    expect($this->idea->fresh()->media)->toHaveCount(1);
+
+    Image::assertGenerated(fn ($prompt): bool => str_contains($prompt->prompt, 'IS YOUR FANPAGE READY?'));
+    Http::assertNotSent(fn (Request $request): bool => $request->url() === cloudflareImageUrl());
+});
+
+test('the caption is written by Llama on Cloudflare by default', function () {
+    fakeCloudflare([cloudflareChatUrl() => Http::response([
+        'id' => 'chatcmpl-1',
+        'object' => 'chat.completion',
+        'model' => '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+        'choices' => [['index' => 0, 'message' => ['role' => 'assistant', 'content' => 'Fanpage của bạn đã sẵn sàng chưa?'], 'finish_reason' => 'stop']],
+        'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 10, 'total_tokens' => 20],
+    ])]);
+
+    GenerateContentPlanIdea::dispatch($this->idea);
+
+    expect($this->idea->fresh()->body)->toBe('Fanpage của bạn đã sẵn sàng chưa?')
+        ->and($this->idea->fresh()->generation_status)->toBe(GenerationStatus::Generated);
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === cloudflareChatUrl()
+        && $request->hasHeader('Authorization', 'Bearer cloudflare-secret-token')
+        && $request['model'] === '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+        && str_contains(json_encode($request['messages'], JSON_UNESCAPED_UNICODE), 'Do not quote prices'));
+});
+
+test('a caption Cloudflare refuses fails the job', function () {
+    fakeCloudflare([cloudflareChatUrl() => Http::response(['success' => false, 'errors' => [['code' => 5007, 'message' => 'No such model']]], 400)]);
+
+    expect(fn () => GenerateContentPlanIdea::dispatch($this->idea))->toThrow(RequestException::class);
+
+    expect($this->idea->fresh()->generation_status)->toBe(GenerationStatus::Failed)
+        ->and($this->idea->fresh()->body)->toBeNull();
+
+    Queue::assertNotPushed(SendNotification::class);
+});
+
+test('the caption is written by Gemini when the install picks it', function () {
+    config(['ai.content_plan_provider' => 'gemini', 'ai.providers.gemini.key' => 'gemini-key']);
+    fakeCloudflare([
+        config('ai.providers.gemini.url').'*' => Http::response([
+            'candidates' => [['content' => ['role' => 'model', 'parts' => [['text' => 'Gemini caption']]], 'finishReason' => 'STOP']],
+            'usageMetadata' => ['promptTokenCount' => 10, 'candidatesTokenCount' => 10, 'totalTokenCount' => 20],
+        ]),
+    ]);
+
+    GenerateContentPlanIdea::dispatch($this->idea);
+
+    expect($this->idea->fresh()->body)->toBe('Gemini caption');
+
+    Http::assertNotSent(fn (Request $request): bool => $request->url() === cloudflareChatUrl());
 });
