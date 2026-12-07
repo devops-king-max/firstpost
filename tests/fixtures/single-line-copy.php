@@ -118,6 +118,7 @@ return [
     'posts.approvals.reject' => 9,
     'posts.approvals.revert' => 32,
     'posts.approvals.schedule' => 15,
+    'approvals.planned_for' => 23,
     'posts.board.columns.approvals' => 13,
     'posts.board.columns.draft' => 9,
     'posts.board.columns.failed' => 14,

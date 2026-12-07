@@ -30,4 +30,6 @@ return [
     'reject' => 'Send back for changes',
     'edited' => 'The boss edited this content',
     'feedback_label' => 'Boss feedback',
+    'planned_for' => 'مخطط له في :time',
+    'planned_passed' => 'انقضى الوقت المخطط. عند موافقتك، يُضاف المنشور إلى أقرب موعد متاح في أوقات نشر القناة.',
 ];

@@ -30,4 +30,6 @@ return [
     'reject' => 'Send back for changes',
     'edited' => 'The boss edited this content',
     'feedback_label' => 'Boss feedback',
+    'planned_for' => '예정: :time',
+    'planned_passed' => '예정 시간이 지났습니다. 승인하면 채널의 다음 빈 슬롯에 들어갑니다.',
 ];

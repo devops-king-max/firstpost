@@ -162,11 +162,22 @@ test('approving after the planned time keeps the next free slot instead of publi
     Queue::assertNotPushed(PublishPost::class);
 });
 
-test('the inbox shows when the planned time has passed', function () {
-    $this->idea->update(['body' => 'Caption', 'planned_publish_at' => now()->subHour(), 'approval_status' => ApprovalStatus::Pending, 'approval_channel_ids' => [$this->channel->id], 'approval_requested_by' => $this->user->id, 'approval_requested_at' => now()]);
+test('the inbox carries the planned time and says when it has passed', function () {
+    $this->idea->update(['body' => 'Caption', 'approval_status' => ApprovalStatus::Pending, 'approval_channel_ids' => [$this->channel->id], 'approval_requested_by' => $this->user->id, 'approval_requested_at' => now()]);
 
     $this->actingAs($this->boss)->get(route('app.approvals.index'))
-        ->assertInertia(fn ($page) => $page->where('items.0.planned_time_passed', true));
+        ->assertInertia(fn ($page) => $page
+            ->component('approvals/Index')
+            ->where('items.0.planned_publish_at', $this->plannedAt->toIso8601String())
+            ->where('items.0.planned_time_passed', false));
+
+    $passed = now()->subHour()->startOfSecond();
+    $this->idea->update(['planned_publish_at' => $passed]);
+
+    $this->actingAs($this->boss)->get(route('app.approvals.index'))
+        ->assertInertia(fn ($page) => $page
+            ->where('items.0.planned_publish_at', $passed->toIso8601String())
+            ->where('items.0.planned_time_passed', true));
 });
 
 test('rejecting with feedback writes the idea again with that feedback and asks again', function () {

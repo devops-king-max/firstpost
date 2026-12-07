@@ -30,4 +30,6 @@ return [
     'reject' => 'Send back for changes',
     'edited' => 'The boss edited this content',
     'feedback_label' => 'Boss feedback',
+    'planned_for' => '计划于 :time',
+    'planned_passed' => '计划时间已过。批准后，帖子将排入该频道下一个空闲时段。',
 ];

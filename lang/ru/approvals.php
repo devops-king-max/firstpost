@@ -30,4 +30,6 @@ return [
     'reject' => 'Send back for changes',
     'edited' => 'The boss edited this content',
     'feedback_label' => 'Boss feedback',
+    'planned_for' => 'Запланировано на :time',
+    'planned_passed' => 'Плановое время прошло. После одобрения публикация встанет в ближайший свободный слот канала.',
 ];

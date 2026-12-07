@@ -30,4 +30,6 @@ return [
     'reject' => 'Send back for changes',
     'edited' => 'The boss edited this content',
     'feedback_label' => 'Boss feedback',
+    'planned_for' => 'Direncanakan :time',
+    'planned_passed' => 'Waktu yang direncanakan sudah lewat. Jika Anda setujui, postingan masuk ke slot kosong berikutnya di kanal.',
 ];

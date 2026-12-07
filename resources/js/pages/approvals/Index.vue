@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { IconChecks } from '@tabler/icons-vue';
+import {
+    IconAlertTriangle,
+    IconCalendarTime,
+    IconChecks,
+} from '@tabler/icons-vue';
 import { reactive, ref } from 'vue';
 
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import { Button } from '@/components/ui/button';
+import { useViewTimezone } from '@/composables/useViewTimezone';
+import date from '@/date';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { filled } from '@/lib/helpers';
 import type { ApprovalItem, ApprovalItemStatus } from '@/types/approvals';
 
 const props = defineProps<{
@@ -58,6 +65,37 @@ const decide = (item: ApprovalItem, decision: 'approve' | 'reject'): void => {
             busy.value = null;
         },
     });
+};
+
+type Translate = (key: string, replacements: Record<string, string>) => string;
+
+const viewTimezone = useViewTimezone();
+
+/** A content plan idea carries the time its plan asked for. */
+const hasPlannedTime = (item: ApprovalItem): boolean => {
+    return filled(item.planned_publish_at);
+};
+
+const plannedLabel = (translate: Translate, item: ApprovalItem): string => {
+    if (!filled(item.planned_publish_at)) {
+        return '';
+    }
+
+    return translate('approvals.planned_for', {
+        time: date.formatMonthDayTimeInTimezone(
+            item.planned_publish_at,
+            viewTimezone.value,
+        ),
+    });
+};
+
+/** Only a request still waiting says what approving it now will do. */
+const showsPlannedPassed = (item: ApprovalItem): boolean => {
+    if (item.status !== 'pending') {
+        return false;
+    }
+
+    return item.planned_time_passed === true;
 };
 
 const pending = () => props.items.filter((item) => item.status === 'pending');
@@ -158,6 +196,25 @@ const when = (iso: string | null): string =>
                             alt=""
                             class="max-h-64 w-full rounded-md object-cover"
                         />
+
+                        <p
+                            v-if="hasPlannedTime(item)"
+                            class="flex items-center gap-1.5 text-sm text-muted-foreground"
+                            :data-testid="`approval-planned-${item.key}`"
+                        >
+                            <IconCalendarTime class="size-4 shrink-0" />
+                            {{ plannedLabel($t, item) }}
+                        </p>
+                        <p
+                            v-if="showsPlannedPassed(item)"
+                            class="flex items-start gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm"
+                            :data-testid="`approval-planned-passed-${item.key}`"
+                        >
+                            <IconAlertTriangle
+                                class="mt-0.5 size-4 shrink-0 text-amber-600"
+                            />
+                            {{ $t('approvals.planned_passed') }}
+                        </p>
 
                         <template
                             v-if="isApprover && item.status === 'pending'"
