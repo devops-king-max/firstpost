@@ -7,6 +7,7 @@ namespace App\Actions\ContentPlan;
 use App\Actions\Idea\Approval\RequestIdeaApproval;
 use App\Actions\Media\SyncOwnedMedia;
 use App\Ai\Agents\ContentPlanCaptionWriter;
+use App\Dto\ContentPlan\GeneratedImage;
 use App\Enums\Idea\GenerationStatus;
 use App\Enums\Notification\Type;
 use App\Enums\User\Locale;
@@ -16,6 +17,7 @@ use App\Models\ContentPlanSource;
 use App\Models\Idea;
 use App\Models\Media;
 use App\Models\User;
+use App\Services\ContentPlan\CloudflareImageGenerator;
 use App\Support\Media\MediaCopyBatch;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -142,30 +144,45 @@ class GenerateContentPlanIdea
             'feedback' => $feedback,
         ])->render();
 
-        $image = Image::of($prompt)
-            ->landscape()
-            ->timeout(self::TIMEOUT_SECONDS)
-            ->generate((string) config('ai.content_plan_provider'))
-            ->firstImage();
-
-        $mime = $image->mime();
-        $extension = Str::after($mime, '/');
+        $image = self::draw($prompt);
         $temporary = tempnam(sys_get_temp_dir(), 'content_plan_');
 
         try {
-            File::put($temporary, $image->content());
+            File::put($temporary, $image->content);
 
             return $idea->workspace->addMediaFromPath(
                 $temporary,
-                "{$idea->source_row_key}.{$extension}",
+                "{$idea->source_row_key}.{$image->extension()}",
                 Media::COLLECTION_UPLOADS,
                 [],
                 null,
-                $mime,
+                $image->mime,
             );
         } finally {
             File::delete($temporary);
         }
+    }
+
+    /**
+     * Draws the image with the provider the install picked (`trypost.content_plan.image_provider`).
+     */
+    private static function draw(string $prompt): GeneratedImage
+    {
+        return match (config('trypost.content_plan.image_provider')) {
+            'cloudflare' => app(CloudflareImageGenerator::class)->generate($prompt),
+            'gemini' => self::drawWithGemini($prompt),
+        };
+    }
+
+    private static function drawWithGemini(string $prompt): GeneratedImage
+    {
+        $image = Image::of($prompt)
+            ->landscape()
+            ->timeout(self::TIMEOUT_SECONDS)
+            ->generate('gemini')
+            ->firstImage();
+
+        return new GeneratedImage($image->content(), $image->mime());
     }
 
     /**

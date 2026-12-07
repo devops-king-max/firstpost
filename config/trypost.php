@@ -71,6 +71,16 @@ return [
         'google_sheets_url' => $url('CONTENT_PLAN_GOOGLE_SHEETS_URL', 'https://docs.google.com'),
         'max_regenerations' => (int) env('CONTENT_PLAN_MAX_REGENERATIONS', 3),
         'import_statuses' => array_values(array_filter(array_map('trim', explode(',', (string) env('CONTENT_PLAN_IMPORT_STATUSES', 'Kế hoạch'))))),
+        // Draws the idea's image: `cloudflare` (Workers AI, the default) or `gemini` (the Laravel AI SDK).
+        'image_provider' => env('CONTENT_PLAN_IMAGE_PROVIDER', 'cloudflare'),
+        'cloudflare' => [
+            'api' => $url('CLOUDFLARE_API_URL', 'https://api.cloudflare.com'),
+            'account_id' => env('CLOUDFLARE_ACCOUNT_ID'),
+            'token' => env('CLOUDFLARE_AI_API_TOKEN'),
+            'image_model' => env('CONTENT_PLAN_IMAGE_MODEL', '@cf/black-forest-labs/flux-1-schnell'),
+            // Flux schnell takes 1 to 8 diffusion steps; more steps, better image, slower.
+            'image_steps' => (int) env('CONTENT_PLAN_IMAGE_STEPS', 4),
+        ],
     ],
 
     /*
