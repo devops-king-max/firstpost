@@ -9,6 +9,7 @@ use App\Console\Commands\Analytics\DispatchPublicationMetrics;
 use App\Console\Commands\Analytics\RefreshRecentAnalyticsCommand;
 use App\Console\Commands\CheckSocialConnections;
 use App\Console\Commands\CheckUpcomingPostConnections;
+use App\Console\Commands\ContentPlan\SyncContentPlansCommand;
 use App\Console\Commands\ProcessScheduledPosts;
 use App\Console\Commands\PruneExpiredPostHistoryCommand;
 use App\Console\Commands\PruneTemporaryUploadsCommand;
@@ -80,3 +81,4 @@ Schedule::job(new FinalizeAccountDailySnapshots(daysAgo: 1))
     ->timezone('UTC')
     ->withoutOverlapping()
     ->onOneServer();
+Schedule::command(SyncContentPlansCommand::class)->hourly()->withoutOverlapping()->onOneServer();

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Dto\MediaItem;
 use App\Enums\Idea\ApprovalStatus;
+use App\Enums\Idea\GenerationStatus;
 use Database\Factories\IdeaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -44,6 +45,11 @@ class Idea extends Model
         'approval_post_group_id',
         'approval_feedback',
         'approval_edited',
+        'content_plan_source_id',
+        'source_row_key',
+        'planned_publish_at',
+        'source_brief',
+        'generation_status',
     ];
 
     protected function casts(): array
@@ -56,6 +62,9 @@ class Idea extends Model
             'approval_requested_at' => 'datetime',
             'approval_decided_at' => 'datetime',
             'approval_edited' => 'boolean',
+            'planned_publish_at' => 'datetime',
+            'source_brief' => 'array',
+            'generation_status' => GenerationStatus::class,
         ];
     }
 
@@ -95,6 +104,11 @@ class Idea extends Model
     public function approvalRequester(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approval_requested_by');
+    }
+
+    public function contentPlanSource(): BelongsTo
+    {
+        return $this->belongsTo(ContentPlanSource::class);
     }
 
     public function stage(): BelongsTo
