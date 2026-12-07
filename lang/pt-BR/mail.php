@@ -171,6 +171,12 @@ return [
         'expiry' => 'Este convite expira em 7 dias.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Publicação prevista',
+        'planned_note' => 'Quando você aprovar, ela será agendada para este horário.',
+        'planned_passed' => 'O horário previsto já passou. Quando você aprovar, ela entra no próximo horário livre; escolha outro horário no app se quiser.',
+        'open_inbox' => 'Revisar no app',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

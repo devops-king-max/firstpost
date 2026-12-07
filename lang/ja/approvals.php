@@ -30,4 +30,6 @@ return [
     'reject' => 'Send back for changes',
     'edited' => 'The boss edited this content',
     'feedback_label' => 'Boss feedback',
+    'planned_for' => '予定: :time',
+    'planned_passed' => '予定日時を過ぎています。承認すると、チャンネルの次の空き枠に入ります。',
 ];

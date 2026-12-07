@@ -14,4 +14,6 @@ export interface ApprovalItem {
     edited: boolean;
     scheduled_at?: string | null;
     images: string[];
+    planned_publish_at?: string | null;
+    planned_time_passed?: boolean;
 }

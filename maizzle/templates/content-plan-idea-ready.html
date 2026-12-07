@@ -1,0 +1,54 @@
+<x-main>
+  <x-message>
+    <x-heading>
+      @{{ __('mail.idea_approval_requested.heading') }}
+    </x-heading>
+
+    <p class="m-0 leading-6">
+      @{{ __('mail.idea_approval_requested.body', ['name' => $requesterName, 'workspace' => $workspaceName]) }}
+    </p>
+
+    @if($ideaTitle !== '')
+      <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+        @{{ __('mail.idea_approval_requested.title_label') }}
+      </p>
+      <p class="m-0 mt-2 leading-6 text-sm">@{{ $ideaTitle }}</p>
+    @endif
+
+    <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+      @{{ __('mail.idea_approval_requested.content_label') }}
+    </p>
+    <div class="email-context">
+      <p class="m-0 leading-6 text-sm text-foreground" style="white-space: pre-line;">@{{ $captionExcerpt }}</p>
+    </div>
+
+    @if($imageUrl !== null)
+      <img src="@{{ $imageUrl }}" alt="" width="488" class="mt-4 block w-full max-w-full rounded-lg" style="height: auto;">
+    @endif
+
+    <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+      @{{ __('mail.idea_approval_requested.channels_label') }}
+    </p>
+    <p class="m-0 mt-2 leading-6 text-sm">@{{ $channel }}</p>
+
+    <p class="m-0 mt-4 text-sm font-semibold text-foreground">
+      @{{ __('mail.content_plan_idea_ready.planned_label') }}
+    </p>
+    @if($plannedTime !== null)
+      <p class="m-0 mt-2 leading-6 text-sm">@{{ $plannedTime }}</p>
+      <p class="m-0 mt-2 leading-6 text-sm text-muted-foreground">
+        @{{ __('mail.content_plan_idea_ready.planned_note') }}
+      </p>
+    @else
+      <p class="m-0 mt-2 leading-6 text-sm">
+        @{{ __('mail.content_plan_idea_ready.planned_passed') }}
+      </p>
+    @endif
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}">
+      @{{ __('mail.content_plan_idea_ready.open_inbox') }}
+    </x-button>
+  </x-message>
+</x-main>

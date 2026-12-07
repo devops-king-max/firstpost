@@ -171,6 +171,12 @@ return [
         'expiry' => 'تنتهي صلاحية هذه الدعوة خلال 7 أيام.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'وقت النشر المخطط',
+        'planned_note' => 'عند موافقتك، تتم جدولته في هذا الوقت.',
+        'planned_passed' => 'انقضى الوقت المخطط. عند موافقتك، يُضاف إلى أقرب موعد متاح؛ اختر وقتًا آخر في التطبيق إن أردت.',
+        'open_inbox' => 'المراجعة في التطبيق',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

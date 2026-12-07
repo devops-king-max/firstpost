@@ -171,6 +171,12 @@ return [
         'expiry' => 'Undangan ini kedaluwarsa dalam 7 hari.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Waktu terbit yang direncanakan',
+        'planned_note' => 'Setelah Anda setujui, postingan dijadwalkan pada waktu ini.',
+        'planned_passed' => 'Waktu yang direncanakan sudah lewat. Setelah Anda setujui, postingan masuk ke slot kosong berikutnya; pilih waktu lain di aplikasi jika perlu.',
+        'open_inbox' => 'Tinjau di aplikasi',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

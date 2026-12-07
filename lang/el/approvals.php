@@ -30,4 +30,6 @@ return [
     'reject' => 'Send back for changes',
     'edited' => 'The boss edited this content',
     'feedback_label' => 'Boss feedback',
+    'planned_for' => 'Προγραμματισμένο για :time',
+    'planned_passed' => 'Η προγραμματισμένη ώρα πέρασε. Αν το εγκρίνεις, η ανάρτηση μπαίνει στην επόμενη ελεύθερη θέση του καναλιού.',
 ];

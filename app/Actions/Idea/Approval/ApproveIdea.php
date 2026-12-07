@@ -11,14 +11,15 @@ use App\Enums\Post\QueuePosition;
 use App\Enums\Post\Status as PostStatus;
 use App\Models\Idea;
 use App\Models\Post;
+use App\Support\ContentPlan\PlannedTime;
 use App\Support\PostApproval;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * The approver said yes: the idea becomes a post queued on each chosen channel at its
- * next free posting-schedule slot, and the idea moves to the Done column.
+ * The approver said yes: the idea becomes a post on each chosen channel, at the content plan's
+ * planned time or else at the next free posting-schedule slot, and the idea moves to the Done column.
  */
 class ApproveIdea
 {
@@ -63,6 +64,21 @@ class ApproveIdea
     }
 
     /**
+     * A content plan idea keeps its planned time while it is still a few minutes ahead; any
+     * other idea, or one approved after its planned time, takes the next free slot as before.
+     *
+     * @return array{scheduled_at: string}|array{queue: string}
+     */
+    private static function schedule(Idea $idea): array
+    {
+        if (PlannedTime::isSchedulable($idea->planned_publish_at)) {
+            return ['scheduled_at' => $idea->planned_publish_at->toIso8601String()];
+        }
+
+        return ['queue' => QueuePosition::Next->value];
+    }
+
+    /**
      * @return Collection<int, Post>
      */
     private static function createPosts(Idea $idea): Collection
@@ -77,7 +93,7 @@ class ApproveIdea
 
         return CreatePosts::execute($idea->workspace, $requester, [
             'status' => PostStatus::Scheduled->value,
-            'queue' => QueuePosition::Next->value,
+            ...self::schedule($idea),
             'content' => filled(trim((string) $idea->body)) ? (string) $idea->body : (string) $idea->title,
             'media' => array_values($idea->media ?? []),
             'destinations' => collect($idea->approval_channel_ids ?? [])

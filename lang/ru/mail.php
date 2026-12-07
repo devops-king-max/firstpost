@@ -171,6 +171,12 @@ return [
         'expiry' => 'Приглашение действует 7 дней.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Плановое время публикации',
+        'planned_note' => 'После одобрения публикация будет запланирована на это время.',
+        'planned_passed' => 'Плановое время прошло. После одобрения публикация встанет в ближайший свободный слот; при желании выберите другое время в приложении.',
+        'open_inbox' => 'Посмотреть в приложении',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

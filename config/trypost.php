@@ -58,6 +58,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Content plan import (Google Sheets)
+    |--------------------------------------------------------------------------
+    |
+    | A public Google Sheet tab read as CSV by `content-plan:sync`; each post
+    | row becomes an idea. Only rows whose status is in `import_statuses`
+    | (matched after trimming, comma-separated in the env) are imported.
+    |
+    */
+
+    'content_plan' => [
+        'google_sheets_url' => $url('CONTENT_PLAN_GOOGLE_SHEETS_URL', 'https://docs.google.com'),
+        'max_regenerations' => (int) env('CONTENT_PLAN_MAX_REGENERATIONS', 3),
+        'import_statuses' => array_values(array_filter(array_map('trim', explode(',', (string) env('CONTENT_PLAN_IMPORT_STATUSES', 'Kế hoạch'))))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | In-app tours
     |--------------------------------------------------------------------------
     |

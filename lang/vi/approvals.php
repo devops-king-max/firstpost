@@ -30,4 +30,6 @@ return [
     'reject' => 'Gửi lại để chỉnh sửa',
     'edited' => 'Sếp đã chỉnh sửa nội dung',
     'feedback_label' => 'Góp ý của sếp',
+    'planned_for' => 'Dự kiến đăng :time',
+    'planned_passed' => 'Đã quá thời gian dự kiến. Nếu bạn duyệt, bài sẽ vào khung giờ trống tiếp theo của kênh.',
 ];

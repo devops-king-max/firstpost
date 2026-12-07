@@ -30,4 +30,6 @@ return [
     'reject' => 'Send back for changes',
     'edited' => 'The boss edited this content',
     'feedback_label' => 'Boss feedback',
+    'planned_for' => 'Previsto para :time',
+    'planned_passed' => 'O horário previsto já passou. Se você aprovar, a publicação vai para o próximo horário livre do canal.',
 ];

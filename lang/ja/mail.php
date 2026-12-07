@@ -171,6 +171,12 @@ return [
         'expiry' => 'この招待は 7 日間有効です。',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => '公開予定日時',
+        'planned_note' => '承認すると、この日時に予約されます。',
+        'planned_passed' => '予定日時を過ぎています。承認すると次の空き枠に入ります。別の日時にする場合はアプリで選んでください。',
+        'open_inbox' => 'アプリで確認',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

@@ -142,6 +142,11 @@ class Workspace extends Model
         return $this->hasMany(PostTemplate::class);
     }
 
+    public function contentPlanSources(): HasMany
+    {
+        return $this->hasMany(ContentPlanSource::class);
+    }
+
     public function ideaStages(): HasMany
     {
         return $this->hasMany(IdeaStage::class)->orderBy('position')->orderBy('id');

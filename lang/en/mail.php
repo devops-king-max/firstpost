@@ -171,6 +171,12 @@ return [
         'expiry' => 'This invite expires in 7 days.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Planned publish time',
+        'planned_note' => 'Once you approve, it is scheduled at this time.',
+        'planned_passed' => 'The planned time has passed. Once you approve, it is queued at the next free slot; pick a time in the app if you want another.',
+        'open_inbox' => 'Review in the app',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

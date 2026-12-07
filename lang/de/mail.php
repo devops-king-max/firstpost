@@ -171,6 +171,12 @@ return [
         'expiry' => 'Diese Einladung läuft in 7 Tagen ab.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Geplante Veröffentlichung',
+        'planned_note' => 'Nach deiner Freigabe wird der Beitrag zu dieser Zeit eingeplant.',
+        'planned_passed' => 'Die geplante Zeit ist vorbei. Nach deiner Freigabe kommt der Beitrag in den nächsten freien Slot; wähle in der App eine andere Zeit, wenn du willst.',
+        'open_inbox' => 'In der App prüfen',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

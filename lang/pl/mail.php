@@ -171,6 +171,12 @@ return [
         'expiry' => 'To zaproszenie wygasa za 7 dni.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Planowana publikacja',
+        'planned_note' => 'Po zatwierdzeniu post zostanie zaplanowany na tę godzinę.',
+        'planned_passed' => 'Planowana godzina minęła. Po zatwierdzeniu post trafi do najbliższego wolnego terminu; w aplikacji można wybrać inną godzinę.',
+        'open_inbox' => 'Sprawdź w aplikacji',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',
