@@ -171,6 +171,12 @@ return [
         'expiry' => 'Bu davet 7 gün içinde sona erer.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Planlanan yayın zamanı',
+        'planned_note' => 'Onayladığınızda bu saate planlanır.',
+        'planned_passed' => 'Planlanan zaman geçti. Onayladığınızda bir sonraki boş zaman dilimine alınır; isterseniz uygulamada başka bir saat seçin.',
+        'open_inbox' => 'Uygulamada incele',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

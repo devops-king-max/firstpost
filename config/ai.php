@@ -25,6 +25,13 @@ return [
     'writing_provider' => env('AI_WRITING_PROVIDER'),
     'writing_model' => env('AI_WRITING_MODEL'),
 
+    /*
+    | Caption and image for ideas imported from a content plan (content-plan:sync).
+    | The image model comes from the provider's `models.image` entry (GEMINI_IMAGE_MODEL).
+    */
+    'content_plan_provider' => env('AI_CONTENT_PLAN_PROVIDER', 'gemini'),
+    'content_plan_model' => env('AI_CONTENT_PLAN_MODEL'),
+
     'default_for_audio' => env('AI_AUDIO_PROVIDER', 'openai'),
     'default_for_transcription' => env('AI_TRANSCRIPTION_PROVIDER', 'openai'),
     'default_for_embeddings' => env('AI_EMBEDDINGS_PROVIDER', 'openai'),
@@ -134,6 +141,7 @@ return [
                 'audio' => ['default' => env('GEMINI_AUDIO_MODEL')],
                 'transcription' => ['default' => env('GEMINI_TRANSCRIPTION_MODEL')],
                 'embeddings' => ['default' => env('GEMINI_EMBEDDINGS_MODEL')],
+                'image' => ['default' => env('GEMINI_IMAGE_MODEL', 'gemini-3.1-flash-image-preview')],
             ],
         ],
 

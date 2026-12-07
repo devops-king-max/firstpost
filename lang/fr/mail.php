@@ -171,6 +171,12 @@ return [
         'expiry' => 'Cette invitation expire dans 7 jours.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Publication prévue',
+        'planned_note' => 'Une fois approuvée, la publication est programmée à cette heure.',
+        'planned_passed' => 'L’heure prévue est passée. Une fois approuvée, la publication prend le prochain créneau libre ; choisissez une autre heure dans l’app si besoin.',
+        'open_inbox' => 'Vérifier dans l’app',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

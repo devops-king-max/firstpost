@@ -160,6 +160,12 @@ return [
         'button' => 'Chấp nhận lời mời',
         'expiry' => 'Lời mời này hết hạn sau 7 ngày.',
     ],
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Thời gian đăng dự kiến',
+        'planned_note' => 'Khi bạn duyệt, bài sẽ được lên lịch vào thời gian này.',
+        'planned_passed' => 'Đã quá thời gian dự kiến. Khi bạn duyệt, bài sẽ vào khung giờ trống tiếp theo; hãy chọn giờ khác trong ứng dụng nếu cần.',
+        'open_inbox' => 'Xem trong ứng dụng',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name gửi một ý tưởng nhờ bạn duyệt',
         'title' => 'Một ý tưởng cần bạn duyệt',

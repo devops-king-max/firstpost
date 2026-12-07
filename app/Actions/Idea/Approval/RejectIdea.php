@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Idea\Approval;
 
+use App\Actions\ContentPlan\RegenerateRejectedContentPlanIdea;
 use App\Enums\Idea\ApprovalStatus;
 use App\Models\Idea;
 use Illuminate\Validation\ValidationException;
@@ -22,5 +23,7 @@ class RejectIdea
                 'idea' => __('create.ideas.approval.errors.not_pending'),
             ]);
         }
+
+        RegenerateRejectedContentPlanIdea::execute($idea->refresh());
     }
 }

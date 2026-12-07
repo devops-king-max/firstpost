@@ -171,6 +171,12 @@ return [
         'expiry' => 'Deze uitnodiging verloopt over 7 dagen.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Geplande publicatie',
+        'planned_note' => 'Na je goedkeuring wordt het bericht op dit tijdstip ingepland.',
+        'planned_passed' => 'Het geplande tijdstip is voorbij. Na je goedkeuring gaat het naar het volgende vrije tijdslot; kies in de app een ander tijdstip als je wilt.',
+        'open_inbox' => 'Bekijken in de app',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

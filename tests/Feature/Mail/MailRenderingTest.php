@@ -7,6 +7,7 @@ use App\Enums\Post\Status as PostStatus;
 use App\Enums\SocialAccount\Platform;
 use App\Enums\User\Locale;
 use App\Enums\User\TimeFormat;
+use App\Mail\ContentPlanIdeaReady;
 use App\Mail\PostApprovalRequested;
 use App\Mail\PostApproved;
 use App\Mail\PostNoteAdded;
@@ -15,6 +16,8 @@ use App\Mail\PostRejected;
 use App\Mail\WorkspaceConnectionsDisconnected;
 use App\Mail\WorkspaceInvite;
 use App\Models\Account;
+use App\Models\ContentPlanSource;
+use App\Models\Idea;
 use App\Models\Invite;
 use App\Models\Post;
 use App\Models\PostNote;
@@ -501,3 +504,40 @@ test('approval emails show one channel card and escape its name', function () {
         ->and($html)->toContain('Studio &lt;Team&gt;')
         ->not->toContain('Studio <Team>');
 });
+
+test('the content plan idea email shows the caption, the image, the channel, the planned time and a link to the inbox', function (Locale $locale) {
+    $requester = User::factory()->create(['name' => 'Rita Requester']);
+    $approver = User::factory()->create(['account_id' => $requester->account_id, 'timezone' => 'Asia/Ho_Chi_Minh', 'time_format' => TimeFormat::TwentyFourHour]);
+    $workspace = Workspace::factory()->create(['account_id' => $requester->account_id, 'user_id' => $requester->id, 'name' => 'Acme Workspace']);
+    $channel = SocialAccount::factory()->facebook()->create(['workspace_id' => $workspace->id, 'display_name' => 'First Post Page']);
+    $source = ContentPlanSource::factory()->forAccount($channel)->create();
+    $plannedAt = CarbonImmutable::now('UTC')->addDays(3)->startOfHour();
+    $idea = Idea::factory()->create([
+        'workspace_id' => $workspace->id,
+        'user_id' => $requester->id,
+        'title' => 'Fanpage ready?',
+        'body' => 'Five checks for a page that sells.',
+        'media' => [['id' => 'media-1', 'path' => 'ideas/cover.png', 'url' => 'https://cdn.example.test/cover.png', 'type' => 'image', 'mime_type' => 'image/png']],
+        'content_plan_source_id' => $source->id,
+        'source_row_key' => 'P06',
+        'planned_publish_at' => $plannedAt,
+    ]);
+
+    $mailable = (new ContentPlanIdeaReady($idea->id, $requester, $approver))->locale($locale->value);
+
+    $mailable->assertHasSubject(__('mail.idea_approval_requested.subject', ['name' => 'Rita Requester'], $locale->value));
+    $mailable->assertSeeInHtml('Five checks for a page that sells.');
+    $mailable->assertSeeInHtml('https://cdn.example.test/cover.png', false);
+    $mailable->assertSeeInHtml('First Post Page');
+    app()->setLocale($locale->value);
+    $mailable->assertSeeInHtml(ApprovalEmailPost::time($plannedAt, $approver));
+    $mailable->assertSeeInHtml(__('mail.content_plan_idea_ready.planned_note', [], $locale->value));
+    $mailable->assertSeeInHtml(__('mail.content_plan_idea_ready.open_inbox', [], $locale->value));
+    $mailable->assertSeeInHtml(e(route('app.approvals.index', ['idea' => $idea->id])), false);
+    $mailable->assertDontSeeInHtml(route('app.approvals.ideas.decide', [$idea, 'approve']), false);
+
+    $idea->update(['planned_publish_at' => now()->subHour()]);
+
+    (new ContentPlanIdeaReady($idea->id, $requester, $approver))->locale($locale->value)
+        ->assertSeeInHtml(__('mail.content_plan_idea_ready.planned_passed', [], $locale->value));
+})->with([Locale::English, Locale::Vietnamese]);

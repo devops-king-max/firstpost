@@ -171,6 +171,12 @@ return [
         'expiry' => '该邀请 7 天后失效。',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => '计划发布时间',
+        'planned_note' => '批准后，将按此时间排期发布。',
+        'planned_passed' => '计划时间已过。批准后将排入下一个空闲时段；如需其他时间，请在应用中选择。',
+        'open_inbox' => '在应用中查看',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

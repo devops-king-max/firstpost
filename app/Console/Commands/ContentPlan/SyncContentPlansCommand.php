@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\ContentPlan;
 
+use App\Actions\ContentPlan\QueueContentPlanGeneration;
 use App\Actions\ContentPlan\SyncContentPlanSource;
+use App\Enums\Idea\GenerationStatus;
 use App\Models\ContentPlanSource;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
@@ -62,6 +64,8 @@ class SyncContentPlansCommand extends Command
 
         $result = SyncContentPlanSource::execute($source);
         $skipped = count($result['skipped']);
+        // Picks up ideas whose generation never ran (a lost job, a worker that was down).
+        QueueContentPlanGeneration::execute([GenerationStatus::Pending], $source->id);
 
         $this->info("{$source->name}: {$result['created']} created, {$result['updated']} updated, {$result['unchanged']} unchanged, {$result['locked']} left alone, {$skipped} skipped.");
         $this->reportSkipped($result['skipped']);

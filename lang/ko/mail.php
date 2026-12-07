@@ -171,6 +171,12 @@ return [
         'expiry' => '이 초대는 7일 후 만료됩니다.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => '게시 예정 시간',
+        'planned_note' => '승인하면 이 시간에 예약됩니다.',
+        'planned_passed' => '예정 시간이 지났습니다. 승인하면 다음 빈 슬롯에 들어갑니다. 다른 시간을 원하면 앱에서 선택하세요.',
+        'open_inbox' => '앱에서 검토',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

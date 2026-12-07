@@ -50,6 +50,8 @@ class Idea extends Model
         'planned_publish_at',
         'source_brief',
         'generation_status',
+        'regeneration_count',
+        'generation_error',
     ];
 
     protected function casts(): array
@@ -65,6 +67,7 @@ class Idea extends Model
             'planned_publish_at' => 'datetime',
             'source_brief' => 'array',
             'generation_status' => GenerationStatus::class,
+            'regeneration_count' => 'integer',
         ];
     }
 

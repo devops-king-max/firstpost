@@ -19,6 +19,7 @@ use App\Models\Post;
 use App\Models\SocialAccount;
 use App\Models\Workspace;
 use App\Support\AiPromptRules;
+use App\Support\ContentPlan\PlannedTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -163,6 +164,8 @@ class ApprovalController extends Controller
             'feedback' => $idea->approval_feedback,
             'edited' => (bool) $idea->approval_edited,
             'images' => $idea->mediaItems->filter(fn (MediaItem $item): bool => $item->isImage())->map(fn (MediaItem $item): string => (string) $item->url)->values(),
+            'planned_publish_at' => $idea->planned_publish_at?->toIso8601String(),
+            'planned_time_passed' => $idea->planned_publish_at !== null && ! PlannedTime::isSchedulable($idea->planned_publish_at),
         ];
     }
 

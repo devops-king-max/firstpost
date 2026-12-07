@@ -171,6 +171,12 @@ return [
         'expiry' => 'Esta invitación caduca en 7 días.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Publicación prevista',
+        'planned_note' => 'Cuando la apruebes, se programará a esta hora.',
+        'planned_passed' => 'La hora prevista ya pasó. Cuando la apruebes, irá al siguiente hueco libre; elige otra hora en la app si lo prefieres.',
+        'open_inbox' => 'Revisar en la app',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

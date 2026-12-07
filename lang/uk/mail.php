@@ -171,6 +171,12 @@ return [
         'expiry' => 'Це запрошення діє 7 днів.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Запланований час публікації',
+        'planned_note' => 'Після схвалення допис буде заплановано на цей час.',
+        'planned_passed' => 'Запланований час минув. Після схвалення допис стане в найближчий вільний слот; за бажання оберіть інший час у застосунку.',
+        'open_inbox' => 'Переглянути в застосунку',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

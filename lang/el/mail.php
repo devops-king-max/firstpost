@@ -171,6 +171,12 @@ return [
         'expiry' => 'Αυτή η πρόσκληση λήγει σε 7 ημέρες.',
     ],
 
+    'content_plan_idea_ready' => [
+        'planned_label' => 'Προγραμματισμένη δημοσίευση',
+        'planned_note' => 'Μόλις το εγκρίνεις, προγραμματίζεται για αυτή την ώρα.',
+        'planned_passed' => 'Η προγραμματισμένη ώρα πέρασε. Μόλις το εγκρίνεις, μπαίνει στην επόμενη ελεύθερη θέση· διάλεξε άλλη ώρα στην εφαρμογή αν θέλεις.',
+        'open_inbox' => 'Έλεγχος στην εφαρμογή',
+    ],
     'idea_approval_requested' => [
         'subject' => ':name sent an idea for your approval',
         'title' => 'An idea needs your approval',

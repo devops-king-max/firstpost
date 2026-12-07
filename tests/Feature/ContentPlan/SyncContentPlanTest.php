@@ -6,6 +6,7 @@ use App\Actions\ContentPlan\SyncContentPlanSource;
 use App\Enums\Idea\ApprovalStatus;
 use App\Enums\Idea\GenerationStatus;
 use App\Events\ContentPlan\ContentPlanIdeaImported;
+use App\Jobs\ContentPlan\GenerateContentPlanIdea;
 use App\Models\ContentPlanSource;
 use App\Models\Idea;
 use App\Models\SocialAccount;
@@ -13,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
 const CONTENT_PLAN_HEADER = ['ID', 'Ngày đăng', 'Trụ cột', 'Trạng thái', 'Angle', 'Tiêu đề / Hook', 'Gợi ý chữ trên ảnh', 'Ý chính caption', 'CTA', 'Vì sao đăng lúc này', 'Lưu ý / cần xác nhận', 'Link bài đăng'];
@@ -92,6 +94,7 @@ function fakeContentPlanSheet(ContentPlanSource $source, string $csv, int $statu
 
 beforeEach(function () {
     Event::fake([ContentPlanIdeaImported::class]);
+    Queue::fake([GenerateContentPlanIdea::class]);
 
     $this->sheets = [];
     Http::fake([
@@ -327,4 +330,18 @@ test('the sync command dry run parses without writing', function () {
 
     expect(Idea::query()->where('content_plan_source_id', $this->source->id)->exists())->toBeFalse()
         ->and($this->source->fresh()->last_synced_at)->toBeNull();
+});
+
+test('the sync command also queues pending ideas whose generation never ran', function () {
+    $publish = $this->rangeStart->addDay()->setTime(20, 0);
+    $stuck = Idea::factory()->create(['workspace_id' => $this->account->workspace_id, 'content_plan_source_id' => $this->source->id, 'source_row_key' => 'P09', 'generation_status' => GenerationStatus::Pending]);
+    Idea::factory()->create(['workspace_id' => $this->account->workspace_id, 'content_plan_source_id' => $this->source->id, 'source_row_key' => 'P10', 'generation_status' => GenerationStatus::Generated]);
+
+    fakeContentPlanSheet($this->source, contentPlanCsv([contentPlanRow('P01', $publish, 'Hook')], $this->rangeStart, $this->rangeEnd));
+
+    $this->artisan('content-plan:sync')->assertSuccessful();
+
+    Queue::assertPushed(GenerateContentPlanIdea::class, fn (GenerateContentPlanIdea $job): bool => $job->idea->is($stuck));
+    Queue::assertPushed(GenerateContentPlanIdea::class, fn (GenerateContentPlanIdea $job): bool => $job->idea->source_row_key === 'P01');
+    Queue::assertPushed(GenerateContentPlanIdea::class, 2);
 });

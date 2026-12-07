@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Enums\Idea\ApprovalStatus;
 use App\Enums\Notification\Channel;
 use App\Enums\Notification\Type;
+use App\Mail\ContentPlanIdeaReady;
 use App\Mail\PostApprovalRequested;
 use App\Mail\PostApproved;
 use App\Mail\PostRejected;
+use App\Models\Idea;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -74,6 +77,7 @@ class SendNotification implements ShouldQueue
     {
         return match (true) {
             $this->mailable instanceof PostApprovalRequested => Post::query()->whereKey($this->mailable->postId)->pendingApproval()->exists(),
+            $this->mailable instanceof ContentPlanIdeaReady => Idea::query()->whereKey($this->mailable->ideaId)->where('approval_status', ApprovalStatus::Pending->value)->exists(),
             $this->mailable instanceof PostApproved, $this->mailable instanceof PostRejected => Post::query()->whereKey($this->mailable->postId)->exists(),
             default => true,
         };
