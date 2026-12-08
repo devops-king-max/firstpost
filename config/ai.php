@@ -26,10 +26,12 @@ return [
     'writing_model' => env('AI_WRITING_MODEL'),
 
     /*
-    | Caption and image for ideas imported from a content plan (content-plan:sync).
-    | The image model comes from the provider's `models.image` entry (GEMINI_IMAGE_MODEL).
+    | Caption for ideas imported from a content plan (content-plan:sync). The
+    | default is Cloudflare Workers AI (Llama), so no Gemini key is needed; set
+    | AI_CONTENT_PLAN_PROVIDER=gemini to write it with Gemini instead. The image
+    | is chosen by trypost.content_plan.image_provider (CONTENT_PLAN_IMAGE_PROVIDER).
     */
-    'content_plan_provider' => env('AI_CONTENT_PLAN_PROVIDER', 'gemini'),
+    'content_plan_provider' => env('AI_CONTENT_PLAN_PROVIDER', 'cloudflare'),
     'content_plan_model' => env('AI_CONTENT_PLAN_MODEL'),
 
     'default_for_audio' => env('AI_AUDIO_PROVIDER', 'openai'),
@@ -67,6 +69,16 @@ return [
     */
 
     'providers' => [
+        // Workers AI through its OpenAI-compatible Chat Completions endpoint.
+        'cloudflare' => [
+            'driver' => 'openai-compatible',
+            'key' => env('CLOUDFLARE_AI_API_TOKEN'),
+            'url' => rtrim((string) env('CLOUDFLARE_API_URL', 'https://api.cloudflare.com'), '/').'/client/v4/accounts/'.env('CLOUDFLARE_ACCOUNT_ID').'/ai/v1',
+            'models' => [
+                'text' => ['default' => env('CONTENT_PLAN_TEXT_MODEL', '@cf/meta/llama-3.3-70b-instruct-fp8-fast')],
+            ],
+        ],
+
         'anthropic' => [
             'driver' => 'anthropic',
             'key' => env('ANTHROPIC_API_KEY'),

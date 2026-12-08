@@ -28,9 +28,13 @@ class ContentPlanCaptionWriter implements Agent
         public ?string $feedback = null,
     ) {}
 
+    /**
+     * A caption is a few hundred words; the cap also keeps prompt plus answer inside
+     * Llama 3.3's 24k-token window on Cloudflare Workers AI.
+     */
     public function maxTokens(): int
     {
-        return 16_000;
+        return 4_000;
     }
 
     public function instructions(): string
