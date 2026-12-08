@@ -16,7 +16,8 @@ class AddContentPlanSourceCommand extends Command
         {workspace : ID of the workspace}
         {sheet-url : Link to the Google Sheet tab (must carry its gid)}
         {social-account : ID of the Facebook Page channel the posts are planned for}
-        {--name= : Name of the content plan}';
+        {--name= : Name of the content plan}
+        {--context= : What the brand is and does (industry, place, typical scenes), so the images fit the page}';
 
     protected $description = 'Register a public Google Sheet tab as a content plan imported into ideas';
 
@@ -39,7 +40,7 @@ class AddContentPlanSourceCommand extends Command
         }
 
         try {
-            $source = AddContentPlanSource::execute($workspace, (string) $this->argument('sheet-url'), $account, $this->option('name'));
+            $source = AddContentPlanSource::execute($workspace, (string) $this->argument('sheet-url'), $account, $this->option('name'), $this->option('context'));
         } catch (InvalidContentPlanException $exception) {
             $this->error($exception->getMessage());
 

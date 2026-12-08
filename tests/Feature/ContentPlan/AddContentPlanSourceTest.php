@@ -69,3 +69,35 @@ test('it refuses a channel that is not a Facebook Page or belongs to another wor
 
     expect(ContentPlanSource::query()->exists())->toBeFalse();
 });
+
+test('a brand context given on registering is kept for the images, and registering again without one keeps it', function () {
+    $url = 'https://docs.google.com/spreadsheets/d/1SzskHgRJ4pqH8hQ0cW1KTZne84COHIjD4MZ9nFGT1TQ/edit#gid=1559621354';
+    $arguments = ['workspace' => $this->workspace->id, 'sheet-url' => $url, 'social-account' => $this->account->id];
+
+    $this->artisan('content-plan:add', [...$arguments, '--context' => "  Boutique beach hotel in An Thới,\n south Phú Quốc  "])->assertSuccessful();
+    $this->artisan('content-plan:add', $arguments)->assertSuccessful();
+
+    expect(ContentPlanSource::query()->sole()->brand_context)->toBe('Boutique beach hotel in An Thới, south Phú Quốc');
+});
+
+test('content-plan:context sets and clears the brand context', function () {
+    $source = ContentPlanSource::factory()->forAccount($this->account)->create(['brand_context' => null]);
+
+    $this->artisan('content-plan:context', ['source' => $source->id, 'context' => 'Vietnamese marketing, PR and event agency'])
+        ->expectsOutputToContain('saved')
+        ->assertSuccessful();
+
+    expect($source->fresh()->brand_context)->toBe('Vietnamese marketing, PR and event agency');
+
+    $this->artisan('content-plan:context', ['source' => $source->id, 'context' => ' '])
+        ->expectsOutputToContain('cleared')
+        ->assertSuccessful();
+
+    expect($source->fresh()->brand_context)->toBeNull();
+});
+
+test('content-plan:context refuses an unknown content plan', function () {
+    $this->artisan('content-plan:context', ['source' => '01a24fc9-0000-7000-8000-000000000000', 'context' => 'Anything'])
+        ->expectsOutputToContain('Content plan not found.')
+        ->assertFailed();
+});
