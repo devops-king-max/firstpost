@@ -9,15 +9,17 @@ use App\Exceptions\ContentPlan\InvalidContentPlanException;
 use App\Models\ContentPlanSource;
 use App\Models\SocialAccount;
 use App\Models\Workspace;
+use Illuminate\Support\Str;
 use App\Support\ContentPlan\GoogleSheetUrl;
 
 /**
  * Registers a Google Sheet tab as a content plan for one Facebook Page channel
  * of the workspace. Registering the same tab again moves it to the given channel.
+ * A brand context, when given, describes the brand for the images; without one the stored context stays.
  */
 class AddContentPlanSource
 {
-    public static function execute(Workspace $workspace, string $sheetUrl, SocialAccount $account, ?string $name = null): ContentPlanSource
+    public static function execute(Workspace $workspace, string $sheetUrl, SocialAccount $account, ?string $name = null, ?string $brandContext = null): ContentPlanSource
     {
         if ($account->workspace_id !== $workspace->id) {
             throw new InvalidContentPlanException('The channel does not belong to this workspace.');
@@ -34,8 +36,21 @@ class AddContentPlanSource
             [
                 'social_account_id' => $account->id,
                 'name' => self::name($name, $account),
+                ...self::brandContext($brandContext),
             ],
         );
+    }
+
+    /**
+     * @return array{brand_context?: string}
+     */
+    private static function brandContext(?string $brandContext): array
+    {
+        if (blank($brandContext)) {
+            return [];
+        }
+
+        return ['brand_context' => Str::squish($brandContext)];
     }
 
     private static function name(?string $name, SocialAccount $account): string

@@ -27,6 +27,7 @@ class ContentPlanSource extends Model
         'sheet_id',
         'gid',
         'name',
+        'brand_context',
         'last_synced_at',
         'last_error',
     ];
