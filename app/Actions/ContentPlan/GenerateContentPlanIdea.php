@@ -7,6 +7,7 @@ namespace App\Actions\ContentPlan;
 use App\Actions\Idea\Approval\RequestIdeaApproval;
 use App\Actions\Media\SyncOwnedMedia;
 use App\Ai\Agents\ContentPlanCaptionWriter;
+use App\Ai\Agents\ContentPlanImageSceneWriter;
 use App\Dto\ContentPlan\GeneratedImage;
 use App\Enums\Idea\GenerationStatus;
 use App\Enums\Notification\Type;
@@ -26,6 +27,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Ai\Image;
 use RuntimeException;
+use Throwable;
 
 /**
  * Writes the caption and draws the image of an idea imported from a content plan, then
@@ -47,6 +49,22 @@ class GenerateContentPlanIdea
         'notes' => 'Notes and constraints',
     ];
 
+    /**
+     * Brief key => label for the image scene. The caption's call to action says nothing about the picture,
+     * and the image text is set on top of it in code.
+     */
+    private const array SCENE_BRIEF = [
+        'pillar' => 'Content pillar',
+        'angle' => 'Angle',
+        'hook' => 'Hook',
+        'caption_points' => 'Key points of the post',
+        'why_now' => 'Why it is posted now',
+        'notes' => 'Notes and constraints',
+    ];
+
+    /** The scene is one short paragraph; anything longer was not a scene. */
+    private const int SCENE_MAX_CHARS = 1_000;
+
     private const int TIMEOUT_SECONDS = 180;
 
     public static function execute(Idea $idea, ?string $feedback = null): void
@@ -67,7 +85,7 @@ class GenerateContentPlanIdea
 
         $previousCaption = filled($feedback) ? $idea->body : null;
         $caption = self::caption($idea, $source, $owner, $previousCaption, $feedback);
-        $media = self::image($idea, $feedback);
+        $media = self::image($idea, $source, $feedback);
 
         MediaCopyBatch::run(function (MediaCopyBatch $batch) use ($idea, $media): void {
             SyncOwnedMedia::execute($idea, [['id' => $media->id]], $batch, errorKey: 'media_ids');
@@ -127,7 +145,16 @@ class GenerateContentPlanIdea
      */
     private static function captionBrief(Idea $idea): array
     {
-        return collect(self::CAPTION_BRIEF)
+        return self::brief($idea, self::CAPTION_BRIEF);
+    }
+
+    /**
+     * @param  array<string, string>  $labels
+     * @return array<string, string>
+     */
+    private static function brief(Idea $idea, array $labels): array
+    {
+        return collect($labels)
             ->mapWithKeys(fn (string $label, string $key): array => [$label => (string) data_get($idea->source_brief, $key, '')])
             ->all();
     }
@@ -135,11 +162,12 @@ class GenerateContentPlanIdea
     /**
      * Draws the image and keeps it in the workspace library, from where it is copied into the idea.
      */
-    private static function image(Idea $idea, ?string $feedback): Media
+    private static function image(Idea $idea, ContentPlanSource $source, ?string $feedback): Media
     {
         // The model only draws the scene: image models garble Vietnamese text, so the row's
         // headline ("Gợi ý chữ trên ảnh") is set on top of it in code.
         $prompt = view('prompts.content_plan.image', [
+            'scene' => self::scene($idea, $source, $feedback),
             'hook' => (string) data_get($idea->source_brief, 'hook', $idea->title),
             'angle' => (string) data_get($idea->source_brief, 'angle', ''),
             'pillar' => (string) data_get($idea->source_brief, 'pillar', ''),
@@ -163,6 +191,41 @@ class GenerateContentPlanIdea
         } finally {
             File::delete($temporary);
         }
+    }
+
+    /**
+     * Asks the content plan's text model for a concrete English scene of the post. Without one (an error,
+     * an empty answer) the image falls back to the template prompt, so the post still gets a picture.
+     */
+    private static function scene(Idea $idea, ContentPlanSource $source, ?string $feedback): ?string
+    {
+        try {
+            $response = (new ContentPlanImageSceneWriter(
+                $source->name,
+                $source->brand_context,
+                self::brief($idea, self::SCENE_BRIEF),
+                $feedback,
+            ))->prompt(
+                'Describe the scene of this post\'s image.',
+                provider: (string) config('ai.content_plan_provider'),
+                model: transform(config('ai.content_plan_model'), fn (string $model): string => $model),
+                timeout: self::TIMEOUT_SECONDS,
+            );
+        } catch (Throwable $exception) {
+            Log::warning('Content plan image scene failed; drawing from the template prompt.', ['idea_id' => $idea->id, 'error' => Str::limit($exception->getMessage(), 500)]);
+
+            return null;
+        }
+
+        $scene = Str::of((string) $response)->squish()->trim('"\' ')->toString();
+
+        if (blank($scene)) {
+            Log::warning('Content plan image scene was empty; drawing from the template prompt.', ['idea_id' => $idea->id]);
+
+            return null;
+        }
+
+        return Str::limit($scene, self::SCENE_MAX_CHARS, '');
     }
 
     /**
