@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Ai\Agents\ContentPlanCaptionWriter;
+use App\Ai\Agents\ContentPlanImageSceneWriter;
 use App\Console\Commands\ProcessScheduledPosts;
 use App\Enums\Idea\ApprovalStatus;
 use App\Enums\Idea\GenerationStatus;
@@ -29,6 +30,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -62,7 +64,10 @@ beforeEach(function () {
             ->withTime(0, '09:00')->withTime(1, '09:00')->withTime(2, '09:00')->withTime(3, '09:00')
             ->withTime(4, '09:00')->withTime(5, '09:00')->withTime(6, '09:00'),
     ]);
-    $this->source = ContentPlanSource::factory()->forAccount($this->channel)->create();
+    $this->source = ContentPlanSource::factory()->forAccount($this->channel)->create([
+        'name' => 'First Post',
+        'brand_context' => 'Vietnamese marketing and event agency: workshops, strategy sessions, year-end parties.',
+    ]);
 
     $this->plannedAt = CarbonImmutable::now()->addDays(3)->startOfHour();
     $this->idea = Idea::factory()->inStage($this->stage)->create([
@@ -86,6 +91,8 @@ beforeEach(function () {
         ],
     ]);
 
+    ContentPlanImageSceneWriter::fake([SCENE]);
+
     $this->png = base64_encode(UploadedFile::fake()->image('cover.png', 64, 36)->getContent());
     $this->background = greyBackgroundBase64();
 
@@ -96,6 +103,8 @@ beforeEach(function () {
         'ai.providers.cloudflare.url' => config('trypost.content_plan.cloudflare.api').'/client/v4/accounts/account-1/ai/v1',
     ]);
 });
+
+const SCENE = 'A marketing consultant reviews a Facebook page layout on a laptop in a bright agency office, warm morning light.';
 
 /**
  * A plain grey JPEG, base64 encoded, so white overlay text stands out from it.
@@ -183,8 +192,9 @@ test('an imported idea is written, drawn and sent to the approver inbox with an 
         && str_contains($prompt->agent->instructions(), 'Comment AUDIT for a free check'));
     Http::assertSent(fn (Request $request): bool => $request->url() === cloudflareImageUrl()
         && $request->hasHeader('Authorization', 'Bearer cloudflare-secret-token')
-        && str_contains((string) $request['prompt'], 'Fanpage ready to bring customers?')
+        && str_starts_with((string) $request['prompt'], SCENE)
         && str_contains((string) $request['prompt'], 'Strictly forbidden: any text')
+        && str_contains((string) $request['prompt'], 'lower third of the image calm')
         && ! str_contains((string) $request['prompt'], 'IS YOUR FANPAGE READY?')
         && $request['steps'] === 4);
     expect(whitePixelsInLowerHalf(storedIdeaImage($idea)))->toBeGreaterThan(100)
@@ -356,7 +366,8 @@ test('the image is drawn by Gemini when the install picks it', function () {
 
     expect($this->idea->fresh()->media)->toHaveCount(1);
 
-    Image::assertGenerated(fn ($prompt): bool => str_contains($prompt->prompt, 'Strictly forbidden: any text')
+    Image::assertGenerated(fn ($prompt): bool => str_starts_with($prompt->prompt, SCENE)
+        && str_contains($prompt->prompt, 'Strictly forbidden: any text')
         && ! str_contains($prompt->prompt, 'IS YOUR FANPAGE READY?'));
     expect(whitePixelsInLowerHalf(storedIdeaImage($this->idea->fresh())))->toBeGreaterThan(100);
     Http::assertNotSent(fn (Request $request): bool => $request->url() === cloudflareImageUrl());
@@ -438,3 +449,53 @@ test('a new install stores media on the public disk, whose URLs serve without a 
     expect(file_get_contents(base_path('.env.example')))->toMatch('/^FILESYSTEM_DISK=public$/m')
         ->and(config('filesystems.disks.public.visibility'))->toBe('public');
 });
+
+test('the scene is written from the brief and the brand context', function () {
+    ContentPlanCaptionWriter::fake(['Caption']);
+    fakeCloudflare();
+
+    GenerateContentPlanIdea::dispatch($this->idea);
+
+    ContentPlanImageSceneWriter::assertPrompted(function (AgentPrompt $prompt): bool {
+        $instructions = $prompt->agent->instructions();
+
+        return str_contains($instructions, 'The brand: First Post')
+            && str_contains($instructions, 'About the brand: Vietnamese marketing and event agency')
+            && str_contains($instructions, 'Hook: Fanpage ready to bring customers?')
+            && str_contains($instructions, 'Key points of the post: 5 checks for a page that sells')
+            && str_contains($instructions, 'Why it is posted now: Year end')
+            && str_contains($instructions, 'Notes and constraints: Do not quote prices')
+            && ! str_contains($instructions, 'IS YOUR FANPAGE READY?')
+            && ! str_contains($instructions, 'Comment AUDIT');
+    });
+});
+
+test('the scene prompt keeps the picture free of text and the lower third calm', function () {
+    $instructions = (new ContentPlanImageSceneWriter('First Post', null, ['Hook' => 'Year-end party']))->instructions();
+
+    expect($instructions)->toContain('The picture carries no text of any kind')
+        ->toContain('The lower third of the picture stays calm, uncluttered and darker')
+        ->toContain('Write in English, in one paragraph of at most 60 words')
+        ->not->toContain('About the brand');
+});
+
+test('the image falls back to the template prompt when the scene cannot be written', function (string $failure) {
+    ContentPlanImageSceneWriter::fake(match ($failure) {
+        'error' => fn () => throw new RuntimeException('Cloudflare is down'),
+        'empty' => ['  "" '],
+    });
+    ContentPlanCaptionWriter::fake(['Caption']);
+    fakeCloudflare();
+    Log::spy();
+
+    GenerateContentPlanIdea::dispatch($this->idea);
+
+    expect($this->idea->fresh()->generation_status)->toBe(GenerationStatus::Generated);
+    Http::assertSent(fn (Request $request): bool => $request->url() === cloudflareImageUrl()
+        && str_contains((string) $request['prompt'], 'Subject: a visual that expresses the post\'s theme, "Fanpage ready to bring customers?"')
+        && str_contains((string) $request['prompt'], 'Strictly forbidden: any text'));
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message): bool => str_contains($message, 'drawing from the template prompt'))->once();
+})->with([
+    'the text model errors' => ['error'],
+    'an empty answer' => ['empty'],
+]);
