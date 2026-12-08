@@ -433,3 +433,8 @@ test('the generated image is stored on the public media disk and its URL serves 
     Storage::disk('public')->assertExists($path);
     expect(data_get($this->idea->fresh()->media, '0.url'))->toBe(Storage::disk('public')->url($path));
 });
+
+test('a new install stores media on the public disk, whose URLs serve without a signature', function () {
+    expect(file_get_contents(base_path('.env.example')))->toMatch('/^FILESYSTEM_DISK=public$/m')
+        ->and(config('filesystems.disks.public.visibility'))->toBe('public');
+});
