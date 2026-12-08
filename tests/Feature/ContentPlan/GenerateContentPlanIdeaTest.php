@@ -196,7 +196,7 @@ test('an imported idea is written, drawn and sent to the approver inbox with an 
         && str_contains((string) $request['prompt'], 'Strictly forbidden: any text')
         && str_contains((string) $request['prompt'], 'lower third of the image calm')
         && ! str_contains((string) $request['prompt'], 'IS YOUR FANPAGE READY?')
-        && $request['steps'] === 4);
+        && $request['steps'] === 8);
     expect(whitePixelsInLowerHalf(storedIdeaImage($idea)))->toBeGreaterThan(100)
         ->and(getimagesizefromstring(storedIdeaImage($idea))['mime'])->toBe('image/jpeg');
 
