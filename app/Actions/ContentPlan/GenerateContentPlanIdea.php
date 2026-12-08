@@ -18,6 +18,7 @@ use App\Models\Idea;
 use App\Models\Media;
 use App\Models\User;
 use App\Services\ContentPlan\CloudflareImageGenerator;
+use App\Services\ContentPlan\ImageTextOverlay;
 use App\Support\Media\MediaCopyBatch;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -66,7 +67,7 @@ class GenerateContentPlanIdea
 
         $previousCaption = filled($feedback) ? $idea->body : null;
         $caption = self::caption($idea, $source, $owner, $previousCaption, $feedback);
-        $media = self::image($idea, $source, $feedback);
+        $media = self::image($idea, $feedback);
 
         MediaCopyBatch::run(function (MediaCopyBatch $batch) use ($idea, $media): void {
             SyncOwnedMedia::execute($idea, [['id' => $media->id]], $batch, errorKey: 'media_ids');
@@ -134,17 +135,18 @@ class GenerateContentPlanIdea
     /**
      * Draws the image and keeps it in the workspace library, from where it is copied into the idea.
      */
-    private static function image(Idea $idea, ContentPlanSource $source, ?string $feedback): Media
+    private static function image(Idea $idea, ?string $feedback): Media
     {
+        // The model only draws the scene: image models garble Vietnamese text, so the row's
+        // headline ("Gợi ý chữ trên ảnh") is set on top of it in code.
         $prompt = view('prompts.content_plan.image', [
-            'channel_name' => (string) $source->socialAccount->accountDisplayName(),
             'hook' => (string) data_get($idea->source_brief, 'hook', $idea->title),
+            'angle' => (string) data_get($idea->source_brief, 'angle', ''),
             'pillar' => (string) data_get($idea->source_brief, 'pillar', ''),
-            'image_text' => (string) data_get($idea->source_brief, 'image_text', ''),
             'feedback' => $feedback,
         ])->render();
 
-        $image = self::draw($prompt);
+        $image = app(ImageTextOverlay::class)->apply(self::draw($prompt), (string) data_get($idea->source_brief, 'image_text', ''));
         $temporary = tempnam(sys_get_temp_dir(), 'content_plan_');
 
         try {

@@ -87,7 +87,7 @@ beforeEach(function () {
     ]);
 
     $this->png = base64_encode(UploadedFile::fake()->image('cover.png', 64, 36)->getContent());
-    $this->jpeg = base64_encode(UploadedFile::fake()->image('cover.jpg', 64, 36)->getContent());
+    $this->background = greyBackgroundBase64();
 
     config([
         'trypost.content_plan.cloudflare.account_id' => 'account-1',
@@ -96,6 +96,45 @@ beforeEach(function () {
         'ai.providers.cloudflare.url' => config('trypost.content_plan.cloudflare.api').'/client/v4/accounts/account-1/ai/v1',
     ]);
 });
+
+/**
+ * A plain grey JPEG, base64 encoded, so white overlay text stands out from it.
+ */
+function greyBackgroundBase64(int $size = 512): string
+{
+    $canvas = imagecreatetruecolor($size, $size);
+    imagefill($canvas, 0, 0, imagecolorallocate($canvas, 120, 120, 120));
+    ob_start();
+    imagejpeg($canvas, null, 95);
+
+    return base64_encode((string) ob_get_clean());
+}
+
+/**
+ * How many near-white pixels the lower half of an image holds (the overlay's text is white).
+ */
+function whitePixelsInLowerHalf(string $content): int
+{
+    $canvas = imagecreatefromstring($content);
+    $white = 0;
+
+    for ($y = intdiv(imagesy($canvas), 2); $y < imagesy($canvas); $y += 2) {
+        for ($x = 0; $x < imagesx($canvas); $x += 2) {
+            $rgb = imagecolorat($canvas, $x, $y);
+            $white += intdiv((($rgb >> 16) & 0xFF) + (($rgb >> 8) & 0xFF) + ($rgb & 0xFF), 3) > 230 ? 1 : 0;
+        }
+    }
+
+    return $white;
+}
+
+/**
+ * The bytes of the image stored on the idea (its copy of the generated media).
+ */
+function storedIdeaImage(Idea $idea): string
+{
+    return (string) Storage::get((string) data_get($idea->media, '0.path'));
+}
 
 function cloudflareImageUrl(): string
 {
@@ -113,7 +152,7 @@ function cloudflareChatUrl(): string
 function fakeCloudflare(array $responses = []): void
 {
     Http::fake([
-        cloudflareImageUrl() => Http::response(['result' => ['image' => test()->jpeg], 'success' => true, 'errors' => [], 'messages' => []]),
+        cloudflareImageUrl() => Http::response(['result' => ['image' => test()->background], 'success' => true, 'errors' => [], 'messages' => []]),
         ...$responses,
     ]);
 }
@@ -144,8 +183,12 @@ test('an imported idea is written, drawn and sent to the approver inbox with an 
         && str_contains($prompt->agent->instructions(), 'Comment AUDIT for a free check'));
     Http::assertSent(fn (Request $request): bool => $request->url() === cloudflareImageUrl()
         && $request->hasHeader('Authorization', 'Bearer cloudflare-secret-token')
-        && str_contains((string) $request['prompt'], 'IS YOUR FANPAGE READY?')
+        && str_contains((string) $request['prompt'], 'Fanpage ready to bring customers?')
+        && str_contains((string) $request['prompt'], 'Strictly forbidden: any text')
+        && ! str_contains((string) $request['prompt'], 'IS YOUR FANPAGE READY?')
         && $request['steps'] === 4);
+    expect(whitePixelsInLowerHalf(storedIdeaImage($idea)))->toBeGreaterThan(100)
+        ->and(getimagesizefromstring(storedIdeaImage($idea))['mime'])->toBe('image/jpeg');
 
     Queue::assertPushed(SendNotification::class, fn (SendNotification $job): bool => $job->user->is($this->boss)
         && $job->type === Type::Collaboration
@@ -306,14 +349,16 @@ test('an image the provider will not hand back fails the job without leaking the
 test('the image is drawn by Gemini when the install picks it', function () {
     config(['trypost.content_plan.image_provider' => 'gemini']);
     ContentPlanCaptionWriter::fake(['Caption']);
-    Image::fake([$this->png]);
+    Image::fake([greyBackgroundBase64()]);
     Http::fake();
 
     GenerateContentPlanIdea::dispatch($this->idea);
 
     expect($this->idea->fresh()->media)->toHaveCount(1);
 
-    Image::assertGenerated(fn ($prompt): bool => str_contains($prompt->prompt, 'IS YOUR FANPAGE READY?'));
+    Image::assertGenerated(fn ($prompt): bool => str_contains($prompt->prompt, 'Strictly forbidden: any text')
+        && ! str_contains($prompt->prompt, 'IS YOUR FANPAGE READY?'));
+    expect(whitePixelsInLowerHalf(storedIdeaImage($this->idea->fresh())))->toBeGreaterThan(100);
     Http::assertNotSent(fn (Request $request): bool => $request->url() === cloudflareImageUrl());
 });
 
@@ -362,4 +407,29 @@ test('the caption is written by Gemini when the install picks it', function () {
     expect($this->idea->fresh()->body)->toBe('Gemini caption');
 
     Http::assertNotSent(fn (Request $request): bool => $request->url() === cloudflareChatUrl());
+});
+
+test('a row without on-image text keeps the background as the model drew it', function () {
+    $this->idea->update(['source_brief' => [...$this->idea->source_brief, 'image_text' => '']]);
+    ContentPlanCaptionWriter::fake(['Caption']);
+    fakeCloudflare();
+
+    GenerateContentPlanIdea::dispatch($this->idea);
+
+    expect(storedIdeaImage($this->idea->fresh()))->toBe(base64_decode($this->background))
+        ->and(whitePixelsInLowerHalf(storedIdeaImage($this->idea->fresh())))->toBe(0);
+});
+
+test('the generated image is stored on the public media disk and its URL serves it', function () {
+    config(['filesystems.default' => 'public']);
+    Storage::fake('public');
+    ContentPlanCaptionWriter::fake(['Caption']);
+    fakeCloudflare();
+
+    GenerateContentPlanIdea::dispatch($this->idea);
+
+    $path = (string) data_get($this->idea->fresh()->media, '0.path');
+
+    Storage::disk('public')->assertExists($path);
+    expect(data_get($this->idea->fresh()->media, '0.url'))->toBe(Storage::disk('public')->url($path));
 });
