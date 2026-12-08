@@ -79,7 +79,7 @@ return [
             'token' => env('CLOUDFLARE_AI_API_TOKEN'),
             'image_model' => env('CONTENT_PLAN_IMAGE_MODEL', '@cf/black-forest-labs/flux-1-schnell'),
             // Flux schnell takes 1 to 8 diffusion steps; more steps, better image, slower.
-            'image_steps' => (int) env('CONTENT_PLAN_IMAGE_STEPS', 4),
+            'image_steps' => (int) env('CONTENT_PLAN_IMAGE_STEPS', 8),
         ],
     ],
 
