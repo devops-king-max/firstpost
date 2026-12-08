@@ -82,7 +82,6 @@ class ImageTextOverlay
         ob_start();
         imagejpeg($canvas, null, self::JPEG_QUALITY);
         $content = (string) ob_get_clean();
-        imagedestroy($canvas);
 
         return new GeneratedImage($content, 'image/jpeg');
     }
