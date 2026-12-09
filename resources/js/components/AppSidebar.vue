@@ -50,10 +50,7 @@ import { openPostComposer } from '@/composables/useGlobalPostComposer';
 import { usePublishView } from '@/composables/usePublishView';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import { calendar as allChannelsCalendar, insights } from '@/routes/app';
-import {
-    create as createIdea,
-    index as ideasIndex,
-} from '@/routes/app/create/ideas';
+import { create as createIdea } from '@/routes/app/create/ideas';
 import { performance as insightsPerformance } from '@/routes/app/insights';
 import { index as repurposes } from '@/routes/app/repurposes';
 import type { NavItem } from '@/types';
@@ -84,16 +81,6 @@ const scheduledPostsCount = computed(() =>
 );
 
 const mainNavItems = computed<NavItem[]>(() => [
-    ...(canCreatePost.value
-        ? [
-              {
-                  title: trans('sidebar.create'),
-                  href: ideasIndex.url(),
-                  icon: IconBulb,
-                  activePattern: '/create',
-              },
-          ]
-        : []),
     {
         title: trans('content_plans.nav'),
         href: '/content-plans',
