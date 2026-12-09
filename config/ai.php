@@ -34,6 +34,13 @@ return [
     'content_plan_provider' => env('AI_CONTENT_PLAN_PROVIDER', 'cloudflare'),
     'content_plan_model' => env('AI_CONTENT_PLAN_MODEL'),
 
+    /*
+    | Monthly content ideas ("Ý tưởng content"). Claude by default; when that provider has no key,
+    | the default text provider and its default model are used instead.
+    */
+    'content_ideas_provider' => env('AI_CONTENT_IDEAS_PROVIDER', 'anthropic'),
+    'content_ideas_model' => env('AI_CONTENT_IDEAS_MODEL', 'claude-sonnet-5-5'),
+
     'default_for_audio' => env('AI_AUDIO_PROVIDER', 'openai'),
     'default_for_transcription' => env('AI_TRANSCRIPTION_PROVIDER', 'openai'),
     'default_for_embeddings' => env('AI_EMBEDDINGS_PROVIDER', 'openai'),

@@ -12,9 +12,16 @@ use App\Models\AnalyticsPageDailyInsight;
 use App\Models\AnalyticsPublication;
 use App\Models\AnalyticsPublicationDailySnapshot;
 use App\Models\AnalyticsSyncState;
+use App\Models\BrandProfile;
 use App\Models\ChangelogEntry;
 use App\Models\ChangelogEntryView;
+use App\Models\ContentPlan;
+use App\Models\ContentPlanCaption;
+use App\Models\ContentPlanImage;
+use App\Models\ContentPlanItem;
+use App\Models\ContentPlanReview;
 use App\Models\ContentPlanSource;
+use App\Models\ContentPlanWeek;
 use App\Models\Idea;
 use App\Models\IdeaStage;
 use App\Models\Invite;
@@ -132,9 +139,16 @@ class AppServiceProvider extends ServiceProvider
             'analyticsPublication' => AnalyticsPublication::class,
             'analyticsPublicationDailySnapshot' => AnalyticsPublicationDailySnapshot::class,
             'analyticsSyncState' => AnalyticsSyncState::class,
+            'brandProfile' => BrandProfile::class,
             'changelogEntry' => ChangelogEntry::class,
             'changelogEntryView' => ChangelogEntryView::class,
+            'contentPlan' => ContentPlan::class,
+            'contentPlanItem' => ContentPlanItem::class,
+            'contentPlanReview' => ContentPlanReview::class,
+            'contentPlanCaption' => ContentPlanCaption::class,
+            'contentPlanImage' => ContentPlanImage::class,
             'contentPlanSource' => ContentPlanSource::class,
+            'contentPlanWeek' => ContentPlanWeek::class,
             'idea' => Idea::class,
             'ideaStage' => IdeaStage::class,
             'invite' => Invite::class,

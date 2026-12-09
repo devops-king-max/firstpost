@@ -17,6 +17,7 @@ export interface UserStorage extends ChannelColumns {
     'calendar.skipCustomTimeConfirm': boolean;
     'publish.tz': string;
     'publish.showSlots': boolean;
+    'contentPlans.layout': 'cards' | 'table';
     'publish.view': PublishView;
     'insights.performanceColumns': PerformanceMetric[];
     'composer.instagramCollaboratorsNoticeSeen': boolean;
@@ -28,6 +29,7 @@ export interface UserStorage extends ChannelColumns {
 export interface WorkspaceStorage {
     'composer.lastUsedAccounts': string[];
     'commandPalette.recent': string[];
+    'contentPlans.recentBrands': string[];
     'composer.autosave': AutosaveSnapshot;
 }
 
