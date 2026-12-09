@@ -4,7 +4,6 @@ import {
     IconBulb,
     IconCalendarEvent,
     IconChartBar,
-    IconChecks,
     IconFileText,
     IconLayoutGrid,
     IconListDetails,
@@ -114,11 +113,6 @@ const mainNavItems = computed<NavItem[]>(() => [
         href: allChannelsCalendar.url({ view: 'week' }),
         activePattern: allChannelsCalendar.url(),
         icon: IconCalendarEvent,
-    },
-    {
-        title: trans('approvals.nav'),
-        href: '/approvals',
-        icon: IconChecks,
     },
     {
         title: trans('channels.insights'),
