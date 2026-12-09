@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Media;
 
+use App\Models\ContentPlanImage;
 use App\Models\Idea;
 use App\Models\Media;
 use App\Models\Post;
@@ -73,7 +74,11 @@ class AuditMedia
         $batch = [];
 
         $flush = function () use (&$batch, &$orphans): void {
-            $known = Media::query()->whereIn('path', $batch)->pluck('path')->all();
+            $known = [
+                ...Media::query()->whereIn('path', $batch)->pluck('path')->all(),
+                // content plan design images live in the same folder, in their own table
+                ...ContentPlanImage::query()->whereIn('path', $batch)->pluck('path')->all(),
+            ];
 
             foreach (array_diff($batch, $known) as $path) {
                 $orphans[] = ['path' => $path];

@@ -3,13 +3,14 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     IconBulb,
     IconCalendarEvent,
-    IconChecks,
     IconChartBar,
+    IconChecks,
     IconFileText,
     IconLayoutGrid,
     IconListDetails,
     IconPlus,
     IconRepeat,
+    IconTable,
     IconTrendingUp,
     IconUsers,
 } from '@tabler/icons-vue';
@@ -93,6 +94,12 @@ const mainNavItems = computed<NavItem[]>(() => [
               },
           ]
         : []),
+    {
+        title: trans('content_plans.nav'),
+        href: '/content-plans',
+        icon: IconTable,
+        activePattern: '/content-plans',
+    },
     {
         title: trans('sidebar.groups.posts'),
         href: publishUrl.value,

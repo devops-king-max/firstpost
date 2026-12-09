@@ -9,6 +9,8 @@ use App\Console\Commands\Analytics\DispatchPublicationMetrics;
 use App\Console\Commands\Analytics\RefreshRecentAnalyticsCommand;
 use App\Console\Commands\CheckSocialConnections;
 use App\Console\Commands\CheckUpcomingPostConnections;
+use App\Console\Commands\ContentPlan\PublishDueContentPlanItemsCommand;
+use App\Console\Commands\ContentPlan\RemindContentPlanMonthCommand;
 use App\Console\Commands\ContentPlan\SyncContentPlansCommand;
 use App\Console\Commands\ProcessScheduledPosts;
 use App\Console\Commands\PruneExpiredPostHistoryCommand;
@@ -82,3 +84,5 @@ Schedule::job(new FinalizeAccountDailySnapshots(daysAgo: 1))
     ->withoutOverlapping()
     ->onOneServer();
 Schedule::command(SyncContentPlansCommand::class)->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command(RemindContentPlanMonthCommand::class)->monthlyOn(1, '08:00')->timezone('Asia/Ho_Chi_Minh')->withoutOverlapping()->onOneServer();
+Schedule::command(PublishDueContentPlanItemsCommand::class)->everyMinute()->withoutOverlapping()->onOneServer();

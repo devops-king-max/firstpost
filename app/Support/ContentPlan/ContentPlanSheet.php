@@ -115,7 +115,7 @@ class ContentPlanSheet
      *
      * @return list<list<string>>
      */
-    private static function rows(string $csv): array
+    public static function rows(string $csv): array
     {
         $stream = fopen('php://temp', 'r+');
         fwrite($stream, Str::chopStart($csv, "\u{FEFF}"));
@@ -135,7 +135,7 @@ class ContentPlanSheet
     /**
      * @param  list<list<string>>  $rows
      */
-    private static function headerIndex(array $rows): ?int
+    public static function headerIndex(array $rows): ?int
     {
         foreach ($rows as $index => $row) {
             $keys = array_values(self::columnMap($row));
@@ -154,7 +154,7 @@ class ContentPlanSheet
      * @param  list<string>  $row
      * @return array<int, string>
      */
-    private static function columnMap(array $row): array
+    public static function columnMap(array $row): array
     {
         $known = collect(self::COLUMNS)->mapWithKeys(fn (string $key, string $name): array => [self::normalize($name) => $key]);
         $map = [];
@@ -175,7 +175,7 @@ class ContentPlanSheet
      * @param  array<int, string>  $columns
      * @return array<string, string>
      */
-    private static function brief(array $row, array $columns): array
+    public static function brief(array $row, array $columns): array
     {
         $brief = array_fill_keys(array_values(self::COLUMNS), '');
 
@@ -193,7 +193,7 @@ class ContentPlanSheet
      *
      * @param  list<list<string>>  $rows
      */
-    private static function rangeStart(array $rows): ?CarbonImmutable
+    public static function rangeStart(array $rows): ?CarbonImmutable
     {
         foreach (Arr::flatten($rows) as $cell) {
             if (preg_match(self::RANGE_PATTERN, $cell, $match) !== 1) {
@@ -210,7 +210,7 @@ class ContentPlanSheet
         return null;
     }
 
-    private static function publishAt(string $rowKey, string $cell, ?CarbonImmutable $rangeStart, string $timezone, CarbonImmutable $now): ?CarbonImmutable
+    public static function publishAt(string $rowKey, string $cell, ?CarbonImmutable $rangeStart, string $timezone, CarbonImmutable $now): ?CarbonImmutable
     {
         if (preg_match(self::PUBLISH_PATTERN, $cell, $match) !== 1) {
             return null;
