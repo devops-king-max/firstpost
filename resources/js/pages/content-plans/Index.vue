@@ -3,7 +3,6 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import {
     IconBulb,
     IconCalendarCheck,
-    IconCheck,
     IconDownload,
     IconExternalLink,
     IconFolderUp,
@@ -1554,23 +1553,61 @@ const importCsv = (event: Event): void => {
                                         <td
                                             class="border-b px-3 py-3 group-hover/row:bg-muted/50"
                                         >
-                                            <span
-                                                v-if="item.boss_approved"
-                                                class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200"
+                                            <label
+                                                class="flex cursor-pointer items-center gap-2 text-xs font-medium"
+                                                :class="
+                                                    item.boss_approved
+                                                        ? 'text-emerald-700 dark:text-emerald-300'
+                                                        : 'text-muted-foreground'
+                                                "
+                                                @click.stop
                                             >
-                                                <IconCheck class="size-3.5" />
+                                                <input
+                                                    type="checkbox"
+                                                    class="size-4 accent-emerald-600"
+                                                    :checked="
+                                                        item.boss_approved
+                                                    "
+                                                    :data-testid="`plan-boss-approved-${item.code}`"
+                                                    @change="
+                                                        save(
+                                                            item,
+                                                            'boss_approved',
+                                                            (
+                                                                $event.target as HTMLInputElement
+                                                            ).checked,
+                                                        )
+                                                    "
+                                                />
                                                 {{
                                                     $t(
                                                         'content_plans.card.boss_ok',
                                                     )
                                                 }}
-                                            </span>
-                                            <p
-                                                v-if="item.boss_feedback"
-                                                class="mt-1 line-clamp-3 text-xs text-amber-800 dark:text-amber-200"
-                                            >
-                                                “{{ item.boss_feedback }}”
-                                            </p>
+                                            </label>
+                                            <textarea
+                                                rows="2"
+                                                class="mt-2 w-full resize-y rounded-md border bg-transparent px-2 py-1.5 text-xs text-amber-800 placeholder:text-muted-foreground focus:border-ring focus:outline-none dark:text-amber-200"
+                                                :value="
+                                                    item.boss_feedback ?? ''
+                                                "
+                                                :placeholder="
+                                                    $t(
+                                                        'content_plans.review.boss_feedback',
+                                                    )
+                                                "
+                                                :data-testid="`plan-boss-feedback-${item.code}`"
+                                                @click.stop
+                                                @blur="
+                                                    save(
+                                                        item,
+                                                        'boss_feedback',
+                                                        (
+                                                            $event.target as HTMLTextAreaElement
+                                                        ).value,
+                                                    )
+                                                "
+                                            ></textarea>
                                         </td>
                                     </tr>
                                 </template>
