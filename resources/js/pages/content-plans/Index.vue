@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import {
     IconBulb,
     IconCalendarCheck,
+    IconChecks,
     IconDownload,
     IconExternalLink,
     IconFolderUp,
@@ -504,6 +505,50 @@ const importOpen = ref(false);
 
 // ---- publishing: schedule every ready post of the month
 const scheduleError = ref<string | null>(null);
+const approveError = ref<string | null>(null);
+
+const approveAll = (): void => {
+    if (
+        !props.plan ||
+        !window.confirm(
+            trans('content_plans.approve.confirm', {
+                count: String(props.plan.progress.approvable),
+            }),
+        )
+    ) {
+        return;
+    }
+
+    approveError.value = null;
+    router.post(
+        `/content-plans/${props.plan.id}/approve-all`,
+        {},
+        {
+            preserveScroll: true,
+            onError: (bag) => {
+                approveError.value = Object.values(bag)[0] ?? null;
+            },
+        },
+    );
+};
+
+/** Ticking the boss column approves (or withdraws) the post, which moves its status too. */
+const toggleApproved = (item: PlanItem, approved: boolean): void => {
+    approveError.value = null;
+    router[approved ? 'post' : 'delete'](
+        `/content-plan-items/${item.id}/approve`,
+        {},
+        {
+            preserveScroll: true,
+            preserveState: true,
+            only: ['plan'],
+            onError: (bag) => {
+                approveError.value = Object.values(bag)[0] ?? null;
+            },
+        },
+    );
+};
+
 const scheduleMonth = (): void => {
     if (
         !props.plan ||
@@ -731,6 +776,21 @@ const importCsv = (event: Event): void => {
                         >
                             <IconFolderUp class="size-4" />
                             {{ $t('content_plans.images.folder_button') }}
+                        </Button>
+                        <Button
+                            size="sm"
+                            class="bg-emerald-600 text-white hover:bg-emerald-700"
+                            :disabled="plan.progress.approvable === 0"
+                            data-testid="plan-approve-all"
+                            @click="approveAll"
+                        >
+                            <IconChecks class="size-4" />
+                            {{ $t('content_plans.approve.button') }}
+                            <span
+                                v-if="plan.progress.approvable"
+                                class="rounded-full bg-white/25 px-1.5 text-xs"
+                                >{{ plan.progress.approvable }}</span
+                            >
                         </Button>
                         <Button
                             size="sm"
@@ -1049,6 +1109,13 @@ const importCsv = (event: Event): void => {
                         data-testid="plan-schedule-error"
                     >
                         {{ scheduleError }}
+                    </div>
+                    <div
+                        v-if="approveError"
+                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        data-testid="plan-approve-error"
+                    >
+                        {{ approveError }}
                     </div>
                     <PlanLooseImages
                         v-if="plan.loose_images.length"
@@ -1570,9 +1637,8 @@ const importCsv = (event: Event): void => {
                                                     "
                                                     :data-testid="`plan-boss-approved-${item.code}`"
                                                     @change="
-                                                        save(
+                                                        toggleApproved(
                                                             item,
-                                                            'boss_approved',
                                                             (
                                                                 $event.target as HTMLInputElement
                                                             ).checked,

@@ -74,6 +74,7 @@ export interface PlanProps {
         written: number;
         with_images: number;
         scheduled: number;
+        approvable: number;
         published: number;
     };
     loose_images: PlanImage[];

@@ -171,3 +171,36 @@ test('the AI proposes a rewrite that follows the feedback without saving it', fu
         ->postJson(route('app.content-plans.items.revise', $this->p1), ['feedback' => ''])
         ->assertStatus(422);
 });
+
+test('posts can be approved one by one or all at once from the table', function () {
+    $planned = $this->plan->items()->create(['code' => 'P90', 'position' => 90, 'status' => ItemStatus::Planned]);
+    $waiting = $this->plan->items()->create(['code' => 'P91', 'position' => 91, 'status' => ItemStatus::NeedsChanges, 'boss_feedback' => 'Sửa lại']);
+    $draft = $this->plan->items()->create(['code' => 'P92', 'position' => 92, 'status' => ItemStatus::AiDraft]);
+
+    $this->actingAs($this->user)->post(route('app.content-plans.items.approve', $planned))->assertSessionHasNoErrors();
+    expect($planned->fresh())->status->toBe(ItemStatus::Approved)->boss_approved->toBeTrue();
+
+    $this->actingAs($this->user)->delete(route('app.content-plans.items.withdraw', $planned))->assertSessionHasNoErrors();
+    expect($planned->fresh())->status->toBe(ItemStatus::Planned)->boss_approved->toBeFalse();
+
+    $this->actingAs($this->user)->post(route('app.content-plans.approve-all', $this->plan))->assertSessionHasNoErrors();
+    expect($planned->fresh()->status)->toBe(ItemStatus::Approved)
+        ->and($waiting->fresh()->status)->toBe(ItemStatus::Approved)
+        ->and($draft->fresh()->status)->toBe(ItemStatus::AiDraft);
+
+    $this->actingAs($this->user)->post(route('app.content-plans.approve-all', $this->plan))->assertSessionHasErrors('approve');
+});
+
+test('an approved post that already has a caption moves on, and approval is limited to the own workspace', function () {
+    $item = $this->plan->items()->create(['code' => 'P93', 'position' => 93, 'status' => ItemStatus::Planned, 'caption' => 'Đã có nội dung']);
+
+    $this->actingAs($this->user)->post(route('app.content-plans.items.approve', $item));
+    expect($item->fresh()->status)->toBe(ItemStatus::Written);
+
+    $this->actingAs($this->user)->delete(route('app.content-plans.items.withdraw', $item))->assertSessionHasErrors('approve');
+
+    $other = User::factory()->create();
+    $otherWorkspace = Workspace::factory()->create(['user_id' => $other->id]);
+    $other->update(['current_workspace_id' => $otherWorkspace->id]);
+    $this->actingAs($other)->post(route('app.content-plans.approve-all', $this->plan))->assertNotFound();
+});
