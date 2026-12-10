@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
-    IconBulb,
     IconCalendarEvent,
     IconChartBar,
-    IconChecks,
     IconFileText,
     IconLayoutGrid,
     IconListDetails,
@@ -50,10 +48,6 @@ import { openPostComposer } from '@/composables/useGlobalPostComposer';
 import { usePublishView } from '@/composables/usePublishView';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import { calendar as allChannelsCalendar, insights } from '@/routes/app';
-import {
-    create as createIdea,
-    index as ideasIndex,
-} from '@/routes/app/create/ideas';
 import { performance as insightsPerformance } from '@/routes/app/insights';
 import { index as repurposes } from '@/routes/app/repurposes';
 import type { NavItem } from '@/types';
@@ -84,16 +78,6 @@ const scheduledPostsCount = computed(() =>
 );
 
 const mainNavItems = computed<NavItem[]>(() => [
-    ...(canCreatePost.value
-        ? [
-              {
-                  title: trans('sidebar.create'),
-                  href: ideasIndex.url(),
-                  icon: IconBulb,
-                  activePattern: '/create',
-              },
-          ]
-        : []),
     {
         title: trans('content_plans.nav'),
         href: '/content-plans',
@@ -114,11 +98,6 @@ const mainNavItems = computed<NavItem[]>(() => [
         href: allChannelsCalendar.url({ view: 'week' }),
         activePattern: allChannelsCalendar.url(),
         icon: IconCalendarEvent,
-    },
-    {
-        title: trans('approvals.nav'),
-        href: '/approvals',
-        icon: IconChecks,
     },
     {
         title: trans('channels.insights'),
@@ -239,36 +218,6 @@ const mainNavItems = computed<NavItem[]>(() => [
                                             <span class="sr-only">{{
                                                 $t('sidebar.unfinished_post')
                                             }}</span>
-                                        </span>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        class="gap-3 p-2"
-                                        data-testid="sidebar-new-idea"
-                                        @select="router.visit(createIdea.url())"
-                                    >
-                                        <span
-                                            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-strong dark:text-primary-text"
-                                            data-testid="sidebar-new-idea-icon"
-                                        >
-                                            <IconBulb
-                                                class="size-5 text-primary-strong dark:text-primary-text"
-                                            />
-                                        </span>
-                                        <span class="grid gap-0.5">
-                                            <span
-                                                class="text-sm font-semibold"
-                                                >{{
-                                                    $t('sidebar.new_menu.idea')
-                                                }}</span
-                                            >
-                                            <span
-                                                class="text-xs font-normal text-muted-foreground"
-                                                >{{
-                                                    $t(
-                                                        'sidebar.new_menu.idea_description',
-                                                    )
-                                                }}</span
-                                            >
                                         </span>
                                     </DropdownMenuItem>
                                     <template

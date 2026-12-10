@@ -3,9 +3,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import {
     IconArrowDown,
     IconArrowUp,
-    IconBulb,
     IconCalendarEvent,
-    IconTrendingUp,
     IconCornerDownLeft,
     IconFileText,
     IconPlus,
@@ -13,6 +11,7 @@ import {
     IconRss,
     IconSearch,
     IconSettings,
+    IconTrendingUp,
     IconUserPlus,
 } from '@tabler/icons-vue';
 import { injectListboxRootContext } from 'reka-ui';
@@ -38,7 +37,6 @@ import { toUrl } from '@/lib/utils';
 import { insights as insightsIndex } from '@/routes/app';
 import { insights } from '@/routes/app/channels';
 import { index as feedsIndex } from '@/routes/app/create/feeds';
-import { create as createIdea, index as ideasIndex } from '@/routes/app/create/ideas';
 import { index as templatesIndex } from '@/routes/app/create/templates';
 import { index as repurposes } from '@/routes/app/repurposes';
 import { channelName, type SidebarChannel } from '@/types/channel';
@@ -66,19 +64,17 @@ const { filterState } = useCommand();
 const listbox = injectListboxRootContext();
 const settingsNavigation = useSettingsNavigation();
 const { open: openConnectDialog } = useConnectChannelDialog();
-const {
-    canCreatePost,
-    canManageRepurposes,
-    canManageAccounts,
-    canManageTeam,
-} = useWorkspaceAbilities();
+const { canCreatePost, canManageRepurposes, canManageAccounts, canManageTeam } =
+    useWorkspaceAbilities();
 
 const hasWorkspace = computed(() => Boolean(page.props.auth?.currentWorkspace));
 const searching = computed(() => filterState.search.trim() !== '');
 
 const channels = computed<SidebarChannel[]>(() =>
     hasWorkspace.value
-        ? orderChannels((page.props.channels as SidebarChannel[] | undefined) ?? [])
+        ? orderChannels(
+              (page.props.channels as SidebarChannel[] | undefined) ?? [],
+          )
         : [],
 );
 
@@ -86,13 +82,11 @@ const visit = (url: string) => (): void => {
     router.visit(url);
 };
 
-const settingsHome = computed(
-    () => {
-        const href = settingsNavigation.value[0]?.items[0]?.href;
+const settingsHome = computed(() => {
+    const href = settingsNavigation.value[0]?.items[0]?.href;
 
-        return href ? toUrl(href) : null;
-    },
-);
+    return href ? toUrl(href) : null;
+});
 
 const quickActions = computed<CommandPaletteEntry[]>(() => {
     if (!hasWorkspace.value) {
@@ -106,17 +100,11 @@ const quickActions = computed<CommandPaletteEntry[]>(() => {
                       id: 'action-create-post',
                       group: 'actions' as const,
                       title: { key: 'command_palette.actions.create_post' },
-                      subtitle: { key: 'command_palette.actions.create_post_description' },
+                      subtitle: {
+                          key: 'command_palette.actions.create_post_description',
+                      },
                       icon: IconPlus,
                       run: () => openPostComposer(),
-                  },
-                  {
-                      id: 'action-create-idea',
-                      group: 'actions' as const,
-                      title: { key: 'command_palette.actions.create_idea' },
-                      subtitle: { key: 'command_palette.actions.create_idea_description' },
-                      icon: IconBulb,
-                      run: visit(createIdea.url()),
                   },
               ]
             : []),
@@ -126,7 +114,9 @@ const quickActions = computed<CommandPaletteEntry[]>(() => {
                       id: 'action-invite-member',
                       group: 'actions' as const,
                       title: { key: 'command_palette.actions.invite_member' },
-                      subtitle: { key: 'command_palette.actions.invite_member_description' },
+                      subtitle: {
+                          key: 'command_palette.actions.invite_member_description',
+                      },
                       icon: IconUserPlus,
                       run: props.inviteMember,
                   },
@@ -153,13 +143,6 @@ const navigation = computed<CommandPaletteEntry[]>(() => {
               },
               ...(canCreatePost.value
                   ? [
-                        {
-                            id: 'nav-ideas',
-                            group: 'navigation' as const,
-                            title: createPath('ideas'),
-                            icon: IconBulb,
-                            run: visit(ideasIndex.url()),
-                        },
                         {
                             id: 'nav-templates',
                             group: 'navigation' as const,
@@ -202,7 +185,9 @@ const navigation = computed<CommandPaletteEntry[]>(() => {
             id: 'nav-settings',
             group: 'navigation',
             title: { key: 'command_palette.navigation.settings' },
-            subtitle: { key: 'command_palette.navigation.settings_description' },
+            subtitle: {
+                key: 'command_palette.navigation.settings_description',
+            },
             icon: IconSettings,
             run: visit(settingsHome.value),
         });
@@ -230,7 +215,9 @@ const connectEntries = computed<CommandPaletteEntry[]>(() =>
                   id: 'action-connect-channel',
                   group: 'connect',
                   title: { key: 'command_palette.actions.connect_channel' },
-                  subtitle: { key: 'command_palette.actions.connect_channel_description' },
+                  subtitle: {
+                      key: 'command_palette.actions.connect_channel_description',
+                  },
                   icon: IconPlus,
                   run: () => openConnectDialog(),
               },
@@ -260,7 +247,10 @@ const insightEntries = computed<CommandPaletteEntry[]>(() =>
         id: `insights-${channel.id}`,
         group: 'insights',
         title: {
-            path: [{ text: channelName(channel) }, { key: 'channels.insights' }],
+            path: [
+                { text: channelName(channel) },
+                { key: 'channels.insights' },
+            ],
         },
         subtitle: { text: getPlatformLabel(channel.platform) },
         channel,
@@ -285,20 +275,54 @@ const recentEntries = computed<CommandPaletteEntry[]>(() =>
 );
 
 const groups = computed<
-    { key: CommandPaletteGroup | 'recent'; heading: string | null; entries: CommandPaletteEntry[] }[]
+    {
+        key: CommandPaletteGroup | 'recent';
+        heading: string | null;
+        entries: CommandPaletteEntry[];
+    }[]
 >(() =>
     [
         ...(searching.value
             ? []
-            : [{ key: 'recent' as const, heading: 'command_palette.groups.recent', entries: recentEntries.value }]),
-        { key: 'actions' as const, heading: 'command_palette.groups.quick_actions', entries: quickActions.value },
-        { key: 'navigation' as const, heading: 'command_palette.groups.navigation', entries: navigation.value },
-        { key: 'channels' as const, heading: 'command_palette.groups.channels', entries: channelEntries.value },
-        { key: 'connect' as const, heading: null, entries: connectEntries.value },
+            : [
+                  {
+                      key: 'recent' as const,
+                      heading: 'command_palette.groups.recent',
+                      entries: recentEntries.value,
+                  },
+              ]),
+        {
+            key: 'actions' as const,
+            heading: 'command_palette.groups.quick_actions',
+            entries: quickActions.value,
+        },
+        {
+            key: 'navigation' as const,
+            heading: 'command_palette.groups.navigation',
+            entries: navigation.value,
+        },
+        {
+            key: 'channels' as const,
+            heading: 'command_palette.groups.channels',
+            entries: channelEntries.value,
+        },
+        {
+            key: 'connect' as const,
+            heading: null,
+            entries: connectEntries.value,
+        },
         ...(searching.value
             ? [
-                  { key: 'settings' as const, heading: 'command_palette.groups.settings', entries: settingsEntries.value },
-                  { key: 'insights' as const, heading: 'command_palette.groups.insights', entries: insightEntries.value },
+                  {
+                      key: 'settings' as const,
+                      heading: 'command_palette.groups.settings',
+                      entries: settingsEntries.value,
+                  },
+                  {
+                      key: 'insights' as const,
+                      heading: 'command_palette.groups.insights',
+                      entries: insightEntries.value,
+                  },
               ]
             : []),
     ].filter((group) => group.entries.length > 0),
@@ -317,8 +341,14 @@ onMounted(() => {
         class="h-14 py-0 text-sm"
         data-testid="command-palette-input"
     >
-        <span class="hidden shrink-0 items-center gap-1.5 sm:flex" aria-hidden="true" data-testid="command-palette-shortcut">
-            <Kbd class="h-4 min-w-4 rounded px-1 text-[11px]">{{ isMacPlatform ? '⌘' : 'Ctrl' }}</Kbd>
+        <span
+            class="hidden shrink-0 items-center gap-1.5 sm:flex"
+            aria-hidden="true"
+            data-testid="command-palette-shortcut"
+        >
+            <Kbd class="h-4 min-w-4 rounded px-1 text-[11px]">{{
+                isMacPlatform ? '⌘' : 'Ctrl'
+            }}</Kbd>
             <Kbd class="h-4 min-w-4 rounded px-1 text-[11px]">K</Kbd>
         </span>
     </CommandInput>
@@ -331,8 +361,13 @@ onMounted(() => {
             class="flex flex-col items-center gap-3 py-10 text-sm text-muted-foreground"
             data-testid="command-palette-empty"
         >
-            <IconSearch class="size-9 text-muted-foreground" stroke-width="1.75" />
-            <span>{{ $t('command_palette.empty', { query: filterState.search }) }}</span>
+            <IconSearch
+                class="size-9 text-muted-foreground"
+                stroke-width="1.75"
+            />
+            <span>{{
+                $t('command_palette.empty', { query: filterState.search })
+            }}</span>
         </CommandEmpty>
 
         <CommandGroup
@@ -363,12 +398,20 @@ onMounted(() => {
         data-testid="command-palette-footer"
     >
         <span class="flex items-center gap-1.5">
-            <Kbd class="h-4 min-w-4 rounded px-0.5"><IconArrowUp class="size-3" /></Kbd>
-            <Kbd class="h-4 min-w-4 rounded px-0.5"><IconArrowDown class="size-3" /></Kbd>
-            <span class="ms-1">{{ $t('command_palette.footer.navigate') }}</span>
+            <Kbd class="h-4 min-w-4 rounded px-0.5"
+                ><IconArrowUp class="size-3"
+            /></Kbd>
+            <Kbd class="h-4 min-w-4 rounded px-0.5"
+                ><IconArrowDown class="size-3"
+            /></Kbd>
+            <span class="ms-1">{{
+                $t('command_palette.footer.navigate')
+            }}</span>
         </span>
         <span class="flex items-center gap-1.5">
-            <Kbd class="h-4 min-w-4 rounded px-1"><IconCornerDownLeft class="size-3" /></Kbd>
+            <Kbd class="h-4 min-w-4 rounded px-1"
+                ><IconCornerDownLeft class="size-3"
+            /></Kbd>
             <span class="ms-1">{{ $t('command_palette.footer.select') }}</span>
         </span>
         <span class="flex items-center gap-1.5">

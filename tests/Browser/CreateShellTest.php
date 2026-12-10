@@ -36,7 +36,7 @@ test('the new menu lists its items in order for an admin and each one opens its 
     waitForCreateShellMenuSettled($page);
 
     expect($page->script('[...document.querySelectorAll(\'[data-testid^="sidebar-new-"]:not([data-testid="sidebar-new-menu"]):not([data-testid$="-icon"])\')].map((el) => el.dataset.testid)'))
-        ->toBe(['sidebar-new-post', 'sidebar-new-idea', 'sidebar-new-channel', 'sidebar-new-member']);
+        ->toBe(['sidebar-new-post', 'sidebar-new-channel', 'sidebar-new-member']);
     expect($page->script("document.querySelector('[data-testid=\"sidebar-new-menu\"]').getBoundingClientRect().top >= document.querySelector('[data-testid=\"sidebar-new\"]').getBoundingClientRect().bottom"))->toBeTrue();
 
     $page->click('@sidebar-new-channel');
@@ -55,15 +55,7 @@ test('the new menu lists its items in order for an admin and each one opens its 
         ->click('@invite-member-cancel');
     waitForGone($page, '@invite-member-dialog');
 
-    $page->click('@sidebar-new');
-    waitFor($page, '@sidebar-new-idea');
-    waitForCreateShellMenuSettled($page);
-    $page->click('@sidebar-new-idea');
-    waitFor($page, '@create-header');
-
-    $page->assertVisible('@create-header')
-        ->assertScript('location.pathname', parse_url(route('app.create.ideas.create'), PHP_URL_PATH))
-        ->assertNoJavaScriptErrors();
+    $page->assertNoJavaScriptErrors();
 });
 
 test('the new menu opens the post composer', function () {
@@ -79,22 +71,6 @@ test('the new menu opens the post composer', function () {
     $page->assertVisible('@post-composer-dialog')->assertNoJavaScriptErrors();
 });
 
-test('the create nav item links to ideas and the ideas tab is current', function () {
-    $this->actingAs(createShellUser());
-
-    $page = visit(route('app.create.ideas.index'));
-    $href = parse_url(route('app.create.ideas.index'), PHP_URL_PATH);
-    waitFor($page, "[data-testid=\"nav-{$href}\"]");
-    waitFor($page, '@create-tab-ideas');
-
-    $page->assertVisible("@nav-{$href}")
-        ->assertScript("document.querySelector('[data-testid=\"nav-{$href}\"]').getAttribute('href')", $href)
-        ->assertScript("document.querySelector('[data-testid=\"nav-{$href}\"]').dataset.active", 'true')
-        ->assertVisible('@create-header')
-        ->assertAttribute('@create-tab-ideas', 'aria-current', 'page')
-        ->assertNoJavaScriptErrors();
-});
-
 test('the new menu hides connect channel and invite member from a member', function () {
     $owner = createShellUser();
     $member = User::factory()->create(['account_id' => $owner->account_id]);
@@ -105,7 +81,7 @@ test('the new menu hides connect channel and invite member from a member', funct
     $page = visit(route('app.create.ideas.index'));
     waitFor($page, '@sidebar-new');
     $page->click('@sidebar-new');
-    waitFor($page, '@sidebar-new-idea');
+    waitFor($page, '@sidebar-new-post');
 
     $page->assertVisible('@sidebar-new-post')
         ->assertMissing('@sidebar-new-channel')
