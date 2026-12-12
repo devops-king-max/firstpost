@@ -26,7 +26,7 @@ class ContentPlanItem extends Model
     protected $fillable = [
         'content_plan_id', 'content_plan_week_id', 'position', 'code', 'publish_at', 'pillar', 'status', 'angle',
         'hook', 'image_text', 'caption_points', 'cta', 'why_now', 'notes', 'post_url', 'boss_approved',
-        'boss_feedback', 'caption', 'hashtags', 'media', 'post_group_id', 'scheduled_by', 'publish_attempts',
+        'boss_feedback', 'caption', 'hashtags', 'media', 'post_group_id', 'post_id', 'scheduled_by', 'publish_attempts',
         'next_attempt_at', 'publishing_at', 'published_at', 'publish_error',
     ];
 
@@ -46,6 +46,11 @@ class ContentPlanItem extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(ContentPlan::class, 'content_plan_id');
+    }
+
+    public function post(): BelongsTo
+    {
+        return $this->belongsTo(Post::class);
     }
 
     public function week(): BelongsTo
