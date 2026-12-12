@@ -68,7 +68,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
             <tr>
               <td style="padding-top: 32px; padding-bottom: 32px">
                 <div style="text-align: center">
-                  <img src="{{ asset('/images/emails/logo-header.png') }}" width="150" height="auto" alt="FirstPost" style="max-width: 100%; vertical-align: middle; width: 150px; height: auto">
+                  <img src="{{ \App\Support\Mail\EmailLogo::src($message ?? null) }}" width="198" height="auto" alt="First Post Marketing & Media" style="max-width: 100%; vertical-align: middle; width: 198px; height: auto">
                 </div>
               </td>
             </tr>
