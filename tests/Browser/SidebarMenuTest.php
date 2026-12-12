@@ -180,15 +180,14 @@ test('the sidebar new button and its menu use the brand colors', function () {
     expect($colors)->toBe(['rgb(14, 124, 128)', 'rgb(255, 255, 255)', '6px', 'none']);
 
     $page->click('@sidebar-new');
-    waitForSidebarTestId($page, 'sidebar-new-idea');
+    waitForSidebarTestId($page, 'sidebar-new-post');
 
     $menuColors = $page->script(<<<'JS'
         (async () => {
             for (let i = 0; i < 60; i++) {
                 const post = document.querySelector('[data-testid="sidebar-new-post"] span');
-                const idea = document.querySelector('[data-testid="sidebar-new-idea"] span');
-                if (post && idea) {
-                    return [getComputedStyle(post).backgroundColor, getComputedStyle(idea).backgroundColor];
+                if (post) {
+                    return [getComputedStyle(post).backgroundColor];
                 }
                 await new Promise((r) => setTimeout(r, 50));
             }
@@ -196,7 +195,7 @@ test('the sidebar new button and its menu use the brand colors', function () {
         })()
     JS);
 
-    expect($menuColors)->toBe(['rgb(227, 246, 246)', 'rgb(241, 250, 250)']);
+    expect($menuColors)->toBe(['rgb(227, 246, 246)']);
 
     $page->assertNoJavaScriptErrors();
 });
@@ -260,7 +259,7 @@ test('the main sidebar navigation is ordered and the logo is the vector mark wit
 
     $paths = array_map(
         fn (string $url): string => (string) parse_url($url, PHP_URL_PATH),
-        [route('app.create.ideas.index'), route('app.posts.index'), route('app.insights'), route('app.insights.performance'), route('app.repurposes.index')],
+        [route('app.content-plans.index'), route('app.posts.index'), route('app.calendar'), route('app.insights'), route('app.insights.performance'), route('app.repurposes.index')],
     );
 
     expect($page->script(<<<'JS'

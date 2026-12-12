@@ -72,7 +72,6 @@ test('the palette lists quick actions, navigation and channels', function () {
         ->assertSeeIn('@command-palette-item-action-create-post', 'Create new post')
         ->assertSeeIn('@command-palette-item-action-create-post', 'Start creating a new post')
         ->assertSeeIn('@command-palette-item-nav-publish', 'Publish')
-        ->assertSeeIn('@command-palette-item-nav-ideas', 'Create → Ideas')
         ->assertSeeIn('@command-palette-item-nav-templates', 'Create → Templates')
         ->assertSeeIn('@command-palette-item-nav-feeds', 'Create → Feeds')
         ->assertPresent('@command-palette-item-nav-insights')
@@ -191,7 +190,6 @@ test('members can create but not invite or connect', function () {
     openCommandPalette($page);
 
     $page->assertVisible('@command-palette-item-action-create-post')
-        ->assertVisible('@command-palette-item-action-create-idea')
         ->assertMissing('@command-palette-item-action-invite-member')
         ->assertMissing('@command-palette-item-action-connect-channel')
         ->assertNoJavaScriptErrors();

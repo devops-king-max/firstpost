@@ -53,7 +53,7 @@ test('in dark mode the new menu icons stand out from their tiles', function () {
     $page = visit(route('app.posts.index'))->resize(1440, 900);
     waitFor($page, '@sidebar-new');
     $page->click('@sidebar-new');
-    waitFor($page, '@sidebar-new-idea-icon');
+    waitFor($page, '@sidebar-new-post-icon');
 
     $contrast = $page->script(<<<'JS'
         (() => {
@@ -61,7 +61,7 @@ test('in dark mode the new menu icons stand out from their tiles', function () {
                 const [r, g, b] = color.match(/\d+/g).map(Number);
                 return 0.2126 * r + 0.7152 * g + 0.0722 * b;
             };
-            return ['sidebar-new-post-icon', 'sidebar-new-idea-icon'].map((id) => {
+            return ['sidebar-new-post-icon'].map((id) => {
                 const tile = document.querySelector(`[data-testid="${id}"]`);
                 const icon = tile.querySelector('svg');
                 return Math.round(Math.abs(luminance(getComputedStyle(tile).backgroundColor) - luminance(getComputedStyle(icon).color)));
@@ -69,8 +69,7 @@ test('in dark mode the new menu icons stand out from their tiles', function () {
         })()
     JS);
 
-    expect($contrast[0])->toBeGreaterThan(80)
-        ->and($contrast[1])->toBeGreaterThan(80);
+    expect($contrast[0])->toBeGreaterThan(80);
     $page->assertNoJavaScriptErrors();
 });
 

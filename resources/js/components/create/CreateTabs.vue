@@ -2,7 +2,6 @@
 import { Link } from '@inertiajs/vue3';
 
 import { index as feedsIndex } from '@/routes/app/create/feeds';
-import { index as ideasIndex } from '@/routes/app/create/ideas';
 import { index as templatesIndex } from '@/routes/app/create/templates';
 import type { CreateTab } from '@/types/idea';
 
@@ -11,7 +10,6 @@ defineProps<{
 }>();
 
 const tabs: { key: CreateTab; href: () => string }[] = [
-    { key: 'ideas', href: () => ideasIndex.url() },
     { key: 'templates', href: () => templatesIndex.url() },
     { key: 'feeds', href: () => feedsIndex.url() },
 ];
@@ -19,7 +17,7 @@ const tabs: { key: CreateTab; href: () => string }[] = [
 
 <template>
     <div
-        class="flex min-w-0 shrink-0 items-center justify-between gap-x-4 mx-4 md:mx-8 shadow-[inset_0_-1px_0_var(--color-border-strong)]"
+        class="mx-4 flex min-w-0 shrink-0 items-center justify-between gap-x-4 shadow-[inset_0_-1px_0_var(--color-border-strong)] md:mx-8"
     >
         <nav
             class="flex min-w-0 gap-4 overflow-x-auto"
