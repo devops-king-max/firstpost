@@ -259,7 +259,7 @@ test('the main sidebar navigation is ordered and the logo is the vector mark wit
 
     $paths = array_map(
         fn (string $url): string => (string) parse_url($url, PHP_URL_PATH),
-        [route('app.create.ideas.index'), route('app.posts.index'), route('app.insights'), route('app.insights.performance'), route('app.repurposes.index')],
+        [route('app.content-plans.index'), route('app.posts.index'), route('app.calendar'), route('app.insights'), route('app.insights.performance'), route('app.repurposes.index')],
     );
 
     expect($page->script(<<<'JS'
