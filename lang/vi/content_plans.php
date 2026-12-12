@@ -245,6 +245,17 @@ return [
         'mail_intro' => 'Hệ thống đã thử đăng :attempts lần nhưng không thành công. Lý do:',
         'mail_button' => 'Mở bảng ý tưởng',
     ],
+    'approve' => [
+        'button' => 'Duyệt hết',
+        'button_count' => 'Duyệt hết (:count)',
+        'confirm' => 'Đánh dấu :count bài là sếp đã duyệt?',
+        'done' => 'Đã duyệt :count bài.',
+        'nothing' => 'Không còn bài nào chờ duyệt (bài Nháp AI cần chuyển thành Kế hoạch trước).',
+        'cannot' => 'Bài :code không duyệt được ở trạng thái hiện tại.',
+        'cannot_withdraw' => 'Bài :code đã có nội dung hoặc đã lên lịch nên không bỏ duyệt được.',
+        'tick' => 'Sếp đã duyệt',
+        'feedback' => 'Góp ý của sếp',
+    ],
     'card' => [
         'no_hook' => '(Chưa có tiêu đề)',
         'boss_ok' => 'Sếp đã duyệt',

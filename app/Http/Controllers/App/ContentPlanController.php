@@ -13,6 +13,7 @@ use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Actions\ContentPlan\Module\ImportContentPlan;
 use App\Actions\ContentPlan\Module\Publish\PublishContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\ScheduleContentPlanItem;
+use App\Actions\ContentPlan\Module\Review\ApproveContentPlanItems;
 use App\Actions\ContentPlan\Module\Review\ReviseContentPlanItem;
 use App\Actions\ContentPlan\Module\Review\SendContentPlanReview;
 use App\Actions\ContentPlan\Module\SuggestMonthlyTopics;
@@ -195,6 +196,40 @@ class ContentPlanController extends Controller
         $item->update([$field => $value]);
 
         return back();
+    }
+
+    public function approveItem(Request $request, ContentPlanItem $item): RedirectResponse
+    {
+        $this->ownPlan($request, $item->plan);
+
+        if (! ApproveContentPlanItems::approve($item)) {
+            throw ValidationException::withMessages(['approve' => __('content_plans.approve.cannot', ['code' => $item->code])]);
+        }
+
+        return back();
+    }
+
+    public function withdrawItem(Request $request, ContentPlanItem $item): RedirectResponse
+    {
+        $this->ownPlan($request, $item->plan);
+
+        if (! ApproveContentPlanItems::withdraw($item)) {
+            throw ValidationException::withMessages(['approve' => __('content_plans.approve.cannot_withdraw', ['code' => $item->code])]);
+        }
+
+        return back();
+    }
+
+    public function approveAll(Request $request, ContentPlan $plan): RedirectResponse
+    {
+        $this->ownPlan($request, $plan);
+        $count = ApproveContentPlanItems::approveAll($plan);
+
+        if ($count === 0) {
+            throw ValidationException::withMessages(['approve' => __('content_plans.approve.nothing')]);
+        }
+
+        return back()->with('flash.success', __('content_plans.approve.done', ['count' => $count]));
     }
 
     public function destroyItem(Request $request, ContentPlanItem $item): RedirectResponse
@@ -599,6 +634,7 @@ class ContentPlanController extends Controller
                 'approved' => $plan->items->filter(fn (ContentPlanItem $item): bool => $item->status->isApproved())->count(),
                 'written' => $plan->items->filter(fn (ContentPlanItem $item): bool => filled($item->caption))->count(),
                 'scheduled' => $plan->items->where('status', ItemStatus::Scheduled)->count(),
+                'approvable' => $plan->items->filter(fn (ContentPlanItem $item): bool => in_array($item->status, ApproveContentPlanItems::APPROVABLE, true))->count(),
                 'with_images' => $plan->items->filter(fn (ContentPlanItem $item): bool => $item->images->isNotEmpty())->count(),
                 'published' => $plan->items->where('status', ItemStatus::Published)->count(),
             ],

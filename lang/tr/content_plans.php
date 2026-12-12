@@ -245,6 +245,17 @@ return [
         'mail_intro' => 'We tried :attempts times without success. Reason:',
         'mail_button' => 'Open the content plan',
     ],
+    'approve' => [
+        'button' => 'Approve all',
+        'button_count' => 'Approve all (:count)',
+        'confirm' => 'Mark :count posts as approved by the boss?',
+        'done' => ':count posts approved.',
+        'nothing' => 'No post is waiting for approval (AI drafts must become Planned first).',
+        'cannot' => 'Post :code cannot be approved in its current status.',
+        'cannot_withdraw' => 'Post :code already has content or is scheduled, so it cannot be un-approved.',
+        'tick' => 'Approved by the boss',
+        'feedback' => 'Boss feedback',
+    ],
     'card' => [
         'no_hook' => '(No title yet)',
         'boss_ok' => 'Approved by boss',
