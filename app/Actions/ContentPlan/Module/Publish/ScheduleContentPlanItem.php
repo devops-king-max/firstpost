@@ -81,6 +81,7 @@ class ScheduleContentPlanItem
             'next_attempt_at' => null,
             'publishing_at' => null,
             'publish_error' => null,
+            'keep_off_calendar' => false,
         ]);
 
         PostForContentPlanItem::schedule($item->refresh(), $user);
@@ -99,10 +100,13 @@ class ScheduleContentPlanItem
             throw new RuntimeException(__('content_plans.publish.busy', ['code' => $item->code]));
         }
 
+        $item->loadMissing('post');
+
         if ($item->post?->status === PostStatus::Publishing) {
             throw new RuntimeException(__('content_plans.publish.busy', ['code' => $item->code]));
         }
 
+        $item->update(['keep_off_calendar' => true]);
         PostForContentPlanItem::remove($item);
 
         $item->update(['status' => ItemStatus::HasMedia, 'next_attempt_at' => null, 'publish_attempts' => 0, 'publish_error' => null]);
@@ -138,6 +142,8 @@ class ScheduleContentPlanItem
             'publishing_at' => null,
             'publish_error' => null,
         ]);
+
+        $item->update(['keep_off_calendar' => false]);
 
         if ($item->post_id !== null) {
             PostForContentPlanItem::retry($item->refresh());

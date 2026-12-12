@@ -41,6 +41,7 @@ import {
 } from '@/components/ui/dialog';
 import { useUserStorage } from '@/composables/useBrowserStorage';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { filled } from '@/lib/helpers';
 import type {
     PlanBrand,
     PlanItem,
@@ -408,6 +409,30 @@ const writeCaptions = (): void => {
 };
 
 // ---- the boss's review: each send is a round with only the posts not approved yet
+
+/**
+ * What the send button says on hover: why nothing can be sent while posts lack their caption or images, else who
+ * gets the email.
+ */
+type ReviewTitle = { key: string; params: Record<string, string> };
+
+const sendReviewTitle = computed((): ReviewTitle => {
+    const review = props.plan?.review;
+
+    if (!review) {
+        return { key: 'content_plans.review.button', params: {} };
+    }
+
+    if (review.sendable === 0 && review.waiting > 0) {
+        return { key: 'content_plans.review.not_ready', params: {} };
+    }
+
+    if (filled(review.approver)) {
+        return { key: 'content_plans.review.to', params: { email: review.approver } };
+    }
+
+    return { key: 'content_plans.review.no_approver', params: {} };
+});
 const historyOpen = ref(false);
 const sendingReview = ref(false);
 const reviewError = ref<string | null>(null);
@@ -761,11 +786,7 @@ const importCsv = (event: Event): void => {
                                 sendingReview || plan.review.sendable === 0
                             "
                             :title="
-                                plan.review.approver
-                                    ? $t('content_plans.review.to', {
-                                          email: plan.review.approver,
-                                      })
-                                    : $t('content_plans.review.no_approver')
+                                $t(sendReviewTitle.key, sendReviewTitle.params)
                             "
                             data-testid="plan-send-review"
                             @click="sendReview"

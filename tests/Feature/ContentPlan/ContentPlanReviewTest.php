@@ -8,13 +8,16 @@ use App\Mail\ContentPlanReviewRequested;
 use App\Mail\ContentPlanReviewSubmitted;
 use App\Models\BrandProfile;
 use App\Models\ContentPlan;
+use App\Models\ContentPlanItem;
 use App\Models\ContentPlanReview;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Mail::fake();
+    Storage::fake(config('filesystems.default'));
 
     $this->user = User::factory()->create(['locale' => 'vi']);
     $this->workspace = Workspace::factory()->create(['user_id' => $this->user->id]);
@@ -32,15 +35,32 @@ beforeEach(function () {
         'month' => '2027-03-01',
     ]);
 
-    $make = fn (string $code, ItemStatus $status, string $at) => $this->plan->items()->create([
-        'code' => $code, 'position' => (int) substr($code, 1), 'status' => $status,
-        'publish_at' => $at, 'pillar' => 'C1', 'hook' => "Tiêu đề {$code}", 'caption_points' => 'Ý chính',
-    ]);
+    // every post is finished (caption and a design image): only finished posts go to the boss
+    $make = function (string $code, ItemStatus $status, string $at) {
+        $item = $this->plan->items()->create([
+            'code' => $code, 'position' => (int) substr($code, 1), 'status' => $status,
+            'publish_at' => $at, 'pillar' => 'C1', 'hook' => "Tiêu đề {$code}", 'caption_points' => 'Ý chính',
+            'caption' => "Caption {$code}",
+        ]);
+        reviewImage($item);
+
+        return $item;
+    };
     $this->p1 = $make('P01', ItemStatus::Planned, '2027-03-02 13:00:00');
     $this->p2 = $make('P02', ItemStatus::Planned, '2027-03-06 01:00:00');
     $this->p3 = $make('P03', ItemStatus::Approved, '2027-03-09 13:00:00');
     $this->draft = $make('P04', ItemStatus::AiDraft, '2027-03-13 01:00:00');
 });
+
+function reviewImage(ContentPlanItem $item): void
+{
+    $path = "medias/content-plans/{$item->code}.png";
+    Storage::put($path, 'png');
+    $item->images()->create([
+        'content_plan_id' => $item->content_plan_id, 'position' => 0, 'disk' => config('filesystems.default'),
+        'path' => $path, 'original_name' => "{$item->code}.png", 'mime_type' => 'image/png', 'size' => 3,
+    ]);
+}
 
 function sendRound($test): ContentPlanReview
 {
@@ -203,4 +223,24 @@ test('an approved post that already has a caption moves on, and approval is limi
     $otherWorkspace = Workspace::factory()->create(['user_id' => $other->id]);
     $other->update(['current_workspace_id' => $otherWorkspace->id]);
     $this->actingAs($other)->post(route('app.content-plans.approve-all', $this->plan))->assertNotFound();
+});
+
+test('only finished posts go to the boss: a post without its caption or design images waits, with the reason when none is ready', function () {
+    $this->p2->update(['caption' => null]);
+    $this->p1->images()->delete();
+
+    $this->actingAs($this->user)->post(route('app.content-plans.review', $this->plan))->assertSessionHasErrors('review');
+    expect(session('errors')->first('review'))->toContain('caption');
+    Mail::assertNothingQueued();
+
+    $this->p2->update(['caption' => 'Caption P02']);
+    $review = sendRound($this);
+
+    expect(collect($review->items)->pluck('code')->all())->toBe(['P02'])
+        ->and(data_get($review->items, '0.caption'))->toBe('Caption P02')
+        ->and(data_get($review->items, '0.images'))->toHaveCount(1)
+        ->and($this->p1->fresh()->status)->toBe(ItemStatus::Planned);
+
+    auth()->logout();
+    $this->get($review->url())->assertOk()->assertSee('Caption P02');
 });

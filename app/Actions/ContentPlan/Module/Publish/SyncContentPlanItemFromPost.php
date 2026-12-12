@@ -56,7 +56,10 @@ class SyncContentPlanItemFromPost
             return;
         }
 
-        $item->update(['status' => ItemStatus::HasMedia, 'publishing_at' => null]);
+        // back to a draft: a scheduled or failed item waits again, one still being prepared stays as it is
+        if ($item->status === ItemStatus::Scheduled || $item->status === ItemStatus::Failed) {
+            $item->update(['status' => ItemStatus::HasMedia, 'keep_off_calendar' => true, 'publishing_at' => null]);
+        }
     }
 
     /**
@@ -70,12 +73,13 @@ class SyncContentPlanItemFromPost
             return;
         }
 
-        if ($item->status === ItemStatus::Published) {
-            $item->update(['post_id' => null]);
+        if ($item->status === ItemStatus::Scheduled || $item->status === ItemStatus::Failed) {
+            // someone deleted a waiting post: it stays off the calendar until it is scheduled again by hand
+            $item->update(['post_id' => null, 'status' => ItemStatus::HasMedia, 'keep_off_calendar' => true, 'publishing_at' => null, 'publish_error' => null]);
 
             return;
         }
 
-        $item->update(['post_id' => null, 'status' => ItemStatus::HasMedia, 'publishing_at' => null, 'publish_error' => null]);
+        $item->update(['post_id' => null]);
     }
 }

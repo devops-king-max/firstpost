@@ -79,15 +79,16 @@ class WriteContentPlanCaption
     }
 
     /**
-     * Approved, and not published yet.
+     * A post of the plan (not an AI draft) that is not published yet: the caption is written before the boss
+     * reviews the post.
      */
     public static function writable(ContentPlanItem $item): bool
     {
-        return $item->status->isApproved() && $item->status !== ItemStatus::Published;
+        return ! in_array($item->status, [ItemStatus::AiDraft, ItemStatus::Published], true);
     }
 
     /**
-     * The approved posts of the month that have no caption yet, in plan order.
+     * The posts of the month still being prepared that have no caption yet, in plan order.
      *
      * @return Collection<int, ContentPlanItem>
      */
@@ -95,7 +96,7 @@ class WriteContentPlanCaption
     {
         return $plan->items()
             ->with('plan.brand')
-            ->where('status', ItemStatus::Approved)
+            ->whereIn('status', [ItemStatus::Planned, ItemStatus::NeedsChanges, ItemStatus::Approved])
             ->where(fn ($query) => $query->whereNull('caption')->orWhere('caption', ''))
             ->orderBy('publish_at')
             ->orderBy('position')

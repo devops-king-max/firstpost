@@ -78,8 +78,10 @@ test('writing again keeps the earlier version and asks for a different one', fun
     PlanPostCaptionWriter::assertPrompted(fn ($prompt) => str_contains($prompt->agent->instructions(), '<previous_caption>'));
 });
 
-test('a post not approved yet gets no caption', function () {
+test('an AI draft or a published post gets no caption, while a planned post does before the boss reviews it', function () {
     PlanPostCaptionWriter::fake();
+
+    $this->planned->update(['status' => ItemStatus::AiDraft]);
 
     $this->actingAs($this->user)
         ->post(route('app.content-plans.items.caption.write', $this->planned))
@@ -90,6 +92,13 @@ test('a post not approved yet gets no caption', function () {
 
     expect($this->planned->fresh()->caption)->toBeNull();
     PlanPostCaptionWriter::assertNeverPrompted();
+
+    $this->planned->update(['status' => ItemStatus::Planned]);
+    $this->actingAs($this->user)
+        ->put(route('app.content-plans.items.caption.update', $this->planned), ['caption' => 'Viết trước khi gửi sếp'])
+        ->assertSessionHasNoErrors();
+
+    expect($this->planned->fresh()->caption)->toBe('Viết trước khi gửi sếp');
 });
 
 test('an answer without a caption is refused and nothing is saved', function () {
@@ -152,9 +161,10 @@ test('the month job writes each missing caption and reports the posts it could n
         ->and($this->plan->fresh()->writing_error)->toContain('P02');
 });
 
-test('nothing to write when every approved post has a caption, and another workspace cannot write', function () {
+test('nothing to write when every post being prepared has a caption, and another workspace cannot write', function () {
     SaveContentPlanCaption::execute($this->approved, 'A', null, 'manual');
     SaveContentPlanCaption::execute($this->other, 'B', null, 'manual');
+    SaveContentPlanCaption::execute($this->planned, 'C', null, 'manual');
 
     $this->actingAs($this->user)->post(route('app.content-plans.captions', $this->plan))->assertSessionHasErrors('caption');
 

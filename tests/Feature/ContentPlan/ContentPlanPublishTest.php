@@ -53,18 +53,23 @@ beforeEach(function () {
 
     $this->travelTo('2027-03-01 08:00:00');
 
-    // a post that is ready: approved, with a caption and two images
-    $this->ready = $this->plan->items()->create([
-        'code' => 'P01', 'position' => 1, 'status' => ItemStatus::Approved, 'publish_at' => '2027-03-02 13:00:00',
-        'pillar' => 'C1', 'hook' => 'Tiêu đề P01',
-    ]);
-    SaveContentPlanCaption::execute($this->ready, 'Caption P01', 'FirstPost', 'manual');
-    StoreContentPlanImages::execute($this->plan, [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')], [], $this->ready);
-    $this->ready->refresh();
+    // a post that is ready: approved, with a caption and two images (built without the observer, which would
+    // schedule it by itself: the tests below schedule it by hand)
+    ContentPlanItem::withoutEvents(function () {
+        $this->ready = $this->plan->items()->create([
+            'code' => 'P01', 'position' => 1, 'status' => ItemStatus::Approved, 'publish_at' => '2027-03-02 13:00:00',
+            'pillar' => 'C1', 'hook' => 'Tiêu đề P01',
+        ]);
+        SaveContentPlanCaption::execute($this->ready, 'Caption P01', 'FirstPost', 'manual');
+        StoreContentPlanImages::execute($this->plan, [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')], [], $this->ready);
+        $this->ready->refresh();
+    });
 
-    $this->noImages = $this->plan->items()->create([
-        'code' => 'P02', 'position' => 2, 'status' => ItemStatus::Approved, 'publish_at' => '2027-03-05 13:00:00', 'hook' => 'Tiêu đề P02',
-    ]);
+    ContentPlanItem::withoutEvents(function () {
+        $this->noImages = $this->plan->items()->create([
+            'code' => 'P02', 'position' => 2, 'status' => ItemStatus::Approved, 'publish_at' => '2027-03-05 13:00:00', 'hook' => 'Tiêu đề P02',
+        ]);
+    });
 });
 
 function schedulePost($test, ContentPlanItem $item)
@@ -290,7 +295,11 @@ test('scheduling creates a real post that shows in the schedule with the caption
         ->and($post->scheduled_at->equalTo($item->publish_at))->toBeTrue()
         ->and($post->social_account_id)->toBe($this->page->id)
         ->and($post->content)->toContain('Caption P01')->toContain('#FirstPost')
-        ->and($post->ownedMedia()->count())->toBe(2);
+        ->and($post->content)->not->toContain('<p>')
+        ->and($post->ownedMedia()->count())->toBe(2)
+        ->and($post->media)->toHaveCount(2)
+        ->and(data_get($post->media, '0.type'))->toBe('image')
+        ->and(data_get($post->media, '0.id'))->toBe($post->ownedMedia()->first()->id);
 
     // scheduling again keeps the same post
     $this->actingAs($this->user)->post(route('app.content-plans.items.schedule', $item))->assertSessionHasNoErrors();
@@ -333,7 +342,16 @@ test('taking a post out of the schedule deletes its real post, and deleting the 
     DeletePost::execute(Post::query()->firstOrFail());
 
     expect($this->ready->fresh()->status)->toBe(ItemStatus::HasMedia)
-        ->and($this->ready->fresh()->post_id)->toBeNull();
+        ->and($this->ready->fresh()->post_id)->toBeNull()
+        ->and($this->ready->fresh()->keep_off_calendar)->toBeTrue();
+
+    // and it stays off the calendar after an edit, until it is scheduled by hand again
+    $this->ready->fresh()->update(['caption' => 'Caption changed']);
+    expect(Post::query()->count())->toBe(0);
+
+    schedulePost($this, $this->ready->fresh())->assertSessionHasNoErrors();
+    expect(Post::query()->count())->toBe(1)
+        ->and($this->ready->fresh()->keep_off_calendar)->toBeFalse();
 });
 
 test('a failed post is retried through its real post', function () {
@@ -348,4 +366,46 @@ test('a failed post is retried through its real post', function () {
     expect($post->status)->toBe(PostStatus::Scheduled)
         ->and($post->publish_status)->toBe(PublishStatus::Pending)
         ->and($this->ready->fresh()->status)->toBe(ItemStatus::Scheduled);
+});
+
+test('an approved post goes to the schedule by itself once it is ready, and waits as a draft in the calendar until then', function () {
+    // approved without caption or images: a draft at its time
+    $item = $this->plan->items()->create(['code' => 'P10', 'position' => 10, 'status' => ItemStatus::Planned, 'publish_at' => '2027-03-10 13:00:00', 'hook' => 'Tiêu đề P10']);
+    expect($item->fresh()->post_id)->toBeNull();
+
+    $item->update(['status' => ItemStatus::Approved]);
+    $item->refresh();
+    $draft = Post::query()->findOrFail($item->post_id);
+
+    expect($draft->status)->toBe(PostStatus::Draft)
+        ->and($draft->scheduled_at->equalTo($item->publish_at))->toBeTrue()
+        ->and($item->status)->toBe(ItemStatus::Approved);
+
+    // caption and images arrive: the same post is scheduled without a click
+    SaveContentPlanCaption::execute($item, 'Caption P10', 'FirstPost', 'manual');
+    StoreContentPlanImages::execute($this->plan, [UploadedFile::fake()->image('c.jpg')], [], $item->fresh());
+
+    $item->refresh();
+    expect($item->status)->toBe(ItemStatus::Scheduled)
+        ->and($item->post_id)->toBe($draft->id)
+        ->and($draft->fresh()->status)->toBe(PostStatus::Scheduled)
+        ->and(Post::query()->count())->toBe(1);
+
+    // the draft in Xuất bản does not clobber an item that is still being prepared
+    $other = $this->plan->items()->create(['code' => 'P11', 'position' => 11, 'status' => ItemStatus::Approved, 'publish_at' => '2027-03-11 13:00:00']);
+    Post::query()->findOrFail($other->fresh()->post_id)->update(['status' => PostStatus::Draft]);
+    expect($other->fresh()->status)->toBe(ItemStatus::Approved);
+
+    // the boss takes it back: it leaves the calendar
+    $other->update(['status' => ItemStatus::NeedsChanges]);
+    expect($other->fresh()->post_id)->toBeNull()
+        ->and(Post::query()->count())->toBe(1);
+});
+
+test('content-plans:sync-posts gives the approved posts that have none their calendar post', function () {
+    $orphan = ContentPlanItem::withoutEvents(fn () => $this->plan->items()->create(['code' => 'P12', 'position' => 12, 'status' => ItemStatus::Approved, 'publish_at' => '2027-03-12 13:00:00']));
+
+    $this->artisan('content-plans:sync-posts')->assertSuccessful();
+
+    expect($orphan->fresh()->post_id)->not->toBeNull();
 });

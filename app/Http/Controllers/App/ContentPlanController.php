@@ -717,6 +717,7 @@ class ContentPlanController extends Controller
 
         return [
             'sendable' => SendContentPlanReview::sendable($plan)->count(),
+            'waiting' => SendContentPlanReview::waiting($plan)->count(),
             'approver' => $plan->brand->approver_email ?: $plan->brand->workspace?->idea_approver_email,
             'rounds' => $plan->reviews()->reorder('round', 'desc')->get()->map(fn (ContentPlanReview $review): array => [
                 'id' => $review->id,

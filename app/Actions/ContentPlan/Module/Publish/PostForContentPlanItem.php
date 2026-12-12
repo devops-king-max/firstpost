@@ -31,15 +31,15 @@ class PostForContentPlanItem
      * Creates the item's post, or puts the one it already has back in the schedule with the item's current text,
      * images and time.
      */
-    public static function schedule(ContentPlanItem $item, ?User $user): Post
+    public static function schedule(ContentPlanItem $item, ?User $user, PostStatus $status = PostStatus::Scheduled): Post
     {
-        $item->loadMissing('plan.brand.workspace', 'plan.brand.socialAccount', 'images');
+        $item->loadMissing('plan.brand.workspace.owner', 'plan.brand.socialAccount', 'images', 'post');
 
-        return DB::transaction(function () use ($item, $user): Post {
+        return DB::transaction(function () use ($item, $user, $status): Post {
             $post = $item->post;
 
             if (! $post instanceof Post) {
-                $post = self::create($item, $user);
+                $post = self::create($item, $user, $status);
                 $item->update(['post_id' => $post->id]);
 
                 return $post;
@@ -47,8 +47,8 @@ class PostForContentPlanItem
 
             $post->forceFill([
                 'content' => self::content($item),
-                'status' => PostStatus::Scheduled,
-                'schedule_mode' => ScheduleMode::Custom,
+                'status' => $status,
+                'schedule_mode' => $status === PostStatus::Scheduled ? ScheduleMode::Custom : null,
                 'scheduled_at' => $item->publish_at,
                 'publish_status' => PublishStatus::Pending,
                 'error_message' => null,
@@ -63,10 +63,20 @@ class PostForContentPlanItem
     }
 
     /**
+     * The post as a draft at the item's time: it shows in the calendar and Xuất bản while the item still waits for
+     * its caption or images, and goes out only once the item is scheduled.
+     */
+    public static function draft(ContentPlanItem $item, ?User $user = null): Post
+    {
+        return self::schedule($item, $user, PostStatus::Draft);
+    }
+
+    /**
      * Takes the post out of the schedule and deletes it: the item goes back to "has images".
      */
     public static function remove(ContentPlanItem $item): void
     {
+        $item->loadMissing('post');
         $post = $item->post;
 
         if ($post instanceof Post) {
@@ -81,6 +91,7 @@ class PostForContentPlanItem
      */
     public static function retry(ContentPlanItem $item): void
     {
+        $item->loadMissing('post');
         $post = $item->post;
 
         if (! $post instanceof Post) {
@@ -99,7 +110,7 @@ class PostForContentPlanItem
         ])->save();
     }
 
-    private static function create(ContentPlanItem $item, ?User $user): Post
+    private static function create(ContentPlanItem $item, ?User $user, PostStatus $status): Post
     {
         $brand = $item->plan->brand;
         $workspace = $brand->workspace;
@@ -110,8 +121,8 @@ class PostForContentPlanItem
             'user_id' => $user?->id ?? $workspace->owner?->id,
             'content' => self::content($item),
             'media' => [],
-            'status' => PostStatus::Scheduled,
-            'schedule_mode' => ScheduleMode::Custom,
+            'status' => $status,
+            'schedule_mode' => $status === PostStatus::Scheduled ? ScheduleMode::Custom : null,
             'created_via' => CreatedVia::ContentPlan,
             'scheduled_at' => $item->publish_at,
             'social_account_id' => $account->id,
@@ -128,15 +139,11 @@ class PostForContentPlanItem
     }
 
     /**
-     * The caption and hashtags as the editor stores them: one paragraph per block, a line break for a new line.
+     * The caption and hashtags as plain text, the way every other post stores its text.
      */
     private static function content(ContentPlanItem $item): string
     {
-        return collect(preg_split('/\R{2,}/', PublishToFacebookPage::message($item)) ?: [])
-            ->map(fn (string $block): string => trim($block))
-            ->filter()
-            ->map(fn (string $block): string => '<p>'.nl2br(e($block), false).'</p>')
-            ->implode('');
+        return PublishToFacebookPage::message($item);
     }
 
     /**
@@ -147,13 +154,13 @@ class PostForContentPlanItem
     {
         $post->ownedMedia()->get()->each(fn (Media $media) => $media->delete());
 
-        $item->images->sortBy('position')->values()->each(function (ContentPlanImage $image, int $order) use ($post): void {
+        $snapshot = $item->images->sortBy('position')->values()->map(function (ContentPlanImage $image, int $order) use ($post): array {
             $extension = pathinfo($image->path, PATHINFO_EXTENSION);
             $path = 'medias/'.Str::uuid().($extension === '' ? '' : ".{$extension}");
 
             Storage::put($path, Storage::disk($image->disk)->readStream($image->path));
 
-            Media::query()->create([
+            $media = Media::query()->create([
                 'workspace_id' => $post->workspace_id,
                 'post_id' => $post->id,
                 'group_id' => (string) Str::uuid(),
@@ -166,6 +173,20 @@ class PostForContentPlanItem
                 'order' => $order,
                 'meta' => ['content_plan_image_id' => $image->id],
             ]);
-        });
+
+            // the same item the composer stores on the post, so Lịch, Xuất bản and the publisher all read it
+            return [
+                'id' => $media->id,
+                'path' => $media->path,
+                'url' => $media->url,
+                'type' => MediaType::Image->value,
+                'mime_type' => $media->mime_type,
+                'original_filename' => $media->original_filename,
+                'size' => $media->size,
+                'meta' => ['width' => $image->width, 'height' => $image->height],
+            ];
+        })->all();
+
+        $post->forceFill(['media' => $snapshot])->save();
     }
 }
