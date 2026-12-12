@@ -308,6 +308,10 @@ return [
         'new_prompt' => 'Brand name',
         'save' => 'Save profile',
         'saved' => 'Brand profile saved.',
+        'signature_styles' => [
+            'vi' => 'Vietnamese (Website, Hotline, Địa chỉ)',
+            'en' => 'English (Book now, Tel, Address)',
+        ],
         'fields' => [
             'name' => 'Brand name',
             'channel' => 'Facebook Page to post on',
@@ -321,6 +325,10 @@ return [
             'pillar_name' => 'Pillar name',
             'default_schedule' => 'Default posting schedule',
             'hotline' => 'Hotline',
+            'website' => 'Website (booking link)',
+            'contact_email' => 'Contact email',
+            'signature_style' => 'Caption signature style',
+            'address' => 'Address',
             'approver_email' => 'Approver (boss) email',
             'sheet_url' => 'Planning Google Sheet link',
         ],

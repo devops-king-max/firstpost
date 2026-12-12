@@ -21,7 +21,7 @@ class BrandProfile extends Model
 
     protected $fillable = [
         'workspace_id', 'social_account_id', 'name', 'description', 'services', 'audience', 'pillars', 'tone',
-        'taboos', 'hotline', 'hashtags', 'default_schedule', 'approver_email', 'sheet_url', 'timezone',
+        'taboos', 'hotline', 'website', 'contact_email', 'address', 'signature_style', 'hashtags', 'default_schedule', 'approver_email', 'sheet_url', 'timezone',
     ];
 
     protected function casts(): array

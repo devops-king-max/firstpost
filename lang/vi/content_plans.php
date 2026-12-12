@@ -308,6 +308,10 @@ return [
         'new_prompt' => 'Tên thương hiệu',
         'save' => 'Lưu hồ sơ',
         'saved' => 'Đã lưu hồ sơ thương hiệu.',
+        'signature_styles' => [
+            'vi' => 'Tiếng Việt (Website, Hotline, Địa chỉ)',
+            'en' => 'Tiếng Anh (Book now, Tel, Address)',
+        ],
         'fields' => [
             'name' => 'Tên thương hiệu',
             'channel' => 'Trang Facebook đăng bài',
@@ -321,6 +325,10 @@ return [
             'pillar_name' => 'Tên trụ cột',
             'default_schedule' => 'Lịch đăng mặc định',
             'hotline' => 'Hotline',
+            'website' => 'Website (link đặt phòng)',
+            'contact_email' => 'Email liên hệ',
+            'signature_style' => 'Kiểu chữ ký cuối bài',
+            'address' => 'Địa chỉ',
             'approver_email' => 'Email sếp duyệt',
             'sheet_url' => 'Link Google Sheet kế hoạch',
         ],

@@ -7,6 +7,7 @@ namespace App\Actions\ContentPlan\Module\Caption;
 use App\Actions\ContentPlan\Module\GenerateMonthlyIdeas;
 use App\Ai\Agents\PlanPostCaptionWriter;
 use App\Enums\ContentPlan\ItemStatus;
+use App\Models\BrandProfile;
 use App\Models\ContentPlan;
 use App\Models\ContentPlanCaption;
 use App\Models\ContentPlanItem;
@@ -34,6 +35,8 @@ class WriteContentPlanCaption
         $response = (new PlanPostCaptionWriter([
             'brand' => $brand->name,
             'hotline' => $brand->hotline,
+            'signature' => self::signature($brand),
+            'separator' => $brand->signature_style === 'vi',
             'profile' => [
                 'Description' => $brand->description,
                 'Services and products' => $brand->services,
@@ -41,12 +44,15 @@ class WriteContentPlanCaption
                 'Tone of voice' => $brand->tone,
                 'Never say or do' => $brand->taboos,
                 'Hotline' => $brand->hotline,
+                'Website' => $brand->website,
+                'Email' => $brand->contact_email,
+                'Address' => $brand->address,
                 'Brand hashtags' => $brand->hashtags,
             ],
             'post' => [
                 'Pillar' => self::pillarName($item),
                 'Angle' => $item->angle,
-                'Approved hook' => $item->hook,
+                'Hook' => $item->hook,
                 'Text on the image' => $item->image_text,
                 'Key points of the caption' => $item->caption_points,
                 'Call to action' => $item->cta,
@@ -108,5 +114,22 @@ class WriteContentPlanCaption
         $pillar = collect($item->plan->brand->pillars ?? [])->firstWhere('code', $item->pillar);
 
         return $pillar === null ? $item->pillar : trim($pillar['code'].' · '.($pillar['name'] ?? ''));
+    }
+
+    /**
+     * The contact lines under the caption, labelled the way the brand writes them: Vietnamese
+     * (Website, Hotline, Email, Địa chỉ) or English (Book now, Tel, Email, Address). Missing details are left out.
+     *
+     * @return array<string, string>
+     */
+    private static function signature(BrandProfile $brand): array
+    {
+        $labels = ['Book now' => $brand->website, 'Tel' => $brand->hotline, 'Email' => $brand->contact_email, 'Address' => $brand->address];
+
+        if ($brand->signature_style === 'vi') {
+            $labels = ['Website' => $brand->website, 'Hotline' => $brand->hotline, 'Email' => $brand->contact_email, 'Địa chỉ' => $brand->address];
+        }
+
+        return array_filter($labels, fn (?string $value): bool => filled($value));
     }
 }
