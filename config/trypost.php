@@ -332,6 +332,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Tracked links
+    |--------------------------------------------------------------------------
+    |
+    | Web links in Facebook posts are swapped for short links on `base_url` so
+    | clicks can be counted by source. Turned off automatically while the
+    | base URL is not public (localhost, an IP, .test), so no post ever goes
+    | out with a link people cannot open. Set LINK_TRACKING_BASE_URL to a
+    | tunnel or public domain to use it.
+    |
+    */
+
+    'link_tracking' => [
+        'enabled' => (bool) env('LINK_TRACKING_ENABLED', true),
+        'base_url' => env('LINK_TRACKING_BASE_URL', env('APP_URL')),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Google Authentication
     |--------------------------------------------------------------------------
     |

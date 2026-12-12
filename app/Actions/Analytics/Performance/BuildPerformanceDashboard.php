@@ -379,7 +379,7 @@ class BuildPerformanceDashboard
     /**
      * @return list<array<string, mixed>>
      */
-    private function topPosts(Workspace $workspace, Collection $accounts, CarbonImmutable $start, CarbonImmutable $end, string $timezone): array
+    public function topPosts(Workspace $workspace, Collection $accounts, CarbonImmutable $start, CarbonImmutable $end, string $timezone, int $limit = 10): array
     {
         $rows = $this->snapshots
             ->execute($workspace->id, $accounts->map(fn (SocialAccount $account): string => $this->accountKeys->for($account))->all(), $start, $end->endOfDay())
@@ -390,7 +390,7 @@ class BuildPerformanceDashboard
                 'metric.comments_count', 'metric.shares_count', 'metric.engagement_count', 'metric.metrics',
             ])
             ->orderByRaw('COALESCE(metric.engagement_count, 0) DESC, COALESCE(metric.impressions_count, 0) DESC')
-            ->limit(10)
+            ->limit($limit)
             ->get();
 
         $pillars = DB::table('post_workspace_label')

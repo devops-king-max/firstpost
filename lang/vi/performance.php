@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Hiệu quả',
-    'subtitle' => 'Số liệu thực tế từ Trang Facebook theo thời gian, kèm biểu đồ và bài viết nổi bật.',
-    'nav' => 'Hiệu quả',
+    'title' => 'Hiệu suất chiến dịch',
+    'subtitle' => 'Số liệu thực tế từ Trang Facebook, nguồn khách vào và trợ lý nhận xét số liệu.',
+    'nav' => 'Hiệu suất',
     'range' => ':days ngày qua',
     'range_dates' => ':start – :end',
     'compare' => 'so với :days ngày trước đó',
@@ -80,9 +80,6 @@ return [
         'empty' => 'Chưa có bài viết nào trong khoảng thời gian này.',
         'open' => 'Mở trên Facebook',
     ],
-    'notes' => [
-        'engagements' => 'Lượt tương tác lấy từ Facebook gồm cả lượt nhấp nên có thể cao hơn số trong Meta Business Suite. Để khớp tuyệt đối cần cấp thêm quyền "pages_read_user_content".',
-    ],
     'insights' => [
         'title' => 'Nhận xét nhanh',
         'hint' => 'Tự động rút ra từ số liệu của khoảng thời gian đang xem.',
@@ -141,14 +138,14 @@ return [
         'no_goals' => 'Chưa đặt mục tiêu',
     ],
     'cadence' => [
-        'title' => 'Đăng nhiều có hiệu quả hơn không?',
+        'title' => 'Tần suất đăng và lượt xem',
         'hint' => 'Cột là lượt xem; số bài đăng ghi bên dưới mỗi cột.',
         'posts' => ':count bài',
         'best_week' => 'Tuần hiệu quả nhất tính theo bài: :date, khoảng :value lượt xem mỗi bài.',
         'best_day' => 'Ngày hiệu quả nhất tính theo bài: :date, khoảng :value lượt xem mỗi bài.',
     ],
     'formats' => [
-        'title' => 'Dạng nội dung nào hiệu quả nhất?',
+        'title' => 'Hiệu quả theo dạng nội dung',
         'hint' => 'Số lượt tương tác trung bình trên mỗi bài, theo dạng bài.',
         'empty' => 'Chưa có bài nào trong khoảng thời gian này.',
         'posts' => ':count bài',
@@ -162,5 +159,44 @@ return [
         'carousel' => 'Nhiều ảnh',
         'story' => 'Tin',
         'other' => 'Khác',
+    ],
+    'link_sources' => [
+        'total' => 'lượt bấm vào link trong bài',
+        'top_links' => 'Link được bấm nhiều nhất',
+        'names' => [
+            'facebook' => 'Từ Facebook',
+            'messenger' => 'Từ Messenger',
+            'instagram' => 'Từ Instagram',
+            'zalo' => 'Từ Zalo',
+            'google' => 'Từ Google',
+            'other_site' => 'Từ trang web khác',
+            'direct' => 'Link được sao chép / không rõ nguồn',
+        ],
+        'hints' => [
+            'facebook' => 'Lướt thấy trên bảng tin hoặc bài được chia sẻ trong Facebook.',
+            'messenger' => 'Người khác gửi link qua tin nhắn Messenger.',
+            'instagram' => 'Bấm từ Instagram.',
+            'zalo' => 'Người khác gửi link qua Zalo.',
+            'google' => 'Tìm thấy qua Google.',
+            'other_site' => 'Bấm từ một trang web hoặc bài báo khác.',
+            'direct' => 'Dán link vào trình duyệt, hoặc ứng dụng không báo nguồn.',
+        ],
+    ],
+    'chat' => [
+        'button' => 'Trợ lý AI',
+        'title' => 'Trợ lý số liệu',
+        'subtitle' => 'Nhận xét dựa trên số liệu đang xem',
+        'close' => 'Đóng',
+        'intro' => 'Mình đọc số liệu của kênh và khoảng thời gian bạn đang xem, rồi nhận xét và gợi ý nội dung tiếp theo. Bạn muốn hỏi gì?',
+        'placeholder' => 'Hỏi về số liệu của bạn...',
+        'send' => 'Gửi',
+        'thinking' => 'Đang đọc số liệu...',
+        'error' => 'Không trả lời được lúc này. Bạn thử lại sau ít phút nhé.',
+        'suggestions' => [
+            'summary' => 'Nhận xét nhanh về kỳ này',
+            'next_week' => 'Tuần tới nên đăng gì, vào ngày nào?',
+            'weak' => 'Điểm nào đang yếu nhất và nên làm gì?',
+            'formats' => 'Dạng bài nào đang hiệu quả nhất?',
+        ],
     ],
 ];

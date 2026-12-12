@@ -157,3 +157,20 @@ export type PerformanceInsight = {
     key: string;
     params: Record<string, string | number>;
 };
+
+export type LinkSourceKey =
+    | 'facebook'
+    | 'messenger'
+    | 'instagram'
+    | 'zalo'
+    | 'google'
+    | 'other_site'
+    | 'direct';
+
+/** Clicks on the short links of the posts, by where the visitor came from. */
+export type LinkSources = {
+    enabled: boolean;
+    total: number;
+    sources: { source: LinkSourceKey; count: number; pct: number }[];
+    links: { url: string; post: string | null; clicks: number }[];
+};
