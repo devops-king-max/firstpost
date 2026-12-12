@@ -396,10 +396,14 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('content-plan-items/{item}/retry', [ContentPlanController::class, 'retryPublish'])->whereUuid('item')->name('app.content-plans.items.retry');
     Route::post('content-plans/{plan}/schedule', [ContentPlanController::class, 'scheduleAll'])->whereUuid('plan')->name('app.content-plans.schedule');
     Route::post('content-plans/{plan}/captions', [ContentPlanController::class, 'writeCaptions'])->whereUuid('plan')->name('app.content-plans.captions');
+    Route::post('content-plans/topics', [ContentPlanController::class, 'topics'])->middleware('throttle:20,1')->name('app.content-plans.topics');
     Route::post('content-plans/{plan}/generate', [ContentPlanController::class, 'generate'])->whereUuid('plan')->name('app.content-plans.generate');
     Route::post('content-plans/{plan}/drafts/accept', [ContentPlanController::class, 'acceptDrafts'])->whereUuid('plan')->name('app.content-plans.drafts.accept');
     Route::delete('content-plans/{plan}/drafts', [ContentPlanController::class, 'discardDrafts'])->whereUuid('plan')->name('app.content-plans.drafts.discard');
     Route::post('content-plans/{plan}/weeks', [ContentPlanController::class, 'storeWeek'])->whereUuid('plan')->name('app.content-plans.weeks.store');
+    Route::post('content-plan-items/{item}/approve', [ContentPlanController::class, 'approveItem'])->whereUuid('item')->name('app.content-plans.items.approve');
+    Route::delete('content-plan-items/{item}/approve', [ContentPlanController::class, 'withdrawItem'])->whereUuid('item')->name('app.content-plans.items.withdraw');
+    Route::post('content-plans/{plan}/approve-all', [ContentPlanController::class, 'approveAll'])->whereUuid('plan')->name('app.content-plans.approve-all');
     Route::patch('content-plan-items/{item}', [ContentPlanController::class, 'updateItem'])->whereUuid('item')->name('app.content-plans.items.update');
     Route::delete('content-plan-items/{item}', [ContentPlanController::class, 'destroyItem'])->whereUuid('item')->name('app.content-plans.items.destroy');
     Route::patch('content-plan-weeks/{week}', [ContentPlanController::class, 'updateWeek'])->whereUuid('week')->name('app.content-plans.weeks.update');

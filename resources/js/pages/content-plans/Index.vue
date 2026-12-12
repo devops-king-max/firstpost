@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, useHttp } from '@inertiajs/vue3';
 import {
     IconBulb,
     IconCalendarCheck,
+    IconChecks,
     IconDownload,
     IconExternalLink,
     IconFolderUp,
@@ -229,6 +230,61 @@ const dateParts = (cell: string | null): { day: string; time: string } => {
 const aiOpen = ref(false);
 const aiGuidance = ref('');
 const aiSending = ref(false);
+const aiStep = ref<'start' | 'topics'>('start');
+const topics = ref<{ title: string; reason: string; on: boolean }[]>([]);
+const newTopic = ref('');
+const loadingTopics = ref(false);
+const topicsError = ref<string | null>(null);
+const topicsHttp = useHttp<
+    { brand_id: string; month: string; guidance: string },
+    { topics: { title: string; reason: string }[] }
+>({ brand_id: '', month: '', guidance: '' });
+
+const chosenTopics = computed(() =>
+    topics.value.filter((t) => t.on && t.title.trim() !== ''),
+);
+
+const suggestTopics = async (): Promise<void> => {
+    if (!props.brand) {
+        return;
+    }
+
+    loadingTopics.value = true;
+    topicsError.value = null;
+    topicsHttp.brand_id = props.brand.id;
+    topicsHttp.month = props.month;
+    topicsHttp.guidance = aiGuidance.value;
+
+    try {
+        const response = await topicsHttp.post('/content-plans/topics');
+        topics.value = response.topics.map((t) => ({ ...t, on: false }));
+        aiStep.value = 'topics';
+    } catch {
+        topicsError.value =
+            Object.values(topicsHttp.errors)[0] ??
+            trans('content_plans.ai.topics_failed');
+    } finally {
+        loadingTopics.value = false;
+    }
+};
+
+const addTopic = (): void => {
+    const title = newTopic.value.trim();
+
+    if (title !== '') {
+        topics.value.push({ title, reason: '', on: true });
+        newTopic.value = '';
+    }
+};
+
+watch(aiOpen, (open) => {
+    if (!open) {
+        aiStep.value = 'start';
+        topics.value = [];
+        topicsError.value = null;
+        newTopic.value = '';
+    }
+});
 
 const startAi = (): void => {
     if (!props.brand) {
@@ -250,7 +306,10 @@ const startAi = (): void => {
     if (props.plan) {
         router.post(
             `/content-plans/${props.plan.id}/generate`,
-            { guidance: aiGuidance.value },
+            {
+                guidance: aiGuidance.value,
+                topics: chosenTopics.value.map((t) => t.title.trim()),
+            },
             options,
         );
     } else {
@@ -261,6 +320,7 @@ const startAi = (): void => {
                 month: props.month,
                 generate: true,
                 guidance: aiGuidance.value,
+                topics: chosenTopics.value.map((t) => t.title.trim()),
             },
             options,
         );
@@ -504,6 +564,50 @@ const importOpen = ref(false);
 
 // ---- publishing: schedule every ready post of the month
 const scheduleError = ref<string | null>(null);
+const approveError = ref<string | null>(null);
+
+const approveAll = (): void => {
+    if (
+        !props.plan ||
+        !window.confirm(
+            trans('content_plans.approve.confirm', {
+                count: String(props.plan.progress.approvable),
+            }),
+        )
+    ) {
+        return;
+    }
+
+    approveError.value = null;
+    router.post(
+        `/content-plans/${props.plan.id}/approve-all`,
+        {},
+        {
+            preserveScroll: true,
+            onError: (bag) => {
+                approveError.value = Object.values(bag)[0] ?? null;
+            },
+        },
+    );
+};
+
+/** Ticking the boss column approves (or withdraws) the post, which moves its status too. */
+const toggleApproved = (item: PlanItem, approved: boolean): void => {
+    approveError.value = null;
+    router[approved ? 'post' : 'delete'](
+        `/content-plan-items/${item.id}/approve`,
+        {},
+        {
+            preserveScroll: true,
+            preserveState: true,
+            only: ['plan'],
+            onError: (bag) => {
+                approveError.value = Object.values(bag)[0] ?? null;
+            },
+        },
+    );
+};
+
 const scheduleMonth = (): void => {
     if (
         !props.plan ||
@@ -731,6 +835,21 @@ const importCsv = (event: Event): void => {
                         >
                             <IconFolderUp class="size-4" />
                             {{ $t('content_plans.images.folder_button') }}
+                        </Button>
+                        <Button
+                            size="sm"
+                            class="bg-emerald-600 text-white hover:bg-emerald-700"
+                            :disabled="plan.progress.approvable === 0"
+                            data-testid="plan-approve-all"
+                            @click="approveAll"
+                        >
+                            <IconChecks class="size-4" />
+                            {{ $t('content_plans.approve.button') }}
+                            <span
+                                v-if="plan.progress.approvable"
+                                class="rounded-full bg-white/25 px-1.5 text-xs"
+                                >{{ plan.progress.approvable }}</span
+                            >
                         </Button>
                         <Button
                             size="sm"
@@ -1049,6 +1168,13 @@ const importCsv = (event: Event): void => {
                         data-testid="plan-schedule-error"
                     >
                         {{ scheduleError }}
+                    </div>
+                    <div
+                        v-if="approveError"
+                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        data-testid="plan-approve-error"
+                    >
+                        {{ approveError }}
                     </div>
                     <PlanLooseImages
                         v-if="plan.loose_images.length"
@@ -1570,9 +1696,8 @@ const importCsv = (event: Event): void => {
                                                     "
                                                     :data-testid="`plan-boss-approved-${item.code}`"
                                                     @change="
-                                                        save(
+                                                        toggleApproved(
                                                             item,
-                                                            'boss_approved',
                                                             (
                                                                 $event.target as HTMLInputElement
                                                             ).checked,
@@ -1653,43 +1778,149 @@ const importCsv = (event: Event): void => {
                         }}
                     </DialogTitle>
                     <DialogDescription>
-                        {{ $t('content_plans.ai.intro') }}
+                        {{ $t('content_plans.ai.topics_intro') }}
                     </DialogDescription>
                 </DialogHeader>
-                <label class="flex flex-col gap-1.5 text-sm font-medium">
-                    {{ $t('content_plans.ai.guidance') }}
-                    <textarea
-                        v-model="aiGuidance"
-                        rows="4"
-                        maxlength="2000"
-                        class="rounded-md border bg-background p-2 text-sm font-normal"
-                        :placeholder="
-                            $t('content_plans.ai.guidance_placeholder')
-                        "
-                        data-testid="plan-ai-guidance"
-                    />
-                </label>
-                <p class="text-xs text-muted-foreground">
-                    {{ $t('content_plans.ai.model', { model: aiModel }) }}
-                </p>
-                <DialogFooter>
-                    <Button variant="outline" @click="aiOpen = false">
-                        {{ $t('content_plans.ai.cancel') }}
-                    </Button>
-                    <Button
-                        class="bg-violet-600 text-white hover:bg-violet-700"
-                        :disabled="aiSending"
-                        data-testid="plan-ai-start"
-                        @click="startAi"
-                    >
-                        <IconLoader2
-                            v-if="aiSending"
-                            class="size-4 animate-spin"
+
+                <template v-if="aiStep === 'start'">
+                    <label class="flex flex-col gap-1.5 text-sm font-medium">
+                        {{ $t('content_plans.ai.guidance') }}
+                        <textarea
+                            v-model="aiGuidance"
+                            rows="4"
+                            maxlength="2000"
+                            class="rounded-md border bg-background p-2 text-sm font-normal"
+                            :placeholder="
+                                $t('content_plans.ai.guidance_placeholder')
+                            "
+                            data-testid="plan-ai-guidance"
                         />
-                        <IconSparkles v-else class="size-4" />
-                        {{ $t('content_plans.ai.start') }}
-                    </Button>
-                </DialogFooter>
+                    </label>
+                    <p
+                        v-if="topicsError"
+                        class="text-sm text-destructive"
+                        data-testid="plan-ai-topics-error"
+                    >
+                        {{ topicsError }}
+                    </p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ $t('content_plans.ai.model', { model: aiModel }) }}
+                    </p>
+                    <DialogFooter>
+                        <Button variant="outline" @click="aiOpen = false">
+                            {{ $t('content_plans.ai.cancel') }}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            :disabled="aiSending || loadingTopics"
+                            data-testid="plan-ai-start"
+                            @click="startAi"
+                        >
+                            {{ $t('content_plans.ai.skip_topics') }}
+                        </Button>
+                        <Button
+                            class="bg-violet-600 text-white hover:bg-violet-700"
+                            :disabled="loadingTopics || aiSending"
+                            data-testid="plan-ai-suggest"
+                            @click="suggestTopics"
+                        >
+                            <IconLoader2
+                                v-if="loadingTopics"
+                                class="size-4 animate-spin"
+                            />
+                            <IconSparkles v-else class="size-4" />
+                            {{
+                                loadingTopics
+                                    ? $t('content_plans.ai.suggesting')
+                                    : $t('content_plans.ai.suggest_topics')
+                            }}
+                        </Button>
+                    </DialogFooter>
+                </template>
+
+                <template v-else>
+                    <div class="flex flex-col gap-2">
+                        <p class="text-sm font-medium">
+                            {{ $t('content_plans.ai.topics_title') }}
+                        </p>
+                        <p class="text-xs text-muted-foreground">
+                            {{ $t('content_plans.ai.topics_hint') }}
+                        </p>
+                        <ul
+                            class="flex max-h-[45vh] flex-col gap-2 overflow-y-auto"
+                            data-testid="plan-ai-topics"
+                        >
+                            <li
+                                v-for="(topic, index) in topics"
+                                :key="index"
+                                class="flex items-start gap-2 rounded-md border p-2"
+                            >
+                                <input
+                                    v-model="topic.on"
+                                    type="checkbox"
+                                    class="mt-1 size-4 accent-violet-600"
+                                    :data-testid="`plan-ai-topic-${index}`"
+                                />
+                                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                                    <input
+                                        v-model="topic.title"
+                                        maxlength="200"
+                                        class="w-full rounded border-0 bg-transparent px-1 text-sm font-medium focus:ring-1 focus:ring-ring focus:outline-none"
+                                    />
+                                    <p
+                                        v-if="topic.reason"
+                                        class="px-1 text-xs text-muted-foreground"
+                                    >
+                                        {{ topic.reason }}
+                                    </p>
+                                </div>
+                            </li>
+                        </ul>
+                        <form class="flex gap-2" @submit.prevent="addTopic">
+                            <input
+                                v-model="newTopic"
+                                maxlength="200"
+                                class="flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
+                                :placeholder="
+                                    $t('content_plans.ai.topic_add_placeholder')
+                                "
+                                data-testid="plan-ai-topic-new"
+                            />
+                            <Button type="submit" variant="outline">
+                                {{ $t('content_plans.ai.topic_add') }}
+                            </Button>
+                        </form>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" @click="aiStep = 'start'">
+                            {{ $t('content_plans.ai.back') }}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            :disabled="loadingTopics"
+                            @click="suggestTopics"
+                        >
+                            {{ $t('content_plans.ai.topics_again') }}
+                        </Button>
+                        <Button
+                            class="bg-violet-600 text-white hover:bg-violet-700"
+                            :disabled="aiSending || chosenTopics.length === 0"
+                            data-testid="plan-ai-build"
+                            @click="startAi"
+                        >
+                            <IconLoader2
+                                v-if="aiSending"
+                                class="size-4 animate-spin"
+                            />
+                            <IconSparkles v-else class="size-4" />
+                            {{
+                                $t('content_plans.ai.build_table_count', {
+                                    count: String(chosenTopics.length),
+                                })
+                            }}
+                        </Button>
+                    </DialogFooter>
+                </template>
             </DialogContent>
         </Dialog>
 

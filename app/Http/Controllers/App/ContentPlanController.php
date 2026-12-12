@@ -13,8 +13,10 @@ use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Actions\ContentPlan\Module\ImportContentPlan;
 use App\Actions\ContentPlan\Module\Publish\PublishContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\ScheduleContentPlanItem;
+use App\Actions\ContentPlan\Module\Review\ApproveContentPlanItems;
 use App\Actions\ContentPlan\Module\Review\ReviseContentPlanItem;
 use App\Actions\ContentPlan\Module\Review\SendContentPlanReview;
+use App\Actions\ContentPlan\Module\SuggestMonthlyTopics;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Exceptions\ContentPlan\InvalidContentPlanException;
 use App\Http\Controllers\Controller;
@@ -91,6 +93,8 @@ class ContentPlanController extends Controller
             'month' => ['required', 'date_format:Y-m'],
             'generate' => ['sometimes', 'boolean'],
             'guidance' => ['nullable', 'string', 'max:2000'],
+            'topics' => ['sometimes', 'array', 'max:12'],
+            'topics.*' => ['string', 'max:200'],
         ]);
         $brand = BrandProfile::query()->where('workspace_id', $workspace->id)->findOrFail($validated['brand_id']);
 
@@ -100,7 +104,7 @@ class ContentPlanController extends Controller
         );
 
         if ($request->boolean('generate')) {
-            $this->startGenerating($plan, $validated['guidance'] ?? null);
+            $this->startGenerating($plan, $this->guidanceWithTopics($validated['guidance'] ?? null, $validated['topics'] ?? []));
         }
 
         return to_route('app.content-plans.index', ['brand' => $brand->id, 'month' => $validated['month']]);
@@ -194,6 +198,40 @@ class ContentPlanController extends Controller
         return back();
     }
 
+    public function approveItem(Request $request, ContentPlanItem $item): RedirectResponse
+    {
+        $this->ownPlan($request, $item->plan);
+
+        if (! ApproveContentPlanItems::approve($item)) {
+            throw ValidationException::withMessages(['approve' => __('content_plans.approve.cannot', ['code' => $item->code])]);
+        }
+
+        return back();
+    }
+
+    public function withdrawItem(Request $request, ContentPlanItem $item): RedirectResponse
+    {
+        $this->ownPlan($request, $item->plan);
+
+        if (! ApproveContentPlanItems::withdraw($item)) {
+            throw ValidationException::withMessages(['approve' => __('content_plans.approve.cannot_withdraw', ['code' => $item->code])]);
+        }
+
+        return back();
+    }
+
+    public function approveAll(Request $request, ContentPlan $plan): RedirectResponse
+    {
+        $this->ownPlan($request, $plan);
+        $count = ApproveContentPlanItems::approveAll($plan);
+
+        if ($count === 0) {
+            throw ValidationException::withMessages(['approve' => __('content_plans.approve.nothing')]);
+        }
+
+        return back()->with('flash.success', __('content_plans.approve.done', ['count' => $count]));
+    }
+
     public function destroyItem(Request $request, ContentPlanItem $item): RedirectResponse
     {
         $this->ownPlan($request, $item->plan);
@@ -247,15 +285,56 @@ class ContentPlanController extends Controller
     public function generate(Request $request, ContentPlan $plan): RedirectResponse
     {
         $this->ownPlan($request, $plan);
-        $validated = $request->validate(['guidance' => ['nullable', 'string', 'max:2000']]);
+        $validated = $request->validate([
+            'guidance' => ['nullable', 'string', 'max:2000'],
+            'topics' => ['sometimes', 'array', 'max:12'],
+            'topics.*' => ['string', 'max:200'],
+        ]);
 
         if ($this->isGenerating($plan)) {
             throw ValidationException::withMessages(['guidance' => __('content_plans.ai.busy')]);
         }
 
-        $this->startGenerating($plan, $validated['guidance'] ?? null);
+        $this->startGenerating($plan, $this->guidanceWithTopics($validated['guidance'] ?? null, $validated['topics'] ?? []));
 
         return back()->with('flash.success', __('content_plans.ai.started'));
+    }
+
+    /**
+     * Topic ideas for a month, to pick from before the table is generated. Nothing is saved.
+     */
+    public function topics(Request $request): JsonResponse
+    {
+        $workspace = $this->workspace($request);
+        $validated = $request->validate([
+            'brand_id' => ['required', 'uuid'],
+            'month' => ['required', 'date_format:Y-m'],
+            'guidance' => ['nullable', 'string', 'max:2000'],
+        ]);
+        $brand = BrandProfile::query()->where('workspace_id', $workspace->id)->findOrFail($validated['brand_id']);
+        set_time_limit(180);
+
+        try {
+            return response()->json(['topics' => SuggestMonthlyTopics::execute($brand, $validated['month'], $validated['guidance'] ?? null)]);
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return response()->json(['message' => $exception instanceof \RuntimeException ? $exception->getMessage() : __('content_plans.ai.topics_failed')], 422);
+        }
+    }
+
+    /**
+     * @param  list<string>  $topics
+     */
+    private function guidanceWithTopics(?string $guidance, array $topics): ?string
+    {
+        $topics = array_values(array_filter(array_map('trim', $topics), 'filled'));
+
+        if ($topics === []) {
+            return $guidance;
+        }
+
+        return trim("The planner chose these topics for the month. Build the month around them: cover every one in at least one post, spread them over the weeks, and add pillar variety around them:\n- ".implode("\n- ", $topics)."\n\n".($guidance ?? ''));
     }
 
     public function acceptDrafts(Request $request, ContentPlan $plan): RedirectResponse
@@ -555,6 +634,7 @@ class ContentPlanController extends Controller
                 'approved' => $plan->items->filter(fn (ContentPlanItem $item): bool => $item->status->isApproved())->count(),
                 'written' => $plan->items->filter(fn (ContentPlanItem $item): bool => filled($item->caption))->count(),
                 'scheduled' => $plan->items->where('status', ItemStatus::Scheduled)->count(),
+                'approvable' => $plan->items->filter(fn (ContentPlanItem $item): bool => in_array($item->status, ApproveContentPlanItems::APPROVABLE, true))->count(),
                 'with_images' => $plan->items->filter(fn (ContentPlanItem $item): bool => $item->images->isNotEmpty())->count(),
                 'published' => $plan->items->where('status', ItemStatus::Published)->count(),
             ],
