@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Observers;
 
 use App\Actions\Analytics\ResolveAnalyticsAccountKey;
+use App\Actions\ContentPlan\Module\Publish\SyncContentPlanItemFromPost;
 use App\Dto\Analytics\TryPostPublicationIdentity;
+use App\Enums\Post\CreatedVia;
 use App\Enums\Post\PublishStatus;
 use App\Enums\Post\Status as PostStatus;
 use App\Enums\Webhook\EventType;
@@ -27,6 +29,13 @@ class PostObserver
         DB::afterCommit(fn () => PostCreated::dispatch($post));
     }
 
+    public function deleting(Post $post): void
+    {
+        if ($post->created_via === CreatedVia::ContentPlan) {
+            SyncContentPlanItemFromPost::deleted($post);
+        }
+    }
+
     public function saving(Post $post): void
     {
         if ($post->isDirty('status') && $post->status === PostStatus::Draft) {
@@ -36,6 +45,10 @@ class PostObserver
 
     public function saved(Post $post): void
     {
+        if ($post->created_via === CreatedVia::ContentPlan) {
+            SyncContentPlanItemFromPost::handle($post);
+        }
+
         if ($post->wasChanged('status')) {
             $previousStatus = $post->getOriginal('status');
 

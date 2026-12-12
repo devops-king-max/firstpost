@@ -202,7 +202,7 @@ class UpsertAnalyticsPublication
 
         $current->fill([
             'permalink' => $discovered->permalink ?? $current->permalink,
-            'preview_metadata' => $discovered->preview_metadata ?? $current->preview_metadata,
+            'preview_metadata' => self::previewAfterDiscovery($current, $discovered->preview_metadata),
             'provider_metadata' => self::providerMetadataAfterDiscovery($current, $discovered->provider_metadata),
             'provider_synced_at' => $discovered->provider_synced_at ?? $current->provider_synced_at,
             'excerpt' => $discovered->excerpt ?? $current->excerpt,
@@ -371,7 +371,7 @@ class UpsertAnalyticsPublication
                 'provider_content_type' => $keepsDiscovery ? null : $providerContentType,
                 'permalink' => $keepsDiscovery ? null : $permalink,
                 'excerpt' => $keepsDiscovery ? null : $excerpt,
-                'preview_metadata' => $previewMetadata,
+                'preview_metadata' => self::previewAfterDiscovery($publication, $previewMetadata),
                 'provider_metadata' => self::providerMetadataAfterDiscovery($publication, $providerMetadata),
                 'account_display_name' => $identity->accountDisplayName,
                 'account_username' => $identity->accountUsername,
@@ -440,5 +440,20 @@ class UpsertAnalyticsPublication
             baseline: $publication->provider_published_at->lessThan(SyncCadence::metricsWindowStart($publication->platform, $today)),
             refreshSameDay: true,
         )->afterCommit();
+    }
+
+    /**
+     * A stored copy of the thumbnail stays: discovery reads the network's expiring link again every time.
+     *
+     * @param  array<string, mixed>|null  $discovered
+     * @return array<string, mixed>|null
+     */
+    private static function previewAfterDiscovery(AnalyticsPublication $current, ?array $discovered): ?array
+    {
+        if (data_get($current->preview_metadata, 'cached')) {
+            return $current->preview_metadata;
+        }
+
+        return $discovered ?? $current->preview_metadata;
     }
 }

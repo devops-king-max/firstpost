@@ -10,4 +10,5 @@ enum CreatedVia: string
     case Mcp = 'mcp';
     case Api = 'api';
     case Repurpose = 'repurpose';
+    case ContentPlan = 'content_plan';
 }

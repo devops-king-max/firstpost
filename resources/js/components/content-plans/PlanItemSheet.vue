@@ -19,6 +19,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { statusLocked } from '@/lib/contentPlanStatus';
 import type {
     PlanItem,
     PlanPillar,
@@ -44,7 +45,6 @@ const TEXT_FIELDS = [
     { field: 'cta', label: 'CTA', rows: 2 },
     { field: 'why_now', label: 'Vì sao đăng lúc này', rows: 2 },
     { field: 'notes', label: 'Lưu ý / cần xác nhận', rows: 2 },
-    { field: 'boss_feedback', label: 'Góp ý của sếp', rows: 2 },
 ] as const;
 
 type Draft = Record<string, string | boolean>;
@@ -67,7 +67,6 @@ const fill = (item: PlanItem | null): void => {
             pillar: item.pillar ?? '',
             status: item.status,
             post_url: item.post_url ?? '',
-            boss_approved: item.boss_approved,
             ...Object.fromEntries(
                 TEXT_FIELDS.map(({ field }) => [field, item[field] ?? '']),
             ),
@@ -208,7 +207,7 @@ const reviseWithAi = async (): Promise<void> => {
 
     revising.value = true;
     error.value = null;
-    reviseHttp.feedback = String(draft.boss_feedback ?? '');
+    reviseHttp.feedback = props.item.boss_feedback ?? '';
 
     try {
         const response = await reviseHttp.post(
@@ -619,6 +618,7 @@ const remove = (): void => {
                                 v-for="status in statuses"
                                 :key="status.value"
                                 :value="status.value"
+                                :disabled="statusLocked(item, status.value)"
                             >
                                 {{ status.label }}
                             </option>
@@ -642,10 +642,6 @@ const remove = (): void => {
                     />
                 </label>
 
-                <label class="flex items-center gap-2 text-sm">
-                    <input v-model="draft.boss_approved" type="checkbox" />
-                    {{ $t('content_plans.card.boss_ok') }}
-                </label>
 
                 <label class="flex flex-col gap-1 text-sm">
                     <span class="text-xs font-medium text-muted-foreground"

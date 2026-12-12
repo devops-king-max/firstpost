@@ -4,6 +4,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import date from '@/date';
 import { BRAND, readableOn } from '@/lib/brandColors';
+import { filled } from '@/lib/helpers';
 import { formatFullNumber } from '@/lib/utils';
 import type { PerformanceTopPost } from '@/types/performance';
 
@@ -24,6 +25,21 @@ const props = defineProps<{ posts: PerformanceTopPost[] }>();
 
 /** How many posts show before the list scrolls. */
 const VISIBLE = 5;
+
+/** Images that failed to load show the empty tile instead of the browser's broken picture. */
+const broken = ref<string[]>([]);
+
+const showsThumbnail = (post: PerformanceTopPost): boolean => {
+    if (broken.value.includes(post.id)) {
+        return false;
+    }
+
+    return filled(post.thumbnail);
+};
+
+const markBroken = (id: string): void => {
+    broken.value = [...broken.value, id];
+};
 
 const box = ref<HTMLElement | null>(null);
 const maxHeight = ref<number | null>(null);
@@ -139,12 +155,13 @@ const excerpt = (text: string | null): string =>
                                     >{{ index + 1 }}</span
                                 >
                                 <img
-                                    v-if="post.thumbnail"
-                                    :src="post.thumbnail"
+                                    v-if="showsThumbnail(post)"
+                                    :src="post.thumbnail ?? undefined"
                                     alt=""
                                     class="size-11 shrink-0 rounded-md object-cover"
                                     loading="lazy"
                                     referrerpolicy="no-referrer"
+                                    @error="markBroken(post.id)"
                                 />
                                 <div
                                     v-else

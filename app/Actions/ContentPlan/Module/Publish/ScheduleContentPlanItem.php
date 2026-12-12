@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\ContentPlan\Module\Publish;
 
 use App\Enums\ContentPlan\ItemStatus;
+use App\Enums\Post\Status as PostStatus;
 use App\Models\ContentPlan;
 use App\Models\ContentPlanItem;
 use App\Models\User;
@@ -80,7 +81,10 @@ class ScheduleContentPlanItem
             'next_attempt_at' => null,
             'publishing_at' => null,
             'publish_error' => null,
+            'keep_off_calendar' => false,
         ]);
+
+        PostForContentPlanItem::schedule($item->refresh(), $user);
     }
 
     /**
@@ -95,6 +99,15 @@ class ScheduleContentPlanItem
         if ($item->publishing_at?->gt(now()->subMinutes(PublishContentPlanItem::STUCK_MINUTES))) {
             throw new RuntimeException(__('content_plans.publish.busy', ['code' => $item->code]));
         }
+
+        $item->loadMissing('post');
+
+        if ($item->post?->status === PostStatus::Publishing) {
+            throw new RuntimeException(__('content_plans.publish.busy', ['code' => $item->code]));
+        }
+
+        $item->update(['keep_off_calendar' => true]);
+        PostForContentPlanItem::remove($item);
 
         $item->update(['status' => ItemStatus::HasMedia, 'next_attempt_at' => null, 'publish_attempts' => 0, 'publish_error' => null]);
         $item->syncProgress();
@@ -129,6 +142,16 @@ class ScheduleContentPlanItem
             'publishing_at' => null,
             'publish_error' => null,
         ]);
+
+        $item->update(['keep_off_calendar' => false]);
+
+        if ($item->post_id !== null) {
+            PostForContentPlanItem::retry($item->refresh());
+
+            return;
+        }
+
+        PostForContentPlanItem::schedule($item->refresh(), $user);
     }
 
     /**

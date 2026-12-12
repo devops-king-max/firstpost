@@ -8,13 +8,16 @@ use App\Mail\ContentPlanReviewRequested;
 use App\Mail\ContentPlanReviewSubmitted;
 use App\Models\BrandProfile;
 use App\Models\ContentPlan;
+use App\Models\ContentPlanItem;
 use App\Models\ContentPlanReview;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Mail::fake();
+    Storage::fake(config('filesystems.default'));
 
     $this->user = User::factory()->create(['locale' => 'vi']);
     $this->workspace = Workspace::factory()->create(['user_id' => $this->user->id]);
@@ -32,15 +35,32 @@ beforeEach(function () {
         'month' => '2027-03-01',
     ]);
 
-    $make = fn (string $code, ItemStatus $status, string $at) => $this->plan->items()->create([
-        'code' => $code, 'position' => (int) substr($code, 1), 'status' => $status,
-        'publish_at' => $at, 'pillar' => 'C1', 'hook' => "Tiêu đề {$code}", 'caption_points' => 'Ý chính',
-    ]);
+    // every post is finished (caption and a design image): only finished posts go to the boss
+    $make = function (string $code, ItemStatus $status, string $at) {
+        $item = $this->plan->items()->create([
+            'code' => $code, 'position' => (int) substr($code, 1), 'status' => $status,
+            'publish_at' => $at, 'pillar' => 'C1', 'hook' => "Tiêu đề {$code}", 'caption_points' => 'Ý chính',
+            'caption' => "Caption {$code}",
+        ]);
+        reviewImage($item);
+
+        return $item;
+    };
     $this->p1 = $make('P01', ItemStatus::Planned, '2027-03-02 13:00:00');
     $this->p2 = $make('P02', ItemStatus::Planned, '2027-03-06 01:00:00');
     $this->p3 = $make('P03', ItemStatus::Approved, '2027-03-09 13:00:00');
     $this->draft = $make('P04', ItemStatus::AiDraft, '2027-03-13 01:00:00');
 });
+
+function reviewImage(ContentPlanItem $item): void
+{
+    $path = "medias/content-plans/{$item->code}.png";
+    Storage::put($path, 'png');
+    $item->images()->create([
+        'content_plan_id' => $item->content_plan_id, 'position' => 0, 'disk' => config('filesystems.default'),
+        'path' => $path, 'original_name' => "{$item->code}.png", 'mime_type' => 'image/png', 'size' => 3,
+    ]);
+}
 
 function sendRound($test): ContentPlanReview
 {
@@ -172,35 +192,20 @@ test('the AI proposes a rewrite that follows the feedback without saving it', fu
         ->assertStatus(422);
 });
 
-test('posts can be approved one by one or all at once from the table', function () {
-    $planned = $this->plan->items()->create(['code' => 'P90', 'position' => 90, 'status' => ItemStatus::Planned]);
-    $waiting = $this->plan->items()->create(['code' => 'P91', 'position' => 91, 'status' => ItemStatus::NeedsChanges, 'boss_feedback' => 'Sửa lại']);
-    $draft = $this->plan->items()->create(['code' => 'P92', 'position' => 92, 'status' => ItemStatus::AiDraft]);
+test('nobody filling the table can approve a post or write on the boss column', function () {
+    $update = fn (ContentPlanItem $item, string $field, mixed $value) => $this->actingAs($this->user)
+        ->patch(route('app.content-plans.items.update', $item), ['field' => $field, 'value' => $value]);
 
-    $this->actingAs($this->user)->post(route('app.content-plans.items.approve', $planned))->assertSessionHasNoErrors();
-    expect($planned->fresh())->status->toBe(ItemStatus::Approved)->boss_approved->toBeTrue();
+    $update($this->p1, 'boss_approved', true)->assertSessionHasErrors('field');
+    $update($this->p1, 'boss_feedback', 'Tự ghi')->assertSessionHasErrors('field');
+    $update($this->p1, 'status', 'approved')->assertSessionHasErrors('value');
+    $update($this->p1, 'status', 'scheduled')->assertSessionHasErrors('value');
 
-    $this->actingAs($this->user)->delete(route('app.content-plans.items.withdraw', $planned))->assertSessionHasNoErrors();
-    expect($planned->fresh())->status->toBe(ItemStatus::Planned)->boss_approved->toBeFalse();
+    expect($this->p1->fresh()->only(['status', 'boss_approved', 'boss_feedback']))
+        ->toBe(['status' => ItemStatus::Planned, 'boss_approved' => false, 'boss_feedback' => null]);
 
-    $this->actingAs($this->user)->post(route('app.content-plans.approve-all', $this->plan))->assertSessionHasNoErrors();
-    expect($planned->fresh()->status)->toBe(ItemStatus::Approved)
-        ->and($waiting->fresh()->status)->toBe(ItemStatus::Approved)
-        ->and($draft->fresh()->status)->toBe(ItemStatus::AiDraft);
+    // a post the boss approved still moves along by hand
+    $update($this->p3, 'status', 'written')->assertSessionHasNoErrors();
 
-    $this->actingAs($this->user)->post(route('app.content-plans.approve-all', $this->plan))->assertSessionHasErrors('approve');
-});
-
-test('an approved post that already has a caption moves on, and approval is limited to the own workspace', function () {
-    $item = $this->plan->items()->create(['code' => 'P93', 'position' => 93, 'status' => ItemStatus::Planned, 'caption' => 'Đã có nội dung']);
-
-    $this->actingAs($this->user)->post(route('app.content-plans.items.approve', $item));
-    expect($item->fresh()->status)->toBe(ItemStatus::Written);
-
-    $this->actingAs($this->user)->delete(route('app.content-plans.items.withdraw', $item))->assertSessionHasErrors('approve');
-
-    $other = User::factory()->create();
-    $otherWorkspace = Workspace::factory()->create(['user_id' => $other->id]);
-    $other->update(['current_workspace_id' => $otherWorkspace->id]);
-    $this->actingAs($other)->post(route('app.content-plans.approve-all', $this->plan))->assertNotFound();
+    expect($this->p3->fresh()->status)->toBe(ItemStatus::Written);
 });

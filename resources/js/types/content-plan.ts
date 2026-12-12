@@ -74,7 +74,6 @@ export interface PlanProps {
         written: number;
         with_images: number;
         scheduled: number;
-        approvable: number;
         published: number;
     };
     loose_images: PlanImage[];
@@ -122,6 +121,8 @@ export interface PlanReviewRound {
 
 export interface PlanReview {
     sendable: number;
+    /** Posts not approved yet, finished or not; the ones without caption or images cannot be sent. */
+    waiting: number;
     approver: string | null;
     rounds: PlanReviewRound[];
 }

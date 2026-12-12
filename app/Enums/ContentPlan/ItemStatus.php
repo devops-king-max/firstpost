@@ -30,6 +30,24 @@ enum ItemStatus: string
     /**
      * Approved, or further along the way to being published.
      */
+    /**
+     * Whether someone filling the table may move a post from this status to the other. "Waiting", "approved"
+     * and "needs changes" come only from the boss review, so they cannot be picked by hand, and a post the boss
+     * has not approved cannot be moved past approval.
+     */
+    public function canBeSetByHand(self $to): bool
+    {
+        if ($to === $this) {
+            return true;
+        }
+
+        if (in_array($to, [self::PendingReview, self::Approved, self::NeedsChanges], true)) {
+            return false;
+        }
+
+        return $this->isApproved() || ! $to->isApproved();
+    }
+
     public function isApproved(): bool
     {
         return in_array($this, [self::Approved, self::Written, self::HasMedia, self::Scheduled, self::Published, self::Failed], true);

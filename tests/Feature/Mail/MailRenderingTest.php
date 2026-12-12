@@ -541,3 +541,24 @@ test('the content plan idea email shows the caption, the image, the channel, the
     (new ContentPlanIdeaReady($idea->id, $requester, $approver))->locale($locale->value)
         ->assertSeeInHtml(__('mail.content_plan_idea_ready.planned_passed', [], $locale->value));
 })->with([Locale::English, Locale::Vietnamese]);
+
+test('the sent email carries the brand logo inside it, so inboxes show it without reaching the app', function () {
+    config(['mail.default' => 'array']);
+    $account = Account::factory()->create();
+    $workspace = Workspace::factory()->create(['account_id' => $account->id]);
+    $invite = Invite::factory()->create([
+        'account_id' => $account->id,
+        'email' => 'invitee@example.com',
+        'workspaces' => [$workspace->id],
+        ...membershipPivot('approval'),
+    ]);
+
+    Mail::to('invitee@example.com')->send(new WorkspaceInvite($invite));
+
+    $sent = app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+    $logo = collect($sent->getAttachments())->first(fn ($part) => $part->getContentType() === 'image/png');
+
+    expect($logo)->not->toBeNull()
+        ->and($sent->getHtmlBody())->toContain("cid:{$logo->getContentId()}")
+        ->not->toContain('images/emails/logo-header.png');
+});

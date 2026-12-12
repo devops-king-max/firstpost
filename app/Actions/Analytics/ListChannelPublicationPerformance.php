@@ -123,7 +123,12 @@ class ListChannelPublicationPerformance
             return null;
         }
 
-        $url = data_get(json_decode($previewMetadata, true), 'thumbnail_url');
+        $preview = json_decode($previewMetadata, true);
+        $url = data_get($preview, 'thumbnail_url');
+
+        if (data_get($preview, 'cached')) {
+            return $url;
+        }
 
         return is_string($url) && preg_match('/^https:\/\//i', $url) === 1 ? $url : null;
     }

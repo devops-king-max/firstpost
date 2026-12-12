@@ -28,7 +28,7 @@ class PublishContentPlanItem
     public const int STUCK_MINUTES = 15;
 
     /**
-     * Posts that are due and not being tried now: scheduled, their time has come and no wait is left.
+     * Posts without a real post of their own (scheduled before the plan used the normal publisher) that are due and not being tried now: scheduled, their time has come and no wait is left.
      * Marks each as being tried, so two runs never publish the same post.
      *
      * @return list<string> the ids claimed
@@ -39,6 +39,7 @@ class PublishContentPlanItem
 
         ContentPlanItem::query()
             ->where('status', ItemStatus::Scheduled)
+            ->whereNull('post_id')
             ->where('publish_at', '<=', now())
             ->where(fn ($query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))
             ->where(fn ($query) => $query->whereNull('publishing_at')->orWhere('publishing_at', '<', now()->subMinutes(self::STUCK_MINUTES)))

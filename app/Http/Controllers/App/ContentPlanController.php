@@ -13,7 +13,6 @@ use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Actions\ContentPlan\Module\ImportContentPlan;
 use App\Actions\ContentPlan\Module\Publish\PublishContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\ScheduleContentPlanItem;
-use App\Actions\ContentPlan\Module\Review\ApproveContentPlanItems;
 use App\Actions\ContentPlan\Module\Review\ReviseContentPlanItem;
 use App\Actions\ContentPlan\Module\Review\SendContentPlanReview;
 use App\Actions\ContentPlan\Module\SuggestMonthlyTopics;
@@ -188,48 +187,17 @@ class ContentPlanController extends Controller
         $value = match ($field) {
             'publish_at' => $this->publishAt($value, $plan->brand->tz()),
             'status' => ItemStatus::tryFrom((string) $value) ?? throw ValidationException::withMessages(['value' => __('content_plans.errors.bad_status')]),
-            'boss_approved' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'code' => $this->code($plan, $item, (string) $value),
             default => filled(is_string($value) ? trim($value) : $value) ? Str::limit((string) $value, 5000, '') : null,
         };
 
+        if ($value instanceof ItemStatus && ! $item->status->canBeSetByHand($value)) {
+            throw ValidationException::withMessages(['value' => __('content_plans.errors.boss_only')]);
+        }
+
         $item->update([$field => $value]);
 
         return back();
-    }
-
-    public function approveItem(Request $request, ContentPlanItem $item): RedirectResponse
-    {
-        $this->ownPlan($request, $item->plan);
-
-        if (! ApproveContentPlanItems::approve($item)) {
-            throw ValidationException::withMessages(['approve' => __('content_plans.approve.cannot', ['code' => $item->code])]);
-        }
-
-        return back();
-    }
-
-    public function withdrawItem(Request $request, ContentPlanItem $item): RedirectResponse
-    {
-        $this->ownPlan($request, $item->plan);
-
-        if (! ApproveContentPlanItems::withdraw($item)) {
-            throw ValidationException::withMessages(['approve' => __('content_plans.approve.cannot_withdraw', ['code' => $item->code])]);
-        }
-
-        return back();
-    }
-
-    public function approveAll(Request $request, ContentPlan $plan): RedirectResponse
-    {
-        $this->ownPlan($request, $plan);
-        $count = ApproveContentPlanItems::approveAll($plan);
-
-        if ($count === 0) {
-            throw ValidationException::withMessages(['approve' => __('content_plans.approve.nothing')]);
-        }
-
-        return back()->with('flash.success', __('content_plans.approve.done', ['count' => $count]));
     }
 
     public function destroyItem(Request $request, ContentPlanItem $item): RedirectResponse
@@ -634,7 +602,6 @@ class ContentPlanController extends Controller
                 'approved' => $plan->items->filter(fn (ContentPlanItem $item): bool => $item->status->isApproved())->count(),
                 'written' => $plan->items->filter(fn (ContentPlanItem $item): bool => filled($item->caption))->count(),
                 'scheduled' => $plan->items->where('status', ItemStatus::Scheduled)->count(),
-                'approvable' => $plan->items->filter(fn (ContentPlanItem $item): bool => in_array($item->status, ApproveContentPlanItems::APPROVABLE, true))->count(),
                 'with_images' => $plan->items->filter(fn (ContentPlanItem $item): bool => $item->images->isNotEmpty())->count(),
                 'published' => $plan->items->where('status', ItemStatus::Published)->count(),
             ],
@@ -717,6 +684,7 @@ class ContentPlanController extends Controller
 
         return [
             'sendable' => SendContentPlanReview::sendable($plan)->count(),
+            'waiting' => SendContentPlanReview::waiting($plan)->count(),
             'approver' => $plan->brand->approver_email ?: $plan->brand->workspace?->idea_approver_email,
             'rounds' => $plan->reviews()->reorder('round', 'desc')->get()->map(fn (ContentPlanReview $review): array => [
                 'id' => $review->id,
