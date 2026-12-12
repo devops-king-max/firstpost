@@ -192,55 +192,20 @@ test('the AI proposes a rewrite that follows the feedback without saving it', fu
         ->assertStatus(422);
 });
 
-test('posts can be approved one by one or all at once from the table', function () {
-    $planned = $this->plan->items()->create(['code' => 'P90', 'position' => 90, 'status' => ItemStatus::Planned]);
-    $waiting = $this->plan->items()->create(['code' => 'P91', 'position' => 91, 'status' => ItemStatus::NeedsChanges, 'boss_feedback' => 'Sửa lại']);
-    $draft = $this->plan->items()->create(['code' => 'P92', 'position' => 92, 'status' => ItemStatus::AiDraft]);
+test('nobody filling the table can approve a post or write on the boss column', function () {
+    $update = fn (ContentPlanItem $item, string $field, mixed $value) => $this->actingAs($this->user)
+        ->patch(route('app.content-plans.items.update', $item), ['field' => $field, 'value' => $value]);
 
-    $this->actingAs($this->user)->post(route('app.content-plans.items.approve', $planned))->assertSessionHasNoErrors();
-    expect($planned->fresh())->status->toBe(ItemStatus::Approved)->boss_approved->toBeTrue();
+    $update($this->p1, 'boss_approved', true)->assertSessionHasErrors('field');
+    $update($this->p1, 'boss_feedback', 'Tự ghi')->assertSessionHasErrors('field');
+    $update($this->p1, 'status', 'approved')->assertSessionHasErrors('value');
+    $update($this->p1, 'status', 'scheduled')->assertSessionHasErrors('value');
 
-    $this->actingAs($this->user)->delete(route('app.content-plans.items.withdraw', $planned))->assertSessionHasNoErrors();
-    expect($planned->fresh())->status->toBe(ItemStatus::Planned)->boss_approved->toBeFalse();
+    expect($this->p1->fresh()->only(['status', 'boss_approved', 'boss_feedback']))
+        ->toBe(['status' => ItemStatus::Planned, 'boss_approved' => false, 'boss_feedback' => null]);
 
-    $this->actingAs($this->user)->post(route('app.content-plans.approve-all', $this->plan))->assertSessionHasNoErrors();
-    expect($planned->fresh()->status)->toBe(ItemStatus::Approved)
-        ->and($waiting->fresh()->status)->toBe(ItemStatus::Approved)
-        ->and($draft->fresh()->status)->toBe(ItemStatus::AiDraft);
+    // a post the boss approved still moves along by hand
+    $update($this->p3, 'status', 'written')->assertSessionHasNoErrors();
 
-    $this->actingAs($this->user)->post(route('app.content-plans.approve-all', $this->plan))->assertSessionHasErrors('approve');
-});
-
-test('an approved post that already has a caption moves on, and approval is limited to the own workspace', function () {
-    $item = $this->plan->items()->create(['code' => 'P93', 'position' => 93, 'status' => ItemStatus::Planned, 'caption' => 'Đã có nội dung']);
-
-    $this->actingAs($this->user)->post(route('app.content-plans.items.approve', $item));
-    expect($item->fresh()->status)->toBe(ItemStatus::Written);
-
-    $this->actingAs($this->user)->delete(route('app.content-plans.items.withdraw', $item))->assertSessionHasErrors('approve');
-
-    $other = User::factory()->create();
-    $otherWorkspace = Workspace::factory()->create(['user_id' => $other->id]);
-    $other->update(['current_workspace_id' => $otherWorkspace->id]);
-    $this->actingAs($other)->post(route('app.content-plans.approve-all', $this->plan))->assertNotFound();
-});
-
-test('only finished posts go to the boss: a post without its caption or design images waits, with the reason when none is ready', function () {
-    $this->p2->update(['caption' => null]);
-    $this->p1->images()->delete();
-
-    $this->actingAs($this->user)->post(route('app.content-plans.review', $this->plan))->assertSessionHasErrors('review');
-    expect(session('errors')->first('review'))->toContain('caption');
-    Mail::assertNothingQueued();
-
-    $this->p2->update(['caption' => 'Caption P02']);
-    $review = sendRound($this);
-
-    expect(collect($review->items)->pluck('code')->all())->toBe(['P02'])
-        ->and(data_get($review->items, '0.caption'))->toBe('Caption P02')
-        ->and(data_get($review->items, '0.images'))->toHaveCount(1)
-        ->and($this->p1->fresh()->status)->toBe(ItemStatus::Planned);
-
-    auth()->logout();
-    $this->get($review->url())->assertOk()->assertSee('Caption P02');
+    expect($this->p3->fresh()->status)->toBe(ItemStatus::Written);
 });

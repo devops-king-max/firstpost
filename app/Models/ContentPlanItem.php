@@ -20,10 +20,10 @@ class ContentPlanItem extends Model
 {
     use HasUuids;
 
-    /** The sheet columns the team edits by hand, in sheet order. */
+    /** The sheet columns the team edits by hand, in sheet order. The boss columns are not among them. */
     public const array EDITABLE = [
         'code', 'publish_at', 'pillar', 'status', 'angle', 'hook', 'image_text', 'caption_points', 'cta',
-        'why_now', 'notes', 'post_url', 'boss_approved', 'boss_feedback',
+        'why_now', 'notes', 'post_url',
     ];
 
     protected $fillable = [

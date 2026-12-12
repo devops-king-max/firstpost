@@ -262,6 +262,7 @@ return [
     'card' => [
         'no_hook' => '(No title yet)',
         'boss_ok' => 'Approved by boss',
+        'boss_waiting' => 'Waiting for the boss to approve by email',
         'view_post' => 'View post',
         'edit_title' => 'Post :code',
         'edit_hint' => 'Edit the post, then press Save.',
@@ -299,6 +300,7 @@ return [
     'errors' => [
         'stale_order' => 'The table changed; reload the page and drag again.',
         'bad_status' => 'Invalid status.',
+        'boss_only' => 'Only the boss changes the approval status, through the link in the email.',
         'bad_date' => 'Invalid date and time.',
         'code_taken' => 'The ID is empty or already used in this plan.',
     ],

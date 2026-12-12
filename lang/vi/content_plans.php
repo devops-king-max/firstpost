@@ -262,6 +262,7 @@ return [
     'card' => [
         'no_hook' => '(Chưa có tiêu đề)',
         'boss_ok' => 'Sếp đã duyệt',
+        'boss_waiting' => 'Chờ sếp duyệt qua email',
         'view_post' => 'Xem bài đăng',
         'edit_title' => 'Bài :code',
         'edit_hint' => 'Sửa nội dung bài, bấm Lưu để cập nhật.',
@@ -299,6 +300,7 @@ return [
     'errors' => [
         'stale_order' => 'Bảng đã thay đổi, hãy tải lại trang rồi kéo lại.',
         'bad_status' => 'Trạng thái không hợp lệ.',
+        'boss_only' => 'Chỉ sếp đổi được trạng thái duyệt, qua link trong email.',
         'bad_date' => 'Ngày giờ không hợp lệ.',
         'code_taken' => 'ID trống hoặc đã có trong kế hoạch.',
     ],
