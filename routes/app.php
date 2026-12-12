@@ -396,6 +396,7 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('content-plan-items/{item}/retry', [ContentPlanController::class, 'retryPublish'])->whereUuid('item')->name('app.content-plans.items.retry');
     Route::post('content-plans/{plan}/schedule', [ContentPlanController::class, 'scheduleAll'])->whereUuid('plan')->name('app.content-plans.schedule');
     Route::post('content-plans/{plan}/captions', [ContentPlanController::class, 'writeCaptions'])->whereUuid('plan')->name('app.content-plans.captions');
+    Route::post('content-plans/topics', [ContentPlanController::class, 'topics'])->middleware('throttle:20,1')->name('app.content-plans.topics');
     Route::post('content-plans/{plan}/generate', [ContentPlanController::class, 'generate'])->whereUuid('plan')->name('app.content-plans.generate');
     Route::post('content-plans/{plan}/drafts/accept', [ContentPlanController::class, 'acceptDrafts'])->whereUuid('plan')->name('app.content-plans.drafts.accept');
     Route::delete('content-plans/{plan}/drafts', [ContentPlanController::class, 'discardDrafts'])->whereUuid('plan')->name('app.content-plans.drafts.discard');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actions\ContentPlan\Module\GenerateMonthlyIdeas;
 use App\Ai\Agents\MonthlyContentPlanner;
+use App\Ai\Agents\MonthlyTopicSuggester;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Jobs\ContentPlan\GenerateContentPlanMonth;
 use App\Mail\ContentPlanMonthReminder;
@@ -165,4 +166,50 @@ test('no reminder is sent when every slot of next month already has a post', fun
     $this->artisan('content-plans:remind', ['--month' => '2027-03'])->assertSuccessful();
 
     Mail::assertNothingQueued();
+});
+
+test('the AI proposes topics for a month and nothing is saved', function () {
+    MonthlyTopicSuggester::fake([json_encode(['topics' => [
+        ['title' => 'Chuẩn bị Tết cho doanh nghiệp nhỏ', 'pillar' => 'C3', 'reason' => 'Tết gần'],
+        ['title' => '', 'pillar' => 'C1'],
+        ['title' => 'Rà soát quý 1', 'pillar' => 'C1', 'reason' => 'Giữa quý'],
+    ]], JSON_UNESCAPED_UNICODE)]);
+
+    $this->actingAs($this->user)
+        ->postJson(route('app.content-plans.topics'), ['brand_id' => $this->brand->id, 'month' => '2027-03', 'guidance' => 'Có 1 bài tuyển dụng'])
+        ->assertOk()
+        ->assertJsonCount(2, 'topics')
+        ->assertJsonPath('topics.0.title', 'Chuẩn bị Tết cho doanh nghiệp nhỏ');
+
+    MonthlyTopicSuggester::assertPrompted(fn ($prompt) => str_contains($prompt->agent->instructions(), 'Có 1 bài tuyển dụng'));
+    expect($this->plan->items()->count())->toBe(0);
+});
+
+test('an unusable topic answer is refused and another workspace cannot ask', function () {
+    MonthlyTopicSuggester::fake(['không phải JSON']);
+
+    $this->actingAs($this->user)
+        ->postJson(route('app.content-plans.topics'), ['brand_id' => $this->brand->id, 'month' => '2027-03'])
+        ->assertStatus(422)
+        ->assertJsonPath('message', __('content_plans.ai.bad_answer'));
+
+    $other = User::factory()->create();
+    $otherWorkspace = Workspace::factory()->create(['user_id' => $other->id]);
+    $other->update(['current_workspace_id' => $otherWorkspace->id]);
+
+    $this->actingAs($other)
+        ->postJson(route('app.content-plans.topics'), ['brand_id' => $this->brand->id, 'month' => '2027-03'])
+        ->assertNotFound();
+});
+
+test('the chosen topics are added to the guidance of the month run', function () {
+    Queue::fake();
+
+    $this->actingAs($this->user)
+        ->post(route('app.content-plans.generate', $this->plan), ['guidance' => 'Tránh nói về giá', 'topics' => ['Tết cho doanh nghiệp nhỏ', 'Rà soát quý 1']])
+        ->assertSessionHasNoErrors();
+
+    Queue::assertPushed(GenerateContentPlanMonth::class, fn ($job) => str_contains($job->guidance, '- Tết cho doanh nghiệp nhỏ')
+        && str_contains($job->guidance, '- Rà soát quý 1')
+        && str_contains($job->guidance, 'Tránh nói về giá'));
 });
