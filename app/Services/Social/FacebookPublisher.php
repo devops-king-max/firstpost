@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Social;
 
+use App\Actions\Post\TrackLinksInContent;
 use App\Dto\MediaItem;
 use App\Enums\PostPlatform\ContentType;
 use App\Enums\SocialAccount\Platform;
@@ -558,9 +559,14 @@ class FacebookPublisher
     {
         $content = $post->content;
 
-        return filled($content)
-            ? app(ContentSanitizer::class)->sanitize($content, $post->platform)
-            : null;
+        if (! filled($content)) {
+            return null;
+        }
+
+        return app(TrackLinksInContent::class)->execute(
+            $post,
+            app(ContentSanitizer::class)->sanitize($content, $post->platform),
+        );
     }
 
     /**

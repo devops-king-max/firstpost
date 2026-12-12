@@ -7,6 +7,7 @@ namespace App\Http\Controllers\App;
 use App\Actions\Analytics\BuildInsightsExport;
 use App\Actions\Analytics\BuildWorkspaceAnalyticsReport;
 use App\Actions\Analytics\ListAvailableChannelMetrics;
+use App\Actions\Analytics\Performance\BuildPerformanceDashboard;
 use App\Actions\Analytics\ReadPublicationAnalytics;
 use App\Actions\Analytics\ResolveAnalyticsChannelFilter;
 use App\Actions\Analytics\ResolveAnalyticsRangePreset;
@@ -18,6 +19,7 @@ use App\Http\Requests\App\Insights\DownloadInsightsRequest;
 use App\Http\Resources\App\PublicationDetailResource;
 use App\Support\Analytics\InsightsExportWriter;
 use App\Support\Analytics\SyncCadence;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,6 +33,7 @@ class InsightsController extends Controller
         ResolveAnalyticsRangePreset $presets,
         ResolveAnalyticsChannelFilter $channelFilter,
         ListAvailableChannelMetrics $availableMetrics,
+        BuildPerformanceDashboard $performance,
     ): Response {
         $workspace = $request->user()->currentWorkspace;
         $this->authorize('view', $workspace);
@@ -41,11 +44,28 @@ class InsightsController extends Controller
         $report = $analytics->forSelection($workspace, $selection, $channelKeys, $clamped, weekStart: $request->user()->week_starts_on, filter: $filter);
         $single = $selectedChannels->count() === 1 ? $selectedChannels->first() : null;
 
+        // The detailed top-posts table: the same channels and dates the page is showing.
+        $timezone = $request->user()->timezone ?? config('app.timezone');
+        $topPostAccounts = $selectedChannels->isNotEmpty()
+            ? $selectedChannels
+            : $workspace->socialAccounts()->includedInAnalytics()->get();
+        $topPosts = $topPostAccounts->isEmpty() || data_get($report, 'range.start') === null
+            ? []
+            : $performance->topPosts(
+                $workspace,
+                $topPostAccounts,
+                CarbonImmutable::parse((string) data_get($report, 'range.start'), $timezone)->startOfDay(),
+                CarbonImmutable::parse((string) data_get($report, 'range.end'), $timezone)->startOfDay(),
+                $timezone,
+                limit: 100,
+            );
+
         return Inertia::render('insights/Index', [
             'channelOptions' => $channels,
             'labels' => fn () => $workspace->labels()->orderBy('name')->get(['id', 'name', 'color']),
             'availableMetrics' => $single === null ? null : $availableMetrics->handle($single, data_get($channelKeys, $single->id)),
             'sync' => SyncCadence::toArray(),
+            'topPosts' => $topPosts,
             'report' => [
                 ...$report,
                 'filters' => [

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Performance',
-    'subtitle' => 'Live numbers from your Facebook Page over time, with charts and top posts.',
+    'title' => 'Campaign performance',
+    'subtitle' => 'Live numbers from your Facebook Pages, where visitors come from and an assistant that comments on the numbers.',
     'nav' => 'Performance',
     'range' => 'Last :days days',
     'range_dates' => ':start – :end',
@@ -80,9 +80,6 @@ return [
         'empty' => 'No posts in this period yet.',
         'open' => 'Open on Facebook',
     ],
-    'notes' => [
-        'engagements' => 'Facebook\'s interaction count includes clicks, so it can be higher than Meta Business Suite\'s. Matching it exactly needs the "pages_read_user_content" permission.',
-    ],
     'insights' => [
         'title' => 'Quick takeaways',
         'hint' => 'Worked out automatically from the numbers of the period on screen.',
@@ -141,14 +138,14 @@ return [
         'no_goals' => 'No goals set',
     ],
     'cadence' => [
-        'title' => 'Does posting more pay off?',
+        'title' => 'Posting frequency and views',
         'hint' => 'Bars are views; the number of posts is written under each bar.',
         'posts' => ':count posts',
         'best_week' => 'Best week per post: :date, about :value views per post.',
         'best_day' => 'Best day per post: :date, about :value views per post.',
     ],
     'formats' => [
-        'title' => 'Which kind of post works best?',
+        'title' => 'Performance by content format',
         'hint' => 'Average interactions per post, by kind of post.',
         'empty' => 'No posts in this period yet.',
         'posts' => ':count posts',
@@ -162,5 +159,44 @@ return [
         'carousel' => 'Carousel',
         'story' => 'Story',
         'other' => 'Other',
+    ],
+    'link_sources' => [
+        'total' => 'clicks on post links',
+        'top_links' => 'Most clicked links',
+        'names' => [
+            'facebook' => 'From Facebook',
+            'messenger' => 'From Messenger',
+            'instagram' => 'From Instagram',
+            'zalo' => 'From Zalo',
+            'google' => 'From Google',
+            'other_site' => 'From another website',
+            'direct' => 'Copied link / unknown source',
+        ],
+        'hints' => [
+            'facebook' => 'Seen in the feed or in a post shared on Facebook.',
+            'messenger' => 'A link sent in a Messenger chat.',
+            'instagram' => 'Clicked from Instagram.',
+            'zalo' => 'A link sent in Zalo.',
+            'google' => 'Found through Google.',
+            'other_site' => 'Clicked from another website or article.',
+            'direct' => 'Pasted into a browser, or an app that hides its source.',
+        ],
+    ],
+    'chat' => [
+        'button' => 'AI assistant',
+        'title' => 'Numbers assistant',
+        'subtitle' => 'Comments based on the numbers you are viewing',
+        'close' => 'Close',
+        'intro' => 'I read the numbers of the channel and period you are viewing, then comment and suggest what to post next. What would you like to ask?',
+        'placeholder' => 'Ask about your numbers...',
+        'send' => 'Send',
+        'thinking' => 'Reading the numbers...',
+        'error' => 'Could not answer right now. Please try again in a few minutes.',
+        'suggestions' => [
+            'summary' => 'Quick comments on this period',
+            'next_week' => 'What should I post next week, and on which day?',
+            'weak' => 'What is weakest and what should I do?',
+            'formats' => 'Which post format works best?',
+        ],
     ],
 ];

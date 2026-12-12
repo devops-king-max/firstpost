@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\App;
 
 use App\Actions\Analytics\Performance\BuildChannelScorecards;
+use App\Actions\Analytics\Performance\BuildLinkSources;
 use App\Actions\Analytics\Performance\BuildPerformanceDashboard;
-use App\Actions\Analytics\Performance\BuildPerformanceInsights;
 use App\Actions\Analytics\Performance\RefreshRecentAnalytics;
 use App\Enums\SocialAccount\Platform;
 use App\Http\Controllers\Controller;
@@ -23,7 +23,7 @@ class PerformanceController extends Controller
         Request $request,
         BuildPerformanceDashboard $dashboard,
         BuildChannelScorecards $scorecards,
-        BuildPerformanceInsights $insights,
+        BuildLinkSources $linkSources,
     ): Response {
         $workspace = $request->user()->currentWorkspace;
         $this->authorize('view', $workspace);
@@ -71,7 +71,8 @@ class PerformanceController extends Controller
                 'targets' => array_intersect_key((array) ($workspace->performance_targets ?? []), array_flip(BuildChannelScorecards::TARGET_KEYS)),
                 'channels' => $selected->count(),
             ],
-            'insights' => $insights->execute($data, $cards, $summary, $timezone),
+            // Where visitors of the posts' tracked short links came from.
+            'linkSources' => $linkSources->execute($workspace, $selected->pluck('id'), $days, $timezone),
         ]);
     }
 

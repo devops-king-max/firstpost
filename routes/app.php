@@ -34,6 +34,7 @@ use App\Http\Controllers\App\MediaAltTextController;
 use App\Http\Controllers\App\MediaFileController;
 use App\Http\Controllers\App\MediaImportController;
 use App\Http\Controllers\App\MediaUploadController;
+use App\Http\Controllers\App\PerformanceChatController;
 use App\Http\Controllers\App\PerformanceController;
 use App\Http\Controllers\App\PinterestBoardController;
 use App\Http\Controllers\App\PostAiAssistantController;
@@ -250,6 +251,9 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
         ->name('app.insights.sync');
     Route::put('insights/performance/targets', [PerformanceController::class, 'updateTargets'])
         ->name('app.insights.performance.targets');
+    Route::post('insights/performance/chat', PerformanceChatController::class)
+        ->middleware('throttle:12,1')
+        ->name('app.insights.performance.chat');
     Route::post('insights/performance/sync', [PerformanceController::class, 'sync'])
         ->middleware('throttle:6,1')
         ->name('app.insights.performance.sync');

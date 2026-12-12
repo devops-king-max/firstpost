@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, usePoll } from '@inertiajs/vue3';
-import { IconChartBar, IconInfoCircle, IconRefresh } from '@tabler/icons-vue';
+import { IconChartBar, IconRefresh } from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
@@ -9,10 +9,10 @@ import CadenceChart from '@/components/analytics/performance/CadenceChart.vue';
 import ChannelScoreboard from '@/components/analytics/performance/ChannelScoreboard.vue';
 import FormatChart from '@/components/analytics/performance/FormatChart.vue';
 import GoalsPanel from '@/components/analytics/performance/GoalsPanel.vue';
-import InsightsPanel from '@/components/analytics/performance/InsightsPanel.vue';
 import KpiCard from '@/components/analytics/performance/KpiCard.vue';
+import LinkSourcesPanel from '@/components/analytics/performance/LinkSourcesPanel.vue';
+import PerformanceChat from '@/components/analytics/performance/PerformanceChat.vue';
 import SectionCard from '@/components/analytics/performance/SectionCard.vue';
-import TopPostsTable from '@/components/analytics/performance/TopPostsTable.vue';
 import TrendChart from '@/components/analytics/performance/TrendChart.vue';
 import WeekdayChart from '@/components/analytics/performance/WeekdayChart.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
@@ -24,10 +24,10 @@ import { formatFullNumber } from '@/lib/utils';
 import { performance as performanceRoute } from '@/routes/app/insights';
 import { sync as syncRoute } from '@/routes/app/insights/performance';
 import type {
+    LinkSources,
     PerformanceChannel,
     PerformanceDashboard,
     PerformanceGoals,
-    PerformanceInsight,
     PerformanceMetric,
     PerformanceScorecard,
 } from '@/types/performance';
@@ -41,7 +41,7 @@ const props = defineProps<{
     dashboard: PerformanceDashboard;
     scorecards: PerformanceScorecard[];
     goals: PerformanceGoals;
-    insights: PerformanceInsight[];
+    linkSources: LinkSources;
 }>();
 
 /** Keeps the open page current while the background sync runs every 15 minutes. */
@@ -248,14 +248,6 @@ const rangeLabel = computed(() =>
                 </div>
 
                 <SectionCard
-                    v-if="kpis?.has_data && insights.length > 0"
-                    :title="$t('performance.insights.title')"
-                    :hint="$t('performance.insights.hint')"
-                >
-                    <InsightsPanel :insights="insights" />
-                </SectionCard>
-
-                <SectionCard
                     v-if="kpis?.has_data"
                     :title="$t('performance.goals.title')"
                     :hint="
@@ -393,78 +385,35 @@ const rangeLabel = computed(() =>
 
                 <section
                     v-if="kpis?.has_data"
-                    class="grid gap-4 xl:grid-cols-3"
+                    class="rounded-xl border border-border-strong bg-card p-5"
                 >
-                    <div
-                        class="rounded-xl border border-border-strong bg-card p-5 xl:col-span-2"
-                    >
-                        <h2
-                            class="flex items-center gap-2 text-base font-semibold"
-                        >
-                            <span
-                                class="h-4 w-1 rounded-full"
-                                :style="{ background: barAccent }"
-                                aria-hidden="true"
-                            />
-                            {{ $t('performance.charts.trend') }}
-                        </h2>
-                        <p class="mb-4 text-xs text-muted-foreground">
-                            {{ $t('performance.charts.trend_hint') }}
-                        </p>
-                        <TrendChart
-                            :series="series"
-                            :previous="dashboard.previous_series"
+                    <h2 class="flex items-center gap-2 text-base font-semibold">
+                        <span
+                            class="h-4 w-1 rounded-full"
+                            :style="{ background: barAccent }"
+                            aria-hidden="true"
                         />
-                    </div>
-                    <div class="flex flex-col gap-4">
-                        <div
-                            class="rounded-xl border border-border-strong bg-card p-5"
-                        >
-                            <h2
-                                class="flex items-center gap-2 text-base font-semibold"
-                            >
-                                <span
-                                    class="h-4 w-1 rounded-full"
-                                    :style="{ background: barAccent }"
-                                    aria-hidden="true"
-                                />
-                                {{ $t('performance.charts.audience') }}
-                            </h2>
-                            <p class="mb-4 text-xs text-muted-foreground">
-                                {{ $t('performance.charts.audience_hint') }}
-                            </p>
-                            <AudienceDonut
-                                :followers="kpis.views_from_followers_pct"
-                                :non-followers="
-                                    kpis.views_from_non_followers_pct
-                                "
-                            />
-                        </div>
-                        <div
-                            class="rounded-xl border border-border-strong bg-card p-5"
-                        >
-                            <h2
-                                class="flex items-center gap-2 text-base font-semibold"
-                            >
-                                <span
-                                    class="h-4 w-1 rounded-full"
-                                    :style="{ background: barAccent }"
-                                    aria-hidden="true"
-                                />
-                                {{ $t('performance.charts.weekday') }}
-                            </h2>
-                            <p class="mb-3 text-xs text-muted-foreground">
-                                {{ $t('performance.charts.weekday_hint') }}
-                            </p>
-                            <WeekdayChart :weekdays="dashboard.weekdays" />
-                        </div>
-                    </div>
+                        {{ $t('performance.charts.trend') }}
+                    </h2>
+                    <p class="mb-4 text-xs text-muted-foreground">
+                        {{ $t('performance.charts.trend_hint') }}
+                    </p>
+                    <TrendChart
+                        :series="series"
+                        :previous="dashboard.previous_series"
+                    />
                 </section>
 
                 <section
                     v-if="kpis?.has_data"
-                    class="grid gap-4 xl:grid-cols-2"
+                    class="grid gap-4 lg:grid-cols-3"
                 >
+                    <SectionCard
+                        :title="$t('performance.charts.weekday')"
+                        :hint="$t('performance.charts.weekday_hint')"
+                    >
+                        <WeekdayChart :weekdays="dashboard.weekdays" />
+                    </SectionCard>
                     <SectionCard
                         :title="$t('performance.cadence.title')"
                         :hint="$t('performance.cadence.hint')"
@@ -487,33 +436,27 @@ const rangeLabel = computed(() =>
                         </p>
                     </SectionCard>
                 </section>
+
+                <SectionCard
+                    v-if="kpis?.has_data"
+                    :title="$t('performance.charts.audience')"
+                    :hint="$t('performance.charts.audience_hint')"
+                    test-id="performance-sources"
+                >
+                    <div class="grid gap-8 xl:grid-cols-[22rem_minmax(0,1fr)]">
+                        <AudienceDonut
+                            :followers="kpis.views_from_followers_pct"
+                            :non-followers="kpis.views_from_non_followers_pct"
+                        />
+                        <div
+                            class="min-w-0 border-t border-border-strong pt-6 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8"
+                        >
+                            <LinkSourcesPanel :data="linkSources" />
+                        </div>
+                    </div>
+                </SectionCard>
             </template>
-
-            <section
-                v-if="kpis?.has_data"
-                class="rounded-xl border border-border-strong bg-card p-5"
-            >
-                <h2 class="flex items-center gap-2 text-base font-semibold">
-                    <span
-                        class="h-4 w-1 rounded-full"
-                        :style="{ background: barAccent }"
-                        aria-hidden="true"
-                    />
-                    {{ $t('performance.top_posts.title') }}
-                </h2>
-                <p class="mb-4 text-xs text-muted-foreground">
-                    {{ $t('performance.top_posts.hint') }}
-                </p>
-                <TopPostsTable :posts="dashboard.top_posts" />
-            </section>
-
-            <p
-                v-if="kpis?.has_data"
-                class="flex items-start gap-2 text-xs text-muted-foreground"
-            >
-                <IconInfoCircle class="mt-0.5 size-4 shrink-0" />
-                {{ $t('performance.notes.engagements') }}
-            </p>
         </div>
+        <PerformanceChat :channel="filters.channel" :days="filters.days" />
     </AppLayout>
 </template>

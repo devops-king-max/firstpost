@@ -6,6 +6,8 @@ import { computed, ref, watch } from 'vue';
 import AnalyticsRangePresets from '@/components/analytics/AnalyticsRangePresets.vue';
 import InsightsExportMenu from '@/components/analytics/InsightsExportMenu.vue';
 import InsightsSyncStatus from '@/components/analytics/InsightsSyncStatus.vue';
+import SectionCard from '@/components/analytics/performance/SectionCard.vue';
+import TopPostsTable from '@/components/analytics/performance/TopPostsTable.vue';
 import FollowersChart from '@/components/analytics/workspace/FollowersChart.vue';
 import ImportCoverage from '@/components/analytics/workspace/ImportCoverage.vue';
 import InsightsEmptyState from '@/components/analytics/workspace/InsightsEmptyState.vue';
@@ -31,6 +33,7 @@ import type {
     SummaryMetric,
     WorkspaceAnalyticsReport,
 } from '@/types/analytics';
+import type { PerformanceTopPost } from '@/types/performance';
 import type { PostCardLabel } from '@/types/publish';
 
 const props = defineProps<{
@@ -39,6 +42,7 @@ const props = defineProps<{
     labels: PostCardLabel[];
     availableMetrics: SummaryMetric[] | null;
     sync: InsightsSyncCadence;
+    topPosts: PerformanceTopPost[];
 }>();
 
 const selectedChannelIds = ref<string[]>([...props.report.filters.channels]);
@@ -282,6 +286,13 @@ const accountColors = computed<Record<string, string>>(() => {
                     :range="report.range"
                     :filtered="filtered"
                 />
+                <SectionCard
+                    :title="$t('performance.top_posts.title')"
+                    :hint="$t('performance.top_posts.hint')"
+                    test-id="insights-top-posts-detail"
+                >
+                    <TopPostsTable :posts="topPosts" />
+                </SectionCard>
                 <PerformanceTable
                     :rows="report.performance"
                     :range="report.range"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { IconExternalLink } from '@tabler/icons-vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import date from '@/date';
 import { BRAND, readableOn } from '@/lib/brandColors';
@@ -19,7 +20,55 @@ const rankStyle = (index: number): Record<string, string> => {
         : { background: BRAND.tealSoft, color: BRAND.tealDeep };
 };
 
-defineProps<{ posts: PerformanceTopPost[] }>();
+const props = defineProps<{ posts: PerformanceTopPost[] }>();
+
+/** How many posts show before the list scrolls. */
+const VISIBLE = 5;
+
+const box = ref<HTMLElement | null>(null);
+const maxHeight = ref<number | null>(null);
+let observer: ResizeObserver | null = null;
+
+/** Sizes the box to the header plus the first five rows, whatever the width makes of each row's height. */
+const measure = (): void => {
+    const el = box.value;
+
+    if (!el) {
+        return;
+    }
+
+    const rows = el.querySelectorAll('tbody tr');
+
+    if (rows.length <= VISIBLE) {
+        maxHeight.value = null;
+
+        return;
+    }
+
+    let height = el.querySelector('thead')?.getBoundingClientRect().height ?? 0;
+
+    for (let i = 0; i < VISIBLE; i += 1) {
+        height += rows[i].getBoundingClientRect().height;
+    }
+
+    maxHeight.value = Math.floor(height) - 2;
+};
+
+onMounted(() => {
+    measure();
+    const table = box.value?.querySelector('table');
+
+    if (table && typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(measure);
+        observer.observe(table);
+    }
+});
+
+onBeforeUnmount(() => observer?.disconnect());
+watch(
+    () => props.posts,
+    () => nextTick(measure),
+);
 
 const pct = (value: number | null): string =>
     value === null
@@ -37,9 +86,15 @@ const excerpt = (text: string | null): string =>
         >
             {{ $t('performance.top_posts.empty') }}
         </p>
-        <div v-else class="overflow-x-auto">
+        <div
+            v-else
+            ref="box"
+            class="overflow-auto"
+            :style="maxHeight ? { maxHeight: `${maxHeight}px` } : undefined"
+            data-testid="top-posts-scroll"
+        >
             <table class="w-full min-w-[760px] text-sm">
-                <thead>
+                <thead class="sticky top-0 z-10 bg-card">
                     <tr
                         class="border-b-2 border-[#05C9C2]/40 text-left text-xs font-semibold text-[#0B6F72] dark:text-teal-200"
                     >
