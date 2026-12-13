@@ -1,0 +1,461 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1098" viewBox="0 0 1840 1098" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+<style>.h{font:600 12px ui-sans-serif,system-ui,sans-serif;fill:#fff}.c{font-size:10.5px;fill:#1f2937}.t{font-size:10px;fill:#6b7280}.k{font:700 9px ui-sans-serif,system-ui;}.e{fill:none;stroke-width:1.2;opacity:.45}.e:hover{opacity:1;stroke-width:2.5}</style></defs>
+<rect width="1840" height="1098" fill="#f8fafc"/>
+<text x="30" y="38" style="font:700 24px ui-sans-serif,system-ui,sans-serif" fill="#0f172a">FirstPost — 1. Account, billing &amp; users</text>
+<text x="30" y="60" style="font:13px ui-sans-serif,system-ui,sans-serif" fill="#475569">12 tables · 15 foreign keys · rebuilt from database/migrations at origin/main a04cbe7d · PK = primary key, FK = foreign key (arrow points to the referenced table), ? = nullable, dashed = logical link without FK</text>
+<rect x="18" y="76" width="694" height="968" rx="10" fill="#b45309" opacity=".05"/>
+<text x="30" y="96" style="font:700 14px ui-sans-serif,system-ui,sans-serif" fill="#b45309">Billing &amp; offers</text>
+<rect x="758" y="76" width="694" height="968" rx="10" fill="#1d4ed8" opacity=".05"/>
+<text x="770" y="96" style="font:700 14px ui-sans-serif,system-ui,sans-serif" fill="#1d4ed8">Users &amp; access</text>
+<rect x="1498" y="76" width="324" height="968" rx="10" fill="#047857" opacity=".05"/>
+<text x="1510" y="96" style="font:700 14px ui-sans-serif,system-ui,sans-serif" fill="#047857">Workspace</text>
+<path class="e" d="M770,294.5 C594.0,294.5 506.0,346.5 330,346.5" stroke="#1d4ed8" marker-end="url(#arr)"/>
+<path class="e" d="M330,361.5 C506.0,361.5 594.0,144.5 770,144.5" stroke="#b45309" marker-end="url(#arr)"/>
+<path class="e" d="M330,391.5 C369.88,391.5 369.88,144.5 330,144.5" stroke="#b45309" marker-end="url(#arr)"/>
+<path class="e" d="M1510,159.5 C1038.0,159.5 802.0,346.5 330,346.5" stroke="#047857" marker-end="url(#arr)"/>
+<path class="e" d="M1510,174.5 C1334.0,174.5 1246.0,144.5 1070,144.5" stroke="#047857" marker-end="url(#arr)"/>
+<path class="e" d="M330,668.5 C372.88,668.5 372.88,346.5 330,346.5" stroke="#b45309" marker-end="url(#arr)"/>
+<path class="e" d="M330,885.5 C369.28,885.5 369.28,653.5 330,653.5" stroke="#b45309" marker-end="url(#arr)"/>
+<path class="e" d="M1140,144.5 C1100,144.5 1110,144.5 1070,144.5" stroke="#1d4ed8" marker-end="url(#arr)"/>
+<path class="e" d="M1440,159.5 C1480,159.5 1470,144.5 1510,144.5" stroke="#1d4ed8" marker-end="url(#arr)"/>
+<path class="e" d="M1140,286.5 C816.0,286.5 654.0,346.5 330,346.5" stroke="#1d4ed8" marker-end="url(#arr)"/>
+<path class="e" d="M1140,301.5 C1100,301.5 1110,144.5 1070,144.5" stroke="#1d4ed8" marker-end="url(#arr)"/>
+<path class="e" d="M1140,473.5 C1100,473.5 1110,144.5 1070,144.5" stroke="#1d4ed8" marker-end="url(#arr)"/>
+<path class="e" d="M1140,660.5 C1100,660.5 1110,144.5 1070,144.5" stroke="#1d4ed8" marker-end="url(#arr)"/>
+<path class="e" d="M400,391.5 C360,391.5 370,346.5 330,346.5" stroke="#b45309" marker-end="url(#arr)"/>
+<path class="e" d="M700,406.5 C740.48,406.5 740.48,144.5 700,144.5" stroke="#b45309" marker-end="url(#arr)"/>
+<path class="e" d="M1070,309.5 C1246.0,309.5 1334.0,144.5 1510,144.5" stroke="#1d4ed8" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<g><title>plans</title><rect x="30" y="110" width="300" height="180" rx="6" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<path d="M30,116 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#b45309"/>
+<text class="h" x="40" y="126">plans</text><text class="h" x="322" y="126" text-anchor="end" style="font-size:10px;opacity:.8">10</text>
+<text class="k" x="36" y="145.5" fill="#b45309">PK</text>
+<text class="c" x="56" y="145.5">id</text>
+<text class="t" x="322" y="145.5" text-anchor="end">uuid</text>
+<rect x="31" y="149" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="160.5">slug</text>
+<text class="t" x="322" y="160.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="175.5">name</text>
+<text class="t" x="322" y="175.5" text-anchor="end">varchar</text>
+<rect x="31" y="179" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="190.5">stripe_monthly_price_id?</text>
+<text class="t" x="322" y="190.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="205.5">stripe_yearly_price_id?</text>
+<text class="t" x="322" y="205.5" text-anchor="end">varchar</text>
+<rect x="31" y="209" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="220.5">sort</text>
+<text class="t" x="322" y="220.5" text-anchor="end">integer</text>
+<text class="c" x="56" y="235.5">is_archived</text>
+<text class="t" x="322" y="235.5" text-anchor="end">boolean</text>
+<rect x="31" y="239" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="250.5">created_at?</text>
+<text class="t" x="322" y="250.5" text-anchor="end">timestamp</text>
+<text class="c" x="56" y="265.5">updated_at?</text>
+<text class="t" x="322" y="265.5" text-anchor="end">timestamp</text>
+<rect x="31" y="269" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="280.5">workspace_limit?</text>
+<text class="t" x="322" y="280.5" text-anchor="end">uint</text>
+</g>
+<g><title>accounts</title><rect x="30" y="312" width="300" height="285" rx="6" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<path d="M30,318 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#b45309"/>
+<text class="h" x="40" y="328">accounts</text><text class="h" x="322" y="328" text-anchor="end" style="font-size:10px;opacity:.8">17</text>
+<text class="k" x="36" y="347.5" fill="#b45309">PK</text>
+<text class="c" x="56" y="347.5">id</text>
+<text class="t" x="322" y="347.5" text-anchor="end">uuid</text>
+<rect x="31" y="351" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="36" y="362.5" fill="#b45309">FK</text>
+<text class="c" x="56" y="362.5">owner_id?</text>
+<text class="t" x="322" y="362.5" text-anchor="end">uuid</text>
+<text class="c" x="56" y="377.5">name</text>
+<text class="t" x="322" y="377.5" text-anchor="end">varchar</text>
+<rect x="31" y="381" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="36" y="392.5" fill="#b45309">FK</text>
+<text class="c" x="56" y="392.5">plan_id?</text>
+<text class="t" x="322" y="392.5" text-anchor="end">uuid</text>
+<text class="c" x="56" y="407.5">stripe_id?</text>
+<text class="t" x="322" y="407.5" text-anchor="end">varchar</text>
+<rect x="31" y="411" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="422.5">pm_type?</text>
+<text class="t" x="322" y="422.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="437.5">pm_last_four?</text>
+<text class="t" x="322" y="437.5" text-anchor="end">varchar</text>
+<rect x="31" y="441" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="452.5">trial_ends_at?</text>
+<text class="t" x="322" y="452.5" text-anchor="end">timestamp</text>
+<text class="c" x="56" y="467.5">created_at?</text>
+<text class="t" x="322" y="467.5" text-anchor="end">timestamp</text>
+<rect x="31" y="471" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="482.5">updated_at?</text>
+<text class="t" x="322" y="482.5" text-anchor="end">timestamp</text>
+<text class="c" x="56" y="497.5">onboarding_completed_at?</text>
+<text class="t" x="322" y="497.5" text-anchor="end">timestamp</text>
+<rect x="31" y="501" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="512.5">onboarding_dismissed_at?</text>
+<text class="t" x="322" y="512.5" text-anchor="end">timestamp</text>
+<text class="c" x="56" y="527.5">onboarding_skipped_steps?</text>
+<text class="t" x="322" y="527.5" text-anchor="end">json</text>
+<rect x="31" y="531" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="542.5">lifecycle_stage?</text>
+<text class="t" x="322" y="542.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="557.5">lifecycle_stage_changed_at?</text>
+<text class="t" x="322" y="557.5" text-anchor="end">timestamp</text>
+<rect x="31" y="561" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="572.5">activated_at?</text>
+<text class="t" x="322" y="572.5" text-anchor="end">timestamp</text>
+<text class="c" x="56" y="587.5">first_paid_at?</text>
+<text class="t" x="322" y="587.5" text-anchor="end">timestamp</text>
+</g>
+<g><title>subscriptions</title><rect x="30" y="619" width="300" height="195" rx="6" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<path d="M30,625 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#b45309"/>
+<text class="h" x="40" y="635">subscriptions</text><text class="h" x="322" y="635" text-anchor="end" style="font-size:10px;opacity:.8">11</text>
+<text class="k" x="36" y="654.5" fill="#b45309">PK</text>
+<text class="c" x="56" y="654.5">id</text>
+<text class="t" x="322" y="654.5" text-anchor="end">uuid</text>
+<rect x="31" y="658" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="36" y="669.5" fill="#b45309">FK</text>
+<text class="c" x="56" y="669.5">account_id</text>
+<text class="t" x="322" y="669.5" text-anchor="end">uuid</text>
+<text class="c" x="56" y="684.5">type</text>
+<text class="t" x="322" y="684.5" text-anchor="end">varchar</text>
+<rect x="31" y="688" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="699.5">stripe_id</text>
+<text class="t" x="322" y="699.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="714.5">stripe_status</text>
+<text class="t" x="322" y="714.5" text-anchor="end">varchar</text>
+<rect x="31" y="718" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="729.5">stripe_price?</text>
+<text class="t" x="322" y="729.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="744.5">quantity?</text>
+<text class="t" x="322" y="744.5" text-anchor="end">integer</text>
+<rect x="31" y="748" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="759.5">trial_ends_at?</text>
+<text class="t" x="322" y="759.5" text-anchor="end">timestamp</text>
+<text class="c" x="56" y="774.5">ends_at?</text>
+<text class="t" x="322" y="774.5" text-anchor="end">timestamp</text>
+<rect x="31" y="778" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="789.5">created_at?</text>
+<text class="t" x="322" y="789.5" text-anchor="end">timestamp</text>
+<text class="c" x="56" y="804.5">updated_at?</text>
+<text class="t" x="322" y="804.5" text-anchor="end">timestamp</text>
+</g>
+<g><title>subscription_items</title><rect x="30" y="836" width="300" height="180" rx="6" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<path d="M30,842 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#b45309"/>
+<text class="h" x="40" y="852">subscription_items</text><text class="h" x="322" y="852" text-anchor="end" style="font-size:10px;opacity:.8">10</text>
+<text class="k" x="36" y="871.5" fill="#b45309">PK</text>
+<text class="c" x="56" y="871.5">id</text>
+<text class="t" x="322" y="871.5" text-anchor="end">uuid</text>
+<rect x="31" y="875" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="36" y="886.5" fill="#b45309">FK</text>
+<text class="c" x="56" y="886.5">subscription_id</text>
+<text class="t" x="322" y="886.5" text-anchor="end">uuid</text>
+<text class="c" x="56" y="901.5">stripe_id</text>
+<text class="t" x="322" y="901.5" text-anchor="end">varchar</text>
+<rect x="31" y="905" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="916.5">meter_id?</text>
+<text class="t" x="322" y="916.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="931.5">stripe_product</text>
+<text class="t" x="322" y="931.5" text-anchor="end">varchar</text>
+<rect x="31" y="935" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="946.5">stripe_price</text>
+<text class="t" x="322" y="946.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="961.5">quantity?</text>
+<text class="t" x="322" y="961.5" text-anchor="end">integer</text>
+<rect x="31" y="965" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="976.5">meter_event_name?</text>
+<text class="t" x="322" y="976.5" text-anchor="end">varchar</text>
+<text class="c" x="56" y="991.5">created_at?</text>
+<text class="t" x="322" y="991.5" text-anchor="end">timestamp</text>
+<rect x="31" y="995" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="56" y="1006.5">updated_at?</text>
+<text class="t" x="322" y="1006.5" text-anchor="end">timestamp</text>
+</g>
+<g><title>offers</title><rect x="400" y="110" width="300" height="225" rx="6" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<path d="M400,116 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#b45309"/>
+<text class="h" x="410" y="126">offers</text><text class="h" x="692" y="126" text-anchor="end" style="font-size:10px;opacity:.8">13</text>
+<text class="k" x="406" y="145.5" fill="#b45309">PK</text>
+<text class="c" x="426" y="145.5">id</text>
+<text class="t" x="692" y="145.5" text-anchor="end">uuid</text>
+<rect x="401" y="149" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="426" y="160.5">slug</text>
+<text class="t" x="692" y="160.5" text-anchor="end">varchar</text>
+<text class="c" x="426" y="175.5">stripe_coupon_id?</text>
+<text class="t" x="692" y="175.5" text-anchor="end">varchar</text>
+<rect x="401" y="179" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="426" y="190.5">trial_days?</text>
+<text class="t" x="692" y="190.5" text-anchor="end">usmallint</text>
+<text class="c" x="426" y="205.5">allow_promotion_codes</text>
+<text class="t" x="692" y="205.5" text-anchor="end">boolean</text>
+<rect x="401" y="209" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="426" y="220.5">requires_card</text>
+<text class="t" x="692" y="220.5" text-anchor="end">boolean</text>
+<text class="c" x="426" y="235.5">starts_at</text>
+<text class="t" x="692" y="235.5" text-anchor="end">timestamp</text>
+<rect x="401" y="239" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="426" y="250.5">ends_at?</text>
+<text class="t" x="692" y="250.5" text-anchor="end">timestamp</text>
+<text class="c" x="426" y="265.5">max_redemptions?</text>
+<text class="t" x="692" y="265.5" text-anchor="end">uint</text>
+<rect x="401" y="269" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="426" y="280.5">first_subscription_only</text>
+<text class="t" x="692" y="280.5" text-anchor="end">boolean</text>
+<text class="c" x="426" y="295.5">show_banner</text>
+<text class="t" x="692" y="295.5" text-anchor="end">boolean</text>
+<rect x="401" y="299" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="426" y="310.5">created_at?</text>
+<text class="t" x="692" y="310.5" text-anchor="end">timestamp</text>
+<text class="c" x="426" y="325.5">updated_at?</text>
+<text class="t" x="692" y="325.5" text-anchor="end">timestamp</text>
+</g>
+<g><title>account_offer</title><rect x="400" y="357" width="300" height="90" rx="6" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<path d="M400,363 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#b45309"/>
+<text class="h" x="410" y="373">account_offer</text><text class="h" x="692" y="373" text-anchor="end" style="font-size:10px;opacity:.8">4</text>
+<text class="k" x="406" y="392.5" fill="#b45309">PK</text>
+<text class="c" x="426" y="392.5">account_id</text>
+<text class="t" x="692" y="392.5" text-anchor="end">uuid</text>
+<rect x="401" y="396" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="406" y="407.5" fill="#b45309">PK</text>
+<text class="c" x="426" y="407.5">offer_id</text>
+<text class="t" x="692" y="407.5" text-anchor="end">uuid</text>
+<text class="c" x="426" y="422.5">claimed_at</text>
+<text class="t" x="692" y="422.5" text-anchor="end">timestamp</text>
+<rect x="401" y="426" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="426" y="437.5">redeemed_at?</text>
+<text class="t" x="692" y="437.5" text-anchor="end">timestamp</text>
+</g>
+<g><title>users</title><rect x="770" y="110" width="300" height="585" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="1.4"/>
+<path d="M770,116 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#1d4ed8"/>
+<text class="h" x="780" y="126">users</text><text class="h" x="1062" y="126" text-anchor="end" style="font-size:10px;opacity:.8">37</text>
+<text class="k" x="776" y="145.5" fill="#b45309">PK</text>
+<text class="c" x="796" y="145.5">id</text>
+<text class="t" x="1062" y="145.5" text-anchor="end">uuid</text>
+<rect x="771" y="149" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="160.5">name</text>
+<text class="t" x="1062" y="160.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="175.5">email</text>
+<text class="t" x="1062" y="175.5" text-anchor="end">varchar</text>
+<rect x="771" y="179" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="190.5">email_verified_at?</text>
+<text class="t" x="1062" y="190.5" text-anchor="end">timestamp</text>
+<text class="c" x="796" y="205.5">password?</text>
+<text class="t" x="1062" y="205.5" text-anchor="end">varchar</text>
+<rect x="771" y="209" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="220.5">google_id?</text>
+<text class="t" x="1062" y="220.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="235.5">two_factor_secret?</text>
+<text class="t" x="1062" y="235.5" text-anchor="end">text</text>
+<rect x="771" y="239" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="250.5">two_factor_recovery_codes?</text>
+<text class="t" x="1062" y="250.5" text-anchor="end">text</text>
+<text class="c" x="796" y="265.5">two_factor_confirmed_at?</text>
+<text class="t" x="1062" y="265.5" text-anchor="end">timestamp</text>
+<rect x="771" y="269" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="280.5">remember_token?</text>
+<text class="t" x="1062" y="280.5" text-anchor="end">varchar</text>
+<text class="k" x="776" y="295.5" fill="#1d4ed8">FK</text>
+<text class="c" x="796" y="295.5">account_id?</text>
+<text class="t" x="1062" y="295.5" text-anchor="end">uuid</text>
+<rect x="771" y="299" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="310.5">current_workspace_id?</text>
+<text class="t" x="1062" y="310.5" text-anchor="end">uuid</text>
+<text class="c" x="796" y="325.5">created_at?</text>
+<text class="t" x="1062" y="325.5" text-anchor="end">timestamp</text>
+<rect x="771" y="329" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="340.5">updated_at?</text>
+<text class="t" x="1062" y="340.5" text-anchor="end">timestamp</text>
+<text class="c" x="796" y="355.5">utm_source?</text>
+<text class="t" x="1062" y="355.5" text-anchor="end">varchar</text>
+<rect x="771" y="359" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="370.5">utm_medium?</text>
+<text class="t" x="1062" y="370.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="385.5">utm_campaign?</text>
+<text class="t" x="1062" y="385.5" text-anchor="end">varchar</text>
+<rect x="771" y="389" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="400.5">utm_term?</text>
+<text class="t" x="1062" y="400.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="415.5">utm_content?</text>
+<text class="t" x="1062" y="415.5" text-anchor="end">varchar</text>
+<rect x="771" y="419" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="430.5">github_id?</text>
+<text class="t" x="1062" y="430.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="445.5">registration_ip?</text>
+<text class="t" x="1062" y="445.5" text-anchor="end">inet</text>
+<rect x="771" y="449" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="460.5">persona?</text>
+<text class="t" x="1062" y="460.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="475.5">goals?</text>
+<text class="t" x="1062" y="475.5" text-anchor="end">json</text>
+<rect x="771" y="479" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="490.5">referral_source?</text>
+<text class="t" x="1062" y="490.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="505.5">gclid?</text>
+<text class="t" x="1062" y="505.5" text-anchor="end">text</text>
+<rect x="771" y="509" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="520.5">fbclid?</text>
+<text class="t" x="1062" y="520.5" text-anchor="end">text</text>
+<text class="c" x="796" y="535.5">li_fat_id?</text>
+<text class="t" x="1062" y="535.5" text-anchor="end">text</text>
+<rect x="771" y="539" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="550.5">ttclid?</text>
+<text class="t" x="1062" y="550.5" text-anchor="end">text</text>
+<text class="c" x="796" y="565.5">rdt_cid?</text>
+<text class="t" x="1062" y="565.5" text-anchor="end">text</text>
+<rect x="771" y="569" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="580.5">epik?</text>
+<text class="t" x="1062" y="580.5" text-anchor="end">text</text>
+<text class="c" x="796" y="595.5">locale</text>
+<text class="t" x="1062" y="595.5" text-anchor="end">varchar</text>
+<rect x="771" y="599" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="610.5">timezone</text>
+<text class="t" x="1062" y="610.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="625.5">theme</text>
+<text class="t" x="1062" y="625.5" text-anchor="end">varchar</text>
+<rect x="771" y="629" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="640.5">time_format</text>
+<text class="t" x="1062" y="640.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="655.5">week_starts_on</text>
+<text class="t" x="1062" y="655.5" text-anchor="end">varchar</text>
+<rect x="771" y="659" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="796" y="670.5">default_post_action</text>
+<text class="t" x="1062" y="670.5" text-anchor="end">varchar</text>
+<text class="c" x="796" y="685.5">previous_software?</text>
+<text class="t" x="1062" y="685.5" text-anchor="end">varchar</text>
+</g>
+<g><title>user_workspace</title><rect x="1140" y="110" width="300" height="105" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="1.4"/>
+<path d="M1140,116 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#1d4ed8"/>
+<text class="h" x="1150" y="126">user_workspace</text><text class="h" x="1432" y="126" text-anchor="end" style="font-size:10px;opacity:.8">5</text>
+<text class="k" x="1146" y="145.5" fill="#b45309">PK</text>
+<text class="c" x="1166" y="145.5">user_id</text>
+<text class="t" x="1432" y="145.5" text-anchor="end">uuid</text>
+<rect x="1141" y="149" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="1146" y="160.5" fill="#b45309">PK</text>
+<text class="c" x="1166" y="160.5">workspace_id</text>
+<text class="t" x="1432" y="160.5" text-anchor="end">uuid</text>
+<text class="c" x="1166" y="175.5">role?</text>
+<text class="t" x="1432" y="175.5" text-anchor="end">varchar</text>
+<rect x="1141" y="179" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="190.5">created_at?</text>
+<text class="t" x="1432" y="190.5" text-anchor="end">timestamp</text>
+<text class="c" x="1166" y="205.5">updated_at?</text>
+<text class="t" x="1432" y="205.5" text-anchor="end">timestamp</text>
+</g>
+<g><title>invites</title><rect x="1140" y="237" width="300" height="165" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="1.4"/>
+<path d="M1140,243 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#1d4ed8"/>
+<text class="h" x="1150" y="253">invites</text><text class="h" x="1432" y="253" text-anchor="end" style="font-size:10px;opacity:.8">9</text>
+<text class="k" x="1146" y="272.5" fill="#b45309">PK</text>
+<text class="c" x="1166" y="272.5">id</text>
+<text class="t" x="1432" y="272.5" text-anchor="end">uuid</text>
+<rect x="1141" y="276" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="1146" y="287.5" fill="#1d4ed8">FK</text>
+<text class="c" x="1166" y="287.5">account_id</text>
+<text class="t" x="1432" y="287.5" text-anchor="end">uuid</text>
+<text class="k" x="1146" y="302.5" fill="#1d4ed8">FK</text>
+<text class="c" x="1166" y="302.5">invited_by?</text>
+<text class="t" x="1432" y="302.5" text-anchor="end">uuid</text>
+<rect x="1141" y="306" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="317.5">email</text>
+<text class="t" x="1432" y="317.5" text-anchor="end">varchar</text>
+<text class="c" x="1166" y="332.5">role</text>
+<text class="t" x="1432" y="332.5" text-anchor="end">varchar</text>
+<rect x="1141" y="336" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="347.5">workspaces</text>
+<text class="t" x="1432" y="347.5" text-anchor="end">json</text>
+<text class="c" x="1166" y="362.5">accepted_at?</text>
+<text class="t" x="1432" y="362.5" text-anchor="end">timestamp</text>
+<rect x="1141" y="366" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="377.5">created_at?</text>
+<text class="t" x="1432" y="377.5" text-anchor="end">timestamp</text>
+<text class="c" x="1166" y="392.5">updated_at?</text>
+<text class="t" x="1432" y="392.5" text-anchor="end">timestamp</text>
+</g>
+<g><title>notification_preferences</title><rect x="1140" y="424" width="300" height="165" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="1.4"/>
+<path d="M1140,430 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#1d4ed8"/>
+<text class="h" x="1150" y="440">notification_preferences</text><text class="h" x="1432" y="440" text-anchor="end" style="font-size:10px;opacity:.8">9</text>
+<text class="k" x="1146" y="459.5" fill="#b45309">PK</text>
+<text class="c" x="1166" y="459.5">id</text>
+<text class="t" x="1432" y="459.5" text-anchor="end">uuid</text>
+<rect x="1141" y="463" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="1146" y="474.5" fill="#1d4ed8">FK</text>
+<text class="c" x="1166" y="474.5">user_id</text>
+<text class="t" x="1432" y="474.5" text-anchor="end">uuid</text>
+<text class="c" x="1166" y="489.5">post_published</text>
+<text class="t" x="1432" y="489.5" text-anchor="end">boolean</text>
+<rect x="1141" y="493" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="504.5">post_failed</text>
+<text class="t" x="1432" y="504.5" text-anchor="end">boolean</text>
+<text class="c" x="1166" y="519.5">account_disconnected</text>
+<text class="t" x="1432" y="519.5" text-anchor="end">boolean</text>
+<rect x="1141" y="523" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="534.5">created_at?</text>
+<text class="t" x="1432" y="534.5" text-anchor="end">timestamp</text>
+<text class="c" x="1166" y="549.5">updated_at?</text>
+<text class="t" x="1432" y="549.5" text-anchor="end">timestamp</text>
+<rect x="1141" y="553" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="564.5">post_note_added</text>
+<text class="t" x="1432" y="564.5" text-anchor="end">boolean</text>
+<text class="c" x="1166" y="579.5">collaboration</text>
+<text class="t" x="1432" y="579.5" text-anchor="end">boolean</text>
+</g>
+<g><title>media_source_connections</title><rect x="1140" y="611" width="300" height="180" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="1.4"/>
+<path d="M1140,617 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#1d4ed8"/>
+<text class="h" x="1150" y="627">media_source_connections</text><text class="h" x="1432" y="627" text-anchor="end" style="font-size:10px;opacity:.8">10</text>
+<text class="k" x="1146" y="646.5" fill="#b45309">PK</text>
+<text class="c" x="1166" y="646.5">id</text>
+<text class="t" x="1432" y="646.5" text-anchor="end">uuid</text>
+<rect x="1141" y="650" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="1146" y="661.5" fill="#1d4ed8">FK</text>
+<text class="c" x="1166" y="661.5">user_id</text>
+<text class="t" x="1432" y="661.5" text-anchor="end">uuid</text>
+<text class="c" x="1166" y="676.5">source</text>
+<text class="t" x="1432" y="676.5" text-anchor="end">varchar</text>
+<rect x="1141" y="680" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="691.5">external_user_id?</text>
+<text class="t" x="1432" y="691.5" text-anchor="end">varchar</text>
+<text class="c" x="1166" y="706.5">external_team_id?</text>
+<text class="t" x="1432" y="706.5" text-anchor="end">varchar</text>
+<rect x="1141" y="710" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="721.5">access_token</text>
+<text class="t" x="1432" y="721.5" text-anchor="end">text</text>
+<text class="c" x="1166" y="736.5">refresh_token</text>
+<text class="t" x="1432" y="736.5" text-anchor="end">text</text>
+<rect x="1141" y="740" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="751.5">expires_at</text>
+<text class="t" x="1432" y="751.5" text-anchor="end">timestamp</text>
+<text class="c" x="1166" y="766.5">created_at?</text>
+<text class="t" x="1432" y="766.5" text-anchor="end">timestamp</text>
+<rect x="1141" y="770" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1166" y="781.5">updated_at?</text>
+<text class="t" x="1432" y="781.5" text-anchor="end">timestamp</text>
+</g>
+<g><title>workspaces</title><rect x="1510" y="110" width="300" height="180" rx="6" fill="#fff" stroke="#047857" stroke-width="1.4"/>
+<path d="M1510,116 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v18 h-300 z" fill="#047857"/>
+<text class="h" x="1520" y="126">workspaces</text><text class="h" x="1802" y="126" text-anchor="end" style="font-size:10px;opacity:.8">10</text>
+<text class="k" x="1516" y="145.5" fill="#b45309">PK</text>
+<text class="c" x="1536" y="145.5">id</text>
+<text class="t" x="1802" y="145.5" text-anchor="end">uuid</text>
+<rect x="1511" y="149" width="298" height="15" fill="#f1f5f9"/>
+<text class="k" x="1516" y="160.5" fill="#047857">FK</text>
+<text class="c" x="1536" y="160.5">account_id</text>
+<text class="t" x="1802" y="160.5" text-anchor="end">uuid</text>
+<text class="k" x="1516" y="175.5" fill="#047857">FK</text>
+<text class="c" x="1536" y="175.5">user_id?</text>
+<text class="t" x="1802" y="175.5" text-anchor="end">uuid</text>
+<rect x="1511" y="179" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1536" y="190.5">name</text>
+<text class="t" x="1802" y="190.5" text-anchor="end">varchar</text>
+<text class="c" x="1536" y="205.5">created_at?</text>
+<text class="t" x="1802" y="205.5" text-anchor="end">timestamp</text>
+<rect x="1511" y="209" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1536" y="220.5">updated_at?</text>
+<text class="t" x="1802" y="220.5" text-anchor="end">timestamp</text>
+<text class="c" x="1536" y="235.5">idea_approver_email?</text>
+<text class="t" x="1802" y="235.5" text-anchor="end">varchar</text>
+<rect x="1511" y="239" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1536" y="250.5">writing_guide?</text>
+<text class="t" x="1802" y="250.5" text-anchor="end">text</text>
+<text class="c" x="1536" y="265.5">performance_targets?</text>
+<text class="t" x="1802" y="265.5" text-anchor="end">json</text>
+<rect x="1511" y="269" width="298" height="15" fill="#f1f5f9"/>
+<text class="c" x="1536" y="280.5">require_boss_approval</text>
+<text class="t" x="1802" y="280.5" text-anchor="end">boolean</text>
+</g>
+</svg>
