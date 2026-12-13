@@ -22,6 +22,9 @@ return [
         'failed' => 'Lỗi đăng',
     ],
     'ai' => [
+        'full' => 'Tháng này đã có bài ở mọi giờ đăng. Xoá bớt bài hoặc thêm giờ đăng trong Hồ sơ thương hiệu rồi thử lại.',
+        'not_replaceable' => 'Chỉ đổi được ý tưởng chưa có nội dung, chưa có ảnh và chưa gửi duyệt.',
+        'replace_failed' => 'Chưa đổi được ý tưởng. Thử lại nhé.',
         'button' => 'AI lên ý tưởng',
         'title' => 'AI lên ý tưởng cho :month',
         'intro' => 'AI đọc hồ sơ thương hiệu, lịch đăng và các bài gần đây để đề xuất mỗi khung giờ còn trống một ý tưởng. Bài mới vào bảng với trạng thái Nháp AI, bài có sẵn giữ nguyên.',
@@ -300,6 +303,7 @@ return [
     'errors' => [
         'stale_order' => 'Bảng đã thay đổi, hãy tải lại trang rồi kéo lại.',
         'bad_status' => 'Trạng thái không hợp lệ.',
+        'time_taken' => 'Giờ này đã có bài khác. Mỗi giờ chỉ đăng một bài.',
         'boss_only' => 'Chỉ sếp đổi được trạng thái duyệt, qua link trong email.',
         'bad_date' => 'Ngày giờ không hợp lệ.',
         'code_taken' => 'ID trống hoặc đã có trong kế hoạch.',
@@ -334,5 +338,19 @@ return [
             'approver_email' => 'Email sếp duyệt',
             'sheet_url' => 'Link Google Sheet kế hoạch',
         ],
+    ],
+    'idea' => [
+        'replace' => 'Đổi ý khác',
+        'delete' => 'Xoá',
+        'conflict' => 'Trùng giờ đăng',
+        'conflicts' => 'Có :count giờ đăng bị trùng. Mỗi giờ chỉ đăng một bài: xoá bài không phù hợp ở các dòng được đánh dấu.',
+    ],
+    'proposals' => [
+        'title' => 'Đề xuất của AI, chưa vào kế hoạch',
+        'help' => 'Tick ý bạn chọn (mỗi giờ một bài) rồi chuyển vào kế hoạch. Ý được chọn sẽ thay bài đang ở giờ đó.',
+        'current' => 'Đang trong kế hoạch: :code — :hook',
+        'accept' => 'Chuyển :count bài vào kế hoạch',
+        'pick_all' => 'Chọn mỗi giờ một ý',
+        'discard' => 'Bỏ hết đề xuất',
     ],
 ];

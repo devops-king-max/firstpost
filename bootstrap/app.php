@@ -7,6 +7,8 @@ use App\Http\Middleware\App\CaptureOffer;
 use App\Http\Middleware\App\EnsureRegistrationEnabled;
 use App\Http\Middleware\App\HandleInertiaRequests;
 use App\Http\Middleware\App\SetLocale;
+use App\Http\Middleware\AutoLoginLocalUser;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -28,11 +30,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['sidebar_state']);
 
         $middleware->web(append: [
+            AutoLoginLocalUser::class,
             SetLocale::class,
             CaptureOffer::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+
+        // before `auth`, or a guest would be sent to the login page first
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: AutoLoginLocalUser::class);
 
         $middleware->alias([
             'workspace.token' => LoadWorkspaceFromToken::class,

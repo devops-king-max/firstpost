@@ -26,6 +26,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Sign in without a password on this computer
+    |--------------------------------------------------------------------------
+    |
+    | The email of the one user of a local install. Only works with APP_ENV=local
+    | and the app opened as localhost; a server always asks for the password.
+    |
+    */
+
+    'auto_login_email' => env('AUTO_LOGIN_EMAIL'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Public registration
     |--------------------------------------------------------------------------
     |

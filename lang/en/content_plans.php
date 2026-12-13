@@ -22,6 +22,9 @@ return [
         'failed' => 'Failed',
     ],
     'ai' => [
+        'full' => 'Every publishing time of this month already has a post. Delete a post or add a publishing time in the brand profile, then try again.',
+        'not_replaceable' => 'Only an idea with no caption, no images and not sent for approval can be replaced.',
+        'replace_failed' => 'Couldn\'t replace the idea. Try again.',
         'button' => 'AI ideas',
         'title' => 'AI ideas for :month',
         'intro' => 'The AI reads the brand profile, the posting schedule and recent posts, and suggests one idea per free slot. New posts arrive as AI drafts; existing posts are kept.',
@@ -300,6 +303,7 @@ return [
     'errors' => [
         'stale_order' => 'The table changed; reload the page and drag again.',
         'bad_status' => 'Invalid status.',
+        'time_taken' => 'Another post already has this time. One time, one post.',
         'boss_only' => 'Only the boss changes the approval status, through the link in the email.',
         'bad_date' => 'Invalid date and time.',
         'code_taken' => 'The ID is empty or already used in this plan.',
@@ -334,5 +338,19 @@ return [
             'approver_email' => 'Approver (boss) email',
             'sheet_url' => 'Planning Google Sheet link',
         ],
+    ],
+    'idea' => [
+        'replace' => 'New idea',
+        'delete' => 'Delete',
+        'conflict' => 'Same time',
+        'conflicts' => ':count publishing times have more than one post. One time, one post: delete the one that does not fit in the marked rows.',
+    ],
+    'proposals' => [
+        'title' => 'AI proposals, not in the plan yet',
+        'help' => 'Tick the ideas you want (one per time), then move them into the plan. A picked idea replaces the post already at that time.',
+        'current' => 'In the plan now: :code — :hook',
+        'accept' => 'Move :count into the plan',
+        'pick_all' => 'Pick one per time',
+        'discard' => 'Discard all proposals',
     ],
 ];

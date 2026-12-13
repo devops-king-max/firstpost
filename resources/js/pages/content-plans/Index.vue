@@ -29,6 +29,7 @@ import PlanCard from '@/components/content-plans/PlanCard.vue';
 import PlanFolderUpload from '@/components/content-plans/PlanFolderUpload.vue';
 import PlanItemSheet from '@/components/content-plans/PlanItemSheet.vue';
 import PlanLooseImages from '@/components/content-plans/PlanLooseImages.vue';
+import PlanProposals from '@/components/content-plans/PlanProposals.vue';
 import { STATUS_STYLE } from '@/components/content-plans/planStyles';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import { Button } from '@/components/ui/button';
@@ -353,32 +354,6 @@ onBeforeUnmount(() => {
     }
 });
 
-const acceptDrafts = (): void => {
-    if (props.plan) {
-        router.post(
-            `/content-plans/${props.plan.id}/drafts/accept`,
-            {},
-            { preserveScroll: true, only: ['plan'] },
-        );
-    }
-};
-
-const discardDrafts = (): void => {
-    if (
-        props.plan &&
-        window.confirm(
-            trans('content_plans.ai.confirm_discard', {
-                count: String(props.plan.ai.drafts),
-            }),
-        )
-    ) {
-        router.delete(`/content-plans/${props.plan.id}/drafts`, {
-            preserveScroll: true,
-            only: ['plan'],
-        });
-    }
-};
-
 // ---- AI captions for every approved post of the month without one, written in the background
 const writingError = ref<string | null>(null);
 
@@ -588,6 +563,27 @@ const drop = (target: Row): void => {
 
 // ---- import
 const importOpen = ref(false);
+
+// ---- one publishing time, one post
+const takenTimes = computed((): string[] => {
+    const seen = new Map<string, number>();
+
+    for (const item of props.plan?.groups.flatMap((group) => group.items) ?? []) {
+        if (item.publish_local) {
+            seen.set(item.publish_local, (seen.get(item.publish_local) ?? 0) + 1);
+        }
+    }
+
+    return [...seen].filter(([, count]) => count > 1).map(([time]) => time);
+});
+
+const inConflict = (item: PlanItem): boolean => {
+    if (!item.publish_local) {
+        return false;
+    }
+
+    return takenTimes.value.includes(item.publish_local);
+};
 
 // ---- the boss column is read only: it is filled by the boss review, from the link in the email
 const bossIcon = (item: PlanItem) => {
@@ -1164,31 +1160,22 @@ const importCsv = (event: Event): void => {
                         :items="planItems"
                     />
                     <div
-                        v-if="plan.ai.drafts > 0 && !plan.ai.generating"
-                        class="flex flex-wrap items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-100"
-                        data-testid="plan-ai-drafts"
+                        v-if="takenTimes.length"
+                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        data-testid="plan-time-conflicts"
                     >
-                        <IconSparkles class="size-4 shrink-0" />
-                        <span class="flex-1">{{
-                            $t('content_plans.ai.drafts', {
-                                count: String(plan.ai.drafts),
+                        {{
+                            $t('content_plans.idea.conflicts', {
+                                count: String(takenTimes.length),
                             })
-                        }}</span>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            @click="discardDrafts"
-                        >
-                            {{ $t('content_plans.ai.discard') }}
-                        </Button>
-                        <Button
-                            size="sm"
-                            class="bg-violet-600 text-white hover:bg-violet-700"
-                            @click="acceptDrafts"
-                        >
-                            {{ $t('content_plans.ai.accept') }}
-                        </Button>
+                        }}
                     </div>
+                    <PlanProposals
+                        v-if="plan.proposals.length > 0 && !plan.ai.generating"
+                        :plan-id="plan.id"
+                        :proposals="plan.proposals"
+                        :items="planItems"
+                    />
 
                     <div
                         v-if="view === 'cards'"
@@ -1270,7 +1257,7 @@ const importCsv = (event: Event): void => {
                                     @dragover.prevent
                                     @drop="drop({ type: 'item', id: item.id })"
                                 >
-                                    <PlanCard
+                                        <PlanCard
                                         class="h-full"
                                         :item="item"
                                         :pillar="
@@ -1505,6 +1492,12 @@ const importCsv = (event: Event): void => {
                                                                 item.publish_cell,
                                                             ).time
                                                         }}</span
+                                                    >
+                                                    <span
+                                                        v-if="inConflict(item)"
+                                                        class="w-fit rounded-md bg-red-100 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-500/20 dark:text-red-200"
+                                                        :data-testid="`plan-conflict-${item.code}`"
+                                                        >{{ $t('content_plans.idea.conflict') }}</span
                                                     >
                                                 </div>
                                             </div>

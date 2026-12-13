@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\ContentPlan\Module;
 
+use App\Enums\ContentPlan\ItemStatus;
 use App\Models\ContentPlan;
 use App\Models\ContentPlanItem;
 use App\Models\ContentPlanWeek;
@@ -13,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * The order of a plan's rows: posts without a week first, then each week (by position) with its posts.
+ * AI proposals the team has not picked are not rows of the plan, nor is a week holding only them.
  */
 class ContentPlanOrder
 {
@@ -22,7 +24,8 @@ class ContentPlanOrder
     public static function groups(ContentPlan $plan): array
     {
         $plan->loadMissing(['weeks', 'items']);
-        $byWeek = $plan->items->groupBy(fn (ContentPlanItem $item): string => (string) $item->content_plan_week_id);
+        $drafts = $plan->items->where('status', ItemStatus::AiDraft);
+        $byWeek = $plan->items->where('status', '!=', ItemStatus::AiDraft)->groupBy(fn (ContentPlanItem $item): string => (string) $item->content_plan_week_id);
         $groups = [];
 
         if ($byWeek->has('')) {
@@ -30,6 +33,10 @@ class ContentPlanOrder
         }
 
         foreach ($plan->weeks as $week) {
+            if (! $byWeek->has($week->id) && $drafts->contains('content_plan_week_id', $week->id)) {
+                continue;
+            }
+
             $groups[] = ['week' => $week, 'items' => $byWeek->get($week->id, collect())->values()];
         }
 
@@ -43,8 +50,9 @@ class ContentPlanOrder
      */
     public static function apply(ContentPlan $plan, array $rows): void
     {
-        $weekIds = $plan->weeks()->pluck('id')->all();
-        $itemIds = $plan->items()->pluck('id')->all();
+        $groups = collect(self::groups($plan->load(['weeks', 'items'])));
+        $weekIds = $groups->pluck('week')->filter()->pluck('id')->all();
+        $itemIds = $groups->flatMap(fn (array $group): Collection => $group['items'])->pluck('id')->all();
         $given = collect($rows);
 
         if ($given->where('type', 'week')->pluck('id')->sort()->values()->all() !== collect($weekIds)->sort()->values()->all()

@@ -213,3 +213,55 @@ test('the chosen topics are added to the guidance of the month run', function ()
         && str_contains($job->guidance, '- Rà soát quý 1')
         && str_contains($job->guidance, 'Tránh nói về giá'));
 });
+
+test('one publishing time holds one post: ideas can be proposed again for a slot until something is made for it', function () {
+    MonthlyContentPlanner::fake([aiAnswer()]);
+    $kept = $this->plan->items()->create(['code' => 'P01', 'position' => 1, 'status' => ItemStatus::Planned, 'publish_at' => '2027-03-02 13:00:00', 'hook' => 'Ý cũ']);
+
+    GenerateMonthlyIdeas::execute($this->plan);
+
+    $drafts = $this->plan->items()->where('status', ItemStatus::AiDraft)->whereNotNull('publish_at')->get();
+    $sameTime = $drafts->first(fn ($draft) => $draft->publish_at->equalTo($kept->publish_at));
+    expect($sameTime)->not->toBeNull()
+        ->and($drafts->map(fn ($draft) => $draft->publish_at->format('Y-m-d H:i'))->duplicates())->toBeEmpty();
+
+    // picking it takes the place (and the code) of the post there
+    $this->actingAs($this->user)
+        ->post(route('app.content-plans.drafts.accept', $this->plan), ['ids' => [$sameTime->id]])
+        ->assertSessionHasNoErrors();
+
+    expect($kept->fresh())->toBeNull()
+        ->and($sameTime->fresh()->only(['status', 'code']))->toBe(['status' => ItemStatus::Planned, 'code' => 'P01']);
+
+    // a post with its caption keeps its time
+    $sameTime->update(['caption' => 'Đã viết']);
+    $start = CarbonImmutable::parse('2027-03-01', 'Asia/Ho_Chi_Minh');
+    $open = GenerateMonthlyIdeas::openSlots($this->plan, $start, $start->endOfMonth());
+
+    expect($open->map->format('d/m H:i')->all())->not->toContain('02/03 20:00');
+
+    foreach ($open as $i => $slot) {
+        $this->plan->items()->create(['code' => "F{$i}", 'position' => 10 + $i, 'status' => ItemStatus::Approved, 'publish_at' => $slot->utc()]);
+    }
+    Queue::fake();
+
+    $this->actingAs($this->user)->post(route('app.content-plans.generate', $this->plan))->assertSessionHasErrors('guidance');
+    Queue::assertNothingPushed();
+});
+
+test('a rejected idea gets another title at the same time, and two posts cannot share a time by hand', function () {
+    MonthlyContentPlanner::fake([aiAnswer()]);
+    $item = $this->plan->items()->create(['code' => 'P01', 'position' => 1, 'status' => ItemStatus::AiDraft, 'publish_at' => '2027-03-02 13:00:00', 'hook' => 'Ý cũ']);
+    $other = $this->plan->items()->create(['code' => 'P02', 'position' => 2, 'status' => ItemStatus::Planned, 'publish_at' => '2027-03-06 01:00:00']);
+
+    $this->actingAs($this->user)->post(route('app.content-plans.items.replace-idea', $item))->assertSessionHasNoErrors();
+
+    expect($item->fresh()->hook)->toBe('Quý 1 của bạn ra sao?')
+        ->and($item->fresh()->publish_at->format('Y-m-d H:i'))->toBe('2027-03-02 13:00');
+
+    $item->update(['status' => ItemStatus::Planned]);
+
+    $this->actingAs($this->user)
+        ->patch(route('app.content-plans.items.update', $other), ['field' => 'publish_at', 'value' => '2027-03-02T20:00'])
+        ->assertSessionHasErrors('value');
+});

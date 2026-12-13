@@ -9,9 +9,9 @@ services:
                 GID: ${GID:-1000}
         image: trypost-app:dev
         ports:
-            - '${APP_PORT:-8000}:80'
-            - '${REVERB_PORT:-8080}:8080'
-            - '${VITE_PORT:-5173}:5173'
+            - '127.0.0.1:${APP_PORT:-8000}:80'
+            - '127.0.0.1:${REVERB_PORT:-8080}:8080'
+            - '127.0.0.1:${VITE_PORT:-5173}:5173'
         environment:
             TRYPOST_DOCKER_BOOTSTRAP: '1'
             UID: ${UID:-1000}
