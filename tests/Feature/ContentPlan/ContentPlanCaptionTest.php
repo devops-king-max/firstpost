@@ -62,7 +62,8 @@ test('the AI writes the caption of an approved post as version 1 and the post be
 
     PlanPostCaptionWriter::assertPrompted(fn ($prompt) => str_contains($prompt->agent->instructions(), 'Tiêu đề P01')
         && str_contains($prompt->agent->instructions(), '0909 000 000')
-        && str_contains($prompt->agent->instructions(), 'Ngắn gọn'));
+        && str_contains($prompt->agent->instructions(), 'Ngắn gọn')
+        && str_contains($prompt->agent->instructions(), 'Hotline: 0909 000 000'));
 });
 
 test('writing again keeps the earlier version and asks for a different one', function () {
@@ -78,8 +79,10 @@ test('writing again keeps the earlier version and asks for a different one', fun
     PlanPostCaptionWriter::assertPrompted(fn ($prompt) => str_contains($prompt->agent->instructions(), '<previous_caption>'));
 });
 
-test('a post not approved yet gets no caption', function () {
+test('an AI draft or a published post gets no caption, while a planned post does before the boss reviews it', function () {
     PlanPostCaptionWriter::fake();
+
+    $this->planned->update(['status' => ItemStatus::AiDraft]);
 
     $this->actingAs($this->user)
         ->post(route('app.content-plans.items.caption.write', $this->planned))
@@ -90,6 +93,13 @@ test('a post not approved yet gets no caption', function () {
 
     expect($this->planned->fresh()->caption)->toBeNull();
     PlanPostCaptionWriter::assertNeverPrompted();
+
+    $this->planned->update(['status' => ItemStatus::Planned]);
+    $this->actingAs($this->user)
+        ->put(route('app.content-plans.items.caption.update', $this->planned), ['caption' => 'Viết trước khi gửi sếp'])
+        ->assertSessionHasNoErrors();
+
+    expect($this->planned->fresh()->caption)->toBe('Viết trước khi gửi sếp');
 });
 
 test('an answer without a caption is refused and nothing is saved', function () {
@@ -152,9 +162,10 @@ test('the month job writes each missing caption and reports the posts it could n
         ->and($this->plan->fresh()->writing_error)->toContain('P02');
 });
 
-test('nothing to write when every approved post has a caption, and another workspace cannot write', function () {
+test('nothing to write when every post being prepared has a caption, and another workspace cannot write', function () {
     SaveContentPlanCaption::execute($this->approved, 'A', null, 'manual');
     SaveContentPlanCaption::execute($this->other, 'B', null, 'manual');
+    SaveContentPlanCaption::execute($this->planned, 'C', null, 'manual');
 
     $this->actingAs($this->user)->post(route('app.content-plans.captions', $this->plan))->assertSessionHasErrors('caption');
 
@@ -163,4 +174,23 @@ test('nothing to write when every approved post has a caption, and another works
 
     $this->actingAs($stranger)->post(route('app.content-plans.items.caption.write', $this->approved))->assertNotFound();
     $this->actingAs($stranger)->post(route('app.content-plans.captions.restore', $this->approved->captions()->first()))->assertNotFound();
+});
+
+test('the caption prompt signs with the brand contact details, labelled in the brand style', function () {
+    PlanPostCaptionWriter::fake([captionAnswer('Bản 1'), captionAnswer('Bản 2')]);
+    $this->brand->update(['website' => 'https://firstpost.vn', 'contact_email' => 'marketing@firstpost.com', 'address' => '539 Vườn Thơm', 'signature_style' => 'vi']);
+
+    $this->actingAs($this->user)->post(route('app.content-plans.items.caption.write', $this->approved))->assertSessionHasNoErrors();
+
+    PlanPostCaptionWriter::assertPrompted(fn ($prompt) => str_contains($prompt->agent->instructions(), 'Website: https://firstpost.vn')
+        && str_contains($prompt->agent->instructions(), 'Hotline: 0909 000 000')
+        && str_contains($prompt->agent->instructions(), 'Địa chỉ: 539 Vườn Thơm')
+        && str_contains($prompt->agent->instructions(), '------------------------'));
+
+    $this->brand->update(['signature_style' => 'en']);
+    $this->actingAs($this->user)->post(route('app.content-plans.items.caption.write', $this->approved))->assertSessionHasNoErrors();
+
+    PlanPostCaptionWriter::assertPrompted(fn ($prompt) => str_contains($prompt->agent->instructions(), 'Book now: https://firstpost.vn')
+        && str_contains($prompt->agent->instructions(), 'Tel: 0909 000 000')
+        && ! str_contains($prompt->agent->instructions(), '------------------------'));
 });

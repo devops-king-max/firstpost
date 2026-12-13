@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Console\Commands\Analytics\CachePublicationThumbnailsCommand;
 use App\Console\Commands\Analytics\DispatchAccountDailyAnalytics;
 use App\Console\Commands\Analytics\DispatchPageInsights;
 use App\Console\Commands\Analytics\DispatchPublicationDiscovery;
@@ -66,6 +67,7 @@ Schedule::command(DispatchPublicationDiscovery::class, ['--platform' => Platform
     ->timezone('UTC')
     ->withoutOverlapping()
     ->onOneServer();
+Schedule::command(CachePublicationThumbnailsCommand::class)->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command(DispatchPublicationMetrics::class)
     ->dailyAt('03:00')
     ->timezone('UTC')

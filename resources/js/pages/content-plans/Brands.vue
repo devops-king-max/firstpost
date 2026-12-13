@@ -19,6 +19,10 @@ interface BrandForm {
     tone: string | null;
     taboos: string | null;
     hotline: string | null;
+    website: string | null;
+    contact_email: string | null;
+    address: string | null;
+    signature_style: 'vi' | 'en';
     hashtags: string | null;
     default_schedule: { day: number; time: string }[] | null;
     approver_email: string | null;
@@ -44,6 +48,10 @@ const form = useForm({
     tone: props.brand?.tone ?? '',
     taboos: props.brand?.taboos ?? '',
     hotline: props.brand?.hotline ?? '',
+    website: props.brand?.website ?? '',
+    contact_email: props.brand?.contact_email ?? '',
+    address: props.brand?.address ?? '',
+    signature_style: props.brand?.signature_style ?? 'vi',
     hashtags: props.brand?.hashtags ?? '',
     default_schedule: (props.brand?.default_schedule ?? []).map((s) => ({
         ...s,
@@ -305,6 +313,64 @@ const TEXT_FIELDS = [
                         v-model="form.hotline"
                         class="h-9 rounded-md border bg-background px-3"
                     />
+                </label>
+                <label class="flex flex-col gap-1 text-sm">
+                    <span class="font-emphasis">{{
+                        $t('content_plans.brand.fields.website')
+                    }}</span>
+                    <input
+                        v-model="form.website"
+                        type="url"
+                        class="h-9 rounded-md border bg-background px-3"
+                        :data-testid="'brand-website'"
+                    />
+                    <span v-if="form.errors.website" class="text-destructive">{{
+                        form.errors.website
+                    }}</span>
+                </label>
+                <label class="flex flex-col gap-1 text-sm">
+                    <span class="font-emphasis">{{
+                        $t('content_plans.brand.fields.contact_email')
+                    }}</span>
+                    <input
+                        v-model="form.contact_email"
+                        type="email"
+                        class="h-9 rounded-md border bg-background px-3"
+                        :data-testid="'brand-contact_email'"
+                    />
+                    <span v-if="form.errors.contact_email" class="text-destructive">{{
+                        form.errors.contact_email
+                    }}</span>
+                </label>
+                <label class="flex flex-col gap-1 text-sm">
+                    <span class="font-emphasis">{{
+                        $t('content_plans.brand.fields.address')
+                    }}</span>
+                    <input
+                        v-model="form.address"
+                        class="h-9 rounded-md border bg-background px-3"
+                        :data-testid="'brand-address'"
+                    />
+                    <span v-if="form.errors.address" class="text-destructive">{{
+                        form.errors.address
+                    }}</span>
+                </label>
+                <label class="flex flex-col gap-1 text-sm">
+                    <span class="font-emphasis">{{
+                        $t('content_plans.brand.fields.signature_style')
+                    }}</span>
+                    <select
+                        v-model="form.signature_style"
+                        class="h-9 rounded-md border bg-background px-3"
+                        data-testid="brand-signature_style"
+                    >
+                        <option value="vi">
+                            {{ $t('content_plans.brand.signature_styles.vi') }}
+                        </option>
+                        <option value="en">
+                            {{ $t('content_plans.brand.signature_styles.en') }}
+                        </option>
+                    </select>
                 </label>
                 <label class="flex flex-col gap-1 text-sm">
                     <span class="font-emphasis">{{

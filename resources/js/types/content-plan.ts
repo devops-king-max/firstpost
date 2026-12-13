@@ -74,7 +74,6 @@ export interface PlanProps {
         written: number;
         with_images: number;
         scheduled: number;
-        approvable: number;
         published: number;
     };
     loose_images: PlanImage[];
@@ -87,7 +86,19 @@ export interface PlanProps {
     ai: { generating: boolean; error: string | null; drafts: number };
     review: PlanReview;
     writing: { running: boolean; error: string | null; missing: number };
+    proposals: PlanProposal[];
     groups: PlanGroup[];
+}
+
+/** An idea the AI proposed that the team has not picked yet. */
+export interface PlanProposal {
+    id: string;
+    publish_cell: string;
+    publish_local: string | null;
+    pillar: string | null;
+    hook: string | null;
+    angle: string | null;
+    caption_points: string | null;
 }
 
 export interface PlanBrand {
@@ -122,6 +133,8 @@ export interface PlanReviewRound {
 
 export interface PlanReview {
     sendable: number;
+    /** Posts not approved yet, finished or not; the ones without caption or images cannot be sent. */
+    waiting: number;
     approver: string | null;
     rounds: PlanReviewRound[];
 }

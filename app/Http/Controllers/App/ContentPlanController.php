@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App;
 
+use App\Actions\ContentPlan\Module\AcceptContentPlanDrafts;
 use App\Actions\ContentPlan\Module\Caption\SaveContentPlanCaption;
 use App\Actions\ContentPlan\Module\Caption\WriteContentPlanCaption;
 use App\Actions\ContentPlan\Module\ContentPlanOrder;
@@ -13,7 +14,7 @@ use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Actions\ContentPlan\Module\ImportContentPlan;
 use App\Actions\ContentPlan\Module\Publish\PublishContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\ScheduleContentPlanItem;
-use App\Actions\ContentPlan\Module\Review\ApproveContentPlanItems;
+use App\Actions\ContentPlan\Module\ReplaceContentPlanIdea;
 use App\Actions\ContentPlan\Module\Review\ReviseContentPlanItem;
 use App\Actions\ContentPlan\Module\Review\SendContentPlanReview;
 use App\Actions\ContentPlan\Module\SuggestMonthlyTopics;
@@ -104,6 +105,7 @@ class ContentPlanController extends Controller
         );
 
         if ($request->boolean('generate')) {
+            $this->refuseFullMonth($plan);
             $this->startGenerating($plan, $this->guidanceWithTopics($validated['guidance'] ?? null, $validated['topics'] ?? []));
         }
 
@@ -188,48 +190,48 @@ class ContentPlanController extends Controller
         $value = match ($field) {
             'publish_at' => $this->publishAt($value, $plan->brand->tz()),
             'status' => ItemStatus::tryFrom((string) $value) ?? throw ValidationException::withMessages(['value' => __('content_plans.errors.bad_status')]),
-            'boss_approved' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'code' => $this->code($plan, $item, (string) $value),
             default => filled(is_string($value) ? trim($value) : $value) ? Str::limit((string) $value, 5000, '') : null,
         };
+
+        if ($value instanceof ItemStatus && ! $item->status->canBeSetByHand($value)) {
+            throw ValidationException::withMessages(['value' => __('content_plans.errors.boss_only')]);
+        }
+
+        if ($field === 'publish_at' && $value !== null && $this->timeTaken($item, $value)) {
+            throw ValidationException::withMessages(['value' => __('content_plans.errors.time_taken')]);
+        }
 
         $item->update([$field => $value]);
 
         return back();
     }
 
-    public function approveItem(Request $request, ContentPlanItem $item): RedirectResponse
+    /** One publishing time holds one post of the brand. */
+    private function timeTaken(ContentPlanItem $item, CarbonImmutable $at): bool
+    {
+        return ContentPlanItem::query()
+            ->whereIn('content_plan_id', ContentPlan::query()->where('brand_profile_id', $item->plan->brand_profile_id)->select('id'))
+            ->whereKeyNot($item->id)
+            ->where('status', '!=', ItemStatus::AiDraft)
+            ->where('publish_at', $at)
+            ->exists();
+    }
+
+    public function replaceIdea(Request $request, ContentPlanItem $item): RedirectResponse
     {
         $this->ownPlan($request, $item->plan);
+        set_time_limit(180);
 
-        if (! ApproveContentPlanItems::approve($item)) {
-            throw ValidationException::withMessages(['approve' => __('content_plans.approve.cannot', ['code' => $item->code])]);
+        try {
+            ReplaceContentPlanIdea::execute($item);
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            throw ValidationException::withMessages(['idea' => $exception instanceof \RuntimeException ? $exception->getMessage() : __('content_plans.ai.replace_failed')]);
         }
 
         return back();
-    }
-
-    public function withdrawItem(Request $request, ContentPlanItem $item): RedirectResponse
-    {
-        $this->ownPlan($request, $item->plan);
-
-        if (! ApproveContentPlanItems::withdraw($item)) {
-            throw ValidationException::withMessages(['approve' => __('content_plans.approve.cannot_withdraw', ['code' => $item->code])]);
-        }
-
-        return back();
-    }
-
-    public function approveAll(Request $request, ContentPlan $plan): RedirectResponse
-    {
-        $this->ownPlan($request, $plan);
-        $count = ApproveContentPlanItems::approveAll($plan);
-
-        if ($count === 0) {
-            throw ValidationException::withMessages(['approve' => __('content_plans.approve.nothing')]);
-        }
-
-        return back()->with('flash.success', __('content_plans.approve.done', ['count' => $count]));
     }
 
     public function destroyItem(Request $request, ContentPlanItem $item): RedirectResponse
@@ -295,6 +297,7 @@ class ContentPlanController extends Controller
             throw ValidationException::withMessages(['guidance' => __('content_plans.ai.busy')]);
         }
 
+        $this->refuseFullMonth($plan);
         $this->startGenerating($plan, $this->guidanceWithTopics($validated['guidance'] ?? null, $validated['topics'] ?? []));
 
         return back()->with('flash.success', __('content_plans.ai.started'));
@@ -340,7 +343,9 @@ class ContentPlanController extends Controller
     public function acceptDrafts(Request $request, ContentPlan $plan): RedirectResponse
     {
         $this->ownPlan($request, $plan);
-        $plan->items()->where('status', ItemStatus::AiDraft)->update(['status' => ItemStatus::Planned]);
+        $validated = $request->validate(['ids' => ['sometimes', 'array', 'min:1'], 'ids.*' => ['uuid']]);
+
+        AcceptContentPlanDrafts::execute($plan, $validated['ids'] ?? null);
 
         return back();
     }
@@ -586,6 +591,16 @@ class ContentPlanController extends Controller
             && $plan->writing_requested_at->gt(now()->subMinutes(self::WRITING_MINUTES));
     }
 
+    /** One publishing time holds one post, so a month with none free gets no more ideas. */
+    private function refuseFullMonth(ContentPlan $plan): void
+    {
+        $start = CarbonImmutable::parse($plan->month->format('Y-m-d'), $plan->brand->tz())->startOfMonth();
+
+        if (GenerateMonthlyIdeas::isFull($plan, GenerateMonthlyIdeas::openSlots($plan, $start, $start->endOfMonth()))) {
+            throw ValidationException::withMessages(['guidance' => __('content_plans.ai.full')]);
+        }
+    }
+
     private function startGenerating(ContentPlan $plan, ?string $guidance): void
     {
         $plan->update(['ai_status' => ContentPlan::AI_GENERATING, 'ai_error' => null, 'ai_requested_at' => now()]);
@@ -608,8 +623,10 @@ class ContentPlanController extends Controller
     private function planProps(ContentPlan $plan): array
     {
         $timezone = $plan->brand->tz();
-        $total = $plan->items->count();
         $plan->items->each(fn (ContentPlanItem $item) => $item->setRelation('plan', $plan));
+        // proposals the team has not picked yet are listed apart, not in the plan's table
+        [$proposals, $official] = $plan->items->partition(fn (ContentPlanItem $item): bool => $item->status === ItemStatus::AiDraft);
+        $total = $official->count();
 
         return [
             'id' => $plan->id,
@@ -619,8 +636,17 @@ class ContentPlanController extends Controller
                 'error' => $plan->ai_status === ContentPlan::AI_FAILED
                     ? $plan->ai_error
                     : ($plan->ai_status === ContentPlan::AI_GENERATING && ! $this->isGenerating($plan) ? __('content_plans.ai.timed_out') : null),
-                'drafts' => $plan->items->where('status', ItemStatus::AiDraft)->count(),
+                'drafts' => $proposals->count(),
             ],
+            'proposals' => $proposals->sortBy(fn (ContentPlanItem $item): string => $item->publish_at?->format('YmdHi') ?? '999999999999')->map(fn (ContentPlanItem $item): array => [
+                'id' => $item->id,
+                'publish_cell' => PlanDates::publishCell($item->publish_at, $timezone),
+                'publish_local' => $item->publish_at?->setTimezone($timezone)->format('Y-m-d\TH:i'),
+                'pillar' => $item->pillar,
+                'hook' => $item->hook,
+                'angle' => $item->angle,
+                'caption_points' => $item->caption_points,
+            ])->values(),
             'review' => $this->reviewProps($plan),
             'writing' => [
                 'running' => $this->isWriting($plan),
@@ -634,7 +660,6 @@ class ContentPlanController extends Controller
                 'approved' => $plan->items->filter(fn (ContentPlanItem $item): bool => $item->status->isApproved())->count(),
                 'written' => $plan->items->filter(fn (ContentPlanItem $item): bool => filled($item->caption))->count(),
                 'scheduled' => $plan->items->where('status', ItemStatus::Scheduled)->count(),
-                'approvable' => $plan->items->filter(fn (ContentPlanItem $item): bool => in_array($item->status, ApproveContentPlanItems::APPROVABLE, true))->count(),
                 'with_images' => $plan->items->filter(fn (ContentPlanItem $item): bool => $item->images->isNotEmpty())->count(),
                 'published' => $plan->items->where('status', ItemStatus::Published)->count(),
             ],
@@ -645,49 +670,50 @@ class ContentPlanController extends Controller
                 'timezone' => $timezone,
             ],
             'loose_images' => $plan->looseImages->map(fn (ContentPlanImage $image): array => $this->imageProps($image))->values(),
-            'groups' => collect(ContentPlanOrder::groups($plan))->map(fn (array $group): array => [
-                'week' => $group['week'] === null ? null : ['id' => $group['week']->id, 'label' => $group['week']->label],
-                'items' => $group['items']->map(fn (ContentPlanItem $item): array => [
-                    'id' => $item->id,
-                    'code' => $item->code,
-                    'publish_cell' => PlanDates::publishCell($item->publish_at, $timezone),
-                    'publish_local' => $item->publish_at?->setTimezone($timezone)->format('Y-m-d\TH:i'),
-                    'pillar' => $item->pillar,
-                    'status' => $item->status->value,
-                    'angle' => $item->angle,
-                    'hook' => $item->hook,
-                    'image_text' => $item->image_text,
-                    'caption_points' => $item->caption_points,
-                    'cta' => $item->cta,
-                    'why_now' => $item->why_now,
-                    'notes' => $item->notes,
-                    'post_url' => $item->post_url,
-                    'boss_approved' => $item->boss_approved,
-                    'boss_feedback' => $item->boss_feedback,
-                    'caption' => $item->caption,
-                    'hashtags' => $item->hashtags,
-                    'writable' => WriteContentPlanCaption::writable($item),
-                    'captions' => $item->captions->map(fn (ContentPlanCaption $caption): array => [
-                        'id' => $caption->id,
-                        'version' => $caption->version,
-                        'source' => $caption->source,
-                        'caption' => $caption->caption,
-                        'hashtags' => $caption->hashtags,
-                        'guidance' => $caption->guidance,
-                        'created_at' => $caption->created_at?->setTimezone($timezone)->format('d/m/Y H:i'),
+            'groups' => collect(ContentPlanOrder::groups($plan))
+                ->map(fn (array $group): array => [
+                    'week' => $group['week'] === null ? null : ['id' => $group['week']->id, 'label' => $group['week']->label],
+                    'items' => $group['items']->map(fn (ContentPlanItem $item): array => [
+                        'id' => $item->id,
+                        'code' => $item->code,
+                        'publish_cell' => PlanDates::publishCell($item->publish_at, $timezone),
+                        'publish_local' => $item->publish_at?->setTimezone($timezone)->format('Y-m-d\TH:i'),
+                        'pillar' => $item->pillar,
+                        'status' => $item->status->value,
+                        'angle' => $item->angle,
+                        'hook' => $item->hook,
+                        'image_text' => $item->image_text,
+                        'caption_points' => $item->caption_points,
+                        'cta' => $item->cta,
+                        'why_now' => $item->why_now,
+                        'notes' => $item->notes,
+                        'post_url' => $item->post_url,
+                        'boss_approved' => $item->boss_approved,
+                        'boss_feedback' => $item->boss_feedback,
+                        'caption' => $item->caption,
+                        'hashtags' => $item->hashtags,
+                        'writable' => WriteContentPlanCaption::writable($item),
+                        'captions' => $item->captions->map(fn (ContentPlanCaption $caption): array => [
+                            'id' => $caption->id,
+                            'version' => $caption->version,
+                            'source' => $caption->source,
+                            'caption' => $caption->caption,
+                            'hashtags' => $caption->hashtags,
+                            'guidance' => $caption->guidance,
+                            'created_at' => $caption->created_at?->setTimezone($timezone)->format('d/m/Y H:i'),
+                        ])->values(),
+                        'images' => $item->images->map(fn (ContentPlanImage $image): array => $this->imageProps($image))->values(),
+                        'can_attach' => StoreContentPlanImages::attachable($item),
+                        'publish' => [
+                            'problems' => ScheduleContentPlanItem::problems($item),
+                            'attempts' => $item->publish_attempts,
+                            'max_attempts' => PublishContentPlanItem::MAX_ATTEMPTS,
+                            'error' => $item->publish_error,
+                            'next_attempt' => $item->next_attempt_at?->setTimezone($timezone)->format('d/m/Y H:i'),
+                            'published_at' => $item->published_at?->setTimezone($timezone)->format('d/m/Y H:i'),
+                        ],
                     ])->values(),
-                    'images' => $item->images->map(fn (ContentPlanImage $image): array => $this->imageProps($image))->values(),
-                    'can_attach' => StoreContentPlanImages::attachable($item),
-                    'publish' => [
-                        'problems' => ScheduleContentPlanItem::problems($item),
-                        'attempts' => $item->publish_attempts,
-                        'max_attempts' => PublishContentPlanItem::MAX_ATTEMPTS,
-                        'error' => $item->publish_error,
-                        'next_attempt' => $item->next_attempt_at?->setTimezone($timezone)->format('d/m/Y H:i'),
-                        'published_at' => $item->published_at?->setTimezone($timezone)->format('d/m/Y H:i'),
-                    ],
                 ])->values(),
-            ])->values(),
         ];
     }
 
@@ -717,6 +743,7 @@ class ContentPlanController extends Controller
 
         return [
             'sendable' => SendContentPlanReview::sendable($plan)->count(),
+            'waiting' => SendContentPlanReview::waiting($plan)->count(),
             'approver' => $plan->brand->approver_email ?: $plan->brand->workspace?->idea_approver_email,
             'rounds' => $plan->reviews()->reorder('round', 'desc')->get()->map(fn (ContentPlanReview $review): array => [
                 'id' => $review->id,

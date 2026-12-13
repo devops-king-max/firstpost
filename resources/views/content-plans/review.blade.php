@@ -25,6 +25,10 @@
     .angle { font-size: 13px; color: #6b6b69; }
     .box { margin-top: 10px; background: #f7f6f3; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
     .points { margin-top: 10px; white-space: pre-line; font-size: 14px; }
+    .images { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; }
+    .images img { width: 180px; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #eae8e5; flex: none; }
+    .caption { margin-top: 10px; white-space: pre-line; font-size: 14px; background: #f7f6f3; border-radius: 8px; padding: 10px 12px; }
+    .caption .muted { display: block; margin-bottom: 4px; font-size: 12px; }
     .cta { margin-top: 6px; color: #166534; font-size: 13px; }
     .prev { margin-top: 10px; background: #fef3c7; color: #78350f; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
     .decision { margin-top: 14px; border-top: 1px dashed #eae8e5; padding-top: 12px; }
@@ -73,6 +77,8 @@
         @if($post['image_text'])<div class="box"><span class="muted">{{ __('content_plans.review.image_text') }}:</span> {{ $post['image_text'] }}</div>@endif
         @if($post['caption_points'])<div class="points">{{ $post['caption_points'] }}</div>@endif
         @if($post['cta'])<div class="cta">→ {{ $post['cta'] }}</div>@endif
+        @if(filled($post['images'] ?? []))<div class="images">@foreach($post['images'] as $url)<img src="{{ $url }}" alt="{{ __('content_plans.review.images') }}" loading="lazy">@endforeach</div>@endif
+        @if(filled($post['caption'] ?? null))<div class="caption"><span class="muted">{{ __('content_plans.review.caption') }}:</span>{{ $post['caption'] }}</div>@endif
         @if($post['previous_feedback'])<div class="prev">{{ __('content_plans.review.previous_feedback') }}: {{ $post['previous_feedback'] }}</div>@endif
 
         @if($state === 'waiting')

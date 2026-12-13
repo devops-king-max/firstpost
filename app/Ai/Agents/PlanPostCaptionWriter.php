@@ -9,7 +9,7 @@ use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Promptable;
 
 /**
- * Writes the finished Facebook caption of one approved post; answers with the caption and hashtags as JSON.
+ * Writes the finished Facebook caption of one post of the content plan, in the brand's fixed layout; answers with the caption and hashtags as JSON.
  */
 #[MaxTokens(4000)]
 class PlanPostCaptionWriter implements Agent

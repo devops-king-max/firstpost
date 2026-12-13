@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ContentPlan\ItemStatus;
+use App\Observers\ContentPlanItemObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,20 +15,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * One planned post of a monthly content plan, with every column of the planning sheet.
  */
+#[ObservedBy([ContentPlanItemObserver::class])]
 class ContentPlanItem extends Model
 {
     use HasUuids;
 
-    /** The sheet columns the team edits by hand, in sheet order. */
+    /** The sheet columns the team edits by hand, in sheet order. The boss columns are not among them. */
     public const array EDITABLE = [
         'code', 'publish_at', 'pillar', 'status', 'angle', 'hook', 'image_text', 'caption_points', 'cta',
-        'why_now', 'notes', 'post_url', 'boss_approved', 'boss_feedback',
+        'why_now', 'notes', 'post_url',
     ];
 
     protected $fillable = [
         'content_plan_id', 'content_plan_week_id', 'position', 'code', 'publish_at', 'pillar', 'status', 'angle',
         'hook', 'image_text', 'caption_points', 'cta', 'why_now', 'notes', 'post_url', 'boss_approved',
-        'boss_feedback', 'caption', 'hashtags', 'media', 'post_group_id', 'scheduled_by', 'publish_attempts',
+        'boss_feedback', 'caption', 'hashtags', 'media', 'post_group_id', 'post_id', 'keep_off_calendar', 'scheduled_by', 'publish_attempts',
         'next_attempt_at', 'publishing_at', 'published_at', 'publish_error',
     ];
 
@@ -36,6 +39,7 @@ class ContentPlanItem extends Model
             'publish_at' => 'immutable_datetime',
             'status' => ItemStatus::class,
             'boss_approved' => 'boolean',
+            'keep_off_calendar' => 'boolean',
             'next_attempt_at' => 'immutable_datetime',
             'publishing_at' => 'immutable_datetime',
             'published_at' => 'immutable_datetime',
@@ -46,6 +50,11 @@ class ContentPlanItem extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(ContentPlan::class, 'content_plan_id');
+    }
+
+    public function post(): BelongsTo
+    {
+        return $this->belongsTo(Post::class);
     }
 
     public function week(): BelongsTo

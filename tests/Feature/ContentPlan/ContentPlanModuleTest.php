@@ -98,7 +98,9 @@ test('a post field can be edited, with checks on status, date and ID', function 
         ->patch(route('app.content-plans.items.update', $item), ['field' => $field, 'value' => $value]);
 
     $patch('notes', 'Cần xác nhận giá')->assertSessionHasNoErrors();
-    $patch('status', 'approved')->assertSessionHasNoErrors();
+    $before = $item->fresh()->status;
+    // "approved" comes only from the boss review
+    $patch('status', 'approved')->assertSessionHasErrors('value');
     $patch('publish_at', '2026-12-09T19:00')->assertSessionHasNoErrors();
     $patch('status', 'nonsense')->assertSessionHasErrors('value');
     $patch('code', 'P02')->assertSessionHasErrors('value');
@@ -107,7 +109,7 @@ test('a post field can be edited, with checks on status, date and ID', function 
     $item->refresh();
 
     expect($item->notes)->toBe('Cần xác nhận giá')
-        ->and($item->status)->toBe(ItemStatus::Approved)
+        ->and($item->status)->toBe($before)
         ->and($item->publish_at->setTimezone('Asia/Ho_Chi_Minh')->format('d/m H:i'))->toBe('09/12 19:00')
         ->and($item->code)->toBe('P01');
 });

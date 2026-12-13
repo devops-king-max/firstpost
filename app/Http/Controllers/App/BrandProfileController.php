@@ -33,7 +33,7 @@ class BrandProfileController extends Controller
             'brands' => $brands->map(fn (BrandProfile $item): array => ['id' => $item->id, 'name' => $item->name])->values(),
             'brand' => $brand?->only([
                 'id', 'name', 'social_account_id', 'description', 'services', 'audience', 'pillars', 'tone', 'taboos',
-                'hotline', 'hashtags', 'default_schedule', 'approver_email', 'sheet_url', 'timezone',
+                'hotline', 'website', 'contact_email', 'address', 'signature_style', 'hashtags', 'default_schedule', 'approver_email', 'sheet_url', 'timezone',
             ]),
             'channels' => SocialAccount::query()->where('workspace_id', $workspace->id)->where('platform', Platform::Facebook)
                 ->get()->map(fn (SocialAccount $account): array => ['id' => $account->id, 'name' => (string) $account->accountDisplayName()])->values(),
@@ -69,6 +69,10 @@ class BrandProfileController extends Controller
             'tone' => ['nullable', 'string', 'max:5000'],
             'taboos' => ['nullable', 'string', 'max:5000'],
             'hotline' => ['nullable', 'string', 'max:50'],
+            'website' => ['nullable', 'url', 'max:1000'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'signature_style' => ['sometimes', Rule::in(['vi', 'en'])],
             'hashtags' => ['nullable', 'string', 'max:1000'],
             'default_schedule' => ['nullable', 'array', 'max:14'],
             'default_schedule.*.day' => ['required', 'integer', 'between:0,6'],

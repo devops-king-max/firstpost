@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Actions\ContentPlan\Module\Review;
 
+use App\Actions\ContentPlan\Module\Publish\PublishToFacebookPage;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Mail\ContentPlanReviewRequested;
 use App\Models\ContentPlan;
+use App\Models\ContentPlanImage;
 use App\Models\ContentPlanItem;
 use App\Models\ContentPlanReview;
 use App\Models\User;
@@ -17,8 +19,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Sends the boss a new review round: every post of the month not approved yet (AI drafts excluded),
- * by email with a signed link that works without signing in. The posts become "Chờ duyệt".
+ * Sends the boss a new review round: every post of the month not approved yet that is finished (its caption written
+ * and its design images uploaded; AI drafts excluded), by email with a signed link that works without signing in.
+ * The posts become "Chờ duyệt".
  */
 class SendContentPlanReview
 {
@@ -32,6 +35,10 @@ class SendContentPlanReview
         }
 
         $items = self::sendable($plan);
+
+        if ($items->isEmpty() && self::waiting($plan)->isNotEmpty()) {
+            throw ValidationException::withMessages(['review' => __('content_plans.review.not_ready')]);
+        }
 
         if ($items->isEmpty()) {
             throw ValidationException::withMessages(['review' => __('content_plans.review.nothing_to_send')]);
@@ -64,11 +71,32 @@ class SendContentPlanReview
      */
     public static function sendable(ContentPlan $plan): Collection
     {
+        return self::waiting($plan)
+            ->filter(fn (ContentPlanItem $item): bool => self::ready($item))
+            ->values();
+    }
+
+    /**
+     * The posts not approved yet (AI drafts excluded), finished or not, in publish order.
+     *
+     * @return Collection<int, ContentPlanItem>
+     */
+    public static function waiting(ContentPlan $plan): Collection
+    {
         return $plan->items()
+            ->with('images')
             ->get()
             ->reject(fn (ContentPlanItem $item): bool => $item->status === ItemStatus::AiDraft || $item->status->isApproved())
             ->sortBy(fn (ContentPlanItem $item): string => $item->publish_at?->format('YmdHi') ?? '99999999'.$item->code)
             ->values();
+    }
+
+    /**
+     * The boss reviews the finished post: it has its caption and at least one design image.
+     */
+    public static function ready(ContentPlanItem $item): bool
+    {
+        return filled($item->caption) && $item->images->isNotEmpty();
     }
 
     /**
@@ -90,6 +118,8 @@ class SendContentPlanReview
             'cta' => $item->cta,
             'why_now' => $item->why_now,
             'previous_feedback' => $item->status === ItemStatus::NeedsChanges ? $item->boss_feedback : null,
+            'caption' => PublishToFacebookPage::message($item),
+            'images' => $item->images->sortBy('position')->map(fn (ContentPlanImage $image): string => $image->url())->values()->all(),
         ];
     }
 }

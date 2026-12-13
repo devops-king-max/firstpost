@@ -5,7 +5,6 @@ import {
     IconChartBar,
     IconFileText,
     IconLayoutGrid,
-    IconListDetails,
     IconPlus,
     IconRepeat,
     IconTable,
@@ -45,20 +44,17 @@ import {
 import { useHasUnfinishedPost } from '@/composables/useComposerAutosave';
 import { useConnectChannelDialog } from '@/composables/useConnectChannelDialog';
 import { openPostComposer } from '@/composables/useGlobalPostComposer';
-import { usePublishView } from '@/composables/usePublishView';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import { calendar as allChannelsCalendar, insights } from '@/routes/app';
 import { performance as insightsPerformance } from '@/routes/app/insights';
 import { index as repurposes } from '@/routes/app/repurposes';
 import type { NavItem } from '@/types';
-import type { SidebarChannel } from '@/types/channel';
 
 const page = usePage();
 const currentWorkspace = computed(() => page.props.auth.currentWorkspace);
 
 const { canCreatePost, canManageRepurposes, canManageAccounts, canManageTeam } =
     useWorkspaceAbilities();
-const { publishUrl } = usePublishView();
 const hasUnfinishedPost = useHasUnfinishedPost();
 const { open: openConnectDialog } = useConnectChannelDialog();
 
@@ -70,28 +66,12 @@ const openInviteMemberDialog = (): void => {
 
 const { isMobile, state: sidebarState } = useSidebar();
 
-const scheduledPostsCount = computed(() =>
-    ((page.props.channels as SidebarChannel[] | undefined) ?? []).reduce(
-        (total, channel) => total + channel.scheduled_posts_count,
-        0,
-    ),
-);
-
 const mainNavItems = computed<NavItem[]>(() => [
     {
         title: trans('content_plans.nav'),
         href: '/content-plans',
         icon: IconTable,
         activePattern: '/content-plans',
-    },
-    {
-        title: trans('sidebar.groups.posts'),
-        href: publishUrl.value,
-        activePattern: postsIndex.url(),
-        excludeActive: [allChannelsCalendar.url()],
-        icon: IconListDetails,
-        count: scheduledPostsCount.value,
-        countTestId: 'sidebar-publish-count',
     },
     {
         title: trans('sidebar.calendar'),
