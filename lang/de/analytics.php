@@ -448,4 +448,13 @@ return [
             'slate' => 'Schiefer',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Letzte Woche im Überblick',
+        'period' => ':start – :end',
+        'posts' => 'Beiträge',
+        'viewers' => 'Zuschauer',
+        'viewers_help' => 'Personen, die deine Inhalte gesehen haben, einmal gezählt.',
+        'new_contacts' => 'Neue Kontakte',
+        'new_contacts_help' => 'Personen, die ein Gespräch mit dir begonnen haben.',
+    ],
 ];

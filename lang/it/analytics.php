@@ -448,4 +448,13 @@ return [
             'slate' => 'Ardesia',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'La settimana scorsa in breve',
+        'period' => ':start – :end',
+        'posts' => 'Post pubblicati',
+        'viewers' => 'Spettatori',
+        'viewers_help' => 'Persone che hanno visto i tuoi contenuti, contate una volta.',
+        'new_contacts' => 'Nuovi contatti',
+        'new_contacts_help' => 'Persone che hanno avviato una conversazione con te.',
+    ],
 ];

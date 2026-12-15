@@ -448,4 +448,13 @@ return [
             'slate' => 'Łupkowy',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Poprzedni tydzień w skrócie',
+        'period' => ':start – :end',
+        'posts' => 'Posty',
+        'viewers' => 'Widzowie',
+        'viewers_help' => 'Osoby, które zobaczyły treści, liczone raz.',
+        'new_contacts' => 'Nowe kontakty',
+        'new_contacts_help' => 'Osoby, które rozpoczęły z Tobą rozmowę.',
+    ],
 ];

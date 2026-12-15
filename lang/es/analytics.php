@@ -448,4 +448,13 @@ return [
             'slate' => 'Pizarra',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Resumen de la semana pasada',
+        'period' => ':start – :end',
+        'posts' => 'Publicaciones',
+        'viewers' => 'Espectadores',
+        'viewers_help' => 'Personas que vieron tu contenido, contadas una vez.',
+        'new_contacts' => 'Contactos nuevos',
+        'new_contacts_help' => 'Personas que iniciaron una conversación contigo.',
+    ],
 ];

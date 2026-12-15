@@ -448,4 +448,13 @@ return [
             'slate' => '石板色',
         ],
     ],
+    'weekly_recap' => [
+        'title' => '上周概览',
+        'period' => ':start – :end',
+        'posts' => '已发布帖子',
+        'viewers' => '观看者',
+        'viewers_help' => '看过你内容的人数（去重）。',
+        'new_contacts' => '新联系人',
+        'new_contacts_help' => '与你开始对话的人数。',
+    ],
 ];

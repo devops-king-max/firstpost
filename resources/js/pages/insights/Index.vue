@@ -15,6 +15,7 @@ import PerformanceTable from '@/components/analytics/workspace/PerformanceTable.
 import PostsChart from '@/components/analytics/workspace/PostsChart.vue';
 import SummaryCards from '@/components/analytics/workspace/SummaryCards.vue';
 import TopPosts from '@/components/analytics/workspace/TopPosts.vue';
+import WeeklyRecapCard from '@/components/analytics/workspace/WeeklyRecap.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import LabelFilter from '@/components/labels/LabelFilter.vue';
@@ -33,7 +34,7 @@ import type {
     SummaryMetric,
     WorkspaceAnalyticsReport,
 } from '@/types/analytics';
-import type { PerformanceTopPost } from '@/types/performance';
+import type { PerformanceTopPost, WeeklyRecap } from '@/types/performance';
 import type { PostCardLabel } from '@/types/publish';
 
 const props = defineProps<{
@@ -43,6 +44,7 @@ const props = defineProps<{
     availableMetrics: SummaryMetric[] | null;
     sync: InsightsSyncCadence;
     topPosts: PerformanceTopPost[];
+    weeklyRecap: WeeklyRecap | null;
 }>();
 
 const selectedChannelIds = ref<string[]>([...props.report.filters.channels]);
@@ -276,6 +278,7 @@ const accountColors = computed<Record<string, string>>(() => {
             />
 
             <template v-else>
+                <WeeklyRecapCard v-if="weeklyRecap" :recap="weeklyRecap" />
                 <SummaryCards
                     :report="report"
                     :available-metrics="availableMetrics ?? undefined"

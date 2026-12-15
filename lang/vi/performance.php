@@ -67,6 +67,7 @@ return [
         'weekdays_long' => [1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư', 4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ Nhật'],
     ],
     'top_posts' => [
+        'all_types' => 'Tất cả loại',
         'title' => 'Bài viết nổi bật',
         'hint' => 'Xếp theo lượt tương tác trong khoảng thời gian đã chọn.',
         'post' => 'Bài viết',

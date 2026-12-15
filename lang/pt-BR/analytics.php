@@ -448,4 +448,13 @@ return [
             'slate' => 'Ardósia',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Resumo da semana passada',
+        'period' => ':start – :end',
+        'posts' => 'Posts publicados',
+        'viewers' => 'Espectadores',
+        'viewers_help' => 'Pessoas que viram seu conteúdo, contadas uma vez.',
+        'new_contacts' => 'Novos contatos',
+        'new_contacts_help' => 'Pessoas que iniciaram uma conversa com você.',
+    ],
 ];

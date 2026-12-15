@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { IconExternalLink } from '@tabler/icons-vue';
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+    IconArrowDown,
+    IconArrowUp,
+    IconExternalLink,
+} from '@tabler/icons-vue';
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 
 import date from '@/date';
 import { BRAND, readableOn } from '@/lib/brandColors';
@@ -22,6 +33,110 @@ const rankStyle = (index: number): Record<string, string> => {
 };
 
 const props = defineProps<{ posts: PerformanceTopPost[] }>();
+
+/** The numeric columns a reader can sort the table by, as Meta's content table does. */
+type SortKey =
+    | 'impressions'
+    | 'reach'
+    | 'reactions'
+    | 'clicks'
+    | 'engagements'
+    | 'engagement_rate';
+
+/** Content types with their own label under `performance.formats`; the rest read as "Other". */
+const LABELLED_TYPES = [
+    'image',
+    'text',
+    'video',
+    'reel',
+    'link',
+    'carousel',
+    'story',
+];
+
+const sortKey = ref<SortKey | null>(null);
+const sortDescending = ref(true);
+const typeFilter = ref<string | null>(null);
+
+const typeKey = (post: PerformanceTopPost): string => {
+    if (
+        filled(post.content_type) &&
+        LABELLED_TYPES.includes(post.content_type)
+    ) {
+        return post.content_type;
+    }
+
+    return 'other';
+};
+
+/** The content types present in the list, in the order they first appear. */
+const contentTypes = computed<string[]>(() => [
+    ...new Set(props.posts.map(typeKey)),
+]);
+
+const hasSeveralTypes = computed<boolean>(() => contentTypes.value.length > 1);
+
+const sortValue = (post: PerformanceTopPost, key: SortKey): number => {
+    const value = post[key];
+
+    if (value === null) {
+        return -1;
+    }
+
+    return value;
+};
+
+const visiblePosts = computed<PerformanceTopPost[]>(() => {
+    const filtered = props.posts.filter((post) => {
+        if (typeFilter.value === null) {
+            return true;
+        }
+
+        return typeKey(post) === typeFilter.value;
+    });
+    const key = sortKey.value;
+
+    if (key === null) {
+        return filtered;
+    }
+
+    const direction = sortDescending.value ? -1 : 1;
+
+    return [...filtered].sort(
+        (a, b) => (sortValue(a, key) - sortValue(b, key)) * direction,
+    );
+});
+
+const sortBy = (key: SortKey): void => {
+    if (sortKey.value === key) {
+        sortDescending.value = !sortDescending.value;
+
+        return;
+    }
+
+    sortKey.value = key;
+    sortDescending.value = true;
+};
+
+const isSortedBy = (key: SortKey): boolean => sortKey.value === key;
+
+const filterByType = (type: string | null): void => {
+    typeFilter.value = type;
+};
+
+const isTypeActive = (type: string | null): boolean =>
+    typeFilter.value === type;
+
+const typeLabel = (translate: (key: string) => string, type: string): string =>
+    translate(`performance.formats.${type}`);
+
+const chipClass = (type: string | null): string => {
+    if (isTypeActive(type)) {
+        return 'border-[#05C9C2] bg-[#E8F7F6] text-[#0B6F72] dark:bg-white/10 dark:text-teal-200';
+    }
+
+    return 'border-border text-muted-foreground hover:bg-muted';
+};
 
 /** How many posts show before the list scrolls. */
 const VISIBLE = 5;
@@ -81,10 +196,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => observer?.disconnect());
-watch(
-    () => props.posts,
-    () => nextTick(measure),
-);
+watch(visiblePosts, () => nextTick(measure));
 
 const pct = (value: number | null): string =>
     value === null
@@ -102,141 +214,262 @@ const excerpt = (text: string | null): string =>
         >
             {{ $t('performance.top_posts.empty') }}
         </p>
-        <div
-            v-else
-            ref="box"
-            class="overflow-auto"
-            :style="maxHeight ? { maxHeight: `${maxHeight}px` } : undefined"
-            data-testid="top-posts-scroll"
-        >
-            <table class="w-full min-w-[760px] text-sm">
-                <thead class="sticky top-0 z-10 bg-card">
-                    <tr
-                        class="border-b-2 border-[#05C9C2]/40 text-left text-xs font-semibold text-[#0B6F72] dark:text-teal-200"
-                    >
-                        <th class="py-2 pr-3 font-medium">
-                            {{ $t('performance.top_posts.post') }}
-                        </th>
-                        <th class="px-2 py-2 font-medium">
-                            {{ $t('performance.top_posts.pillar') }}
-                        </th>
-                        <th class="px-2 py-2 text-right font-medium">
-                            {{ $t('performance.top_posts.views') }}
-                        </th>
-                        <th class="px-2 py-2 text-right font-medium">
-                            {{ $t('performance.top_posts.reach') }}
-                        </th>
-                        <th class="px-2 py-2 text-right font-medium">
-                            {{ $t('performance.top_posts.reactions') }}
-                        </th>
-                        <th class="px-2 py-2 text-right font-medium">
-                            {{ $t('performance.top_posts.clicks') }}
-                        </th>
-                        <th class="px-2 py-2 text-right font-medium">
-                            {{ $t('performance.top_posts.engagements') }}
-                        </th>
-                        <th class="py-2 pl-2 text-right font-medium">
-                            {{ $t('performance.top_posts.rate') }}
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr
-                        v-for="(post, index) in posts"
-                        :key="post.id"
-                        class="border-b border-border transition-colors last:border-0 hover:bg-[#E8F7F6]/60 dark:hover:bg-white/5"
-                        data-testid="top-post-row"
-                    >
-                        <td class="py-2.5 pr-3">
-                            <div class="flex items-center gap-3">
-                                <span
-                                    class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                                    :style="rankStyle(index)"
-                                    >{{ index + 1 }}</span
-                                >
-                                <img
-                                    v-if="showsThumbnail(post)"
-                                    :src="post.thumbnail ?? undefined"
-                                    alt=""
-                                    class="size-11 shrink-0 rounded-md object-cover"
-                                    loading="lazy"
-                                    referrerpolicy="no-referrer"
-                                    @error="markBroken(post.id)"
-                                />
-                                <div
-                                    v-else
-                                    class="size-11 shrink-0 rounded-md bg-muted"
-                                />
-                                <div class="min-w-0">
-                                    <p
-                                        class="line-clamp-2 max-w-md font-medium"
-                                    >
-                                        {{ excerpt(post.excerpt) || '—' }}
-                                    </p>
-                                    <p
-                                        class="flex items-center gap-2 text-xs text-muted-foreground"
-                                    >
-                                        <span v-if="post.published_at">{{
-                                            date.formatDateTime(
-                                                post.published_at,
-                                            )
-                                        }}</span>
-                                        <a
-                                            v-if="post.permalink"
-                                            :href="post.permalink"
-                                            target="_blank"
-                                            rel="noopener"
-                                            class="inline-flex items-center gap-0.5 hover:text-foreground"
-                                        >
-                                            {{
-                                                $t('performance.top_posts.open')
-                                            }}
-                                            <IconExternalLink class="size-3" />
-                                        </a>
-                                    </p>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-2 py-2.5">
-                            <span
-                                v-for="label in post.labels"
-                                :key="label.name"
-                                class="mr-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium"
-                                :style="{
-                                    background: label.color ?? '#e5e7eb',
-                                    color: readableOn(label.color ?? '#e5e7eb'),
-                                }"
-                                >{{ label.code ?? label.name }}</span
-                            >
-                            <span
-                                v-if="post.labels.length === 0"
-                                class="text-muted-foreground"
-                                >—</span
-                            >
-                        </td>
-                        <td class="px-2 py-2.5 text-right tabular-nums">
-                            {{ formatFullNumber(post.impressions) }}
-                        </td>
-                        <td class="px-2 py-2.5 text-right tabular-nums">
-                            {{ formatFullNumber(post.reach) }}
-                        </td>
-                        <td class="px-2 py-2.5 text-right tabular-nums">
-                            {{ formatFullNumber(post.reactions) }}
-                        </td>
-                        <td class="px-2 py-2.5 text-right tabular-nums">
-                            {{ formatFullNumber(post.clicks) }}
-                        </td>
-                        <td
-                            class="px-2 py-2.5 text-right font-bold text-[#DF0689] tabular-nums"
+        <template v-else>
+            <div
+                v-if="hasSeveralTypes"
+                class="mb-3 flex flex-wrap gap-1.5"
+                data-testid="top-posts-type-filter"
+            >
+                <button
+                    type="button"
+                    class="rounded-full border px-3 py-1 text-xs font-medium"
+                    :class="chipClass(null)"
+                    data-testid="top-posts-type-all"
+                    @click="filterByType(null)"
+                >
+                    {{ $t('performance.top_posts.all_types') }}
+                </button>
+                <button
+                    v-for="type in contentTypes"
+                    :key="type"
+                    type="button"
+                    class="rounded-full border px-3 py-1 text-xs font-medium"
+                    :class="chipClass(type)"
+                    :data-testid="`top-posts-type-${type}`"
+                    @click="filterByType(type)"
+                >
+                    {{ typeLabel($t, type) }}
+                </button>
+            </div>
+            <div
+                ref="box"
+                class="overflow-auto"
+                :style="maxHeight ? { maxHeight: `${maxHeight}px` } : undefined"
+                data-testid="top-posts-scroll"
+            >
+                <table class="w-full min-w-[760px] text-sm">
+                    <thead class="sticky top-0 z-10 bg-card">
+                        <tr
+                            class="border-b-2 border-[#05C9C2]/40 text-left text-xs font-semibold text-[#0B6F72] dark:text-teal-200"
                         >
-                            {{ formatFullNumber(post.engagements) }}
-                        </td>
-                        <td class="py-2.5 pl-2 text-right tabular-nums">
-                            {{ pct(post.engagement_rate) }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                            <th class="py-2 pr-3 font-medium">
+                                {{ $t('performance.top_posts.post') }}
+                            </th>
+                            <th class="px-2 py-2 font-medium">
+                                {{ $t('performance.top_posts.pillar') }}
+                            </th>
+                            <th class="px-2 py-2 text-right font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 hover:underline"
+                                    data-testid="top-posts-sort-impressions"
+                                    @click="sortBy('impressions')"
+                                >
+                                    {{ $t('performance.top_posts.views') }}
+                                    <template v-if="isSortedBy('impressions')">
+                                        <IconArrowDown
+                                            v-if="sortDescending"
+                                            class="size-3"
+                                        />
+                                        <IconArrowUp v-else class="size-3" />
+                                    </template>
+                                </button>
+                            </th>
+                            <th class="px-2 py-2 text-right font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 hover:underline"
+                                    data-testid="top-posts-sort-reach"
+                                    @click="sortBy('reach')"
+                                >
+                                    {{ $t('performance.top_posts.reach') }}
+                                    <template v-if="isSortedBy('reach')">
+                                        <IconArrowDown
+                                            v-if="sortDescending"
+                                            class="size-3"
+                                        />
+                                        <IconArrowUp v-else class="size-3" />
+                                    </template>
+                                </button>
+                            </th>
+                            <th class="px-2 py-2 text-right font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 hover:underline"
+                                    data-testid="top-posts-sort-reactions"
+                                    @click="sortBy('reactions')"
+                                >
+                                    {{ $t('performance.top_posts.reactions') }}
+                                    <template v-if="isSortedBy('reactions')">
+                                        <IconArrowDown
+                                            v-if="sortDescending"
+                                            class="size-3"
+                                        />
+                                        <IconArrowUp v-else class="size-3" />
+                                    </template>
+                                </button>
+                            </th>
+                            <th class="px-2 py-2 text-right font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 hover:underline"
+                                    data-testid="top-posts-sort-clicks"
+                                    @click="sortBy('clicks')"
+                                >
+                                    {{ $t('performance.top_posts.clicks') }}
+                                    <template v-if="isSortedBy('clicks')">
+                                        <IconArrowDown
+                                            v-if="sortDescending"
+                                            class="size-3"
+                                        />
+                                        <IconArrowUp v-else class="size-3" />
+                                    </template>
+                                </button>
+                            </th>
+                            <th class="px-2 py-2 text-right font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 hover:underline"
+                                    data-testid="top-posts-sort-engagements"
+                                    @click="sortBy('engagements')"
+                                >
+                                    {{
+                                        $t('performance.top_posts.engagements')
+                                    }}
+                                    <template v-if="isSortedBy('engagements')">
+                                        <IconArrowDown
+                                            v-if="sortDescending"
+                                            class="size-3"
+                                        />
+                                        <IconArrowUp v-else class="size-3" />
+                                    </template>
+                                </button>
+                            </th>
+                            <th class="py-2 pl-2 text-right font-medium">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 hover:underline"
+                                    data-testid="top-posts-sort-engagement_rate"
+                                    @click="sortBy('engagement_rate')"
+                                >
+                                    {{ $t('performance.top_posts.rate') }}
+                                    <template
+                                        v-if="isSortedBy('engagement_rate')"
+                                    >
+                                        <IconArrowDown
+                                            v-if="sortDescending"
+                                            class="size-3"
+                                        />
+                                        <IconArrowUp v-else class="size-3" />
+                                    </template>
+                                </button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            v-for="(post, index) in visiblePosts"
+                            :key="post.id"
+                            class="border-b border-border transition-colors last:border-0 hover:bg-[#E8F7F6]/60 dark:hover:bg-white/5"
+                            data-testid="top-post-row"
+                        >
+                            <td class="py-2.5 pr-3">
+                                <div class="flex items-center gap-3">
+                                    <span
+                                        class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                                        :style="rankStyle(index)"
+                                        >{{ index + 1 }}</span
+                                    >
+                                    <img
+                                        v-if="showsThumbnail(post)"
+                                        :src="post.thumbnail ?? undefined"
+                                        alt=""
+                                        class="size-11 shrink-0 rounded-md object-cover"
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer"
+                                        @error="markBroken(post.id)"
+                                    />
+                                    <div
+                                        v-else
+                                        class="size-11 shrink-0 rounded-md bg-muted"
+                                    />
+                                    <div class="min-w-0">
+                                        <p
+                                            class="line-clamp-2 max-w-md font-medium"
+                                        >
+                                            {{ excerpt(post.excerpt) || '—' }}
+                                        </p>
+                                        <p
+                                            class="flex items-center gap-2 text-xs text-muted-foreground"
+                                        >
+                                            <span v-if="post.published_at">{{
+                                                date.formatDateTime(
+                                                    post.published_at,
+                                                )
+                                            }}</span>
+                                            <a
+                                                v-if="post.permalink"
+                                                :href="post.permalink"
+                                                target="_blank"
+                                                rel="noopener"
+                                                class="inline-flex items-center gap-0.5 hover:text-foreground"
+                                            >
+                                                {{
+                                                    $t(
+                                                        'performance.top_posts.open',
+                                                    )
+                                                }}
+                                                <IconExternalLink
+                                                    class="size-3"
+                                                />
+                                            </a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-2 py-2.5">
+                                <span
+                                    v-for="label in post.labels"
+                                    :key="label.name"
+                                    class="mr-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium"
+                                    :style="{
+                                        background: label.color ?? '#e5e7eb',
+                                        color: readableOn(
+                                            label.color ?? '#e5e7eb',
+                                        ),
+                                    }"
+                                    >{{ label.code ?? label.name }}</span
+                                >
+                                <span
+                                    v-if="post.labels.length === 0"
+                                    class="text-muted-foreground"
+                                    >—</span
+                                >
+                            </td>
+                            <td class="px-2 py-2.5 text-right tabular-nums">
+                                {{ formatFullNumber(post.impressions) }}
+                            </td>
+                            <td class="px-2 py-2.5 text-right tabular-nums">
+                                {{ formatFullNumber(post.reach) }}
+                            </td>
+                            <td class="px-2 py-2.5 text-right tabular-nums">
+                                {{ formatFullNumber(post.reactions) }}
+                            </td>
+                            <td class="px-2 py-2.5 text-right tabular-nums">
+                                {{ formatFullNumber(post.clicks) }}
+                            </td>
+                            <td
+                                class="px-2 py-2.5 text-right font-bold text-[#DF0689] tabular-nums"
+                            >
+                                {{ formatFullNumber(post.engagements) }}
+                            </td>
+                            <td class="py-2.5 pl-2 text-right tabular-nums">
+                                {{ pct(post.engagement_rate) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </template>
     </div>
 </template>
