@@ -1,5 +1,5 @@
 #!/bin/sh
-# TryPost — container entrypoint. Idempotent first-run setup, then exec supervisord.
+# FirstPost — container entrypoint. Idempotent first-run setup, then exec supervisord.
 
 set -e
 

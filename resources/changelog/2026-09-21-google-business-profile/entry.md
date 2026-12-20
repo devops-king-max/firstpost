@@ -1,5 +1,5 @@
 ---
-title: Google Business Profile is now on TryPost
+title: Google Business Profile is now on FirstPost
 date: 2026-09-21
 tags: [new]
 ---

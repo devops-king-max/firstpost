@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ----------------------------------------------------------------------------
-# TryPost Dockerfile — multi-stage with `dev` and `production` targets.
+# FirstPost Dockerfile — multi-stage with `dev` and `production` targets.
 #
 #   docker build --target dev        -t trypost:dev  -f docker/Dockerfile .
 #   docker build --target production -t trypost:prod -f docker/Dockerfile .
@@ -104,7 +104,7 @@ FROM composer-deps AS asset-build
 # Node 22 for Vite + npm scripts.
 RUN apk add --no-cache nodejs npm
 
-ARG VITE_APP_NAME=TryPost
+ARG VITE_APP_NAME=FirstPost
 ARG VITE_REVERB_APP_KEY=
 ARG VITE_REVERB_HOST=localhost
 ARG VITE_REVERB_PORT=8080
