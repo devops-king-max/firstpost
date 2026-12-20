@@ -385,7 +385,7 @@ class BuildPerformanceDashboard
             ->execute($workspace->id, $accounts->map(fn (SocialAccount $account): string => $this->accountKeys->for($account))->all(), $start, $end->endOfDay())
             ->select([
                 'publication.id', 'publication.account_display_name', 'publication.post_id', 'publication.excerpt', 'publication.permalink',
-                'publication.provider_published_at', 'publication.preview_metadata',
+                'publication.provider_published_at', 'publication.preview_metadata', 'publication.content_type',
                 'metric.impressions_count', 'metric.reach_count', 'metric.reactions_count',
                 'metric.comments_count', 'metric.shares_count', 'metric.engagement_count', 'metric.metrics',
             ])
@@ -410,6 +410,7 @@ class BuildPerformanceDashboard
                 'channel' => $row->account_display_name,
                 'excerpt' => $row->excerpt,
                 'permalink' => $row->permalink,
+                'content_type' => $row->content_type,
                 'thumbnail' => data_get(json_decode((string) $row->preview_metadata, true), 'thumbnail_url')
                     ?? data_get(json_decode((string) $row->preview_metadata, true), 'image_url'),
                 'published_at' => $row->provider_published_at === null ? null : CarbonImmutable::parse($row->provider_published_at, 'UTC')->setTimezone($timezone)->toIso8601String(),

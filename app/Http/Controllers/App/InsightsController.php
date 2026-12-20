@@ -8,6 +8,7 @@ use App\Actions\Analytics\BuildInsightsExport;
 use App\Actions\Analytics\BuildWorkspaceAnalyticsReport;
 use App\Actions\Analytics\ListAvailableChannelMetrics;
 use App\Actions\Analytics\Performance\BuildPerformanceDashboard;
+use App\Actions\Analytics\Performance\BuildWeeklyRecap;
 use App\Actions\Analytics\ReadPublicationAnalytics;
 use App\Actions\Analytics\ResolveAnalyticsChannelFilter;
 use App\Actions\Analytics\ResolveAnalyticsRangePreset;
@@ -34,6 +35,7 @@ class InsightsController extends Controller
         ResolveAnalyticsChannelFilter $channelFilter,
         ListAvailableChannelMetrics $availableMetrics,
         BuildPerformanceDashboard $performance,
+        BuildWeeklyRecap $weeklyRecap,
     ): Response {
         $workspace = $request->user()->currentWorkspace;
         $this->authorize('view', $workspace);
@@ -66,6 +68,7 @@ class InsightsController extends Controller
             'availableMetrics' => $single === null ? null : $availableMetrics->handle($single, data_get($channelKeys, $single->id)),
             'sync' => SyncCadence::toArray(),
             'topPosts' => $topPosts,
+            'weeklyRecap' => $topPostAccounts->isEmpty() ? null : $weeklyRecap->execute($workspace, $topPostAccounts, $timezone),
             'report' => [
                 ...$report,
                 'filters' => [

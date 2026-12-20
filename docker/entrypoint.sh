@@ -134,6 +134,10 @@ else
     APP_UID="${UID:-1000}"
     APP_GID="${GID:-1000}"
     chown -R "${APP_UID}:${APP_GID}" storage bootstrap/cache 2>/dev/null || true
+    # php-fpm still runs as www-data here, so the runtime dirs and the files
+    # already in them must be group-writable: a 644 laravel.log made every
+    # request that logs fail with "Permission denied".
+    chmod -R ug+rwX storage bootstrap/cache 2>/dev/null || true
 fi
 
 echo "[entrypoint] ready — handing off to supervisord"

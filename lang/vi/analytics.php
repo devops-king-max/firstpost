@@ -443,4 +443,13 @@ return [
             'slate' => 'Xám xanh',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Nhìn lại tuần qua',
+        'period' => ':start – :end',
+        'posts' => 'Bài đã đăng',
+        'viewers' => 'Người xem',
+        'viewers_help' => 'Số người đã xem nội dung của bạn, mỗi người tính một lần.',
+        'new_contacts' => 'Người liên hệ mới',
+        'new_contacts_help' => 'Số người đã bắt đầu trò chuyện với bạn.',
+    ],
 ];

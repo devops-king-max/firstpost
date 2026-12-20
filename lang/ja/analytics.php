@@ -448,4 +448,13 @@ return [
             'slate' => 'スレート',
         ],
     ],
+    'weekly_recap' => [
+        'title' => '先週のまとめ',
+        'period' => ':start – :end',
+        'posts' => '投稿数',
+        'viewers' => '視聴者',
+        'viewers_help' => 'コンテンツを見た人の数（重複なし）。',
+        'new_contacts' => '新しい連絡先',
+        'new_contacts_help' => 'あなたと会話を始めた人の数。',
+    ],
 ];

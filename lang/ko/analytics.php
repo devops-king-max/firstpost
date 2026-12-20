@@ -448,4 +448,13 @@ return [
             'slate' => '슬레이트',
         ],
     ],
+    'weekly_recap' => [
+        'title' => '지난주 요약',
+        'period' => ':start – :end',
+        'posts' => '게시물',
+        'viewers' => '시청자',
+        'viewers_help' => '콘텐츠를 본 사람 수(중복 제외).',
+        'new_contacts' => '새 연락처',
+        'new_contacts_help' => '나와 대화를 시작한 사람 수.',
+    ],
 ];

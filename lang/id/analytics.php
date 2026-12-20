@@ -448,4 +448,13 @@ return [
             'slate' => 'Abu kebiruan',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Ringkasan minggu lalu',
+        'period' => ':start – :end',
+        'posts' => 'Postingan',
+        'viewers' => 'Penonton',
+        'viewers_help' => 'Orang yang melihat konten Anda, dihitung sekali.',
+        'new_contacts' => 'Kontak baru',
+        'new_contacts_help' => 'Orang yang memulai percakapan dengan Anda.',
+    ],
 ];

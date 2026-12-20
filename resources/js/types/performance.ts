@@ -55,6 +55,7 @@ export type PerformanceTopPost = {
     channel: string | null;
     excerpt: string | null;
     permalink: string | null;
+    content_type: string | null;
     thumbnail: string | null;
     published_at: string | null;
     impressions: number | null;
@@ -173,4 +174,13 @@ export type LinkSources = {
     total: number;
     sources: { source: LinkSourceKey; count: number; pct: number }[];
     links: { url: string; post: string | null; clicks: number }[];
+};
+
+export type WeeklyRecap = {
+    start: string;
+    end: string;
+    posts: number;
+    viewers: number | null;
+    new_contacts: number | null;
+    series: { date: string; viewers: number | null }[];
 };

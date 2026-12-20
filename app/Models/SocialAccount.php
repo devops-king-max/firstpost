@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Actions\Analytics\DispatchAccountAnalytics;
 use App\Actions\Analytics\MoveAnalyticsIdentity;
 use App\Actions\SocialAccount\ApplyChannelDefaults;
+use App\Casts\EncryptedToken;
 use App\Casts\PostingScheduleCast;
 use App\Enums\Notification\Type;
 use App\Enums\Post\PublishStatus;
@@ -100,8 +101,8 @@ class SocialAccount extends Model
         return [
             'platform' => SocialPlatform::class,
             'status' => Status::class,
-            'access_token' => 'encrypted',
-            'refresh_token' => 'encrypted',
+            'access_token' => EncryptedToken::class,
+            'refresh_token' => EncryptedToken::class,
             'token_expires_at' => 'datetime',
             'disconnected_at' => 'datetime',
             'last_used_at' => 'datetime',

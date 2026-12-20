@@ -13,6 +13,8 @@ use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\PostingSchedule;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 
@@ -244,3 +246,34 @@ test('hasPostingSchedule is true only when the schedule yields an upcoming slot'
     'times only on switched-off days' => [fn () => PostingSchedule::empty()->withTime(2, '09:00')->withDayEnabled(2, false), false],
     'an enabled time' => [fn () => PostingSchedule::empty()->withTime(2, '09:00'), true],
 ]);
+
+// ---- blank stored token (database loaded from the secret-stripped dump) ----
+
+test('a blank stored token reads as blank instead of failing to decrypt', function () {
+    $account = SocialAccount::factory()->facebook()->create(['workspace_id' => $this->workspace->id]);
+    DB::table('social_accounts')->where('id', $account->id)->update(['access_token' => '', 'refresh_token' => null]);
+
+    $account = $account->fresh();
+
+    expect($account->access_token)->toBe('')
+        ->and($account->refresh_token)->toBeNull();
+});
+
+test('reconnecting an account whose stored token is blank stores the new token encrypted', function () {
+    $account = SocialAccount::factory()->facebook()->create(['workspace_id' => $this->workspace->id]);
+    DB::table('social_accounts')->where('id', $account->id)->update(['access_token' => '']);
+
+    $reconnected = SocialAccount::connectIdentity(
+        $this->workspace,
+        Platform::Facebook,
+        (string) $account->platform_user_id,
+        ['access_token' => 'new-page-token', 'status' => Status::Connected],
+        $account->fresh(),
+    );
+
+    $stored = DB::table('social_accounts')->where('id', $account->id)->value('access_token');
+
+    expect($reconnected->fresh()->access_token)->toBe('new-page-token')
+        ->and($stored)->not->toBe('new-page-token')
+        ->and(Crypt::decryptString($stored))->toBe('new-page-token');
+});

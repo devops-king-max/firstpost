@@ -448,4 +448,13 @@ return [
             'slate' => 'Arduvaz',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Geçen hafta özeti',
+        'period' => ':start – :end',
+        'posts' => 'Gönderiler',
+        'viewers' => 'İzleyenler',
+        'viewers_help' => 'İçeriğini gören kişiler, bir kez sayılır.',
+        'new_contacts' => 'Yeni kişiler',
+        'new_contacts_help' => 'Seninle sohbet başlatan kişiler.',
+    ],
 ];

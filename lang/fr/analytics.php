@@ -448,4 +448,13 @@ return [
             'slate' => 'Ardoise',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'La semaine dernière en bref',
+        'period' => ':start – :end',
+        'posts' => 'Publications',
+        'viewers' => 'Spectateurs',
+        'viewers_help' => 'Personnes ayant vu votre contenu, comptées une fois.',
+        'new_contacts' => 'Nouveaux contacts',
+        'new_contacts_help' => 'Personnes ayant démarré une conversation avec vous.',
+    ],
 ];

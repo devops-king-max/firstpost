@@ -448,4 +448,13 @@ return [
             'slate' => 'Leisteen',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Vorige week in het kort',
+        'period' => ':start – :end',
+        'posts' => 'Berichten',
+        'viewers' => 'Kijkers',
+        'viewers_help' => 'Mensen die je content zagen, één keer geteld.',
+        'new_contacts' => 'Nieuwe contacten',
+        'new_contacts_help' => 'Mensen die een gesprek met je begonnen.',
+    ],
 ];
