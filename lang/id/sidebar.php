@@ -39,7 +39,7 @@ return [
     'expand' => 'Luaskan sidebar',
     'mobile_title' => 'Navigasi',
     'mobile_description' => 'Navigasi utama aplikasi.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Penerbitan ulang',
     'posts' => [
         'all' => 'Semua',
     ],

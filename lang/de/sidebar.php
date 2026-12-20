@@ -39,7 +39,7 @@ return [
     'expand' => 'Seitenleiste ausklappen',
     'mobile_title' => 'Navigation',
     'mobile_description' => 'Hauptnavigation der App.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Video-Weiterleitung',
     'posts' => [
         'all' => 'Alle',
     ],

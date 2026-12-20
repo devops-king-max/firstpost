@@ -39,7 +39,7 @@ return [
     'expand' => 'Kenar çubuğunu genişlet',
     'mobile_title' => 'Gezinme',
     'mobile_description' => 'Uygulamanın ana gezinmesi.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Yeniden paylaşım',
     'posts' => [
         'all' => 'Tümü',
     ],

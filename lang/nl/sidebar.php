@@ -39,7 +39,7 @@ return [
     'expand' => 'Zijbalk uitklappen',
     'mobile_title' => 'Navigatie',
     'mobile_description' => 'Hoofdnavigatie van de app.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Herpublicatie',
     'posts' => [
         'all' => 'Alle',
     ],

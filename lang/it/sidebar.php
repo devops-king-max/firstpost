@@ -39,7 +39,7 @@ return [
     'expand' => 'Espandi barra laterale',
     'mobile_title' => 'Navigazione',
     'mobile_description' => 'Navigazione principale dell’app.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Ripubblicazione',
     'posts' => [
         'all' => 'Tutti',
     ],

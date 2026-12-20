@@ -39,7 +39,7 @@ return [
     'expand' => 'Ανάπτυξη πλευρικής στήλης',
     'mobile_title' => 'Πλοήγηση',
     'mobile_description' => 'Κύρια πλοήγηση της εφαρμογής.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Αναδημοσίευση',
     'posts' => [
         'all' => 'Όλες',
     ],

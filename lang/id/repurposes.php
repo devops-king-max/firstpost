@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => 'Repurpose baru',
+    'title' => 'Penerbitan ulang',
+    'new' => 'Penerbitan ulang baru',
 
     'flow' => [
         'no_source' => 'Tidak ada akun sumber',
@@ -44,11 +44,11 @@ return [
     'summary' => [
         'sentence' => 'Setiap :format baru yang kamu posting di :source diterbitkan ulang ke :destinations.',
         'no_destinations' => 'Setiap :format baru yang kamu posting di :source masih menunggu tujuan.',
-        'no_source' => 'Repurpose ini tidak punya akun sumber. Pilih akun untuk menjalankannya lagi.',
+        'no_source' => 'Penerbitan ulang ini tidak punya akun sumber. Pilih akun untuk menjalankannya lagi.',
     ],
 
     'empty' => [
-        'title' => 'Belum ada repurpose',
+        'title' => 'Belum ada penerbitan ulang',
         'description' => 'FirstPost memantau akun yang kamu pilih dan menerbitkan ulang setiap postingan barunya ke platform yang kamu tentukan.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => 'Repurpose baru',
+        'title' => 'Penerbitan ulang baru',
         'description' => 'Pilih akun yang akan dipantau FirstPost. Tujuannya kamu pilih di langkah berikutnya.',
         'source_label' => 'Akun sumber',
         'source_placeholder' => 'Pilih akun',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'Penerbitan ulang',
         'saving' => 'Menyimpan...',
         'saved' => 'Tersimpan',
     ],
@@ -146,32 +146,32 @@ return [
     ],
 
     'danger' => [
-        'title' => 'Hapus repurpose ini',
+        'title' => 'Hapus penerbitan ulang ini',
         'description' => 'Pemeriksaan langsung berhenti. Postingan yang sudah dibuat tetap ada di kalendermu.',
-        'delete' => 'Hapus repurpose',
+        'delete' => 'Hapus penerbitan ulang',
     ],
 
     'health' => [
         'stopped_itself' => 'Berhenti dengan sendirinya — buka untuk melihat alasannya',
-        'source_missing' => 'Penerbitan ulang dihentikan sementara: repurpose ini tidak punya akun sumber. Pilih akun, lalu lanjutkan.',
-        'source_unusable' => 'Penerbitan ulang dihentikan sementara: akun yang dipantau repurpose ini perlu dihubungkan ulang.',
+        'source_missing' => 'Penerbitan ulang dihentikan sementara: penerbitan ulang ini tidak punya akun sumber. Pilih akun, lalu lanjutkan.',
+        'source_unusable' => 'Penerbitan ulang dihentikan sementara: akun yang dipantau penerbitan ulang ini perlu dihubungkan ulang.',
         'no_destinations' => 'Penerbitan ulang dihentikan sementara: tidak ada tujuan yang tersedia. Tambahkan tujuan, lalu lanjutkan.',
-        'ready' => 'Masalahnya sudah teratasi. Lanjutkan repurpose ini untuk mulai menerbitkan ulang lagi.',
+        'ready' => 'Masalahnya sudah teratasi. Lanjutkan penerbitan ulang ini untuk mulai menerbitkan ulang lagi.',
     ],
 
     'errors' => [
-        'source_already_used' => 'Akun ini sudah menjadi sumber repurpose lain. Edit repurpose tersebut.',
-        'source_missing' => 'Pilih akun yang akan dipantau sebelum menjalankan repurpose ini.',
-        'source_unusable' => 'Hubungkan ulang akun yang dipantau repurpose ini sebelum menjalankannya.',
+        'source_already_used' => 'Akun ini sudah menjadi sumber penerbitan ulang lain. Edit yang itu.',
+        'source_missing' => 'Pilih akun yang akan dipantau sebelum menjalankan penerbitan ulang ini.',
+        'source_unusable' => 'Hubungkan ulang akun yang dipantau penerbitan ulang ini sebelum menjalankannya.',
         'destinations_required' => 'Pilih minimal satu tujuan sebelum mengaktifkan.',
         'destination_needs_video' => 'Format itu tidak mendukung video.',
         'destination_not_supported' => 'Google Business tidak bisa menjadi tujuan: postingannya tidak mendukung video.',
-        'only_paused_resumes' => 'Hanya repurpose yang dijeda yang bisa dilanjutkan.',
-        'only_active_pauses' => 'Hanya repurpose yang aktif yang bisa dijeda.',
-        'only_running_disables' => 'Hanya repurpose yang sedang berjalan yang bisa dinonaktifkan.',
-        'only_idle_activates' => 'Hanya repurpose berstatus draf atau nonaktif yang bisa diaktifkan.',
+        'only_paused_resumes' => 'Hanya penerbitan ulang yang dijeda yang bisa dilanjutkan.',
+        'only_active_pauses' => 'Hanya penerbitan ulang yang aktif yang bisa dijeda.',
+        'only_running_disables' => 'Hanya penerbitan ulang yang sedang berjalan yang bisa dinonaktifkan.',
+        'only_idle_activates' => 'Hanya penerbitan ulang berstatus draf atau nonaktif yang bisa diaktifkan.',
         'destination_unavailable' => 'Akun tujuan itu sudah tidak tersedia.',
-        'destination_is_source' => 'Tujuan itu adalah akun yang dipantau repurpose ini.',
+        'destination_is_source' => 'Tujuan itu adalah akun yang dipantau penerbitan ulang ini.',
         'source_unavailable' => 'Akun sumber itu sudah tidak tersedia.',
         'action_failed' => 'Terjadi kesalahan. Periksa formulirnya, lalu coba lagi.',
     ],

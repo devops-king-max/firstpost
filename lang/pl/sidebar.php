@@ -39,7 +39,7 @@ return [
     'expand' => 'Rozwiń pasek boczny',
     'mobile_title' => 'Nawigacja',
     'mobile_description' => 'Główna nawigacja aplikacji.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Republikacja',
     'posts' => [
         'all' => 'Wszystkie',
     ],

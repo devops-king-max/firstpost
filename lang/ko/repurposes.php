@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => '새 Repurpose',
+    'title' => '자동 재게시',
+    'new' => '새 자동 재게시',
 
     'flow' => [
         'no_source' => '소스 계정 없음',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => '아직 설정된 Repurpose가 없습니다',
+        'title' => '아직 설정된 자동 재게시가 없습니다',
         'description' => 'FirstPost가 선택한 계정을 지켜보고 새 게시물을 지정한 네트워크에 다시 게시합니다.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => '새 Repurpose',
+        'title' => '새 자동 재게시',
         'description' => 'FirstPost가 지켜볼 계정을 고르세요. 대상은 다음 화면에서 선택합니다.',
         'source_label' => '소스 계정',
         'source_placeholder' => '계정 선택',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => '자동 재게시',
         'saving' => '저장 중...',
         'saved' => '저장됨',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => '이 Repurpose 삭제',
+        'title' => '이 자동 재게시 삭제',
         'description' => '확인이 즉시 중단됩니다. 이미 만들어진 게시물은 캘린더에 남습니다.',
-        'delete' => 'Repurpose 삭제',
+        'delete' => '자동 재게시 삭제',
     ],
 
     'health' => [
@@ -160,13 +160,13 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => '이 계정은 이미 다른 Repurpose에 쓰이고 있습니다. 그것을 수정하세요.',
+        'source_already_used' => '이 계정은 이미 다른 자동 재게시에 쓰이고 있습니다. 그것을 수정하세요.',
         'source_missing' => '이 자동화를 시작하기 전에 모니터링할 계정을 선택하세요.',
         'source_unusable' => '이 자동화를 시작하기 전에 모니터링 중인 계정을 다시 연결하세요.',
         'destinations_required' => '활성화하기 전에 대상을 하나 이상 고르세요.',
         'destination_needs_video' => '그 형식은 영상을 담을 수 없습니다.',
         'destination_not_supported' => 'Google 비즈니스는 대상이 될 수 없습니다. 게시물에 동영상을 쓸 수 없습니다.',
-        'only_paused_resumes' => '일시중지된 Repurpose만 재개할 수 있습니다.',
+        'only_paused_resumes' => '일시중지된 자동 재게시만 재개할 수 있습니다.',
         'only_active_pauses' => '활성 상태의 리퍼포즈만 일시중지할 수 있습니다.',
         'only_running_disables' => '실행 중인 리퍼포즈만 사용 중지할 수 있습니다.',
         'only_idle_activates' => '초안이거나 사용 중지된 리퍼포즈만 활성화할 수 있습니다.',

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'リパーパス',
-    'new' => '新しい Repurpose',
+    'title' => '自動再投稿',
+    'new' => '新しい自動再投稿',
 
     'flow' => [
         'no_source' => 'ソースアカウントなし',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => 'Repurpose はまだ設定されていません',
+        'title' => '自動再投稿はまだ設定されていません',
         'description' => 'FirstPost は選んだアカウントを監視し、新しい投稿を指定したネットワークに再投稿します。',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => '新しい Repurpose',
+        'title' => '新しい自動再投稿',
         'description' => 'FirstPost が見張るアカウントを選んでください。配信先は次の画面で選びます。',
         'source_label' => 'ソースアカウント',
         'source_placeholder' => 'アカウントを選択',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'リパーパス',
+        'title' => '自動再投稿',
         'saving' => '保存中...',
         'saved' => '保存しました',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => 'この Repurpose を削除',
+        'title' => 'この自動再投稿を削除',
         'description' => 'チェックはすぐに止まります。作成済みの投稿はカレンダーに残ります。',
-        'delete' => 'Repurpose を削除',
+        'delete' => '自動再投稿を削除',
     ],
 
     'health' => [
@@ -160,18 +160,18 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => 'このアカウントはすでに別の Repurpose で使われています。そちらを編集してください。',
+        'source_already_used' => 'このアカウントはすでに別の自動再投稿で使われています。そちらを編集してください。',
         'source_missing' => 'この自動化を開始する前に、監視するアカウントを選択してください。',
         'source_unusable' => 'この自動化を開始する前に、監視対象のアカウントを再接続してください。',
         'destinations_required' => '有効にする前に配信先を 1 つ以上選んでください。',
         'destination_needs_video' => 'その形式は動画に対応していません。',
         'destination_not_supported' => 'Google ビジネスは公開先にできません。投稿で動画を使えないためです。',
-        'only_paused_resumes' => '再開できるのは一時停止中の Repurpose だけです。',
-        'only_active_pauses' => '一時停止できるのは有効なリパーパスだけです。',
-        'only_running_disables' => '無効にできるのは稼働中のリパーパスだけです。',
-        'only_idle_activates' => '有効にできるのは下書きまたは無効なリパーパスだけです。',
+        'only_paused_resumes' => '再開できるのは一時停止中の自動再投稿だけです。',
+        'only_active_pauses' => '一時停止できるのは有効な自動再投稿だけです。',
+        'only_running_disables' => '無効にできるのは稼働中の自動再投稿だけです。',
+        'only_idle_activates' => '有効にできるのは下書きまたは無効な自動再投稿だけです。',
         'destination_unavailable' => 'その配信先アカウントは利用できなくなりました。',
-        'destination_is_source' => 'その配信先は、このリパーパスが監視しているアカウント自身です。',
+        'destination_is_source' => 'その配信先は、この自動再投稿が監視しているアカウント自身です。',
         'source_unavailable' => 'そのソースアカウントは利用できなくなりました。',
         'action_failed' => '問題が発生しました。入力内容を確認してもう一度お試しください。',
     ],

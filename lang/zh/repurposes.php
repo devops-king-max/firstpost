@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => '新建 Repurpose',
+    'title' => '自动转发',
+    'new' => '新建自动转发',
 
     'flow' => [
         'no_source' => '没有来源账号',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => '还没有设置 Repurpose',
+        'title' => '还没有设置自动转发',
         'description' => 'FirstPost 会监控你选择的账号，并将每条新内容重新发布到你勾选的网络。',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => '新建 Repurpose',
+        'title' => '新建自动转发',
         'description' => '选择 FirstPost 要盯着的账号。目标平台在下一屏选择。',
         'source_label' => '来源账号',
         'source_placeholder' => '选择一个账号',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => '自动转发',
         'saving' => '保存中…',
         'saved' => '已保存',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => '删除这个 Repurpose',
+        'title' => '删除这个自动转发',
         'description' => '检查会立即停止。已创建的帖子会保留在日历中。',
-        'delete' => '删除 Repurpose',
+        'delete' => '删除自动转发',
     ],
 
     'health' => [
@@ -160,13 +160,13 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => '这个账号已经用于另一个 Repurpose，请去编辑那一个。',
+        'source_already_used' => '这个账号已经用于另一个自动转发，请去编辑那一个。',
         'source_missing' => '开始此自动化之前，请选择要监控的账号。',
         'source_unusable' => '开始此自动化之前，请重新连接此自动化监控的账号。',
         'destinations_required' => '启用前请至少选择一个目标。',
         'destination_needs_video' => '该格式不支持视频。',
         'destination_not_supported' => 'Google 商家不能作为发布目标：其帖子不支持视频。',
-        'only_paused_resumes' => '只有已暂停的 Repurpose 才能继续。',
+        'only_paused_resumes' => '只有已暂停的自动转发才能继续。',
         'only_active_pauses' => '只有正在运行的转发规则才能暂停。',
         'only_running_disables' => '只有正在运行的转发规则才能停用。',
         'only_idle_activates' => '只有草稿或已停用的转发规则才能启用。',

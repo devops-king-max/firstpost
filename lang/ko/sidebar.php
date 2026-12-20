@@ -39,7 +39,7 @@ return [
     'expand' => '사이드바 펼치기',
     'mobile_title' => '내비게이션',
     'mobile_description' => '앱 기본 내비게이션.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => '자동 재게시',
     'posts' => [
         'all' => '전체',
     ],

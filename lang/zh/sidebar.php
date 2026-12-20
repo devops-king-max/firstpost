@@ -39,7 +39,7 @@ return [
     'expand' => '展开侧边栏',
     'mobile_title' => '导航',
     'mobile_description' => '应用主导航。',
-    'repurposes' => 'Repurpose',
+    'repurposes' => '自动转发',
     'posts' => [
         'all' => '全部',
     ],

@@ -39,7 +39,7 @@ return [
     'expand' => 'サイドバーを開く',
     'mobile_title' => 'ナビゲーション',
     'mobile_description' => 'アプリのメインナビゲーション。',
-    'repurposes' => 'リパーパス',
+    'repurposes' => '自動再投稿',
     'posts' => [
         'all' => 'すべて',
     ],

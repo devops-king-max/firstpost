@@ -39,7 +39,7 @@ return [
     'expand' => 'Développer la barre latérale',
     'mobile_title' => 'Navigation',
     'mobile_description' => 'Navigation principale de l’application.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Republication',
     'posts' => [
         'all' => 'Toutes',
     ],

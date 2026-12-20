@@ -39,7 +39,7 @@ return [
     'expand' => 'توسيع الشريط الجانبي',
     'mobile_title' => 'التنقل',
     'mobile_description' => 'التنقل الرئيسي في التطبيق.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'إعادة النشر',
     'posts' => [
         'all' => 'الكل',
     ],

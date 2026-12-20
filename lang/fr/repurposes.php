@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => 'Nouveau repurpose',
+    'title' => 'Republication',
+    'new' => 'Nouvelle republication',
 
     'flow' => [
         'no_source' => 'Aucun compte source',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => 'Aucun repurpose configuré',
+        'title' => "Aucune republication configurée pour l'instant",
         'description' => 'FirstPost surveille le compte que vous choisissez et republie chaque nouvelle publication sur les réseaux sélectionnés.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => 'Nouveau repurpose',
+        'title' => 'Nouvelle republication',
         'description' => 'Choisissez le compte que FirstPost doit surveiller. Les destinations se choisissent à l\'écran suivant.',
         'source_label' => 'Compte source',
         'source_placeholder' => 'Choisissez un compte',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'Republication',
         'saving' => 'Enregistrement...',
         'saved' => 'Enregistré',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => 'Supprimer ce repurpose',
+        'title' => 'Supprimer cette republication',
         'description' => 'Les vérifications s\'arrêtent immédiatement. Les publications déjà créées restent dans votre calendrier.',
-        'delete' => 'Supprimer le repurpose',
+        'delete' => 'Supprimer la republication',
     ],
 
     'health' => [
@@ -160,18 +160,18 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => 'Ce compte alimente déjà un autre repurpose. Modifiez celui-là.',
+        'source_already_used' => 'Ce compte alimente déjà une autre republication. Modifiez plutôt celle-là.',
         'source_missing' => 'Choisissez un compte à surveiller avant de démarrer cette automatisation.',
         'source_unusable' => 'Reconnectez le compte que cette automatisation surveille avant de la démarrer.',
         'destinations_required' => 'Choisissez au moins une destination avant d\'activer.',
         'destination_needs_video' => 'Ce format n\'accepte pas de vidéo.',
         'destination_not_supported' => 'Google Business ne peut pas être une destination : ses publications n\'acceptent pas la vidéo.',
-        'only_paused_resumes' => 'Seul un repurpose en pause peut être repris.',
-        'only_active_pauses' => 'Seul un repurpose actif peut être mis en pause.',
-        'only_running_disables' => 'Seul un repurpose en cours peut être désactivé.',
-        'only_idle_activates' => 'Seul un brouillon ou un repurpose désactivé peut être activé.',
+        'only_paused_resumes' => 'Seule une republication en pause peut être reprise.',
+        'only_active_pauses' => 'Seule une republication active peut être mise en pause.',
+        'only_running_disables' => 'Seule une republication en cours peut être désactivée.',
+        'only_idle_activates' => 'Seule une republication en brouillon ou désactivée peut être activée.',
         'destination_unavailable' => 'Ce compte de destination n\'est plus disponible.',
-        'destination_is_source' => 'Cette destination est le compte que ce repurpose surveille.',
+        'destination_is_source' => 'Cette destination est le compte que surveille cette republication.',
         'source_unavailable' => 'Ce compte source n\'est plus disponible.',
         'action_failed' => 'Une erreur est survenue. Vérifiez le formulaire et réessayez.',
     ],

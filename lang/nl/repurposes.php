@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => 'Nieuwe repurpose',
+    'title' => 'Herpublicatie',
+    'new' => 'Nieuwe herpublicatie',
 
     'flow' => [
         'no_source' => 'Geen bronaccount',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => 'Nog geen repurpose ingesteld',
+        'title' => 'Nog geen herpublicatie ingesteld',
         'description' => 'FirstPost volgt het account dat je kiest en plaatst elk nieuw bericht opnieuw op de netwerken die je aanvinkt.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => 'Nieuwe repurpose',
+        'title' => 'Nieuwe herpublicatie',
         'description' => 'Kies het account dat FirstPost moet volgen. De bestemmingen kies je in het volgende scherm.',
         'source_label' => 'Bronaccount',
         'source_placeholder' => 'Kies een account',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'Herpublicatie',
         'saving' => 'Opslaan...',
         'saved' => 'Opgeslagen',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => 'Deze repurpose verwijderen',
+        'title' => 'Deze herpublicatie verwijderen',
         'description' => 'De controles stoppen onmiddellijk. Al gemaakte posts blijven in je kalender staan.',
-        'delete' => 'Repurpose verwijderen',
+        'delete' => 'Herpublicatie verwijderen',
     ],
 
     'health' => [
@@ -160,18 +160,18 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => 'Dit account voedt al een andere repurpose. Bewerk die in plaats daarvan.',
+        'source_already_used' => 'Dit account voedt al een andere herpublicatie. Bewerk die in plaats daarvan.',
         'source_missing' => 'Kies een account om te volgen voordat je deze automatisering start.',
         'source_unusable' => 'Verbind het gevolgde account opnieuw voordat je deze automatisering start.',
         'destinations_required' => 'Kies minstens één bestemming voordat je activeert.',
         'destination_needs_video' => 'Dat formaat kan geen video bevatten.',
         'destination_not_supported' => 'Google Business kan geen bestemming zijn: de berichten ondersteunen geen video.',
-        'only_paused_resumes' => 'Alleen een gepauzeerde repurpose kan worden hervat.',
-        'only_active_pauses' => 'Alleen een actieve repurpose kan worden gepauzeerd.',
-        'only_running_disables' => 'Alleen een lopende repurpose kan worden uitgeschakeld.',
-        'only_idle_activates' => 'Alleen een concept of uitgeschakelde repurpose kan worden geactiveerd.',
+        'only_paused_resumes' => 'Alleen een gepauzeerde herpublicatie kan worden hervat.',
+        'only_active_pauses' => 'Alleen een actieve herpublicatie kan worden gepauzeerd.',
+        'only_running_disables' => 'Alleen een lopende herpublicatie kan worden uitgeschakeld.',
+        'only_idle_activates' => 'Alleen een concept of uitgeschakelde herpublicatie kan worden geactiveerd.',
         'destination_unavailable' => 'Dat bestemmingsaccount is niet meer beschikbaar.',
-        'destination_is_source' => 'Die bestemming is het account dat deze repurpose volgt.',
+        'destination_is_source' => 'Die bestemming is het account dat deze herpublicatie volgt.',
         'source_unavailable' => 'Dat bronaccount is niet langer beschikbaar.',
         'action_failed' => 'Er ging iets mis. Controleer het formulier en probeer opnieuw.',
     ],

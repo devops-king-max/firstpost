@@ -39,7 +39,7 @@ return [
     'expand' => 'Розгорнути бічну панель',
     'mobile_title' => 'Навігація',
     'mobile_description' => 'Основна навігація застосунку.',
-    'repurposes' => 'Повторна публікація',
+    'repurposes' => 'Авторепост',
     'posts' => [
         'all' => 'Усі',
     ],

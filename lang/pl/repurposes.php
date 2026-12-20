@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => 'Nowy repurpose',
+    'title' => 'Republikacja',
+    'new' => 'Nowa republikacja',
 
     'flow' => [
         'no_source' => 'Brak konta źródłowego',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => 'Nie skonfigurowano jeszcze repurpose',
+        'title' => 'Nie skonfigurowano jeszcze żadnej republikacji',
         'description' => 'FirstPost obserwuje wybrane konto i publikuje każdy nowy post w zaznaczonych sieciach.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => 'Nowy repurpose',
+        'title' => 'Nowa republikacja',
         'description' => 'Wybierz konto, które FirstPost ma obserwować. Cele wybierzesz na następnym ekranie.',
         'source_label' => 'Konto źródłowe',
         'source_placeholder' => 'Wybierz konto',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'Republikacja',
         'saving' => 'Zapisywanie...',
         'saved' => 'Zapisano',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => 'Usuń ten repurpose',
+        'title' => 'Usuń tę republikację',
         'description' => 'Sprawdzanie zatrzyma się natychmiast. Utworzone już posty pozostaną w kalendarzu.',
-        'delete' => 'Usuń repurpose',
+        'delete' => 'Usuń republikację',
     ],
 
     'health' => [
@@ -160,18 +160,18 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => 'To konto zasila już inny repurpose. Edytuj tamten.',
+        'source_already_used' => 'To konto zasila już inną republikację. Edytuj tamtą.',
         'source_missing' => 'Wybierz konto do monitorowania przed uruchomieniem tej automatyzacji.',
         'source_unusable' => 'Połącz ponownie monitorowane konto przed uruchomieniem tej automatyzacji.',
         'destinations_required' => 'Wybierz co najmniej jeden cel przed aktywacją.',
         'destination_needs_video' => 'Ten format nie przyjmuje filmu.',
         'destination_not_supported' => 'Google Business nie może być miejscem docelowym: jego posty nie obsługują wideo.',
-        'only_paused_resumes' => 'Wznowić można tylko wstrzymany repurpose.',
-        'only_active_pauses' => 'Tylko aktywny repurpose można wstrzymać.',
-        'only_running_disables' => 'Tylko działający repurpose można wyłączyć.',
-        'only_idle_activates' => 'Tylko wersję roboczą lub wyłączony repurpose można aktywować.',
+        'only_paused_resumes' => 'Wznowić można tylko wstrzymaną republikację.',
+        'only_active_pauses' => 'Wstrzymać można tylko aktywną republikację.',
+        'only_running_disables' => 'Wyłączyć można tylko działającą republikację.',
+        'only_idle_activates' => 'Aktywować można tylko wersję roboczą lub wyłączoną republikację.',
         'destination_unavailable' => 'To konto docelowe nie jest już dostępne.',
-        'destination_is_source' => 'Ten cel to konto obserwowane przez ten repurpose.',
+        'destination_is_source' => 'Ten cel to konto, które obserwuje ta republikacja.',
         'source_unavailable' => 'To konto źródłowe nie jest już dostępne.',
         'action_failed' => 'Coś poszło nie tak. Sprawdź formularz i spróbuj ponownie.',
     ],

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => 'Nuovo repurpose',
+    'title' => 'Ripubblicazione',
+    'new' => 'Nuova ripubblicazione',
 
     'flow' => [
         'no_source' => 'Nessun account di origine',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => 'Nessun repurpose configurato',
+        'title' => 'Nessuna ripubblicazione ancora configurata',
         'description' => 'FirstPost monitora l\'account che scegli e ripubblica ogni nuovo post sulle reti selezionate.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => 'Nuovo repurpose',
+        'title' => 'Nuova ripubblicazione',
         'description' => 'Scegli l\'account che FirstPost deve seguire. Le destinazioni si scelgono nella schermata successiva.',
         'source_label' => 'Account di origine',
         'source_placeholder' => 'Scegli un account',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'Ripubblicazione',
         'saving' => 'Salvataggio in corso...',
         'saved' => 'Salvato',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => 'Elimina questo repurpose',
+        'title' => 'Elimina questa ripubblicazione',
         'description' => 'I controlli si fermano subito. I post già creati restano nel tuo calendario.',
-        'delete' => 'Elimina repurpose',
+        'delete' => 'Elimina ripubblicazione',
     ],
 
     'health' => [
@@ -160,18 +160,18 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => 'Questo account alimenta già un altro repurpose. Modifica quello.',
+        'source_already_used' => "Questo account alimenta già un'altra ripubblicazione. Modifica quella.",
         'source_missing' => 'Scegli un account da monitorare prima di avviare questa automazione.',
         'source_unusable' => 'Riconnetti l\'account monitorato prima di avviare questa automazione.',
         'destinations_required' => 'Scegli almeno una destinazione prima di attivare.',
         'destination_needs_video' => 'Quel formato non accetta video.',
         'destination_not_supported' => 'Google Business non può essere una destinazione: i suoi post non accettano video.',
-        'only_paused_resumes' => 'Solo un repurpose in pausa può essere ripreso.',
-        'only_active_pauses' => 'Solo un repurpose attivo può essere messo in pausa.',
-        'only_running_disables' => 'Solo un repurpose in esecuzione può essere disattivato.',
-        'only_idle_activates' => 'Solo una bozza o un repurpose disattivato può essere attivato.',
+        'only_paused_resumes' => 'Solo una ripubblicazione in pausa può essere ripresa.',
+        'only_active_pauses' => 'Solo una ripubblicazione attiva può essere messa in pausa.',
+        'only_running_disables' => 'Solo una ripubblicazione in esecuzione può essere disattivata.',
+        'only_idle_activates' => 'Solo una ripubblicazione in bozza o disattivata può essere attivata.',
         'destination_unavailable' => 'Quell\'account di destinazione non è più disponibile.',
-        'destination_is_source' => 'Quella destinazione è l\'account che questo repurpose osserva.',
+        'destination_is_source' => "Questa destinazione è l'account che questa ripubblicazione monitora.",
         'source_unavailable' => 'Quell\'account di origine non è più disponibile.',
         'action_failed' => 'Qualcosa è andato storto. Controlla il modulo e riprova.',
     ],

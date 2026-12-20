@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => 'Neues Repurpose',
+    'title' => 'Video-Weiterleitung',
+    'new' => 'Neue Video-Weiterleitung',
 
     'flow' => [
         'no_source' => 'Kein Quellkonto',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => 'Noch kein Repurpose eingerichtet',
+        'title' => 'Noch keine Video-Weiterleitung eingerichtet',
         'description' => 'FirstPost beobachtet das gewählte Konto und veröffentlicht jeden neuen Beitrag auf den ausgewählten Netzwerken erneut.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => 'Neues Repurpose',
+        'title' => 'Neue Video-Weiterleitung',
         'description' => 'Wähle das Konto, das FirstPost beobachten soll. Die Ziele wählst du im nächsten Schritt.',
         'source_label' => 'Quellkonto',
         'source_placeholder' => 'Konto auswählen',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'Video-Weiterleitung',
         'saving' => 'Wird gespeichert...',
         'saved' => 'Gespeichert',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => 'Dieses Repurpose löschen',
+        'title' => 'Diese Video-Weiterleitung löschen',
         'description' => 'Die Prüfungen stoppen sofort. Bereits erstellte Beiträge bleiben in deinem Kalender.',
-        'delete' => 'Repurpose löschen',
+        'delete' => 'Video-Weiterleitung löschen',
     ],
 
     'health' => [
@@ -160,18 +160,18 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => 'Dieses Konto speist bereits ein anderes Repurpose. Bearbeite stattdessen jenes.',
+        'source_already_used' => 'Dieses Konto speist bereits eine andere Video-Weiterleitung. Bearbeite stattdessen jene.',
         'source_missing' => 'Wähle ein Konto zur Überwachung aus, bevor du diese Automatisierung startest.',
         'source_unusable' => 'Verbinde das überwachte Konto erneut, bevor du diese Automatisierung startest.',
         'destinations_required' => 'Wähle vor dem Aktivieren mindestens ein Ziel.',
         'destination_needs_video' => 'Dieses Format kann kein Video tragen.',
         'destination_not_supported' => 'Google Business kann kein Ziel sein: Die Beiträge unterstützen kein Video.',
-        'only_paused_resumes' => 'Nur ein pausiertes Repurpose kann fortgesetzt werden.',
-        'only_active_pauses' => 'Nur ein aktives Repurpose kann pausiert werden.',
-        'only_running_disables' => 'Nur ein laufendes Repurpose kann deaktiviert werden.',
-        'only_idle_activates' => 'Nur ein Entwurf oder ein deaktiviertes Repurpose kann aktiviert werden.',
+        'only_paused_resumes' => 'Nur eine pausierte Video-Weiterleitung kann fortgesetzt werden.',
+        'only_active_pauses' => 'Nur eine aktive Video-Weiterleitung kann pausiert werden.',
+        'only_running_disables' => 'Nur eine laufende Video-Weiterleitung kann deaktiviert werden.',
+        'only_idle_activates' => 'Nur ein Entwurf oder eine deaktivierte Video-Weiterleitung kann aktiviert werden.',
         'destination_unavailable' => 'Dieses Zielkonto ist nicht mehr verfügbar.',
-        'destination_is_source' => 'Dieses Ziel ist das Konto, das dieses Repurpose beobachtet.',
+        'destination_is_source' => 'Dieses Ziel ist das Konto, das diese Video-Weiterleitung beobachtet.',
         'source_unavailable' => 'Dieses Quellkonto ist nicht mehr verfügbar.',
         'action_failed' => 'Etwas ist schiefgelaufen. Prüfe das Formular und versuche es erneut.',
     ],

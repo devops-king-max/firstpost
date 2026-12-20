@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => 'repurpose جديد',
+    'title' => 'إعادة النشر',
+    'new' => 'إعادة نشر جديدة',
 
     'flow' => [
         'no_source' => 'لا يوجد حساب مصدر',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => 'لم يتم إعداد أي repurpose بعد',
+        'title' => 'لم يتم إعداد أي إعادة نشر بعد',
         'description' => 'يراقب FirstPost الحساب الذي تختاره ويعيد نشر كل منشور جديد على الشبكات التي تحددها.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => 'repurpose جديد',
+        'title' => 'إعادة نشر جديدة',
         'description' => 'اختر الحساب الذي يجب أن يراقبه FirstPost. تختار الوجهات في الشاشة التالية.',
         'source_label' => 'حساب المصدر',
         'source_placeholder' => 'اختر حسابًا',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'إعادة النشر',
         'saving' => 'جارٍ الحفظ...',
         'saved' => 'تم الحفظ',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => 'حذف هذا الـ repurpose',
+        'title' => 'حذف إعادة النشر هذه',
         'description' => 'تتوقف الفحوصات فورًا. تبقى المنشورات التي أُنشئت في تقويمك.',
-        'delete' => 'حذف الـ repurpose',
+        'delete' => 'حذف إعادة النشر',
     ],
 
     'health' => [
@@ -160,13 +160,13 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => 'هذا الحساب يغذّي بالفعل repurpose آخر. عدّل ذلك بدلًا منه.',
+        'source_already_used' => 'هذا الحساب يغذّي بالفعل إعادة نشر أخرى. عدّل تلك بدلًا منها.',
         'source_missing' => 'اختر حسابًا للمراقبة قبل بدء هذه الأتمتة.',
         'source_unusable' => 'أعد ربط الحساب الذي تراقبه هذه الأتمتة قبل بدئها.',
         'destinations_required' => 'اختر وجهة واحدة على الأقل قبل التفعيل.',
         'destination_needs_video' => 'هذه الصيغة لا تقبل الفيديو.',
         'destination_not_supported' => 'لا يمكن أن يكون Google Business وجهة: منشوراته لا تقبل الفيديو.',
-        'only_paused_resumes' => 'لا يمكن استئناف سوى repurpose متوقف مؤقتًا.',
+        'only_paused_resumes' => 'لا يمكن استئناف سوى إعادة نشر متوقفة مؤقتًا.',
         'only_active_pauses' => 'لا يمكن إيقاف سوى إعادة توظيف نشطة مؤقتًا.',
         'only_running_disables' => 'لا يمكن تعطيل سوى إعادة توظيف قيد التشغيل.',
         'only_idle_activates' => 'لا يمكن تفعيل سوى مسودة أو إعادة توظيف معطّلة.',

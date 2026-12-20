@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
-    'new' => 'Yeni repurpose',
+    'title' => 'Yeniden paylaşım',
+    'new' => 'Yeni yeniden paylaşım',
 
     'flow' => [
         'no_source' => 'Kaynak hesap yok',
@@ -48,7 +48,7 @@ return [
     ],
 
     'empty' => [
-        'title' => 'Henüz repurpose kurulmadı',
+        'title' => 'Henüz bir yeniden paylaşım kurulmadı',
         'description' => 'FirstPost seçtiğiniz hesabı izler ve her yeni gönderiyi işaretlediğiniz ağlarda yeniden paylaşır.',
     ],
 
@@ -65,7 +65,7 @@ return [
     ],
 
     'create' => [
-        'title' => 'Yeni repurpose',
+        'title' => 'Yeni yeniden paylaşım',
         'description' => 'FirstPost\'un izlemesi gereken hesabı seç. Hedefleri bir sonraki ekranda seçeceksin.',
         'source_label' => 'Kaynak hesap',
         'source_placeholder' => 'Bir hesap seç',
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'Yeniden paylaşım',
         'saving' => 'Kaydediliyor...',
         'saved' => 'Kaydedildi',
     ],
@@ -146,9 +146,9 @@ return [
     ],
 
     'danger' => [
-        'title' => 'Bu repurpose\'u sil',
+        'title' => 'Bu yeniden paylaşımı sil',
         'description' => 'Kontroller hemen durur. Oluşturulmuş gönderiler takviminde kalır.',
-        'delete' => 'Repurpose\'u sil',
+        'delete' => 'Yeniden paylaşımı sil',
     ],
 
     'health' => [
@@ -160,18 +160,18 @@ return [
     ],
 
     'errors' => [
-        'source_already_used' => 'Bu hesap zaten başka bir repurpose\'u besliyor. Onu düzenle.',
+        'source_already_used' => 'Bu hesap zaten başka bir yeniden paylaşımı besliyor. Onu düzenle.',
         'source_missing' => 'Bu otomasyonu başlatmadan önce izlenecek bir hesap seçin.',
         'source_unusable' => 'Bu otomasyonu başlatmadan önce izlenen hesabı yeniden bağlayın.',
         'destinations_required' => 'Etkinleştirmeden önce en az bir hedef seç.',
         'destination_needs_video' => 'Bu format video taşıyamaz.',
         'destination_not_supported' => 'Google Business hedef olamaz: gönderileri video kabul etmez.',
-        'only_paused_resumes' => 'Yalnızca duraklatılmış bir repurpose sürdürülebilir.',
-        'only_active_pauses' => 'Yalnızca etkin bir repurpose duraklatılabilir.',
-        'only_running_disables' => 'Yalnızca çalışan bir repurpose kapatılabilir.',
-        'only_idle_activates' => 'Yalnızca taslak veya kapatılmış bir repurpose etkinleştirilebilir.',
+        'only_paused_resumes' => 'Yalnızca duraklatılmış bir yeniden paylaşım sürdürülebilir.',
+        'only_active_pauses' => 'Yalnızca etkin bir yeniden paylaşım duraklatılabilir.',
+        'only_running_disables' => 'Yalnızca çalışan bir yeniden paylaşım kapatılabilir.',
+        'only_idle_activates' => 'Yalnızca taslak ya da kapalı bir yeniden paylaşım etkinleştirilebilir.',
         'destination_unavailable' => 'O hedef hesap artık kullanılabilir değil.',
-        'destination_is_source' => 'Bu hedef, bu repurpose\'un izlediği hesabın kendisi.',
+        'destination_is_source' => 'Bu hedef, bu yeniden paylaşımın izlediği hesaptır.',
         'source_unavailable' => 'Bu kaynak hesap artık kullanılamıyor.',
         'action_failed' => 'Bir şeyler ters gitti. Formu kontrol edip tekrar dene.',
     ],
