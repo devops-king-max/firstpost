@@ -66,6 +66,12 @@ return [
     ],
 
     'cancel' => '取消',
+    'dialog' => [
+        'continue' => '继续',
+        'delete' => '删除',
+        'discard' => '放弃',
+        'save' => '保存',
+    ],
     'clear' => '清除',
     'close' => '关闭',
     'more' => '更多',

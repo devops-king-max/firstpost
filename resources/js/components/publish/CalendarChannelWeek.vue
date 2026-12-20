@@ -51,11 +51,14 @@ const lanes = computed(() =>
 <template>
     <div class="flex-1 overflow-auto" data-testid="calendar-channel-week">
         <div
-            class="grid min-w-[56rem]"
-            :style="{ gridTemplateColumns: '12rem repeat(7, minmax(0, 1fr))' }"
+            class="grid min-w-[42rem] [--lane-column:7.5rem] sm:min-w-[56rem] sm:[--lane-column:12rem]"
+            :style="{
+                gridTemplateColumns:
+                    'var(--lane-column) repeat(7, minmax(0, 1fr))',
+            }"
         >
             <div
-                class="sticky top-0 z-10 border-b border-border-strong bg-card"
+                class="sticky top-0 left-0 z-20 border-b border-border-strong bg-card"
             />
             <div
                 v-for="day in days"
@@ -81,7 +84,7 @@ const lanes = computed(() =>
 
             <template v-for="lane in lanes" :key="lane.channel.id">
                 <div
-                    class="flex items-center gap-2 border-b border-border-strong p-3"
+                    class="sticky left-0 z-[5] flex items-center gap-2 border-b border-border-strong bg-card p-2 sm:p-3"
                     :data-testid="`calendar-lane-${lane.channel.id}`"
                 >
                     <ChannelAvatar

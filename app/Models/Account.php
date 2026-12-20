@@ -40,9 +40,6 @@ class Account extends Model
 
     protected $casts = [
         'trial_ends_at' => 'datetime',
-        'onboarding_completed_at' => 'datetime',
-        'onboarding_dismissed_at' => 'datetime',
-        'onboarding_skipped_steps' => 'array',
         'lifecycle_stage' => LifecycleStage::class,
         'lifecycle_stage_changed_at' => 'datetime',
         'activated_at' => 'datetime',

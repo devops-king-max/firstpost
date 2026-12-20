@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Analytics;
 
 use App\Enums\Analytics\ExportFormat;
+use App\Support\Export\CsvWriter;
 
 /**
  * Writes the sections built by BuildInsightsExport as CSV or Markdown.
@@ -29,41 +30,22 @@ class InsightsExportWriter
      */
     private static function csv(array $export, $stream): void
     {
-        fwrite($stream, "\u{FEFF}");
-        self::csvLine($stream, [data_get($export, 'title')]);
+        CsvWriter::start($stream);
+        CsvWriter::line($stream, [data_get($export, 'title')]);
 
         foreach (data_get($export, 'meta') as $meta) {
-            self::csvLine($stream, $meta);
+            CsvWriter::line($stream, $meta);
         }
 
         foreach (data_get($export, 'sections') as $section) {
-            self::csvLine($stream, []);
-            self::csvLine($stream, [data_get($section, 'title')]);
-            self::csvLine($stream, data_get($section, 'headers'));
+            CsvWriter::line($stream, []);
+            CsvWriter::line($stream, [data_get($section, 'title')]);
+            CsvWriter::line($stream, data_get($section, 'headers'));
 
             foreach (data_get($section, 'rows') as $row) {
-                self::csvLine($stream, $row);
+                CsvWriter::line($stream, $row);
             }
         }
-    }
-
-    /**
-     * @param  resource  $stream
-     * @param  list<int|float|string|null>  $cells
-     */
-    private static function csvLine($stream, array $cells): void
-    {
-        fputcsv($stream, array_map(self::csvCell(...), $cells), escape: '');
-    }
-
-    /**
-     * Neutralizes cells a spreadsheet would run as a formula.
-     */
-    private static function csvCell(int|float|string|null $value): string
-    {
-        $cell = (string) $value;
-
-        return is_string($value) && preg_match('/^[=+\-@\t\r]/', $cell) === 1 ? "'{$cell}" : $cell;
     }
 
     /**
@@ -80,14 +62,72 @@ class InsightsExportWriter
 
         foreach (data_get($export, 'sections') as $section) {
             $headers = data_get($section, 'headers');
+            $rows = self::peekable(data_get($section, 'rows'));
             fwrite($stream, "\n## ".self::markdownCell(data_get($section, 'title'))."\n\n");
             fwrite($stream, self::markdownRow($headers));
-            fwrite($stream, self::markdownRow(array_fill(0, count($headers), '---')));
+            fwrite($stream, '| '.implode(' | ', self::markdownAlignment(count($headers), $rows['first']))." |\n");
 
-            foreach (data_get($section, 'rows') as $row) {
+            foreach ($rows['rows'] as $row) {
                 fwrite($stream, self::markdownRow($row));
             }
+
+            if ($rows['first'] === null) {
+                fwrite($stream, self::markdownRow(array_fill(0, count($headers), null)));
+            }
         }
+    }
+
+    /**
+     * The section's first row and every row, read once: the rows may be a lazy query, and the first decides how
+     * each column is aligned before any row is written.
+     *
+     * @param  iterable<list<int|float|string|null>>  $rows
+     * @return array{first: list<int|float|string|null>|null, rows: iterable<list<int|float|string|null>>}
+     */
+    private static function peekable(iterable $rows): array
+    {
+        $iterator = (fn (): \Generator => yield from $rows)();
+
+        if (! $iterator->valid()) {
+            return ['first' => null, 'rows' => []];
+        }
+
+        $first = $iterator->current();
+
+        $all = (function () use ($iterator): \Generator {
+            while ($iterator->valid()) {
+                yield $iterator->current();
+                $iterator->next();
+            }
+        })();
+
+        return ['first' => $first, 'rows' => $all];
+    }
+
+    /**
+     * Numbers line up on the right, text on the left.
+     *
+     * @param  list<int|float|string|null>|null  $first
+     * @return list<string>
+     */
+    private static function markdownAlignment(int $columns, ?array $first): array
+    {
+        $alignment = [];
+
+        for ($column = 0; $column < $columns; $column++) {
+            $alignment[] = self::isNumber($first[$column] ?? null) ? '---:' : ':---';
+        }
+
+        return $alignment;
+    }
+
+    private static function isNumber(int|float|string|null $value): bool
+    {
+        if (is_int($value) || is_float($value)) {
+            return true;
+        }
+
+        return is_string($value) && preg_match('/^-?\d[\d.,]*%?$/', $value) === 1;
     }
 
     /** @param list<int|float|string|null> $cells */

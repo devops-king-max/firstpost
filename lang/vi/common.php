@@ -66,6 +66,12 @@ return [
     ],
 
     'cancel' => 'Hủy',
+    'dialog' => [
+        'continue' => 'Tiếp tục',
+        'delete' => 'Xóa',
+        'discard' => 'Bỏ qua',
+        'save' => 'Lưu',
+    ],
     'clear' => 'Xóa',
     'close' => 'Đóng',
     'more' => 'Thêm',

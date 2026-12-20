@@ -66,6 +66,12 @@ return [
     ],
 
     'cancel' => 'キャンセル',
+    'dialog' => [
+        'continue' => '続行',
+        'delete' => '削除',
+        'discard' => '破棄',
+        'save' => '保存',
+    ],
     'clear' => 'クリア',
     'close' => '閉じる',
     'more' => 'その他',

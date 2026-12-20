@@ -147,7 +147,7 @@ test('the Markdown export renders each section as a table', function () {
     $content = $response->streamedContent();
 
     expect($content)->toStartWith("# Insights\n\n- **Range:** 2026-09-01 – 2026-09-30\n")
-        ->toContain("\n## Summary\n\n| Metric | Value | Previous period | Change |\n| --- | --- | --- | --- |\n| Posts | 2 | 0 | — |\n")
+        ->toContain("\n## Summary\n\n| Metric | Value | Previous period | Change |\n| :--- | ---: | ---: | :--- |\n| Posts | 2 | 0 | — |\n")
         ->toContain("\n## Performance\n")
         ->toContain('| alpha | Instagram | 1 | 10 | 1 | — | 4 | 100 |')
         ->toContain("\n## Followers\n")

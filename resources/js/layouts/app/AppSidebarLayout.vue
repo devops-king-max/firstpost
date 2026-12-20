@@ -6,6 +6,7 @@ let compactSidebarOpen: boolean | null = null;
 import { Link } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 
+import AppDialogHost from '@/components/AppDialogHost.vue';
 import AppHeader from '@/components/AppHeader.vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
@@ -127,4 +128,5 @@ watch(isCompactViewport, (isCompact) => {
     <McpPromptTour />
     <TourOverlay />
     <Toast />
+    <AppDialogHost />
 </template>

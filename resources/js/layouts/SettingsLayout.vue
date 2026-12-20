@@ -83,7 +83,9 @@ const pageWidth = computed((): string => {
             :class="pageWidth"
             data-testid="settings-page"
         >
-            <header class="flex items-start justify-between gap-3">
+            <header
+                class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+            >
                 <div class="min-w-0">
                     <HeaderTitle :title="title" :total="total" />
                     <p
@@ -107,7 +109,7 @@ const pageWidth = computed((): string => {
                 </div>
                 <div
                     v-if="$slots['actions']"
-                    class="flex shrink-0 items-center gap-2"
+                    class="flex shrink-0 flex-wrap items-center gap-2"
                 >
                     <slot name="actions" />
                 </div>

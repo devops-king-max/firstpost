@@ -66,6 +66,12 @@ return [
     ],
 
     'cancel' => 'Annuler',
+    'dialog' => [
+        'continue' => 'Continuer',
+        'delete' => 'Supprimer',
+        'discard' => 'Ignorer',
+        'save' => 'Enregistrer',
+    ],
     'clear' => 'Effacer',
     'close' => 'Fermer',
     'more' => 'Plus',

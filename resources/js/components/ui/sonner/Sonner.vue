@@ -135,19 +135,63 @@ const props = defineProps<ToasterProps>()
   }
 }
 
-[data-sonner-toast][data-type="success"] [data-icon] {
-  color: var(--success) !important;
+/* Each kind of message has its own color: a stripe on the left, a tinted
+   icon tile and a faint wash of the color across the card. */
+[data-sonner-toast][data-styled="true"] {
+  --toast-tone: var(--muted-foreground);
+  position: relative;
+  overflow: hidden;
+  padding-left: 18px !important;
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--toast-tone) 9%, transparent), transparent 55%),
+    var(--popover) !important;
 }
 
-[data-sonner-toast][data-type="error"] [data-icon] {
-  color: var(--error) !important;
+[data-sonner-toast][data-styled="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--toast-tone);
 }
 
-[data-sonner-toast][data-type="warning"] [data-icon] {
-  color: var(--warning) !important;
+[data-sonner-toast][data-type="success"] { --toast-tone: var(--success); }
+[data-sonner-toast][data-type="error"] { --toast-tone: var(--error); }
+[data-sonner-toast][data-type="warning"] { --toast-tone: var(--warning); }
+[data-sonner-toast][data-type="info"] { --toast-tone: var(--info); }
+[data-sonner-toast][data-type="loading"] { --toast-tone: var(--primary); }
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: var(--toast-tone) !important;
+  background: color-mix(in oklab, var(--toast-tone) 16%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--toast-tone) 7%, transparent);
 }
 
-[data-sonner-toast][data-type="info"] [data-icon] {
-  color: var(--info) !important;
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] svg {
+  width: 18px;
+  height: 18px;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-content] {
+  padding-top: 5px;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-title] {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  [data-sonner-toaster] {
+    --width: calc(100vw - 32px);
+  }
 }
 </style>

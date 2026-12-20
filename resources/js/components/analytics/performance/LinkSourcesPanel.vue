@@ -7,15 +7,8 @@ import type { LinkSourceKey, LinkSources } from '@/types/performance';
 
 const props = defineProps<{ data: LinkSources }>();
 
-const order: LinkSourceKey[] = [
-    'facebook',
-    'messenger',
-    'zalo',
-    'instagram',
-    'google',
-    'other_site',
-    'direct',
-];
+/** Only the Facebook source is shown; the server still counts the others. */
+const order: LinkSourceKey[] = ['facebook'];
 
 const colors: Record<LinkSourceKey, string> = {
     facebook: BRAND.blue,
@@ -27,7 +20,7 @@ const colors: Record<LinkSourceKey, string> = {
     direct: BRAND.emerald,
 };
 
-/** Every source is listed, with zero where nobody has clicked yet. */
+/** Each shown source is listed, with zero where nobody has clicked yet. */
 const rows = computed(() =>
     order.map((source) => {
         const found = props.data.sources.find((row) => row.source === source);
@@ -44,8 +37,12 @@ const rows = computed(() =>
             {{ $t('performance.link_sources.total') }}
         </p>
 
-        <ul class="grid gap-x-8 gap-y-3 md:grid-cols-2">
-            <li v-for="row in rows" :key="row.source" class="flex flex-col gap-1">
+        <ul class="grid gap-y-3">
+            <li
+                v-for="row in rows"
+                :key="row.source"
+                class="flex flex-col gap-1"
+            >
                 <div class="flex items-baseline justify-between gap-2 text-sm">
                     <span class="font-medium">
                         {{ $t(`performance.link_sources.names.${row.source}`) }}

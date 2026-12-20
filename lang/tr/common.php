@@ -66,6 +66,12 @@ return [
     ],
 
     'cancel' => 'İptal',
+    'dialog' => [
+        'continue' => 'Devam et',
+        'delete' => 'Sil',
+        'discard' => 'Vazgeç',
+        'save' => 'Kaydet',
+    ],
     'clear' => 'Temizle',
     'close' => 'Kapat',
     'more' => 'Daha fazla',

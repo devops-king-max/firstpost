@@ -66,6 +66,12 @@ return [
     ],
 
     'cancel' => 'Batal',
+    'dialog' => [
+        'continue' => 'Lanjutkan',
+        'delete' => 'Hapus',
+        'discard' => 'Buang',
+        'save' => 'Simpan',
+    ],
     'clear' => 'Bersihkan',
     'close' => 'Tutup',
     'more' => 'Lainnya',

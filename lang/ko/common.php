@@ -66,6 +66,12 @@ return [
     ],
 
     'cancel' => '취소',
+    'dialog' => [
+        'continue' => '계속',
+        'delete' => '삭제',
+        'discard' => '버리기',
+        'save' => '저장',
+    ],
     'clear' => '지우기',
     'close' => '닫기',
     'more' => '더보기',
