@@ -57,8 +57,6 @@ class ContentPlanController extends Controller
     private const int WRITING_MINUTES = 30;
 
     /** Facebook takes photos up to 10 MB. */
-    private const int IMAGE_MAX_KB = 10240;
-
     public function index(Request $request): Response
     {
         $workspace = $this->workspace($request);
@@ -67,7 +65,7 @@ class ContentPlanController extends Controller
 
         $months = $brand?->contentPlans()->orderBy('month')->pluck('month')->map(fn ($month): string => $month->format('Y-m'))->values() ?? collect();
         $month = $this->month($request->query('month'), $months->all(), $brand);
-        $plan = $brand?->contentPlans()->whereDate('month', $month.'-01')->with(['weeks', 'items.captions', 'items.images', 'looseImages', 'brand.socialAccount'])->first();
+        $plan = $brand?->contentPlans()->whereDate('month', $month.'-01')->with(['weeks', 'items.captions', 'items.images', 'brand.socialAccount'])->first();
 
         return Inertia::render('content-plans/Index', [
             'brands' => $brands->map(fn (BrandProfile $item): array => ['id' => $item->id, 'name' => $item->name])->values(),
@@ -81,41 +79,9 @@ class ContentPlanController extends Controller
             'months' => $months,
             'month' => $month,
             'plan' => $plan === null ? null : $this->planProps($plan),
-            'otherBrandPlans' => $this->otherBrandPlans($workspace->id, $brand, $month),
             'aiModel' => $this->aiModelLabel(),
             'statuses' => collect(ItemStatus::cases())->map(fn (ItemStatus $status): array => ['value' => $status->value, 'label' => $status->label()])->values(),
         ]);
-    }
-
-    /**
-     * The same month's plan of every other brand, so a folder dropped on one brand's page can name another brand
-     * and have its images go there.
-     *
-     * @return list<array{id: string, brand: string, items: list<array{code: string, hook: string|null, can_attach: bool}>}>
-     */
-    private function otherBrandPlans(string $workspaceId, ?BrandProfile $brand, string $month): array
-    {
-        if ($brand === null) {
-            return [];
-        }
-
-        return ContentPlan::query()
-            ->where('workspace_id', $workspaceId)
-            ->where('brand_profile_id', '!=', $brand->id)
-            ->whereDate('month', $month.'-01')
-            ->with(['brand', 'items'])
-            ->get()
-            ->map(fn (ContentPlan $other): array => [
-                'id' => $other->id,
-                'brand' => $other->brand->name,
-                'items' => $other->items
-                    ->reject(fn (ContentPlanItem $item): bool => $item->status === ItemStatus::AiDraft)
-                    ->map(fn (ContentPlanItem $item): array => [
-                        'code' => $item->code,
-                        'hook' => $item->hook,
-                        'can_attach' => StoreContentPlanImages::attachable($item),
-                    ])->values()->all(),
-            ])->values()->all();
     }
 
     public function store(Request $request): RedirectResponse
@@ -483,83 +449,6 @@ class ContentPlanController extends Controller
         return back()->with('flash.success', __('content_plans.caption.month_started', ['count' => $count]));
     }
 
-    /**
-     * Uploads a few images at a time: to one post, or from a folder where each file's path names its post.
-     */
-    public function storeImages(Request $request, ContentPlan $plan): JsonResponse
-    {
-        $this->ownPlan($request, $plan);
-        $validated = $request->validate([
-            'files' => ['required', 'array', 'max:10'],
-            'files.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.self::IMAGE_MAX_KB],
-            'paths' => ['nullable', 'array'],
-            'paths.*' => ['nullable', 'string', 'max:1000'],
-            'item_id' => ['nullable', 'uuid'],
-        ], [
-            'files.*.mimes' => __('content_plans.images.not_image'),
-            'files.*.max' => __('content_plans.images.too_big', ['mb' => self::IMAGE_MAX_KB / 1024]),
-        ]);
-
-        $item = null;
-
-        if (filled($validated['item_id'] ?? null)) {
-            $item = $plan->items()->whereKey($validated['item_id'])->firstOrFail();
-
-            if (! StoreContentPlanImages::attachable($item)) {
-                throw ValidationException::withMessages(['files' => __('content_plans.images.published', ['code' => $item->code])]);
-            }
-        }
-
-        return response()->json(StoreContentPlanImages::execute($plan, $request->file('files'), $validated['paths'] ?? [], $item));
-    }
-
-    public function orderImages(Request $request, ContentPlanItem $item): RedirectResponse
-    {
-        $this->ownPlan($request, $item->plan);
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['uuid']]);
-
-        StoreContentPlanImages::order($item, $validated['ids']);
-
-        return back();
-    }
-
-    /**
-     * Attaches an image to another post, or sends it back to the images waiting to be attached.
-     */
-    public function moveImage(Request $request, ContentPlanImage $image): RedirectResponse
-    {
-        $this->ownPlan($request, $image->plan);
-        $validated = $request->validate(['item_id' => ['nullable', 'uuid']]);
-        $target = filled($validated['item_id'] ?? null) ? $image->plan->items()->whereKey($validated['item_id'])->firstOrFail() : null;
-
-        foreach (array_filter([$target, $image->item]) as $post) {
-            if (! StoreContentPlanImages::attachable($post)) {
-                throw ValidationException::withMessages(['images' => __('content_plans.images.published', ['code' => $post->code])]);
-            }
-        }
-
-        StoreContentPlanImages::move($image, $target);
-
-        return back()->with('flash.success', $target === null
-            ? __('content_plans.images.detached')
-            : __('content_plans.images.moved', ['code' => $target->code]));
-    }
-
-    public function destroyImage(Request $request, ContentPlanImage $image): RedirectResponse
-    {
-        $this->ownPlan($request, $image->plan);
-        $item = $image->item;
-
-        if ($item !== null && ! StoreContentPlanImages::attachable($item)) {
-            throw ValidationException::withMessages(['images' => __('content_plans.images.published', ['code' => $item->code])]);
-        }
-
-        $image->delete();
-        $item?->refresh()->syncProgress();
-
-        return back();
-    }
-
     public function schedule(Request $request, ContentPlanItem $item): RedirectResponse
     {
         $this->ownPlan($request, $item->plan);
@@ -701,7 +590,6 @@ class ContentPlanController extends Controller
                 'page' => $plan->brand->socialAccount?->accountDisplayName(),
                 'timezone' => $timezone,
             ],
-            'loose_images' => $plan->looseImages->map(fn (ContentPlanImage $image): array => $this->imageProps($image))->values(),
             'groups' => collect(ContentPlanOrder::groups($plan))
                 ->map(fn (array $group): array => [
                     'week' => $group['week'] === null ? null : ['id' => $group['week']->id, 'label' => $group['week']->label],

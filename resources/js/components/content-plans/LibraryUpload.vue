@@ -1,0 +1,278 @@
+<script setup lang="ts">
+import {
+    IconFolderOpen,
+    IconFolderUp,
+    IconLoader2,
+    IconPhotoPlus,
+} from '@tabler/icons-vue';
+import { computed, ref } from 'vue';
+
+import { attachedLine } from '@/components/content-plans/libraryImages';
+import {
+    fromDrop,
+    fromInput,
+    isImage,
+    uploadLibraryImages,
+    type ImageFile,
+    type LibraryUploadResult,
+} from '@/components/content-plans/planImages';
+import { Button } from '@/components/ui/button';
+
+defineProps<{ maxMb: number }>();
+
+const emit = defineEmits<{ uploaded: [] }>();
+
+const images = ref<ImageFile[]>([]);
+const skipped = ref(0);
+const over = ref(false);
+const reading = ref(false);
+const progress = ref<number | null>(null);
+const result = ref<LibraryUploadResult | null>(null);
+
+const hasImages = computed(() => images.value.length > 0);
+const isUploading = computed(() => progress.value !== null);
+const canStart = computed(() => hasImages.value && !isUploading.value);
+const showStart = computed(() => hasImages.value && !isUploading.value);
+const showSkipped = computed(() => skipped.value > 0 && !isUploading.value);
+const waitingNames = computed(() => result.value?.loose.slice(0, 8) ?? []);
+
+const dropClass = computed(() => {
+    if (over.value) {
+        return 'border-teal-500 bg-teal-50 dark:bg-teal-500/10';
+    }
+
+    return 'border-border';
+});
+
+const attachedCount = computed(() =>
+    (result.value?.attached ?? []).reduce((sum, row) => sum + row.count, 0),
+);
+const attachedPosts = computed(() => result.value?.attached.length ?? 0);
+const waitingCount = computed(() => result.value?.loose.length ?? 0);
+const fullCount = computed(() => result.value?.full.length ?? 0);
+const firstError = computed(() => result.value?.errors[0] ?? '');
+const hasWaiting = computed(() => waitingCount.value > 0);
+const hasFull = computed(() => fullCount.value > 0);
+const hasError = computed(() => firstError.value !== '');
+
+const progressWidth = computed(() => {
+    const done = progress.value ?? 0;
+
+    return `${(done / Math.max(images.value.length, 1)) * 100}%`;
+});
+
+const take = (files: ImageFile[]): void => {
+    images.value = files.filter(({ file }) => isImage(file));
+    skipped.value = files.length - images.value.length;
+    result.value = null;
+};
+
+const onPick = (event: Event): void => {
+    const target = event.target as HTMLInputElement;
+    take(fromInput(target.files));
+    target.value = '';
+};
+
+const onDrop = async (event: DragEvent): Promise<void> => {
+    over.value = false;
+    reading.value = true;
+
+    try {
+        take(await fromDrop(event.dataTransfer));
+    } finally {
+        reading.value = false;
+    }
+};
+
+const markOver = (): void => {
+    over.value = true;
+};
+
+const markLeft = (): void => {
+    over.value = false;
+};
+
+const start = async (): Promise<void> => {
+    progress.value = 0;
+    result.value = await uploadLibraryImages(images.value, {
+        onProgress: (done) => {
+            progress.value = done;
+        },
+    });
+    progress.value = null;
+    images.value = [];
+    emit('uploaded');
+};
+</script>
+
+<template>
+    <section
+        class="flex flex-col gap-3 rounded-xl border bg-card p-4"
+        data-testid="library-upload"
+    >
+        <p class="text-sm text-muted-foreground">
+            {{ $t('content_plans.library.intro') }}
+        </p>
+
+        <div
+            class="flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-4 py-6 text-center text-sm transition"
+            :class="dropClass"
+            data-testid="library-drop"
+            @dragover.prevent="markOver"
+            @dragleave="markLeft"
+            @drop.prevent="onDrop"
+        >
+            <IconLoader2
+                v-if="reading"
+                class="size-6 animate-spin text-teal-600"
+            />
+            <IconFolderOpen v-else class="size-6 text-teal-600" />
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Button
+                    as-child
+                    variant="outline"
+                    size="sm"
+                    class="cursor-pointer"
+                >
+                    <label data-testid="library-pick-folder">
+                        <IconFolderUp class="size-4" />
+                        {{ $t('content_plans.library.pick_folder') }}
+                        <input
+                            type="file"
+                            multiple
+                            webkitdirectory
+                            class="sr-only"
+                            data-testid="library-folder-input"
+                            @change="onPick"
+                        />
+                    </label>
+                </Button>
+                <Button
+                    as-child
+                    variant="outline"
+                    size="sm"
+                    class="cursor-pointer"
+                >
+                    <label data-testid="library-pick-files">
+                        <IconPhotoPlus class="size-4" />
+                        {{ $t('content_plans.library.pick_files') }}
+                        <input
+                            type="file"
+                            multiple
+                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            class="sr-only"
+                            data-testid="library-files-input"
+                            @change="onPick"
+                        />
+                    </label>
+                </Button>
+            </div>
+            <span class="text-muted-foreground">{{
+                $t('content_plans.library.drop')
+            }}</span>
+            <span class="text-xs text-muted-foreground">{{
+                $t('content_plans.library.file_hint', { mb: String(maxMb) })
+            }}</span>
+        </div>
+
+        <div
+            v-if="isUploading"
+            class="flex flex-col gap-2"
+            data-testid="library-progress"
+        >
+            <span class="text-sm">{{
+                $t('content_plans.images.uploading', {
+                    done: String(progress),
+                    total: String(images.length),
+                })
+            }}</span>
+            <div class="h-2 overflow-hidden rounded-full bg-muted">
+                <div
+                    class="h-full rounded-full bg-teal-500 transition-all"
+                    :style="{ width: progressWidth }"
+                />
+            </div>
+        </div>
+
+        <div
+            v-if="showStart"
+            class="flex flex-wrap items-center justify-between gap-2"
+        >
+            <span class="text-sm font-medium" data-testid="library-found">{{
+                $t('content_plans.library.found', {
+                    count: String(images.length),
+                })
+            }}</span>
+            <Button
+                size="sm"
+                class="bg-teal-600 text-white hover:bg-teal-700"
+                :disabled="!canStart"
+                data-testid="library-start"
+                @click="start"
+            >
+                {{
+                    $t('content_plans.library.start', {
+                        count: String(images.length),
+                    })
+                }}
+            </Button>
+        </div>
+        <p v-if="showSkipped" class="text-xs text-muted-foreground">
+            {{
+                $t('content_plans.images.folder_skipped', {
+                    count: String(skipped),
+                    mb: String(maxMb),
+                })
+            }}
+        </p>
+
+        <div
+            v-if="result"
+            class="flex flex-col gap-1.5 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-100"
+            data-testid="library-result"
+        >
+            <span class="font-medium">{{
+                $t('content_plans.library.result_title')
+            }}</span>
+            <span data-testid="library-result-attached">{{
+                $t('content_plans.library.result_attached', {
+                    count: String(attachedCount),
+                    posts: String(attachedPosts),
+                })
+            }}</span>
+            <ul class="flex flex-col gap-0.5 text-xs">
+                <li v-for="row in result.attached" :key="row.item_id">
+                    {{ attachedLine(row, $t) }}
+                </li>
+            </ul>
+            <div
+                v-if="hasWaiting"
+                class="flex flex-col gap-0.5 text-amber-800 dark:text-amber-200"
+                data-testid="library-result-waiting"
+            >
+                <span>{{
+                    $t('content_plans.library.result_waiting', {
+                        count: String(waitingCount),
+                    })
+                }}</span>
+                <span
+                    v-for="name in waitingNames"
+                    :key="name"
+                    class="truncate text-xs"
+                    >{{ name }}</span
+                >
+            </div>
+            <span v-if="hasFull" class="text-amber-700">{{
+                $t('content_plans.images.folder_full', {
+                    count: String(fullCount),
+                    max: '30',
+                })
+            }}</span>
+            <span v-if="hasError" class="text-red-600">{{
+                $t('content_plans.images.folder_failed', {
+                    error: firstError,
+                })
+            }}</span>
+        </div>
+    </section>
+</template>

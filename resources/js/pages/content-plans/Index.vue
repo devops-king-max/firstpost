@@ -6,13 +6,13 @@ import {
     IconCircleCheck,
     IconDownload,
     IconExternalLink,
-    IconFolderUp,
     IconGripVertical,
     IconHistory,
     IconLayoutGrid,
     IconLoader2,
     IconLock,
     IconPencilBolt,
+    IconPhoto,
     IconPlus,
     IconSearch,
     IconSend,
@@ -27,9 +27,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import BrandPicker from '@/components/content-plans/BrandPicker.vue';
 import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPlansEmptyIllustration.vue';
 import PlanCard from '@/components/content-plans/PlanCard.vue';
-import PlanFolderUpload from '@/components/content-plans/PlanFolderUpload.vue';
 import PlanItemSheet from '@/components/content-plans/PlanItemSheet.vue';
-import PlanLooseImages from '@/components/content-plans/PlanLooseImages.vue';
 import PlanProposals from '@/components/content-plans/PlanProposals.vue';
 import { STATUS_STYLE } from '@/components/content-plans/planStyles';
 import EmptyState from '@/components/EmptyState.vue';
@@ -43,12 +41,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { confirmDialog, promptDialog } from '@/composables/useAppDialog';
 import { useUserStorage } from '@/composables/useBrowserStorage';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { statusLocked } from '@/lib/contentPlanStatus';
 import { filled } from '@/lib/helpers';
+import { index as imageLibrary } from '@/routes/app/content-plans/images';
 import type {
-    OtherBrandPlan,
     PlanBrand,
     PlanItem,
     PlanProps,
@@ -57,7 +56,6 @@ import type {
 
 const props = defineProps<{
     brands: { id: string; name: string }[];
-    otherBrandPlans: OtherBrandPlan[];
     brand: PlanBrand | null;
     months: string[];
     month: string;
@@ -340,17 +338,20 @@ onBeforeUnmount(() => {
 // ---- AI captions for every approved post of the month without one, written in the background
 const writingError = ref<string | null>(null);
 
-const writeCaptions = (): void => {
+const writeCaptions = async (): Promise<void> => {
     const plan = props.plan;
 
-    if (
-        !plan ||
-        !window.confirm(
-            trans('content_plans.caption.month_confirm', {
-                count: String(plan.writing.missing),
-            }),
-        )
-    ) {
+    if (!plan) {
+        return;
+    }
+
+    const confirmed = await confirmDialog(
+        trans('content_plans.caption.month_confirm', {
+            count: String(plan.writing.missing),
+        }),
+    );
+
+    if (!confirmed) {
         return;
     }
 
@@ -406,7 +407,7 @@ const ROUND_STATE_STYLE: Record<string, string> = {
     replaced: 'bg-slate-100 text-slate-600',
 };
 
-const sendReview = (): void => {
+const sendReview = async (): Promise<void> => {
     const plan = props.plan;
 
     if (!plan) {
@@ -419,14 +420,14 @@ const sendReview = (): void => {
         return;
     }
 
-    if (
-        !window.confirm(
-            trans('content_plans.review.confirm', {
-                count: String(plan.review.sendable),
-                email: plan.review.approver,
-            }),
-        )
-    ) {
+    const confirmed = await confirmDialog(
+        trans('content_plans.review.confirm', {
+            count: String(plan.review.sendable),
+            email: plan.review.approver,
+        }),
+    );
+
+    if (!confirmed) {
         return;
     }
 
@@ -480,8 +481,8 @@ const addItem = (weekId: string | null): void => {
     }
 };
 
-const addWeek = (): void => {
-    const label = window.prompt(trans('content_plans.table.week_prompt'));
+const addWeek = async (): Promise<void> => {
+    const label = await promptDialog(trans('content_plans.table.week_prompt'));
 
     if (label && props.plan) {
         router.post(
@@ -492,8 +493,11 @@ const addWeek = (): void => {
     }
 };
 
-const renameWeek = (week: { id: string; label: string }): void => {
-    const label = window.prompt(
+const renameWeek = async (week: {
+    id: string;
+    label: string;
+}): Promise<void> => {
+    const label = await promptDialog(
         trans('content_plans.table.week_prompt'),
         week.label,
     );
@@ -507,8 +511,16 @@ const renameWeek = (week: { id: string; label: string }): void => {
     }
 };
 
-const removeWeek = (week: { id: string; label: string }): void => {
-    if (window.confirm(trans('content_plans.table.confirm_delete_week'))) {
+const removeWeek = async (week: {
+    id: string;
+    label: string;
+}): Promise<void> => {
+    const confirmed = await confirmDialog(
+        trans('content_plans.table.confirm_delete_week'),
+        'delete',
+    );
+
+    if (confirmed) {
         router.delete(`/content-plan-weeks/${week.id}`, {
             preserveScroll: true,
             only: ['plan'],
@@ -602,15 +614,18 @@ const bossLabelKey = (item: PlanItem): string => {
 
 // ---- publishing: schedule every ready post of the month
 const scheduleError = ref<string | null>(null);
-const scheduleMonth = (): void => {
-    if (
-        !props.plan ||
-        !window.confirm(
-            trans('content_plans.publish.month_confirm', {
-                count: String(props.plan.publish.ready),
-            }),
-        )
-    ) {
+const scheduleMonth = async (): Promise<void> => {
+    if (!props.plan) {
+        return;
+    }
+
+    const confirmed = await confirmDialog(
+        trans('content_plans.publish.month_confirm', {
+            count: String(props.plan.publish.ready),
+        }),
+    );
+
+    if (!confirmed) {
         return;
     }
 
@@ -627,16 +642,7 @@ const scheduleMonth = (): void => {
     );
 };
 
-// ---- design images uploaded by folder: P01/, P02/… go to their post
-const folderOpen = ref(false);
-const brandNames = computed(() => props.brands.map((item) => item.name));
-const currentBrandName = computed(() => {
-    if (props.brand) {
-        return props.brand.name;
-    }
-
-    return '';
-});
+// ---- the posts of the plan, for the post sheet
 const planItems = computed(() =>
     (props.plan?.groups ?? []).flatMap((group) => group.items),
 );
@@ -833,13 +839,15 @@ const importCsv = (event: Event): void => {
                             >
                         </Button>
                         <Button
+                            as-child
                             size="sm"
                             class="bg-teal-600 text-white hover:bg-teal-700"
-                            data-testid="plan-upload-folder"
-                            @click="folderOpen = true"
+                            data-testid="plan-open-library"
                         >
-                            <IconFolderUp class="size-4" />
-                            {{ $t('content_plans.images.folder_button') }}
+                            <Link :href="imageLibrary().url">
+                                <IconPhoto class="size-4" />
+                                {{ $t('content_plans.library.nav') }}
+                            </Link>
                         </Button>
                         <Button
                             size="sm"
@@ -1159,11 +1167,6 @@ const importCsv = (event: Event): void => {
                     >
                         {{ scheduleError }}
                     </div>
-                    <PlanLooseImages
-                        v-if="plan.loose_images.length"
-                        :images="plan.loose_images"
-                        :items="planItems"
-                    />
                     <div
                         v-if="takenTimes.length"
                         class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
@@ -1714,16 +1717,6 @@ const importCsv = (event: Event): void => {
                 </template>
             </template>
         </div>
-
-        <PlanFolderUpload
-            v-if="plan"
-            v-model:open="folderOpen"
-            :plan-id="plan.id"
-            :items="planItems"
-            :brand-name="currentBrandName"
-            :brand-names="brandNames"
-            :others="otherBrandPlans"
-        />
 
         <Dialog v-model:open="aiOpen">
             <DialogContent class="sm:max-w-lg">

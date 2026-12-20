@@ -76,7 +76,6 @@ export interface PlanProps {
         scheduled: number;
         published: number;
     };
-    loose_images: PlanImage[];
     publish: {
         ready: number;
         dry_run: boolean;
@@ -137,11 +136,4 @@ export interface PlanReview {
     waiting: number;
     approver: string | null;
     rounds: PlanReviewRound[];
-}
-
-/** The same month's plan of another brand: where a folder that names that brand sends its images. */
-export interface OtherBrandPlan {
-    id: string;
-    brand: string;
-    items: { code: string; hook: string | null; can_attach: boolean }[];
 }

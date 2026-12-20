@@ -19,6 +19,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { confirmDialog } from '@/composables/useAppDialog';
 import { statusLocked } from '@/lib/contentPlanStatus';
 import type {
     PlanItem,
@@ -140,13 +141,19 @@ const contentDirty = computed(
             content.hashtags.trim() !== (props.item.hashtags ?? '')),
 );
 
-const writeCaption = (): void => {
+const writeCaption = async (): Promise<void> => {
     const item = props.item;
 
+    if (!item) {
+        return;
+    }
+
     if (
-        !item ||
-        (contentDirty.value &&
-            !window.confirm(trans('content_plans.caption.discard_unsaved')))
+        contentDirty.value &&
+        !(await confirmDialog(
+            trans('content_plans.caption.discard_unsaved'),
+            'discard',
+        ))
     ) {
         return;
     }
@@ -287,16 +294,20 @@ const save = async (): Promise<void> => {
     emit('close');
 };
 
-const remove = (): void => {
-    if (
-        props.item &&
-        window.confirm(
-            trans('content_plans.table.confirm_delete', {
-                code: props.item.code,
-            }),
-        )
-    ) {
-        router.delete(`/content-plan-items/${props.item.id}`, {
+const remove = async (): Promise<void> => {
+    const item = props.item;
+
+    if (!item) {
+        return;
+    }
+
+    const confirmed = await confirmDialog(
+        trans('content_plans.table.confirm_delete', { code: item.code }),
+        'delete',
+    );
+
+    if (confirmed) {
+        router.delete(`/content-plan-items/${item.id}`, {
             preserveScroll: true,
             only: ['plan'],
             onSuccess: () => emit('close'),

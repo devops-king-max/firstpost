@@ -15,6 +15,7 @@ import {
     isImage,
     uploadImages,
 } from '@/components/content-plans/planImages';
+import { confirmDialog } from '@/composables/useAppDialog';
 import type { PlanImage, PlanItem } from '@/types/content-plan';
 
 const props = defineProps<{ planId: string; item: PlanItem }>();
@@ -127,8 +128,13 @@ const onThumbDrop = (to: number): void => {
     dragging.value = null;
 };
 
-const remove = (image: PlanImage): void => {
-    if (!window.confirm(trans('content_plans.images.confirm_remove'))) {
+const remove = async (image: PlanImage): Promise<void> => {
+    const confirmed = await confirmDialog(
+        trans('content_plans.images.confirm_remove'),
+        'delete',
+    );
+
+    if (!confirmed) {
         return;
     }
 

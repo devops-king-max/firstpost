@@ -55,16 +55,6 @@ class ContentPlan extends Model
     }
 
     /**
-     * Images uploaded with a folder that matched no post, waiting to be attached by hand.
-     *
-     * @return HasMany<ContentPlanImage, $this>
-     */
-    public function looseImages(): HasMany
-    {
-        return $this->hasMany(ContentPlanImage::class)->whereNull('content_plan_item_id')->orderBy('position')->orderBy('created_at');
-    }
-
-    /**
      * The next free post code of the plan: P01, P02…
      */
     public function nextCode(): string

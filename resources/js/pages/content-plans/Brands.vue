@@ -5,6 +5,7 @@ import { trans } from 'laravel-vue-i18n';
 
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import { Button } from '@/components/ui/button';
+import { promptDialog } from '@/composables/useAppDialog';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { PlanPillar } from '@/types/content-plan';
 
@@ -69,8 +70,8 @@ const save = (): void => {
     }
 };
 
-const addBrand = (): void => {
-    const name = window.prompt(trans('content_plans.brand.new_prompt'));
+const addBrand = async (): Promise<void> => {
+    const name = await promptDialog(trans('content_plans.brand.new_prompt'));
 
     if (name) {
         router.post('/content-plans/brands', { name });
@@ -338,9 +339,11 @@ const TEXT_FIELDS = [
                         class="h-9 rounded-md border bg-background px-3"
                         :data-testid="'brand-contact_email'"
                     />
-                    <span v-if="form.errors.contact_email" class="text-destructive">{{
-                        form.errors.contact_email
-                    }}</span>
+                    <span
+                        v-if="form.errors.contact_email"
+                        class="text-destructive"
+                        >{{ form.errors.contact_email }}</span
+                    >
                 </label>
                 <label class="flex flex-col gap-1 text-sm">
                     <span class="font-emphasis">{{

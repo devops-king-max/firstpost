@@ -10,16 +10,28 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * One design image of a monthly plan: attached to a post, or waiting to be attached when no post matched it.
+ * One design image of a workspace: attached to a post (and so to its monthly plan), or waiting to be attached when no post matched it.
  */
 class ContentPlanImage extends Model
 {
     use HasUuids;
 
     protected $fillable = [
-        'content_plan_id', 'content_plan_item_id', 'position', 'disk', 'path', 'original_name', 'relative_path',
+        'workspace_id', 'content_plan_id', 'content_plan_item_id', 'position', 'disk', 'path', 'original_name', 'relative_path',
         'mime_type', 'size', 'width', 'height',
     ];
+
+    /**
+     * An image created on a plan or a post belongs to that plan's workspace without saying so.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $image): void {
+            if ($image->workspace_id === null && $image->content_plan_id !== null) {
+                $image->workspace_id = ContentPlan::query()->whereKey($image->content_plan_id)->value('workspace_id');
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -29,6 +41,11 @@ class ContentPlanImage extends Model
             'width' => 'integer',
             'height' => 'integer',
         ];
+    }
+
+    public function workspace(): BelongsTo
+    {
+        return $this->belongsTo(Workspace::class);
     }
 
     public function plan(): BelongsTo

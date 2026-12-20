@@ -1,9 +1,16 @@
 /**
- * Design images of a monthly plan: which files count as images, where a folder's files belong,
+ * Design images: which files count as images, the files and folders picked or dropped,
  * and the upload in small batches (the server takes up to 10 files per request).
  */
 
+import {
+    store as imagesStore,
+    upload as imagesUpload,
+} from '@/routes/app/content-plans/images';
+
 export const IMAGE_MAX_MB = 10;
+
+const imagesStoreUrl = (planId: string): string => imagesStore(planId).url;
 
 const BATCH = 4;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -26,73 +33,6 @@ export const isImage = (file: File): boolean =>
     !file.name.startsWith('.') &&
     (IMAGE_TYPES.includes(file.type) || IMAGE_EXTENSIONS.test(file.name)) &&
     file.size <= IMAGE_MAX_MB * 1024 * 1024;
-
-const fold = (text: string): string =>
-    text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd');
-
-/** "P01 - Noel" → "p1", like the server does; null when the text does not start with letters then a number. */
-export const codeKey = (text: string): string | null => {
-    const match = /^\s*([a-z]+)[\s_-]*0*(\d+)(?!\d)/i.exec(fold(text));
-
-    return match ? `${match[1].toLowerCase()}${Number(match[2])}` : null;
-};
-
-/** The post code a file's folder (closest first) or file name names, among the given codes. */
-export const matchCode = (path: string, codes: string[]): string | null => {
-    const byKey = new Map<string, string>();
-    codes.forEach((code) => {
-        const key = codeKey(code);
-
-        if (key) {
-            byKey.set(key, code);
-        }
-    });
-
-    const parts = path.split(/[/\\]+/).filter(Boolean);
-    const file = parts.pop() ?? '';
-
-    for (const folder of parts.reverse()) {
-        const key = codeKey(folder);
-
-        if (key && byKey.has(key)) {
-            return byKey.get(key) ?? null;
-        }
-    }
-
-    const key = codeKey(file.replace(/\.[^.]+$/, ''));
-
-    return key ? (byKey.get(key) ?? null) : null;
-};
-
-/** "First Post", "first-post" and "FirstPost_T12" all fold to text that contains "firstpost". */
-const brandKey = (text: string): string =>
-    fold(text)
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '');
-
-/**
- * The brand a file's folders (closest first) or file name name, among the given brand names;
- * null when none is named. The longest name wins when one folder fits several.
- */
-export const matchBrand = (path: string, brands: string[]): string | null => {
-    const parts = path.split(/[/\\]+/).filter(Boolean);
-    const file = parts.pop() ?? '';
-    const keyed = brands
-        .map((brand) => ({ brand, key: brandKey(brand) }))
-        .filter(({ key }) => key.length >= 3)
-        .sort((a, b) => b.key.length - a.key.length);
-
-    for (const part of [...parts.reverse(), file]) {
-        const folded = brandKey(part);
-        const found = keyed.find(({ key }) => folded.includes(key));
-
-        if (found) {
-            return found.brand;
-        }
-    }
-
-    return null;
-};
 
 /** Files from an <input type="file" webkitdirectory>, with their folder path. */
 export const fromInput = (files: FileList | null): ImageFile[] =>
@@ -182,20 +122,19 @@ const firstError = async (response: Response): Promise<string> => {
 };
 
 /**
- * Uploads the images a few at a time and adds up what the server did with them.
- * Paths are sent so the server can match each file to its post; itemId attaches every file to that post.
+ * Sends the images a few at a time to the url and hands every answer to onBody; returns what went wrong.
+ * Paths are sent so the server can read where each file sat in its folder.
  */
-export const uploadImages = async (
-    planId: string,
+const postBatches = async <T>(
+    url: string,
     images: ImageFile[],
-    options: { itemId?: string; onProgress?: (done: number) => void } = {},
-): Promise<UploadResult> => {
-    const result: UploadResult = {
-        attached: {},
-        loose: [],
-        full: [],
-        errors: [],
-    };
+    options: {
+        itemId?: string;
+        onBody: (body: T) => void;
+        onProgress?: (done: number) => void;
+    },
+): Promise<string[]> => {
+    const errors: string[] = [];
 
     for (let start = 0; start < images.length; start += BATCH) {
         const batch = images.slice(start, start + BATCH);
@@ -211,7 +150,7 @@ export const uploadImages = async (
         }
 
         try {
-            const response = await fetch(`/content-plans/${planId}/images`, {
+            const response = await fetch(url, {
                 method: 'POST',
                 body: form,
                 credentials: 'same-origin',
@@ -223,25 +162,107 @@ export const uploadImages = async (
             });
 
             if (!response.ok) {
-                result.errors.push(await firstError(response));
+                errors.push(await firstError(response));
             } else {
-                const body = (await response.json()) as Omit<
-                    UploadResult,
-                    'errors'
-                >;
+                options.onBody((await response.json()) as T);
+            }
+        } catch (error) {
+            errors.push(String(error));
+        }
+
+        options.onProgress?.(Math.min(start + BATCH, images.length));
+    }
+
+    return errors;
+};
+
+/** Uploads the images of one plan; itemId attaches every file to that post. */
+export const uploadImages = async (
+    planId: string,
+    images: ImageFile[],
+    options: { itemId?: string; onProgress?: (done: number) => void } = {},
+): Promise<UploadResult> => {
+    const result: UploadResult = {
+        attached: {},
+        loose: [],
+        full: [],
+        errors: [],
+    };
+
+    result.errors = await postBatches<Omit<UploadResult, 'errors'>>(
+        imagesStoreUrl(planId),
+        images,
+        {
+            itemId: options.itemId,
+            onProgress: options.onProgress,
+            onBody: (body) => {
                 Object.entries(body.attached).forEach(([code, count]) => {
                     result.attached[code] =
                         (result.attached[code] ?? 0) + count;
                 });
                 result.loose.push(...body.loose);
                 result.full.push(...body.full);
-            }
-        } catch (error) {
-            result.errors.push(String(error));
-        }
+            },
+        },
+    );
 
-        options.onProgress?.(Math.min(start + BATCH, images.length));
-    }
+    return result;
+};
+
+/** A post the library matched images to. */
+export interface LibraryAttached {
+    item_id: string;
+    brand: string;
+    code: string;
+    month: string;
+    /** The post's local date and time, "2027-02-03 19:00". */
+    at: string;
+    count: number;
+}
+
+export interface LibraryUploadResult {
+    attached: LibraryAttached[];
+    loose: string[];
+    full: string[];
+    errors: string[];
+}
+
+/** Uploads into the library: no plan is chosen, the server matches each file by its name. */
+export const uploadLibraryImages = async (
+    images: ImageFile[],
+    options: { onProgress?: (done: number) => void } = {},
+): Promise<LibraryUploadResult> => {
+    const result: LibraryUploadResult = {
+        attached: [],
+        loose: [],
+        full: [],
+        errors: [],
+    };
+
+    result.errors = await postBatches<Omit<LibraryUploadResult, 'errors'>>(
+        imagesUpload().url,
+        images,
+        {
+            onProgress: options.onProgress,
+            onBody: (body) => {
+                body.attached.forEach((row) => {
+                    const known = result.attached.find(
+                        (item) => item.item_id === row.item_id,
+                    );
+
+                    if (known) {
+                        known.count += row.count;
+
+                        return;
+                    }
+
+                    result.attached.push({ ...row });
+                });
+                result.loose.push(...body.loose);
+                result.full.push(...body.full);
+            },
+        },
+    );
 
     return result;
 };

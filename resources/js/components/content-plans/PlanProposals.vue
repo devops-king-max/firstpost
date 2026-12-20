@@ -5,6 +5,7 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/components/ui/button';
+import { confirmDialog } from '@/composables/useAppDialog';
 import type { PlanItem, PlanProposal } from '@/types/content-plan';
 
 const props = defineProps<{
@@ -97,12 +98,12 @@ const accept = (): void => {
     );
 };
 
-const discardAll = (): void => {
+const discardAll = async (): Promise<void> => {
     const question = trans('content_plans.ai.confirm_discard', {
         count: String(props.proposals.length),
     });
 
-    if (window.confirm(question)) {
+    if (await confirmDialog(question, 'discard')) {
         router.delete(`/content-plans/${props.planId}/drafts`, visit);
     }
 };
