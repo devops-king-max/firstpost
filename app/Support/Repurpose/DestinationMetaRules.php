@@ -72,18 +72,4 @@ class DestinationMetaRules
             }
         }
     }
-
-    /**
-     * @param  array<int, mixed>  $destinations
-     */
-    public static function assertRequired(array $destinations, ?string $workspaceId): void
-    {
-        $validator = ValidatorFacade::make([], []);
-
-        self::addRequiredErrors($validator, $destinations, $workspaceId);
-
-        if ($validator->errors()->isNotEmpty()) {
-            throw new ValidationException($validator);
-        }
-    }
 }

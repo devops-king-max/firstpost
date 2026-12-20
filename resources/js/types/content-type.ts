@@ -25,8 +25,6 @@ export const ContentType = {
     GoogleBusinessPost: 'google_business_post',
 } as const;
 
-export type ContentTypeValue = (typeof ContentType)[keyof typeof ContentType];
-
 /** Content types published without a caption: the composer hides the text, it is not deleted. */
 export const CAPTIONLESS_CONTENT_TYPES: ReadonlySet<string> = new Set([
     ContentType.FacebookStory,

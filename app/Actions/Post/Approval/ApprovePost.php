@@ -37,31 +37,6 @@ class ApprovePost
     }
 
     /**
-     * The approver's yes from the emailed link: they have no account, so the post is approved on
-     * behalf of whoever asked for it and the approver's email is recorded as the one who approved.
-     *
-     * @param  array{publish_now?: bool, scheduled_at?: string|null}  $choice
-     * @return array{post: Post, action: PostAction|null}
-     */
-    public static function byApproverEmail(Post $post, array $choice = []): array
-    {
-        $actor = $post->approvalRequester();
-
-        if ($actor === null) {
-            throw ValidationException::withMessages(['post' => __('boss_approval.errors.no_requester')]);
-        }
-
-        $result = self::approve($post, $actor, $choice);
-
-        $result['post']->update([
-            'approved_by' => null,
-            'approved_by_email' => $post->workspace->idea_approver_email,
-        ]);
-
-        return $result;
-    }
-
-    /**
      * @param  array{publish_now?: bool, scheduled_at?: string|null}  $choice
      * @return array{post: Post, action: PostAction|null}
      */

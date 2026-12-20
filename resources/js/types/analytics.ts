@@ -333,7 +333,3 @@ export interface PublicationAnalyticsDetail {
     metrics: Record<string, PublicationMetricFact>;
 }
 
-export interface UnsupportedPublicationAnalytics {
-    unsupported: true;
-    reason: string;
-}

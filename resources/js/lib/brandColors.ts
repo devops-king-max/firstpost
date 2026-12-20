@@ -24,9 +24,6 @@ export const BRAND = {
 /** The banner's sweep from turquoise through emerald to banana green. */
 export const BRAND_GRADIENT = `linear-gradient(90deg, ${BRAND.turquoise}, ${BRAND.emerald} 50%, ${BRAND.banana})`;
 
-/** The same sweep ending in the pink accent, for headers that should pop. */
-export const BRAND_GRADIENT_PINK = `linear-gradient(90deg, ${BRAND.tealDark}, ${BRAND.turquoise} 45%, ${BRAND.banana} 80%, ${BRAND.pink})`;
-
 /** A two-stop SVG gradient for unovis charts (`svgDefs`), referenced as `url(#id)`. */
 export const svgGradient = (
     id: string,

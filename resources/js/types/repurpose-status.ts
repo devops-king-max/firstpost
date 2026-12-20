@@ -44,16 +44,4 @@ const statusVariants = {
     [RepurposeStatus.Disabled]: 'secondary',
 } as const satisfies Record<RepurposeStatusValue, BadgeVariant>;
 
-const itemStatusVariants = {
-    [RepurposeItemStatus.Pending]: 'outline',
-    [RepurposeItemStatus.Processing]: 'outline',
-    [RepurposeItemStatus.Published]: 'default',
-    [RepurposeItemStatus.Drafted]: 'outline',
-    [RepurposeItemStatus.Skipped]: 'secondary',
-    [RepurposeItemStatus.Failed]: 'destructive',
-} as const satisfies Record<RepurposeItemStatusValue, BadgeVariant>;
-
 export const repurposeStatusVariant = (status: RepurposeStatusValue): BadgeVariant => statusVariants[status];
-
-export const repurposeItemStatusVariant = (status: RepurposeItemStatusValue): BadgeVariant =>
-    itemStatusVariants[status];

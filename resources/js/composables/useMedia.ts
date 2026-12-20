@@ -10,7 +10,6 @@ export type { MediaItem } from '@/types/media';
 // names the rest of the app already imports from here pointing at it.
 export const isVideoMedia = isVideo;
 export const isDocumentMedia = isDocument;
-export const isImageMedia = isImage;
 
 export interface MediaValidationWarning {
     key: string; // short key, e.g. 'gif_not_allowed'
@@ -162,29 +161,3 @@ export const getMediaValidationWarning = (
     );
 };
 
-/**
- * Returns a short reason key when a single media item doesn't fit a content
- * type's per-item rules (type, size, duration, aspect ratio). Set-level rules
- * (count, requires_media) are NOT checked here — use getMediaValidationWarning
- * for those.
- */
-export const getMediaItemIssue = (item: MediaItem, contentType: string): string | null => {
-    if (! contentType) return null;
-
-    const rules = getMediaRulesForContentType(contentType);
-
-    if (isDocument(item)) {
-        return firstWarning(
-            ! rules.acceptDocuments && warning('no_document_allowed'),
-            itemConstraintWarning(item, rules),
-        )?.key ?? null;
-    }
-
-    return firstWarning(
-        isVideo(item) && ! rules.acceptVideos && warning('no_video_allowed'),
-        ! isVideo(item) && ! rules.acceptImages && warning('no_image_allowed'),
-        isGif(item) && ! rules.acceptsGif && warning('gif_not_allowed'),
-        isMov(item) && ! rules.acceptsMov && warning('mov_not_allowed'),
-        itemConstraintWarning(item, rules),
-    )?.key ?? null;
-};

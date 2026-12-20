@@ -611,11 +611,6 @@ class SocialAccount extends Model
         return ($this->posting_schedule?->nextSlots(now(), $this->timezone, 1) ?? []) !== [];
     }
 
-    public function isDisconnected(): bool
-    {
-        return $this->status === Status::Disconnected || $this->status === Status::TokenExpired;
-    }
-
     public function scopeConnected(Builder $query): Builder
     {
         return $query->where('status', Status::Connected);

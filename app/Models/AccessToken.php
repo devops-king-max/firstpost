@@ -54,23 +54,6 @@ class AccessToken extends Token
     }
 
     /**
-     * Active OAuth grants used by MCP clients (excludes personal access API keys).
-     *
-     * @param  Builder<static>  $query
-     * @return Builder<static>
-     */
-    public function scopeActiveMcpOAuth(Builder $query): Builder
-    {
-        return $query
-            ->mcpOAuth()
-            ->where('revoked', false)
-            ->where(function (Builder $expires): void {
-                $expires->whereNull('expires_at')
-                    ->orWhere('expires_at', '>', now());
-            });
-    }
-
-    /**
      * MCP OAuth grants that still represent a live or recoverable session
      * (unexpired access token, or expired access with a live refresh token).
      *
@@ -190,19 +173,6 @@ class AccessToken extends Token
         }
 
         return $refresh->expires_at === null || $refresh->expires_at->isFuture();
-    }
-
-    /**
-     * Whether this MCP grant can actually use the product (active token + a
-     * workspace the owner can view — write tools enforce createPost themselves).
-     */
-    public function isUsableMcpGrant(?User $user = null, ?Workspace $workspace = null): bool
-    {
-        if (! $this->isActiveMcpGrant()) {
-            return false;
-        }
-
-        return $this->ownerCanViewWorkspace($user, $workspace);
     }
 
     /**
