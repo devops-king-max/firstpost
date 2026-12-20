@@ -175,3 +175,30 @@ test('deleting a post deletes its image files', function () {
     Storage::disk(config('filesystems.default'))->assertMissing($path);
     expect(ContentPlanImage::query()->count())->toBe(0);
 });
+
+test('the page lists the same month plan of the other brands so a folder naming one reaches it', function () {
+    $luxe = BrandProfile::query()->create(['workspace_id' => $this->workspace->id, 'name' => 'Luxe Hotel', 'pillars' => []]);
+    $luxePlan = ContentPlan::query()->create([
+        'workspace_id' => $this->workspace->id,
+        'brand_profile_id' => $luxe->id,
+        'month' => '2027-03-01',
+    ]);
+    $luxePlan->items()->create([
+        'code' => 'P04', 'position' => 4, 'status' => ItemStatus::Approved,
+        'publish_at' => '2027-03-04 13:00:00', 'pillar' => 'C1', 'hook' => 'Luxe P04',
+    ]);
+    ContentPlan::query()->create([
+        'workspace_id' => $this->workspace->id,
+        'brand_profile_id' => $luxe->id,
+        'month' => '2027-04-01',
+    ]);
+
+    $this->actingAs($this->user)
+        ->get(route('app.content-plans.index', ['brand' => $this->brand->id, 'month' => '2027-03']))
+        ->assertInertia(fn ($page) => $page
+            ->has('otherBrandPlans', 1)
+            ->where('otherBrandPlans.0.id', $luxePlan->id)
+            ->where('otherBrandPlans.0.brand', 'Luxe Hotel')
+            ->where('otherBrandPlans.0.items.0.code', 'P04')
+            ->where('otherBrandPlans.0.items.0.can_attach', true));
+});

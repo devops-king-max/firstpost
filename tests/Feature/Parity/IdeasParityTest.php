@@ -362,9 +362,9 @@ test('a member without access gets the unauthorized error before the body is val
     TryPostServer::actingAs($outsider)->tool(DeleteIdeasTool::class, ['idea_ids' => ['nope']])->assertHasErrors([$unauthorized]);
 });
 
-test('the idea tool descriptions say ideas cannot become posts through mcp', function () {
+test('the idea tool descriptions point to the approval tool to turn ideas into posts', function () {
     foreach ([ListIdeasTool::class, GetIdeaTool::class, CreateIdeaTool::class, UpdateIdeaTool::class, DeleteIdeasTool::class, DuplicateIdeaTool::class, MoveIdeasTool::class] as $tool) {
-        expect((new $tool)->description())->toContain('Ideas cannot be turned into posts through MCP; use create-post-tool with the idea text if needed.');
+        expect((new $tool)->description())->toContain('request-idea-approval-tool');
     }
 });
 

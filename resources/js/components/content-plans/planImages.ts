@@ -64,6 +64,36 @@ export const matchCode = (path: string, codes: string[]): string | null => {
     return key ? (byKey.get(key) ?? null) : null;
 };
 
+/** "First Post", "first-post" and "FirstPost_T12" all fold to text that contains "firstpost". */
+const brandKey = (text: string): string =>
+    fold(text)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+
+/**
+ * The brand a file's folders (closest first) or file name name, among the given brand names;
+ * null when none is named. The longest name wins when one folder fits several.
+ */
+export const matchBrand = (path: string, brands: string[]): string | null => {
+    const parts = path.split(/[/\\]+/).filter(Boolean);
+    const file = parts.pop() ?? '';
+    const keyed = brands
+        .map((brand) => ({ brand, key: brandKey(brand) }))
+        .filter(({ key }) => key.length >= 3)
+        .sort((a, b) => b.key.length - a.key.length);
+
+    for (const part of [...parts.reverse(), file]) {
+        const folded = brandKey(part);
+        const found = keyed.find(({ key }) => folded.includes(key));
+
+        if (found) {
+            return found.brand;
+        }
+    }
+
+    return null;
+};
+
 /** Files from an <input type="file" webkitdirectory>, with their folder path. */
 export const fromInput = (files: FileList | null): ImageFile[] =>
     Array.from(files ?? []).map((file) => ({

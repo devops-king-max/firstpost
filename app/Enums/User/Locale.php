@@ -7,6 +7,8 @@ namespace App\Enums\User;
 enum Locale: string
 {
     case English = 'en';
+    case Chinese = 'zh';
+    case Hindi = 'hi';
     case Ukrainian = 'uk';
     case PortugueseBrazil = 'pt-BR';
     case Spanish = 'es';
@@ -18,7 +20,6 @@ enum Locale: string
     case Greek = 'el';
     case Japanese = 'ja';
     case Korean = 'ko';
-    case Chinese = 'zh';
     case Russian = 'ru';
     case Turkish = 'tr';
     case Arabic = 'ar';
@@ -30,7 +31,9 @@ enum Locale: string
     public function label(): string
     {
         return match ($this) {
-            self::English => 'English',
+            self::English => 'American',
+            self::Chinese => '中文',
+            self::Hindi => 'हिन्दी',
             self::Ukrainian => 'Українська',
             self::PortugueseBrazil => 'Português',
             self::Spanish => 'Español',
@@ -42,7 +45,6 @@ enum Locale: string
             self::Greek => 'Ελληνικά',
             self::Japanese => '日本語',
             self::Korean => '한국어',
-            self::Chinese => '中文',
             self::Russian => 'Русский',
             self::Turkish => 'Türkçe',
             self::Arabic => 'العربية',
@@ -55,6 +57,8 @@ enum Locale: string
     {
         return match ($this) {
             self::English => 'US',
+            self::Chinese => 'CN',
+            self::Hindi => 'IN',
             self::Ukrainian => 'UA',
             self::PortugueseBrazil => 'BR',
             self::Spanish => 'ES',
@@ -66,7 +70,6 @@ enum Locale: string
             self::Greek => 'GR',
             self::Japanese => 'JP',
             self::Korean => 'KR',
-            self::Chinese => 'CN',
             self::Russian => 'RU',
             self::Turkish => 'TR',
             self::Arabic => 'SA',
@@ -79,6 +82,8 @@ enum Locale: string
     {
         return match ($this) {
             self::English => 'English',
+            self::Chinese => 'Chinese',
+            self::Hindi => 'Hindi',
             self::Ukrainian => 'Ukrainian',
             self::PortugueseBrazil => 'Brazilian Portuguese',
             self::Spanish => 'Spanish',
@@ -90,7 +95,6 @@ enum Locale: string
             self::Greek => 'Greek',
             self::Japanese => 'Japanese',
             self::Korean => 'Korean',
-            self::Chinese => 'Chinese',
             self::Russian => 'Russian',
             self::Turkish => 'Turkish',
             self::Arabic => 'Arabic',

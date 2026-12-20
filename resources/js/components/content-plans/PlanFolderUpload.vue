@@ -8,6 +8,7 @@ import {
     fromInput,
     IMAGE_MAX_MB,
     isImage,
+    matchBrand,
     matchCode,
     uploadImages,
     type ImageFile,
@@ -22,9 +23,24 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import type { PlanItem } from '@/types/content-plan';
+import type { OtherBrandPlan, PlanItem } from '@/types/content-plan';
 
-const props = defineProps<{ planId: string; items: PlanItem[] }>();
+const props = defineProps<{
+    planId: string;
+    items: PlanItem[];
+    /** The brand of the page the dialog was opened on, whose plan takes every file that names no brand. */
+    brandName: string;
+    /** Every brand of the workspace, to read which one a folder names. */
+    brandNames: string[];
+    /** The same month's plan of the other brands. */
+    others: OtherBrandPlan[];
+}>();
+
+interface UploadTarget {
+    planId: string;
+    brand: string;
+    items: { code: string; hook: string | null; can_attach: boolean }[];
+}
 
 const open = defineModel<boolean>('open', { required: true });
 
@@ -67,33 +83,108 @@ const onDrop = async (event: DragEvent): Promise<void> => {
     }
 };
 
-const attachable = computed(() =>
-    props.items.filter((item) => item.can_attach),
-);
+const targets = computed<UploadTarget[]>(() => [
+    { planId: props.planId, brand: props.brandName, items: props.items },
+    ...props.others.map((other) => ({
+        planId: other.id,
+        brand: other.brand,
+        items: other.items,
+    })),
+]);
+
+/** The plan a file goes to: the brand its folders name, else the page's own brand; null when that brand has no plan this month. */
+const targetOf = (image: ImageFile): UploadTarget | null => {
+    const named = image.path ? matchBrand(image.path, props.brandNames) : null;
+
+    if (named === null) {
+        return targets.value[0];
+    }
+
+    return targets.value.find((target) => target.brand === named) ?? null;
+};
 
 /** What the server will do with each file, worked out the same way, before anything is sent. */
 const preview = computed(() => {
-    const codes = attachable.value.map((item) => item.code);
-    const byCode = new Map<string, ImageFile[]>();
+    const posts: {
+        key: string;
+        brand: string;
+        code: string;
+        hook: string | null;
+        files: ImageFile[];
+    }[] = [];
     const unmatched: ImageFile[] = [];
+    const noPlan: ImageFile[] = [];
+    const routed = new Map<string, ImageFile[]>();
 
     images.value.forEach((image) => {
-        const code = image.path ? matchCode(image.path, codes) : null;
+        const target = targetOf(image);
 
-        if (code) {
-            byCode.set(code, [...(byCode.get(code) ?? []), image]);
-        } else {
-            unmatched.push(image);
+        if (target === null) {
+            noPlan.push(image);
+
+            return;
         }
+
+        routed.set(target.planId, [
+            ...(routed.get(target.planId) ?? []),
+            image,
+        ]);
+
+        const attachable = target.items.filter((item) => item.can_attach);
+        const code = image.path
+            ? matchCode(
+                  image.path,
+                  attachable.map((item) => item.code),
+              )
+            : null;
+
+        if (code === null) {
+            unmatched.push(image);
+
+            return;
+        }
+
+        const key = `${target.planId}:${code}`;
+        const row = posts.find((post) => post.key === key);
+
+        if (row) {
+            row.files.push(image);
+
+            return;
+        }
+
+        posts.push({
+            key,
+            brand: target.brand,
+            code,
+            hook: attachable.find((item) => item.code === code)?.hook ?? null,
+            files: [image],
+        });
     });
 
-    return {
-        posts: attachable.value
-            .filter((item) => byCode.has(item.code))
-            .map((item) => ({ item, files: byCode.get(item.code) ?? [] })),
-        unmatched,
-    };
+    return { posts, unmatched, noPlan, routed };
 });
+
+const showBrand = computed(
+    () => new Set(preview.value.posts.map((post) => post.brand)).size > 1,
+);
+
+const noPlanBrands = computed(() =>
+    [
+        ...new Set(
+            preview.value.noPlan.map((image) =>
+                matchBrand(image.path ?? '', props.brandNames),
+            ),
+        ),
+    ].join(', '),
+);
+
+const toUpload = computed(() =>
+    [...preview.value.routed.values()].reduce(
+        (sum, files) => sum + files.length,
+        0,
+    ),
+);
 
 const folders = computed(
     () =>
@@ -109,15 +200,41 @@ const attachedCount = computed(() =>
 );
 
 const start = async (): Promise<void> => {
+    const total: UploadResult = {
+        attached: {},
+        loose: [],
+        full: [],
+        errors: [],
+    };
+    let finished = 0;
+
     progress.value = 0;
-    result.value = await uploadImages(props.planId, images.value, {
-        onProgress: (done) => {
-            progress.value = done;
-        },
-    });
+
+    for (const [planId, files] of preview.value.routed) {
+        const brand =
+            targets.value.find((target) => target.planId === planId)?.brand ??
+            '';
+        const part = await uploadImages(planId, files, {
+            onProgress: (done) => {
+                progress.value = finished + done;
+            },
+        });
+
+        finished += files.length;
+        Object.entries(part.attached).forEach(([code, count]) => {
+            const key = `${brand} ${code}`;
+
+            total.attached[key] = (total.attached[key] ?? 0) + count;
+        });
+        total.loose.push(...part.loose);
+        total.full.push(...part.full);
+        total.errors.push(...part.errors);
+    }
+
+    result.value = total;
     progress.value = null;
     images.value = [];
-    router.reload({ only: ['plan'] });
+    router.reload({ only: ['plan', 'otherBrandPlans'] });
 };
 </script>
 
@@ -179,14 +296,14 @@ const start = async (): Promise<void> => {
                 <span class="text-sm">{{
                     $t('content_plans.images.uploading', {
                         done: String(progress),
-                        total: String(images.length),
+                        total: String(toUpload),
                     })
                 }}</span>
                 <div class="h-2 overflow-hidden rounded-full bg-muted">
                     <div
                         class="h-full rounded-full bg-teal-500 transition-all"
                         :style="{
-                            width: `${(progress / Math.max(images.length, 1)) * 100}%`,
+                            width: `${(progress / Math.max(toUpload, 1)) * 100}%`,
                         }"
                     />
                 </div>
@@ -239,26 +356,44 @@ const start = async (): Promise<void> => {
                     data-testid="plan-folder-preview"
                 >
                     <li
-                        v-for="{ item, files } in preview.posts"
-                        :key="item.id"
+                        v-for="post in preview.posts"
+                        :key="post.key"
                         class="flex items-center gap-3 px-3 py-2"
-                        :data-testid="`plan-folder-post-${item.code}`"
+                        :data-testid="`plan-folder-post-${post.code}`"
                     >
                         <span
+                            v-if="showBrand"
+                            class="shrink-0 rounded bg-muted px-1.5 text-xs font-medium"
+                            data-testid="plan-folder-brand"
+                            >{{ post.brand }}</span
+                        >
+                        <span
                             class="w-12 shrink-0 font-mono text-xs font-semibold"
-                            >{{ item.code }}</span
+                            >{{ post.code }}</span
                         >
                         <span class="min-w-0 flex-1 truncate">{{
-                            item.hook ?? $t('content_plans.card.no_hook')
+                            post.hook ?? $t('content_plans.card.no_hook')
                         }}</span>
                         <span
                             class="shrink-0 rounded-full bg-teal-100 px-2 text-xs text-teal-800 dark:bg-teal-500/20 dark:text-teal-100"
                             >{{
                                 $t('content_plans.images.count', {
-                                    count: String(files.length),
+                                    count: String(post.files.length),
                                 })
                             }}</span
                         >
+                    </li>
+                    <li
+                        v-if="preview.noPlan.length"
+                        class="bg-red-50/70 px-3 py-2 text-xs text-red-700 dark:bg-red-500/10"
+                        data-testid="plan-folder-no-plan"
+                    >
+                        {{
+                            $t('content_plans.images.folder_no_plan', {
+                                brand: noPlanBrands,
+                                count: String(preview.noPlan.length),
+                            })
+                        }}
                     </li>
                     <li
                         v-if="preview.unmatched.length"
@@ -293,7 +428,7 @@ const start = async (): Promise<void> => {
                 }}</Button>
                 <Button
                     class="bg-teal-600 text-white hover:bg-teal-700"
-                    :disabled="!images.length || progress !== null"
+                    :disabled="toUpload === 0 || progress !== null"
                     data-testid="plan-folder-start"
                     @click="start"
                 >
@@ -303,7 +438,7 @@ const start = async (): Promise<void> => {
                     />
                     {{
                         $t('content_plans.images.folder_start', {
-                            count: String(images.length),
+                            count: String(toUpload),
                         })
                     }}
                 </Button>

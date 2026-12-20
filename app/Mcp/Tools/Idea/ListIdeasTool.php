@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly(true)]
 #[IsDestructive(false)]
 #[IsOpenWorld(false)]
-#[Description('List the ideas of the current workspace, newest first, paginated. Filters combine like the ideas page: stages (stage IDs) with unassigned (no stage), and labels (label IDs) with untagged (no label). Ideas cannot be turned into posts through MCP; use create-post-tool with the idea text if needed.')]
+#[Description('List the ideas of the current workspace, newest first, paginated. Filters combine like the ideas page: stages (stage IDs) with unassigned (no stage), and labels (label IDs) with untagged (no label). To turn an idea into posts on channels, call request-idea-approval-tool.')]
 class ListIdeasTool extends Tool
 {
     use AuthorizesMcpTool;

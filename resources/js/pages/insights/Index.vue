@@ -299,22 +299,26 @@ const accountColors = computed<Record<string, string>>(() => {
                     :previous-range="report.previous_range"
                     :filtered="filtered"
                 />
-                <FollowersChart
-                    :followers="report.followers"
-                    :range="report.range"
-                    :colors="accountColors"
-                    :filtered="channelFiltered"
-                    :channel-filtered="channelFiltered"
-                    :total-channels="channelOptions.length"
-                />
-                <PostsChart
-                    :posts="report.posts"
-                    :range="report.range"
-                    :colors="accountColors"
-                    :filtered="filtered"
-                    :channel-filtered="channelFiltered"
-                    :total-channels="channelOptions.length"
-                />
+                <div
+                    class="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0"
+                >
+                    <FollowersChart
+                        :followers="report.followers"
+                        :range="report.range"
+                        :colors="accountColors"
+                        :filtered="channelFiltered"
+                        :channel-filtered="channelFiltered"
+                        :total-channels="channelOptions.length"
+                    />
+                    <PostsChart
+                        :posts="report.posts"
+                        :range="report.range"
+                        :colors="accountColors"
+                        :filtered="filtered"
+                        :channel-filtered="channelFiltered"
+                        :total-channels="channelOptions.length"
+                    />
+                </div>
             </template>
         </div>
     </AppLayout>

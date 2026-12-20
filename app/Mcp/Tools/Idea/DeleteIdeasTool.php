@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly(false)]
 #[IsDestructive(true)]
 #[IsOpenWorld(false)]
-#[Description('Delete one or more ideas (up to 500) with their media. IDs that are not in the current workspace are ignored. Ideas cannot be turned into posts through MCP; use create-post-tool with the idea text if needed.')]
+#[Description('Delete one or more ideas (up to 500) with their media. IDs that are not in the current workspace are ignored. To turn an idea into posts on channels, call request-idea-approval-tool.')]
 class DeleteIdeasTool extends Tool
 {
     use AuthorizesMcpTool;

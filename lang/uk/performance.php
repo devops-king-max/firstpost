@@ -194,6 +194,7 @@ return [
         'error' => 'Could not answer right now. Please try again in a few minutes.',
         'suggestions' => [
             'summary' => 'Quick comments on this period',
+            'last_week' => 'Look back at the last week',
             'next_week' => 'What should I post next week, and on which day?',
             'weak' => 'What is weakest and what should I do?',
             'formats' => 'Which post format works best?',

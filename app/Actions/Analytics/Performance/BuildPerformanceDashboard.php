@@ -310,7 +310,7 @@ class BuildPerformanceDashboard
         }
 
         if ($previous == 0.0) {
-            return $value > 0 ? 100.0 : 0.0;
+            return $value > 0 ? null : 0.0;
         }
 
         return round(($value - $previous) / $previous * 100, 1);

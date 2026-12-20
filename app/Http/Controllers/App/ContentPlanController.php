@@ -81,9 +81,41 @@ class ContentPlanController extends Controller
             'months' => $months,
             'month' => $month,
             'plan' => $plan === null ? null : $this->planProps($plan),
+            'otherBrandPlans' => $this->otherBrandPlans($workspace->id, $brand, $month),
             'aiModel' => $this->aiModelLabel(),
             'statuses' => collect(ItemStatus::cases())->map(fn (ItemStatus $status): array => ['value' => $status->value, 'label' => $status->label()])->values(),
         ]);
+    }
+
+    /**
+     * The same month's plan of every other brand, so a folder dropped on one brand's page can name another brand
+     * and have its images go there.
+     *
+     * @return list<array{id: string, brand: string, items: list<array{code: string, hook: string|null, can_attach: bool}>}>
+     */
+    private function otherBrandPlans(string $workspaceId, ?BrandProfile $brand, string $month): array
+    {
+        if ($brand === null) {
+            return [];
+        }
+
+        return ContentPlan::query()
+            ->where('workspace_id', $workspaceId)
+            ->where('brand_profile_id', '!=', $brand->id)
+            ->whereDate('month', $month.'-01')
+            ->with(['brand', 'items'])
+            ->get()
+            ->map(fn (ContentPlan $other): array => [
+                'id' => $other->id,
+                'brand' => $other->brand->name,
+                'items' => $other->items
+                    ->reject(fn (ContentPlanItem $item): bool => $item->status === ItemStatus::AiDraft)
+                    ->map(fn (ContentPlanItem $item): array => [
+                        'code' => $item->code,
+                        'hook' => $item->hook,
+                        'can_attach' => StoreContentPlanImages::attachable($item),
+                    ])->values()->all(),
+            ])->values()->all();
     }
 
     public function store(Request $request): RedirectResponse

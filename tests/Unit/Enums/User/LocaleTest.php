@@ -22,7 +22,7 @@ test('options expose the code, native name, direction and flag of every case', f
     expect(Locale::options())->toHaveCount(count(Locale::cases()));
 
     expect(Locale::options()[0])
-        ->toMatchArray(['code' => 'en', 'name' => 'English', 'dir' => 'ltr'])
+        ->toMatchArray(['code' => 'en', 'name' => 'American', 'dir' => 'ltr'])
         ->and(Locale::options()[0]['flag'])->toEndWith('/images/flags/US.svg');
 });
 
@@ -49,6 +49,7 @@ test('englishName returns the English name of every locale', function (Locale $l
     [Locale::Russian, 'Russian'],
     [Locale::Turkish, 'Turkish'],
     [Locale::Arabic, 'Arabic'],
+    [Locale::Hindi, 'Hindi'],
 ]);
 
 test('bcp47 widens only the codes Google treats as underspecified', function (Locale $locale, string $expected) {

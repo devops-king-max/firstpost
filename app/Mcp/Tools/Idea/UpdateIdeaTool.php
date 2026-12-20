@@ -24,7 +24,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly(false)]
 #[IsDestructive(true)]
 #[IsOpenWorld(false)]
-#[Description('Update an idea. Only the fields you send change; media_ids and label_ids replace the stored lists. The idea must keep a title, a body or media. Ideas cannot be turned into posts through MCP; use create-post-tool with the idea text if needed.')]
+#[Description('Update an idea. Only the fields you send change; media_ids and label_ids replace the stored lists. The idea must keep a title, a body or media. To turn an idea into posts on channels, call request-idea-approval-tool.')]
 class UpdateIdeaTool extends Tool
 {
     use AuthorizesMcpTool;
