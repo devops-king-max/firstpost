@@ -76,6 +76,19 @@ return [
         'log_in' => 'connexion',
     ],
 
+    'change_password' => [
+        'page_title' => 'Choisir son mot de passe',
+        'title' => 'Choisissez votre mot de passe',
+        'description' => 'Vous vous êtes connecté avec un mot de passe fourni par votre admin. Choisissez le vôtre pour continuer.',
+        'email' => 'Adresse e-mail',
+        'password' => 'Nouveau mot de passe',
+        'confirm_password' => 'Confirmer le nouveau mot de passe',
+        'submit' => 'Enregistrer',
+        'sign_out' => 'Se déconnecter',
+        'same_as_temporary' => 'Choisissez un mot de passe différent de celui qui vous a été remis.',
+        'required' => 'Choisissez votre mot de passe avant de continuer.',
+    ],
+
     'reset_password' => [
         'title' => 'Réinitialiser le mot de passe',
         'description' => 'Veuillez saisir votre nouveau mot de passe ci-dessous',

@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Cancel',
         'remove' => 'Remove',
+        'create_account' => [
+            'button' => 'Create account',
+            'title' => 'Create an account',
+            'description' => 'Set up a sign-in for someone on your team. FirstPost makes a password for you to hand over; they choose their own the first time they sign in.',
+            'name' => 'Name',
+            'name_placeholder' => 'Their full name',
+            'submit' => 'Create account',
+            'email_taken' => 'This email already has an account. Invite them instead.',
+        ],
+        'credentials' => [
+            'created_title' => 'Account created',
+            'reset_title' => 'New password ready',
+            'description' => 'Send these sign-in details to :name. They choose their own password when they sign in.',
+            'login_url' => 'Sign-in page',
+            'email' => 'Email',
+            'password' => 'Password',
+            'shown_once' => 'This password is shown only once. Copy it before you close this window.',
+            'done' => 'Done',
+        ],
+        'reset_password' => [
+            'menu' => 'Reset password',
+            'title' => 'Reset password?',
+            'description' => ':name is signed out everywhere and gets a new password from you, then chooses their own at the next sign-in.',
+            'action' => 'Reset password',
+        ],
+        'delete_account' => [
+            'menu' => 'Delete account',
+            'title' => 'Delete this account?',
+            'description' => 'This person loses access to every workspace of this account and can no longer sign in.',
+            'action' => 'Delete account',
+        ],
 
         'invite' => [
             'title' => 'Invite Member',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => 'You can\'t delete this account: this person is also in a workspace you don\'t manage.',
+            'cannot_manage_self' => 'You can\'t do this to your own account.',
+            'cannot_manage_owner' => 'The account owner can\'t be changed here.',
             'invite_exists' => 'An invite already exists for this email.',
             'already_member' => 'This person is already a member of every workspace you selected.',
             'cannot_remove_self' => 'You cannot remove yourself.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Account deleted.',
             'invite_sent' => 'Invite sent successfully!',
             'invite_deleted' => 'Invite deleted.',
             'member_removed' => 'Member removed successfully.',

@@ -76,6 +76,19 @@ return [
         'log_in' => 'entrar',
     ],
 
+    'change_password' => [
+        'page_title' => 'Escolha sua senha',
+        'title' => 'Escolha sua própria senha',
+        'description' => 'Você entrou com uma senha do seu admin. Escolha a sua para continuar.',
+        'email' => 'Email',
+        'password' => 'Nova senha',
+        'confirm_password' => 'Confirmar nova senha',
+        'submit' => 'Salvar senha',
+        'sign_out' => 'Sair',
+        'same_as_temporary' => 'Escolha uma senha diferente da que você recebeu.',
+        'required' => 'Escolha sua própria senha antes de continuar.',
+    ],
+
     'reset_password' => [
         'title' => 'Redefinir senha',
         'description' => 'Por favor, digite sua nova senha abaixo',

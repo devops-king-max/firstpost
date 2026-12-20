@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { IconPlus } from '@tabler/icons-vue';
+import { IconPlus, IconUserPlus } from '@tabler/icons-vue';
 import { ref } from 'vue';
 
+import CreateMemberAccountDialog from '@/components/members/CreateMemberAccountDialog.vue';
 import UsersTab from '@/components/settings/UsersTab.vue';
 import { Button } from '@/components/ui/button';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
@@ -24,10 +25,15 @@ defineProps<{
 const { canManageTeam } = useWorkspaceAbilities();
 const inviteOpen = ref(false);
 
+const createAccountOpen = ref(false);
+
 const openInviteDialog = (): void => {
     inviteOpen.value = true;
 };
 
+const openCreateAccountDialog = (): void => {
+    createAccountOpen.value = true;
+};
 </script>
 
 <template>
@@ -38,7 +44,18 @@ const openInviteDialog = (): void => {
         :description="$t('settings.workspace.members_description')"
     >
         <template v-if="canManageTeam" #actions>
-            <Button data-testid="invite-member-button" @click="openInviteDialog">
+            <Button
+                variant="outline"
+                data-testid="create-member-account-button"
+                @click="openCreateAccountDialog"
+            >
+                <IconUserPlus class="size-4" />
+                {{ $t('settings.members.create_account.button') }}
+            </Button>
+            <Button
+                data-testid="invite-member-button"
+                @click="openInviteDialog"
+            >
                 <IconPlus class="size-4" />
                 {{ $t('settings.members.invite.submit') }}
             </Button>
@@ -51,6 +68,13 @@ const openInviteDialog = (): void => {
             :workspaces="workspaces"
             :current-workspace-id="workspace.id"
             :owner-id="owner.id"
+        />
+
+        <CreateMemberAccountDialog
+            v-if="canManageTeam"
+            v-model:open="createAccountOpen"
+            :workspaces="workspaces"
+            :current-workspace-id="workspace.id"
         />
     </SettingsLayout>
 </template>

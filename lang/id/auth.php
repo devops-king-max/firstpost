@@ -76,6 +76,19 @@ return [
         'log_in' => 'halaman masuk',
     ],
 
+    'change_password' => [
+        'page_title' => 'Pilih kata sandi',
+        'title' => 'Pilih kata sandi Anda sendiri',
+        'description' => 'Anda masuk dengan kata sandi dari admin. Pilih kata sandi Anda sendiri untuk melanjutkan.',
+        'email' => 'Email',
+        'password' => 'Kata sandi baru',
+        'confirm_password' => 'Konfirmasi kata sandi baru',
+        'submit' => 'Simpan kata sandi',
+        'sign_out' => 'Keluar',
+        'same_as_temporary' => 'Pilih kata sandi yang berbeda dari yang diberikan.',
+        'required' => 'Pilih kata sandi Anda sendiri sebelum melanjutkan.',
+    ],
+
     'reset_password' => [
         'title' => 'Reset kata sandi',
         'description' => 'Masukkan kata sandi barumu di bawah ini',

@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Cancelar',
         'remove' => 'Remover',
+        'create_account' => [
+            'button' => 'Criar conta',
+            'title' => 'Criar uma conta',
+            'description' => 'Crie um acesso para alguém da sua equipe. O FirstPost gera uma senha para você repassar; no primeiro login, a pessoa escolhe a dela.',
+            'name' => 'Nome',
+            'name_placeholder' => 'Nome completo',
+            'submit' => 'Criar conta',
+            'email_taken' => 'Este email já tem uma conta. Convide a pessoa em vez disso.',
+        ],
+        'credentials' => [
+            'created_title' => 'Conta criada',
+            'reset_title' => 'Nova senha pronta',
+            'description' => 'Envie estes dados de acesso para :name. A pessoa escolhe a própria senha ao entrar.',
+            'login_url' => 'Página de login',
+            'email' => 'Email',
+            'password' => 'Senha',
+            'shown_once' => 'Esta senha aparece só uma vez. Copie antes de fechar esta janela.',
+            'done' => 'Concluir',
+        ],
+        'reset_password' => [
+            'menu' => 'Redefinir senha',
+            'title' => 'Redefinir a senha?',
+            'description' => ':name será desconectado(a) de todos os lugares e receberá de você uma nova senha, depois escolherá a própria no próximo login.',
+            'action' => 'Redefinir',
+        ],
+        'delete_account' => [
+            'menu' => 'Excluir conta',
+            'title' => 'Excluir esta conta?',
+            'description' => 'Esta pessoa perde o acesso a todos os workspaces desta conta e não poderá mais entrar.',
+            'action' => 'Excluir conta',
+        ],
 
         'invite' => [
             'title' => 'Convidar Membro',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => 'Você não pode excluir esta conta: a pessoa também está em um workspace que você não gerencia.',
+            'cannot_manage_self' => 'Você não pode fazer isso com a sua própria conta.',
+            'cannot_manage_owner' => 'O proprietário da conta não pode ser alterado aqui.',
             'invite_exists' => 'Já existe um convite para este e-mail.',
             'already_member' => 'Esta pessoa já é membro de todos os workspaces selecionados.',
             'cannot_remove_self' => 'Você não pode remover a si mesmo.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Conta excluída.',
             'invite_sent' => 'Convite enviado com sucesso!',
             'invite_deleted' => 'Convite excluído.',
             'member_removed' => 'Membro removido com sucesso.',

@@ -12,9 +12,10 @@ class PasswordController extends Controller
 {
     public function update(UpdatePasswordRequest $request): RedirectResponse
     {
-        $request->user()->update([
+        $request->user()->forceFill([
             'password' => $request->password,
-        ]);
+            'must_change_password' => false,
+        ])->save();
 
         return back()->with('flash.success', __('settings.flash.password_updated'));
     }

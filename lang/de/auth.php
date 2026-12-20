@@ -76,6 +76,19 @@ return [
         'log_in' => 'Anmeldung',
     ],
 
+    'change_password' => [
+        'page_title' => 'Passwort wählen',
+        'title' => 'Wähle dein eigenes Passwort',
+        'description' => 'Du hast dich mit einem Passwort von deinem Admin angemeldet. Wähle ein eigenes, um fortzufahren.',
+        'email' => 'E-Mail-Adresse',
+        'password' => 'Neues Passwort',
+        'confirm_password' => 'Neues Passwort bestätigen',
+        'submit' => 'Passwort speichern',
+        'sign_out' => 'Abmelden',
+        'same_as_temporary' => 'Wähle ein anderes Passwort als das, das du bekommen hast.',
+        'required' => 'Wähle dein eigenes Passwort, bevor du fortfährst.',
+    ],
+
     'reset_password' => [
         'title' => 'Passwort zurücksetzen',
         'description' => 'Bitte gib unten dein neues Passwort ein',

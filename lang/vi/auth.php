@@ -76,6 +76,19 @@ return [
         'log_in' => 'đăng nhập',
     ],
 
+    'change_password' => [
+        'page_title' => 'Đặt mật khẩu của bạn',
+        'title' => 'Đặt mật khẩu riêng của bạn',
+        'description' => 'Bạn đã đăng nhập bằng mật khẩu do quản trị viên cấp. Hãy đặt mật khẩu riêng để tiếp tục.',
+        'email' => 'Email',
+        'password' => 'Mật khẩu mới',
+        'confirm_password' => 'Nhập lại mật khẩu mới',
+        'submit' => 'Lưu mật khẩu',
+        'sign_out' => 'Đăng xuất',
+        'same_as_temporary' => 'Hãy chọn mật khẩu khác với mật khẩu được cấp.',
+        'required' => 'Hãy đặt mật khẩu riêng trước khi tiếp tục.',
+    ],
+
     'reset_password' => [
         'title' => 'Đặt lại mật khẩu',
         'description' => 'Vui lòng nhập mật khẩu mới bên dưới',

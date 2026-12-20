@@ -76,6 +76,19 @@ return [
         'log_in' => 'log in',
     ],
 
+    'change_password' => [
+        'page_title' => 'Choose your password',
+        'title' => 'Choose your own password',
+        'description' => 'You signed in with a password from your admin. Choose your own to continue.',
+        'email' => 'Email',
+        'password' => 'New password',
+        'confirm_password' => 'Confirm new password',
+        'submit' => 'Save password',
+        'sign_out' => 'Sign out',
+        'same_as_temporary' => 'Choose a password different from the one you were given.',
+        'required' => 'Choose your own password before you continue.',
+    ],
+
     'reset_password' => [
         'title' => 'Reset password',
         'description' => 'Please enter your new password below',

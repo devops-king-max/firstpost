@@ -76,6 +76,19 @@ return [
         'log_in' => 'accedi',
     ],
 
+    'change_password' => [
+        'page_title' => 'Scegli la password',
+        'title' => 'Scegli la tua password',
+        'description' => "Hai effettuato l'accesso con una password del tuo admin. Scegline una tua per continuare.",
+        'email' => 'Email',
+        'password' => 'Nuova password',
+        'confirm_password' => 'Conferma nuova password',
+        'submit' => 'Salva password',
+        'sign_out' => 'Esci',
+        'same_as_temporary' => 'Scegli una password diversa da quella che ti è stata data.',
+        'required' => 'Scegli la tua password prima di continuare.',
+    ],
+
     'reset_password' => [
         'title' => 'Reimposta password',
         'description' => 'Inserisci la tua nuova password qui sotto',

@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Anuluj',
         'remove' => 'Usuń',
+        'create_account' => [
+            'button' => 'Utwórz konto',
+            'title' => 'Utwórz konto',
+            'description' => 'Utwórz dostęp dla osoby z zespołu. FirstPost wygeneruje hasło, które jej przekażesz; przy pierwszym logowaniu ustawi własne.',
+            'name' => 'Imię i nazwisko',
+            'name_placeholder' => 'Pełne imię i nazwisko',
+            'submit' => 'Utwórz konto',
+            'email_taken' => 'Ten adres e-mail ma już konto. Zaproś tę osobę zamiast tego.',
+        ],
+        'credentials' => [
+            'created_title' => 'Konto utworzone',
+            'reset_title' => 'Nowe hasło gotowe',
+            'description' => 'Przekaż te dane logowania osobie :name. Przy logowaniu wybierze ona własne hasło.',
+            'login_url' => 'Strona logowania',
+            'email' => 'Adres e-mail',
+            'password' => 'Hasło',
+            'shown_once' => 'To hasło jest wyświetlane tylko raz. Skopiuj je przed zamknięciem tego okna.',
+            'done' => 'Gotowe',
+        ],
+        'reset_password' => [
+            'menu' => 'Zresetuj hasło',
+            'title' => 'Zresetować hasło?',
+            'description' => 'Osoba :name zostanie wylogowana wszędzie i dostanie od Ciebie nowe hasło, a przy następnym logowaniu ustawi własne.',
+            'action' => 'Zresetuj',
+        ],
+        'delete_account' => [
+            'menu' => 'Usuń konto',
+            'title' => 'Usunąć to konto?',
+            'description' => "Ta osoba straci dostęp do wszystkich workspace'ów tego konta i nie będzie mogła się zalogować.",
+            'action' => 'Usuń konto',
+        ],
 
         'invite' => [
             'title' => 'Zaproś członka',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => "Nie możesz usunąć tego konta: ta osoba jest też w workspace'ie, którym nie zarządzasz.",
+            'cannot_manage_self' => 'Nie możesz tego zrobić na własnym koncie.',
+            'cannot_manage_owner' => 'Właściciela konta nie można tu zmienić.',
             'invite_exists' => 'Zaproszenie dla tego adresu e-mail już istnieje.',
             'already_member' => 'Ta osoba jest już członkiem wszystkich wybranych przestrzeni roboczych.',
             'cannot_remove_self' => 'Nie możesz usunąć samego siebie.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Konto usunięte.',
             'invite_sent' => 'Zaproszenie zostało pomyślnie wysłane!',
             'invite_deleted' => 'Zaproszenie usunięte.',
             'member_removed' => 'Członek został pomyślnie usunięty.',

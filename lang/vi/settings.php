@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Hủy',
         'remove' => 'Gỡ',
+        'create_account' => [
+            'button' => 'Tạo tài khoản',
+            'title' => 'Tạo tài khoản',
+            'description' => 'Tạo tài khoản đăng nhập cho một người trong nhóm. FirstPost tạo sẵn mật khẩu để bạn gửi cho họ; họ sẽ tự đặt mật khẩu riêng ở lần đăng nhập đầu tiên.',
+            'name' => 'Họ tên',
+            'name_placeholder' => 'Họ và tên đầy đủ',
+            'submit' => 'Tạo tài khoản',
+            'email_taken' => 'Email này đã có tài khoản. Hãy mời họ thay vì tạo mới.',
+        ],
+        'credentials' => [
+            'created_title' => 'Đã tạo tài khoản',
+            'reset_title' => 'Đã có mật khẩu mới',
+            'description' => 'Gửi thông tin đăng nhập này cho :name. Họ sẽ tự đặt mật khẩu riêng khi đăng nhập.',
+            'login_url' => 'Trang đăng nhập',
+            'email' => 'Email',
+            'password' => 'Mật khẩu',
+            'shown_once' => 'Mật khẩu này chỉ hiện một lần. Hãy sao chép trước khi đóng cửa sổ.',
+            'done' => 'Xong',
+        ],
+        'reset_password' => [
+            'menu' => 'Đặt lại mật khẩu',
+            'title' => 'Đặt lại mật khẩu?',
+            'description' => ':name sẽ bị đăng xuất khỏi mọi thiết bị và nhận mật khẩu mới từ bạn, rồi tự đặt mật khẩu riêng ở lần đăng nhập sau.',
+            'action' => 'Đặt lại mật khẩu',
+        ],
+        'delete_account' => [
+            'menu' => 'Xoá tài khoản',
+            'title' => 'Xoá tài khoản này?',
+            'description' => 'Người này sẽ mất quyền truy cập mọi workspace của tài khoản và không thể đăng nhập nữa.',
+            'action' => 'Xoá tài khoản',
+        ],
 
         'invite' => [
             'title' => 'Mời thành viên',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => 'Bạn không thể xoá tài khoản này: người này còn ở một workspace bạn không quản lý.',
+            'cannot_manage_self' => 'Bạn không thể làm việc này với tài khoản của chính mình.',
+            'cannot_manage_owner' => 'Không thể thay đổi tài khoản của chủ sở hữu ở đây.',
             'invite_exists' => 'Đã có lời mời cho email này.',
             'already_member' => 'Người này đã là thành viên của tất cả không gian làm việc bạn chọn.',
             'cannot_remove_self' => 'Bạn không thể tự gỡ mình.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Đã xoá tài khoản.',
             'invite_sent' => 'Đã gửi lời mời thành công!',
             'invite_deleted' => 'Đã xóa lời mời.',
             'member_removed' => 'Đã gỡ thành viên thành công.',

@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Annuleren',
         'remove' => 'Verwijderen',
+        'create_account' => [
+            'button' => 'Account aanmaken',
+            'title' => 'Een account aanmaken',
+            'description' => 'Maak een login aan voor iemand uit je team. FirstPost maakt een wachtwoord dat je doorgeeft; bij de eerste keer inloggen kiest die persoon een eigen wachtwoord.',
+            'name' => 'Naam',
+            'name_placeholder' => 'Volledige naam',
+            'submit' => 'Account aanmaken',
+            'email_taken' => 'Dit e-mailadres heeft al een account. Nodig de persoon in plaats daarvan uit.',
+        ],
+        'credentials' => [
+            'created_title' => 'Account aangemaakt',
+            'reset_title' => 'Nieuw wachtwoord klaar',
+            'description' => 'Stuur deze inloggegevens naar :name. Bij het inloggen kiest die persoon een eigen wachtwoord.',
+            'login_url' => 'Inlogpagina',
+            'email' => 'E-mailadres',
+            'password' => 'Wachtwoord',
+            'shown_once' => 'Dit wachtwoord wordt maar één keer getoond. Kopieer het voordat je dit venster sluit.',
+            'done' => 'Klaar',
+        ],
+        'reset_password' => [
+            'menu' => 'Wachtwoord resetten',
+            'title' => 'Wachtwoord resetten?',
+            'description' => ':name wordt overal uitgelogd en krijgt van jou een nieuw wachtwoord, en kiest bij de volgende keer inloggen een eigen wachtwoord.',
+            'action' => 'Resetten',
+        ],
+        'delete_account' => [
+            'menu' => 'Account verwijderen',
+            'title' => 'Dit account verwijderen?',
+            'description' => 'Deze persoon verliest de toegang tot alle workspaces van dit account en kan niet meer inloggen.',
+            'action' => 'Account verwijderen',
+        ],
 
         'invite' => [
             'title' => 'Lid uitnodigen',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => 'Je kunt dit account niet verwijderen: de persoon zit ook in een workspace die je niet beheert.',
+            'cannot_manage_self' => 'Dit kun je niet doen met je eigen account.',
+            'cannot_manage_owner' => 'De accounteigenaar kan hier niet worden gewijzigd.',
             'invite_exists' => 'Er bestaat al een uitnodiging voor dit e-mailadres.',
             'already_member' => 'Deze persoon is al lid van alle geselecteerde workspaces.',
             'cannot_remove_self' => 'Je kunt jezelf niet verwijderen.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Account verwijderd.',
             'invite_sent' => 'Uitnodiging succesvol verstuurd!',
             'invite_deleted' => 'Uitnodiging verwijderd.',
             'member_removed' => 'Lid succesvol verwijderd.',

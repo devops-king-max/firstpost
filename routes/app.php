@@ -66,6 +66,7 @@ use App\Http\Controllers\App\WebhookController;
 use App\Http\Controllers\App\WelcomeController;
 use App\Http\Controllers\App\WorkspaceController;
 use App\Http\Controllers\App\WorkspaceCreationCheckController;
+use App\Http\Controllers\App\MemberAccountController;
 use App\Http\Controllers\App\WorkspaceInviteController;
 use App\Http\Controllers\App\WorkspaceLabelController;
 use App\Http\Controllers\App\WorkspaceSignatureController;
@@ -307,6 +308,9 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
 
     Route::get('settings/workspace/members', [WorkspaceInviteController::class, 'index'])->name('app.members');
     Route::post('settings/workspace/members/invites', [WorkspaceInviteController::class, 'store'])->name('app.invites.store');
+    Route::post('settings/workspace/members/accounts', [MemberAccountController::class, 'store'])->middleware('throttle:20,1')->name('app.members.accounts.store');
+    Route::post('settings/workspace/members/{user}/password', [MemberAccountController::class, 'resetPassword'])->middleware('throttle:20,1')->name('app.members.accounts.reset-password');
+    Route::delete('settings/workspace/members/{user}/account', [MemberAccountController::class, 'destroy'])->name('app.members.accounts.destroy');
     Route::delete('settings/workspace/members/invites/{invite}', [WorkspaceInviteController::class, 'destroy'])->name('app.invites.destroy');
     Route::delete('settings/workspace/members/{user}', [WorkspaceInviteController::class, 'removeMember'])->name('app.members.remove');
     Route::put('settings/workspace/members/{user}', [WorkspaceInviteController::class, 'updateMember'])->name('app.members.update');

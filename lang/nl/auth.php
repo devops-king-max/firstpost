@@ -76,6 +76,19 @@ return [
         'log_in' => 'inloggen',
     ],
 
+    'change_password' => [
+        'page_title' => 'Kies je wachtwoord',
+        'title' => 'Kies je eigen wachtwoord',
+        'description' => 'Je bent ingelogd met een wachtwoord van je admin. Kies een eigen wachtwoord om verder te gaan.',
+        'email' => 'E-mailadres',
+        'password' => 'Nieuw wachtwoord',
+        'confirm_password' => 'Nieuw wachtwoord bevestigen',
+        'submit' => 'Wachtwoord opslaan',
+        'sign_out' => 'Uitloggen',
+        'same_as_temporary' => 'Kies een ander wachtwoord dan het wachtwoord dat je hebt gekregen.',
+        'required' => 'Kies je eigen wachtwoord voordat je verdergaat.',
+    ],
+
     'reset_password' => [
         'title' => 'Wachtwoord opnieuw instellen',
         'description' => 'Voer hieronder je nieuwe wachtwoord in',

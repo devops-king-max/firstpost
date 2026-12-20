@@ -201,6 +201,37 @@ return [
 
         'cancel' => '취소',
         'remove' => '제거',
+        'create_account' => [
+            'button' => '계정 만들기',
+            'title' => '계정 만들기',
+            'description' => '팀원을 위한 로그인 계정을 만드세요. FirstPost가 비밀번호를 생성하면 직접 전달해 주세요. 팀원은 처음 로그인할 때 자신의 비밀번호를 정합니다.',
+            'name' => '이름',
+            'name_placeholder' => '전체 이름',
+            'submit' => '만들기',
+            'email_taken' => '이 이메일에는 이미 계정이 있습니다. 대신 초대해 주세요.',
+        ],
+        'credentials' => [
+            'created_title' => '계정을 만들었습니다',
+            'reset_title' => '새 비밀번호가 준비되었습니다',
+            'description' => '이 로그인 정보를 :name님에게 보내 주세요. 로그인할 때 본인의 비밀번호를 정하게 됩니다.',
+            'login_url' => '로그인 페이지',
+            'email' => '이메일',
+            'password' => '비밀번호',
+            'shown_once' => '이 비밀번호는 한 번만 표시됩니다. 창을 닫기 전에 복사하세요.',
+            'done' => '완료',
+        ],
+        'reset_password' => [
+            'menu' => '비밀번호 재설정',
+            'title' => '비밀번호를 재설정할까요?',
+            'description' => ':name님은 모든 곳에서 로그아웃되고 당신에게서 새 비밀번호를 받습니다. 다음 로그인 때 본인의 비밀번호를 정합니다.',
+            'action' => '재설정',
+        ],
+        'delete_account' => [
+            'menu' => '계정 삭제',
+            'title' => '이 계정을 삭제할까요?',
+            'description' => '이 사용자는 이 계정의 모든 워크스페이스에 접근할 수 없게 되며 더 이상 로그인할 수 없습니다.',
+            'action' => '계정 삭제',
+        ],
 
         'invite' => [
             'title' => '멤버 초대',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => '이 계정은 삭제할 수 없습니다. 이 사용자는 회원님이 관리하지 않는 워크스페이스에도 속해 있습니다.',
+            'cannot_manage_self' => '본인 계정에는 이 작업을 할 수 없습니다.',
+            'cannot_manage_owner' => '계정 소유자는 여기서 변경할 수 없습니다.',
             'invite_exists' => '이 이메일에 대한 초대가 이미 존재합니다.',
             'already_member' => '이 사람은 선택한 모든 워크스페이스의 멤버입니다.',
             'cannot_remove_self' => '자신을 제거할 수 없습니다.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => '계정을 삭제했습니다.',
             'invite_sent' => '초대가 성공적으로 전송되었습니다!',
             'invite_deleted' => '초대가 삭제되었습니다.',
             'member_removed' => '멤버가 성공적으로 제거되었습니다.',

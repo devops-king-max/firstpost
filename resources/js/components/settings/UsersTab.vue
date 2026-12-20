@@ -3,15 +3,18 @@ import { usePage } from '@inertiajs/vue3';
 import {
     IconClock,
     IconDotsVertical,
+    IconKey,
     IconLink,
     IconShield,
     IconTrash,
+    IconUserX,
 } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
 
 import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue';
 import EditMemberDialog from '@/components/members/EditMemberDialog.vue';
 import InviteMemberDialog from '@/components/members/InviteMemberDialog.vue';
+import ResetMemberPasswordDialog from '@/components/members/ResetMemberPasswordDialog.vue';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,6 +29,7 @@ import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import { copyToClipboard } from '@/lib/utils';
 import { destroy as destroyInvite } from '@/routes/app/invites';
 import { remove as removeMemberRoute } from '@/routes/app/members';
+import { destroy as destroyAccountRoute } from '@/routes/app/members/accounts';
 import {
     memberAccessLabelKey,
     type WorkspaceInvitation,
@@ -49,8 +53,17 @@ const { canManageTeam } = useWorkspaceAbilities();
 const inviteOpen = defineModel<boolean>('inviteOpen', { default: false });
 const editOpen = ref(false);
 const editing = ref<WorkspaceMember | null>(null);
-const removeMemberModal = ref<InstanceType<typeof ConfirmDeleteModal> | null>(null);
-const cancelInvitationModal = ref<InstanceType<typeof ConfirmDeleteModal> | null>(null);
+const removeMemberModal = ref<InstanceType<typeof ConfirmDeleteModal> | null>(
+    null,
+);
+const cancelInvitationModal = ref<InstanceType<
+    typeof ConfirmDeleteModal
+> | null>(null);
+const deleteAccountModal = ref<InstanceType<typeof ConfirmDeleteModal> | null>(
+    null,
+);
+const resetPasswordOpen = ref(false);
+const resettingPasswordFor = ref<WorkspaceMember | null>(null);
 
 const isManageable = (member: WorkspaceMember): boolean =>
     canManageTeam.value &&
@@ -60,6 +73,19 @@ const isManageable = (member: WorkspaceMember): boolean =>
 const editMember = (member: WorkspaceMember): void => {
     editing.value = member;
     editOpen.value = true;
+};
+
+const openResetPassword = (member: WorkspaceMember): void => {
+    resettingPasswordFor.value = member;
+    resetPasswordOpen.value = true;
+};
+
+/** Deleting the account is identity-bound: the admin types the member's email. */
+const openDeleteAccount = (member: WorkspaceMember): void => {
+    deleteAccountModal.value?.open({
+        url: destroyAccountRoute.url(member.id),
+        confirmText: member.email,
+    });
 };
 
 /** The invite link, for inviting without relying on the email. */
@@ -94,7 +120,14 @@ const copyInviteLink = (invitation: WorkspaceInvitation): void => {
                             variant="secondary"
                             :data-testid="`member-badge-${member.id}`"
                         >
-                            {{ $t(memberAccessLabelKey(member, member.id === ownerId)) }}
+                            {{
+                                $t(
+                                    memberAccessLabelKey(
+                                        member,
+                                        member.id === ownerId,
+                                    ),
+                                )
+                            }}
                         </Badge>
                     </div>
                     <p class="truncate text-sm text-muted-foreground">
@@ -121,6 +154,13 @@ const copyInviteLink = (invitation: WorkspaceInvitation): void => {
                             <IconShield class="size-4" />
                             {{ $t('settings.members.edit.action') }}
                         </DropdownMenuItem>
+                        <DropdownMenuItem
+                            :data-testid="`member-reset-password-${member.id}`"
+                            @click="openResetPassword(member)"
+                        >
+                            <IconKey class="size-4" />
+                            {{ $t('settings.members.reset_password.menu') }}
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                             variant="destructive"
@@ -133,6 +173,14 @@ const copyInviteLink = (invitation: WorkspaceInvitation): void => {
                         >
                             <IconTrash class="size-4" />
                             {{ $t('settings.members.remove') }}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            variant="destructive"
+                            :data-testid="`member-delete-account-${member.id}`"
+                            @click="openDeleteAccount(member)"
+                        >
+                            <IconUserX class="size-4" />
+                            {{ $t('settings.members.delete_account.menu') }}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -178,7 +226,9 @@ const copyInviteLink = (invitation: WorkspaceInvitation): void => {
                     variant="ghost"
                     size="icon"
                     class="shrink-0 text-destructive-text"
-                    :aria-label="$t('settings.members.cancel_invite_modal.action')"
+                    :aria-label="
+                        $t('settings.members.cancel_invite_modal.action')
+                    "
                     @click="
                         cancelInvitationModal?.open({
                             url: destroyInvite.url(invitation.id),
@@ -197,6 +247,17 @@ const copyInviteLink = (invitation: WorkspaceInvitation): void => {
             :current-workspace-id="currentWorkspaceId"
         />
         <EditMemberDialog v-model:open="editOpen" :member="editing" />
+        <ResetMemberPasswordDialog
+            v-model:open="resetPasswordOpen"
+            :member="resettingPasswordFor"
+        />
+
+        <ConfirmDeleteModal
+            ref="deleteAccountModal"
+            :title="$t('settings.members.delete_account.title')"
+            :description="$t('settings.members.delete_account.description')"
+            :action="$t('settings.members.delete_account.action')"
+        />
 
         <ConfirmDeleteModal
             ref="removeMemberModal"
@@ -208,7 +269,9 @@ const copyInviteLink = (invitation: WorkspaceInvitation): void => {
         <ConfirmDeleteModal
             ref="cancelInvitationModal"
             :title="$t('settings.members.cancel_invite_modal.title')"
-            :description="$t('settings.members.cancel_invite_modal.description')"
+            :description="
+                $t('settings.members.cancel_invite_modal.description')
+            "
             :action="$t('settings.members.cancel_invite_modal.action')"
         />
     </div>

@@ -76,6 +76,19 @@ return [
         'log_in' => 'logowania',
     ],
 
+    'change_password' => [
+        'page_title' => 'Wybierz hasło',
+        'title' => 'Wybierz własne hasło',
+        'description' => 'Zalogowano hasłem od Twojego admina. Aby kontynuować, wybierz własne.',
+        'email' => 'Adres e-mail',
+        'password' => 'Nowe hasło',
+        'confirm_password' => 'Potwierdź nowe hasło',
+        'submit' => 'Zapisz hasło',
+        'sign_out' => 'Wyloguj się',
+        'same_as_temporary' => 'Wybierz hasło inne niż to, które dostałeś(-aś).',
+        'required' => 'Wybierz własne hasło, zanim przejdziesz dalej.',
+    ],
+
     'reset_password' => [
         'title' => 'Zresetuj hasło',
         'description' => 'Wprowadź poniżej swoje nowe hasło',

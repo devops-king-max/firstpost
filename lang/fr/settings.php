@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Annuler',
         'remove' => 'Retirer',
+        'create_account' => [
+            'button' => 'Créer un compte',
+            'title' => 'Créer un compte',
+            'description' => 'Créez un accès pour un membre de votre équipe. FirstPost génère un mot de passe à lui transmettre ; il choisira le sien à sa première connexion.',
+            'name' => 'Nom',
+            'name_placeholder' => 'Son nom complet',
+            'submit' => 'Créer le compte',
+            'email_taken' => 'Cette adresse e-mail a déjà un compte. Invitez cette personne à la place.',
+        ],
+        'credentials' => [
+            'created_title' => 'Compte créé',
+            'reset_title' => 'Nouveau mot de passe prêt',
+            'description' => 'Envoyez ces identifiants à :name. Il ou elle choisira son propre mot de passe à la connexion.',
+            'login_url' => 'Page de connexion',
+            'email' => 'Adresse e-mail',
+            'password' => 'Mot de passe',
+            'shown_once' => "Ce mot de passe n'est affiché qu'une fois. Copiez-le avant de fermer cette fenêtre.",
+            'done' => 'Terminé',
+        ],
+        'reset_password' => [
+            'menu' => 'Nouveau mot de passe',
+            'title' => 'Réinitialiser le mot de passe ?',
+            'description' => ':name sera déconnecté(e) partout et recevra de votre part un nouveau mot de passe, puis choisira le sien à la prochaine connexion.',
+            'action' => 'Réinitialiser',
+        ],
+        'delete_account' => [
+            'menu' => 'Supprimer le compte',
+            'title' => 'Supprimer ce compte ?',
+            'description' => "Cette personne perd l'accès à tous les workspaces de ce compte et ne pourra plus se connecter.",
+            'action' => 'Supprimer le compte',
+        ],
 
         'invite' => [
             'title' => 'Inviter un membre',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => 'Vous ne pouvez pas supprimer ce compte : cette personne est aussi dans un workspace que vous ne gérez pas.',
+            'cannot_manage_self' => 'Vous ne pouvez pas faire cela sur votre propre compte.',
+            'cannot_manage_owner' => 'Le propriétaire du compte ne peut pas être modifié ici.',
             'invite_exists' => 'Une invitation existe déjà pour cet e-mail.',
             'already_member' => 'Cette personne est déjà membre de tous les espaces de travail sélectionnés.',
             'cannot_remove_self' => 'Vous ne pouvez pas vous retirer vous-même.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Compte supprimé.',
             'invite_sent' => 'Invitation envoyée avec succès !',
             'invite_deleted' => 'Invitation supprimée.',
             'member_removed' => 'Membre retiré avec succès.',

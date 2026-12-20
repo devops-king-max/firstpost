@@ -76,6 +76,19 @@ return [
         'log_in' => '로그인',
     ],
 
+    'change_password' => [
+        'page_title' => '비밀번호 정하기',
+        'title' => '나만의 비밀번호를 정하세요',
+        'description' => '관리자에게 받은 비밀번호로 로그인했습니다. 계속하려면 본인의 비밀번호를 정하세요.',
+        'email' => '이메일',
+        'password' => '새 비밀번호',
+        'confirm_password' => '새 비밀번호 확인',
+        'submit' => '비밀번호 저장',
+        'sign_out' => '로그아웃',
+        'same_as_temporary' => '받은 비밀번호와 다른 비밀번호를 정하세요.',
+        'required' => '계속하기 전에 본인의 비밀번호를 정하세요.',
+    ],
+
     'reset_password' => [
         'title' => '비밀번호 재설정',
         'description' => '아래에 새 비밀번호를 입력하세요',

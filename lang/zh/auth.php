@@ -76,6 +76,19 @@ return [
         'log_in' => '登录',
     ],
 
+    'change_password' => [
+        'page_title' => '设置密码',
+        'title' => '设置你自己的密码',
+        'description' => '你使用的是管理员提供的密码登录。请设置自己的密码以继续。',
+        'email' => '邮箱',
+        'password' => '新密码',
+        'confirm_password' => '确认新密码',
+        'submit' => '保存密码',
+        'sign_out' => '退出登录',
+        'same_as_temporary' => '请设置一个与所给密码不同的密码。',
+        'required' => '请先设置你自己的密码再继续。',
+    ],
+
     'reset_password' => [
         'title' => '重置密码',
         'description' => '请在下方输入你的新密码',

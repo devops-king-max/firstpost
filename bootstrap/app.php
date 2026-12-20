@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\Api\LoadWorkspaceFromToken;
 use App\Http\Middleware\App\CaptureOffer;
 use App\Http\Middleware\App\EnsureRegistrationEnabled;
+use App\Http\Middleware\App\EnsurePasswordChanged;
 use App\Http\Middleware\App\HandleInertiaRequests;
 use App\Http\Middleware\App\SetLocale;
 use App\Http\Middleware\AutoLoginLocalUser;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             CaptureOffer::class,
             HandleInertiaRequests::class,
+            EnsurePasswordChanged::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 

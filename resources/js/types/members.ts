@@ -16,6 +16,13 @@ export interface WorkspaceInvitation extends MemberAccess {
     accept_url: string;
 }
 
+/** Sign-in details for an account an admin created or reset: shown once. */
+export interface MemberCredentials {
+    name: string;
+    email: string;
+    password: string;
+}
+
 export interface WorkspaceOption {
     id: string;
     name: string;

@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Abbrechen',
         'remove' => 'Entfernen',
+        'create_account' => [
+            'button' => 'Konto erstellen',
+            'title' => 'Konto erstellen',
+            'description' => 'Lege einen Zugang für jemanden aus deinem Team an. FirstPost erzeugt ein Passwort, das du weitergibst; beim ersten Anmelden wählt die Person ein eigenes.',
+            'name' => 'Name',
+            'name_placeholder' => 'Vollständiger Name',
+            'submit' => 'Konto erstellen',
+            'email_taken' => 'Diese E-Mail-Adresse hat bereits ein Konto. Lade die Person stattdessen ein.',
+        ],
+        'credentials' => [
+            'created_title' => 'Konto erstellt',
+            'reset_title' => 'Neues Passwort bereit',
+            'description' => 'Schicke diese Zugangsdaten an :name. Beim Anmelden wählt die Person ein eigenes Passwort.',
+            'login_url' => 'Anmeldeseite',
+            'email' => 'E-Mail-Adresse',
+            'password' => 'Passwort',
+            'shown_once' => 'Dieses Passwort wird nur einmal angezeigt. Kopiere es, bevor du das Fenster schließt.',
+            'done' => 'Fertig',
+        ],
+        'reset_password' => [
+            'menu' => 'Passwort zurücksetzen',
+            'title' => 'Passwort zurücksetzen?',
+            'description' => ':name wird überall abgemeldet und bekommt von dir ein neues Passwort, danach wählt die Person beim nächsten Anmelden ein eigenes.',
+            'action' => 'Zurücksetzen',
+        ],
+        'delete_account' => [
+            'menu' => 'Konto löschen',
+            'title' => 'Dieses Konto löschen?',
+            'description' => 'Die Person verliert den Zugriff auf alle Workspaces dieses Kontos und kann sich nicht mehr anmelden.',
+            'action' => 'Konto löschen',
+        ],
 
         'invite' => [
             'title' => 'Mitglied einladen',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => 'Du kannst dieses Konto nicht löschen: Die Person ist auch in einem Workspace, den du nicht verwaltest.',
+            'cannot_manage_self' => 'Das kannst du bei deinem eigenen Konto nicht tun.',
+            'cannot_manage_owner' => 'Der Kontoinhaber kann hier nicht geändert werden.',
             'invite_exists' => 'Für diese E-Mail existiert bereits eine Einladung.',
             'already_member' => 'Diese Person ist bereits Mitglied aller ausgewählten Workspaces.',
             'cannot_remove_self' => 'Du kannst dich nicht selbst entfernen.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Konto gelöscht.',
             'invite_sent' => 'Einladung erfolgreich gesendet!',
             'invite_deleted' => 'Einladung gelöscht.',
             'member_removed' => 'Mitglied erfolgreich entfernt.',

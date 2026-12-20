@@ -76,6 +76,19 @@ return [
         'log_in' => 'giriş yap',
     ],
 
+    'change_password' => [
+        'page_title' => 'Parolanızı seçin',
+        'title' => 'Kendi parolanızı seçin',
+        'description' => 'Yöneticinizin verdiği parolayla giriş yaptınız. Devam etmek için kendi parolanızı seçin.',
+        'email' => 'E-posta',
+        'password' => 'Yeni parola',
+        'confirm_password' => 'Yeni parolayı onayla',
+        'submit' => 'Parolayı kaydet',
+        'sign_out' => 'Çıkış yap',
+        'same_as_temporary' => 'Size verilen paroladan farklı bir parola seçin.',
+        'required' => 'Devam etmeden önce kendi parolanızı seçin.',
+    ],
+
     'reset_password' => [
         'title' => 'Parolayı sıfırla',
         'description' => 'Lütfen yeni parolanızı aşağıya girin',

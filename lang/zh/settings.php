@@ -201,6 +201,37 @@ return [
 
         'cancel' => '取消',
         'remove' => '移除',
+        'create_account' => [
+            'button' => '创建账户',
+            'title' => '创建账户',
+            'description' => '为团队成员创建登录账户。FirstPost 会生成一个密码供你转交，对方首次登录时会自行设置密码。',
+            'name' => '姓名',
+            'name_placeholder' => '对方的全名',
+            'submit' => '创建账户',
+            'email_taken' => '该邮箱已有账户，请改为邀请对方。',
+        ],
+        'credentials' => [
+            'created_title' => '账户已创建',
+            'reset_title' => '新密码已就绪',
+            'description' => '请将这些登录信息发送给 :name。对方登录时会自行设置密码。',
+            'login_url' => '登录页面',
+            'email' => '邮箱',
+            'password' => '密码',
+            'shown_once' => '此密码仅显示一次。关闭窗口前请先复制。',
+            'done' => '完成',
+        ],
+        'reset_password' => [
+            'menu' => '重置密码',
+            'title' => '重置密码？',
+            'description' => ':name 将在所有设备上退出登录，并从你这里获得新密码，下次登录时再自行设置密码。',
+            'action' => '重置',
+        ],
+        'delete_account' => [
+            'menu' => '删除账户',
+            'title' => '删除此账户？',
+            'description' => '该成员将失去此账户下所有 workspace 的访问权限，也无法再登录。',
+            'action' => '删除账户',
+        ],
 
         'invite' => [
             'title' => '邀请成员',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => '无法删除此账户：该成员还在你未管理的 workspace 中。',
+            'cannot_manage_self' => '你不能对自己的账户执行此操作。',
+            'cannot_manage_owner' => '此处无法更改账户所有者。',
             'invite_exists' => '该邮箱已有邀请。',
             'already_member' => '此人已是所有所选工作区的成员。',
             'cannot_remove_self' => '你不能移除自己。',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => '账户已删除。',
             'invite_sent' => '邀请发送成功！',
             'invite_deleted' => '邀请已删除。',
             'member_removed' => '成员移除成功。',

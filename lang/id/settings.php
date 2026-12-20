@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Batal',
         'remove' => 'Hapus',
+        'create_account' => [
+            'button' => 'Buat akun',
+            'title' => 'Buat akun',
+            'description' => 'Buat akses masuk untuk anggota tim Anda. FirstPost membuat kata sandi untuk Anda serahkan; saat pertama kali masuk, mereka memilih sendiri.',
+            'name' => 'Nama',
+            'name_placeholder' => 'Nama lengkap mereka',
+            'submit' => 'Buat akun',
+            'email_taken' => 'Email ini sudah punya akun. Undang saja orangnya.',
+        ],
+        'credentials' => [
+            'created_title' => 'Akun dibuat',
+            'reset_title' => 'Kata sandi baru siap',
+            'description' => 'Kirim data masuk ini ke :name. Mereka memilih kata sandi sendiri saat masuk.',
+            'login_url' => 'Halaman masuk',
+            'email' => 'Email',
+            'password' => 'Kata sandi',
+            'shown_once' => 'Kata sandi ini hanya ditampilkan sekali. Salin sebelum menutup jendela ini.',
+            'done' => 'Selesai',
+        ],
+        'reset_password' => [
+            'menu' => 'Reset kata sandi',
+            'title' => 'Reset kata sandi?',
+            'description' => ':name akan keluar dari semua perangkat dan menerima kata sandi baru dari Anda, lalu memilih sendiri saat masuk berikutnya.',
+            'action' => 'Reset',
+        ],
+        'delete_account' => [
+            'menu' => 'Hapus akun',
+            'title' => 'Hapus akun ini?',
+            'description' => 'Orang ini kehilangan akses ke semua workspace di akun ini dan tidak bisa masuk lagi.',
+            'action' => 'Hapus akun',
+        ],
 
         'invite' => [
             'title' => 'Undang anggota',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => 'Anda tidak bisa menghapus akun ini: orang ini juga ada di workspace yang tidak Anda kelola.',
+            'cannot_manage_self' => 'Anda tidak bisa melakukan ini pada akun Anda sendiri.',
+            'cannot_manage_owner' => 'Pemilik akun tidak bisa diubah di sini.',
             'invite_exists' => 'Sudah ada undangan untuk email ini.',
             'already_member' => 'Orang ini sudah menjadi anggota semua ruang kerja yang Anda pilih.',
             'cannot_remove_self' => 'Kamu tidak bisa mengeluarkan dirimu sendiri.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Akun dihapus.',
             'invite_sent' => 'Undangan terkirim!',
             'invite_deleted' => 'Undangan dihapus.',
             'member_removed' => 'Anggota berhasil dikeluarkan.',

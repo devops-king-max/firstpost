@@ -76,6 +76,19 @@ return [
         'log_in' => 'ログイン',
     ],
 
+    'change_password' => [
+        'page_title' => 'パスワードを設定',
+        'title' => '自分のパスワードを設定',
+        'description' => '管理者から渡されたパスワードでログインしました。続けるには、自分のパスワードを設定してください。',
+        'email' => 'メールアドレス',
+        'password' => '新しいパスワード',
+        'confirm_password' => '新しいパスワード（確認）',
+        'submit' => 'パスワードを保存',
+        'sign_out' => 'ログアウト',
+        'same_as_temporary' => '渡されたものとは別のパスワードを設定してください。',
+        'required' => '続ける前に、自分のパスワードを設定してください。',
+    ],
+
     'reset_password' => [
         'title' => 'パスワードを再設定',
         'description' => '新しいパスワードを入力してください',

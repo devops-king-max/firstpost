@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'İptal',
         'remove' => 'Kaldır',
+        'create_account' => [
+            'button' => 'Hesap oluştur',
+            'title' => 'Hesap oluştur',
+            'description' => 'Ekibinizden biri için bir giriş oluşturun. FirstPost, size teslim etmeniz için bir parola üretir; kişi ilk girişte kendi parolasını seçer.',
+            'name' => 'Ad',
+            'name_placeholder' => 'Tam adı',
+            'submit' => 'Hesap oluştur',
+            'email_taken' => 'Bu e-postanın zaten bir hesabı var. Bunun yerine kişiyi davet edin.',
+        ],
+        'credentials' => [
+            'created_title' => 'Hesap oluşturuldu',
+            'reset_title' => 'Yeni parola hazır',
+            'description' => 'Bu giriş bilgilerini :name kişisine iletin. Giriş yaparken kendi parolasını seçecek.',
+            'login_url' => 'Giriş sayfası',
+            'email' => 'E-posta',
+            'password' => 'Parola',
+            'shown_once' => 'Bu parola yalnızca bir kez gösterilir. Pencereyi kapatmadan önce kopyalayın.',
+            'done' => 'Bitti',
+        ],
+        'reset_password' => [
+            'menu' => 'Parolayı sıfırla',
+            'title' => 'Parola sıfırlansın mı?',
+            'description' => ':name her yerden çıkış yapar ve sizden yeni bir parola alır; sonraki girişte kendi parolasını seçer.',
+            'action' => 'Sıfırla',
+        ],
+        'delete_account' => [
+            'menu' => 'Hesabı sil',
+            'title' => 'Bu hesap silinsin mi?',
+            'description' => "Bu kişi bu hesabın tüm workspace'lerine erişimini kaybeder ve artık giriş yapamaz.",
+            'action' => 'Hesabı sil',
+        ],
 
         'invite' => [
             'title' => 'Üye Davet Et',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => "Bu hesabı silemezsiniz: kişi, yönetmediğiniz bir workspace'te de bulunuyor.",
+            'cannot_manage_self' => 'Bunu kendi hesabınıza yapamazsınız.',
+            'cannot_manage_owner' => 'Hesap sahibi buradan değiştirilemez.',
             'invite_exists' => 'Bu e-posta için zaten bir davet var.',
             'already_member' => 'Bu kişi seçtiğiniz tüm çalışma alanlarının zaten üyesi.',
             'cannot_remove_self' => 'Kendinizi kaldıramazsınız.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Hesap silindi.',
             'invite_sent' => 'Davet başarıyla gönderildi!',
             'invite_deleted' => 'Davet silindi.',
             'member_removed' => 'Üye başarıyla kaldırıldı.',

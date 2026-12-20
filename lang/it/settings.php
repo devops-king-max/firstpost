@@ -201,6 +201,37 @@ return [
 
         'cancel' => 'Annulla',
         'remove' => 'Rimuovi',
+        'create_account' => [
+            'button' => 'Crea account',
+            'title' => 'Crea un account',
+            'description' => 'Crea un accesso per qualcuno del tuo team. FirstPost genera una password da consegnare; al primo accesso sceglierà la sua.',
+            'name' => 'Nome',
+            'name_placeholder' => 'Nome e cognome',
+            'submit' => 'Crea account',
+            'email_taken' => 'Questa email ha già un account. Invitala invece.',
+        ],
+        'credentials' => [
+            'created_title' => 'Account creato',
+            'reset_title' => 'Nuova password pronta',
+            'description' => 'Invia queste credenziali a :name. Sceglierà la propria password quando accede.',
+            'login_url' => 'Pagina di accesso',
+            'email' => 'Email',
+            'password' => 'Password',
+            'shown_once' => 'Questa password viene mostrata una sola volta. Copiala prima di chiudere questa finestra.',
+            'done' => 'Fatto',
+        ],
+        'reset_password' => [
+            'menu' => 'Reimposta password',
+            'title' => 'Reimpostare la password?',
+            'description' => ':name verrà disconnesso/a ovunque e riceverà da te una nuova password, poi sceglierà la sua al prossimo accesso.',
+            'action' => 'Reimposta',
+        ],
+        'delete_account' => [
+            'menu' => 'Elimina account',
+            'title' => 'Eliminare questo account?',
+            'description' => "Questa persona perde l'accesso a tutti i workspace di questo account e non potrà più accedere.",
+            'action' => 'Elimina account',
+        ],
 
         'invite' => [
             'title' => 'Invita membro',
@@ -254,6 +285,9 @@ return [
         ],
 
         'errors' => [
+            'cannot_delete_account' => 'Non puoi eliminare questo account: la persona è anche in un workspace che non gestisci.',
+            'cannot_manage_self' => 'Non puoi farlo sul tuo account.',
+            'cannot_manage_owner' => "Il proprietario dell'account non può essere modificato qui.",
             'invite_exists' => 'Esiste già un invito per questa email.',
             'already_member' => 'Questa persona è già membro di tutti gli spazi di lavoro selezionati.',
             'cannot_remove_self' => 'Non puoi rimuovere te stesso.',
@@ -263,6 +297,7 @@ return [
         ],
 
         'flash' => [
+            'account_deleted' => 'Account eliminato.',
             'invite_sent' => 'Invito inviato con successo!',
             'invite_deleted' => 'Invito eliminato.',
             'member_removed' => 'Membro rimosso con successo.',

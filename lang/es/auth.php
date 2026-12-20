@@ -64,6 +64,19 @@ return [
         'log_in' => 'iniciar sesión',
     ],
 
+    'change_password' => [
+        'page_title' => 'Elige tu contraseña',
+        'title' => 'Elige tu propia contraseña',
+        'description' => 'Iniciaste sesión con una contraseña de tu admin. Elige la tuya para continuar.',
+        'email' => 'Correo electrónico',
+        'password' => 'Nueva contraseña',
+        'confirm_password' => 'Confirmar nueva contraseña',
+        'submit' => 'Guardar contraseña',
+        'sign_out' => 'Cerrar sesión',
+        'same_as_temporary' => 'Elige una contraseña distinta de la que te dieron.',
+        'required' => 'Elige tu propia contraseña antes de continuar.',
+    ],
+
     'reset_password' => [
         'title' => 'Restablecer contraseña',
         'description' => 'Introduce tu nueva contraseña',
