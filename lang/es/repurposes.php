@@ -30,7 +30,7 @@ return [
     'formats' => [
         'reel' => 'Reels',
         'video' => 'Vídeos',
-        'story' => 'Stories',
+        'story' => 'Historias',
     ],
 
     'source' => [

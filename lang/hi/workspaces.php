@@ -3,33 +3,33 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Workspaces',
-    'select_title' => 'Your workspaces',
-    'select_description' => 'Select a workspace to continue',
-    'current' => 'Current',
-    'connections' => ':count connections',
-    'posts' => ':count posts',
-    'subscription_required' => 'Subscribe to create more workspaces.',
-    'limit_reached' => 'Your plan includes one workspace. Upgrade to add more.',
+    'title' => 'वर्कस्पेस',
+    'select_title' => 'आपके वर्कस्पेस',
+    'select_description' => 'आगे बढ़ने के लिए कोई वर्कस्पेस चुनें',
+    'current' => 'मौजूदा',
+    'connections' => ':count कनेक्शन',
+    'posts' => ':count पोस्ट',
+    'subscription_required' => 'और वर्कस्पेस बनाने के लिए सब्सक्राइब करें।',
+    'limit_reached' => 'आपके प्लान में एक वर्कस्पेस शामिल है। और जोड़ने के लिए अपग्रेड करें।',
 
     'upgrade_dialog' => [
-        'title' => 'Upgrade to add workspaces',
-        'description' => 'Your plan includes one workspace. Upgrade to Workspaces for unlimited workspaces — one for each brand or client.',
+        'title' => 'वर्कस्पेस जोड़ने के लिए अपग्रेड करें',
+        'description' => 'आपके प्लान में एक वर्कस्पेस शामिल है। असीमित वर्कस्पेस के लिए Workspaces प्लान पर अपग्रेड करें — हर ब्रांड या क्लाइंट के लिए एक।',
     ],
 
     'create' => [
-        'page_title' => 'Create your workspace',
-        'title' => 'Set up your workspace',
-        'description' => 'Give your workspace a name. You can rename it later.',
-        'name' => 'Workspace name',
-        'name_placeholder' => 'e.g. Acme Inc',
-        'submit' => 'Create workspace',
-        'success' => 'Workspace created. Connect a social account to start posting.',
+        'page_title' => 'अपना वर्कस्पेस बनाएं',
+        'title' => 'अपना वर्कस्पेस सेट करें',
+        'description' => 'अपने वर्कस्पेस को नाम दें। आप इसे बाद में बदल सकते हैं।',
+        'name' => 'वर्कस्पेस का नाम',
+        'name_placeholder' => 'जैसे Acme Inc',
+        'submit' => 'वर्कस्पेस बनाएं',
+        'success' => 'वर्कस्पेस बन गया। पोस्ट करना शुरू करने के लिए कोई सोशल अकाउंट कनेक्ट करें।',
     ],
 
-    'cannot_delete_last' => 'You cannot delete your only workspace. Cancel your subscription in billing settings to close your account.',
+    'cannot_delete_last' => 'आप अपना इकलौता वर्कस्पेस नहीं हटा सकते। अपना अकाउंट बंद करने के लिए बिलिंग सेटिंग्स में अपना सब्सक्रिप्शन रद्द करें।',
 
     'flash' => [
-        'deleted' => 'Workspace deleted successfully.',
+        'deleted' => 'वर्कस्पेस हटा दिया गया।',
     ],
 ];

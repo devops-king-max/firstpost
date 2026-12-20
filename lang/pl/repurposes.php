@@ -28,9 +28,9 @@ return [
     ],
 
     'formats' => [
-        'reel' => 'Reels',
+        'reel' => 'Rolki',
         'video' => 'Filmy',
-        'story' => 'Stories',
+        'story' => 'Relacje',
     ],
 
     'source' => [

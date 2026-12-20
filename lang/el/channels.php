@@ -57,7 +57,7 @@ return [
         'bluesky' => 'Προφίλ',
         'mastodon' => 'Προφίλ',
         'telegram' => 'Κανάλι ή ομάδα',
-        'discord' => 'Server',
+        'discord' => 'Διακομιστής',
         'google_business' => 'Προφίλ επιχείρησης',
     ],
 

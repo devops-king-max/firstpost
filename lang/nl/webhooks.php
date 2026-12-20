@@ -82,7 +82,7 @@ return [
         'pending' => 'In afwachting',
     ],
     'events' => [
-        'group_posts' => 'Posts',
+        'group_posts' => 'Berichten',
         'post_created' => 'Post aangemaakt',
         'post_scheduled' => 'Post gepland',
         'post_unscheduled' => 'Planning opgeheven',

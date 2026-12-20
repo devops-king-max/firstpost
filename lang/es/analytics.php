@@ -324,7 +324,7 @@ return [
         'clicks' => 'Clics',
         'comments' => 'Comentarios',
         'custom_reaction' => 'Personalizada',
-        'engagement' => 'Engagement',
+        'engagement' => 'Interacción',
         'favourites' => 'Favoritos',
         'followers' => 'Seguidores',
         'following' => 'Siguiendo',

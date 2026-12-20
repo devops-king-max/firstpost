@@ -9,7 +9,7 @@ return [
     'connect' => 'Σύνδεση :client',
     'name_label' => 'Όνομα',
     'url_label' => 'URL διακομιστή',
-    'config_label' => 'Config',
+    'config_label' => 'Ρύθμιση',
     'tabs' => [
         'connected' => 'Συνδεδεμένες εφαρμογές',
         'connect' => 'Σύνδεση εφαρμογής',

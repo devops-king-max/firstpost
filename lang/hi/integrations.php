@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 return [
     'media_source_popup' => [
-        'title_success' => 'Design received',
-        'title_error' => 'Something went wrong',
-        'closing' => 'This window will close automatically.',
-        'manual_close' => 'You can close this window now.',
-        'canva_return' => 'Your design is on its way to FirstPost.',
-        'title_connected' => 'Connected',
-        'google_drive_ready' => 'Google Drive is connected. Pick your file in FirstPost.',
-        'google_photos_opening' => 'Opening Google Photos…',
+        'title_success' => 'डिज़ाइन मिल गया',
+        'title_error' => 'कुछ गड़बड़ हो गई',
+        'closing' => 'यह विंडो अपने-आप बंद हो जाएगी।',
+        'manual_close' => 'अब आप यह विंडो बंद कर सकते हैं।',
+        'canva_return' => 'आपका डिज़ाइन FirstPost पर भेजा जा रहा है।',
+        'title_connected' => 'कनेक्ट हो गया',
+        'google_drive_ready' => 'Google Drive कनेक्ट हो गया है। FirstPost में अपनी फ़ाइल चुनें।',
+        'google_photos_opening' => 'Google Photos खुल रहा है…',
     ],
 ];

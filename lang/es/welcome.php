@@ -20,7 +20,7 @@ return [
     ],
     'personas' => [
         'creator' => 'Creador de contenido',
-        'freelancer' => 'Freelancer',
+        'freelancer' => 'Freelance',
         'developer' => 'Desarrollador',
         'startup' => 'Startup',
         'agency' => 'Agencia',

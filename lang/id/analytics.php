@@ -13,7 +13,7 @@ return [
             'reel' => 'Reel',
             'story' => 'Story',
             'short' => 'Short',
-            'link' => 'Link',
+            'link' => 'Tautan',
             'poll' => 'Polling',
             'unknown' => 'Tidak diketahui',
         ],
@@ -391,7 +391,7 @@ return [
             'network' => 'Platform',
             'content_type' => 'Tipe',
             'text' => 'Teks',
-            'link' => 'Link',
+            'link' => 'Tautan',
         ],
         'sync' => [
             'button' => 'Status sinkronisasi',
@@ -430,7 +430,7 @@ return [
         'caption_summary_channel' => 'Angka kami di :channel untuk :range 📈 :metrics',
         'export_failed' => 'Gambar gagal dibuat. Coba lagi.',
         'colors' => [
-            'violet' => 'Violet',
+            'violet' => 'Ungu',
             'blue' => 'Biru',
             'green' => 'Hijau',
             'peach' => 'Persik',

@@ -8,7 +8,7 @@ return [
         'description' => 'Εισάγετε τα διαπιστευτήριά σας για σύνδεση',
         'email' => 'Όνομα χρήστη ή email',
         'email_placeholder' => 'yourhandle.bsky.social',
-        'app_password' => 'App Password',
+        'app_password' => 'Κωδικός εφαρμογής',
         'app_password_placeholder' => 'xxxx-xxxx-xxxx-xxxx',
         'app_password_hint' => 'Χρησιμοποιήστε ένα <strong>App Password</strong> για ασφάλεια. Δημιουργήστε ένα στο <a href="https://bsky.app/settings/app-passwords" target="_blank" class="underline">bsky.app/settings</a>.',
         'submit' => 'Σύνδεση Bluesky',

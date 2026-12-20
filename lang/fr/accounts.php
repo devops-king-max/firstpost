@@ -7,7 +7,7 @@ return [
         'title' => 'Connecter Bluesky',
         'description' => 'Saisissez vos identifiants pour vous connecter',
         'email' => 'Identifiant ou e-mail',
-        'email_placeholder' => 'yourhandle.bsky.social',
+        'email_placeholder' => 'votrepseudo.bsky.social',
         'app_password' => 'Mot de passe d\'application',
         'app_password_placeholder' => 'xxxx-xxxx-xxxx-xxxx',
         'app_password_hint' => 'Utilisez un <strong>mot de passe d\'application</strong> pour plus de sécurité. Créez-en un sur <a href="https://bsky.app/settings/app-passwords" target="_blank" class="underline">bsky.app/settings</a>.',

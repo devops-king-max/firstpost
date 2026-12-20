@@ -127,10 +127,10 @@ return [
         'assistant_prompt_placeholder' => 'Опишите публикацию, аудиторию и желаемый результат.',
         'assistant_tip' => 'Совет: укажите ключевые мысли, аудиторию и желаемый результат.',
         'assistant_generate' => 'Создать',
-        'assistant_write_from_idea' => 'Write post from idea',
-        'assistant_write_from_idea_hint' => 'Uses the idea title and notes as the brief and writes a complete post following the workspace writing guide.',
-        'assistant_brief_topic' => 'Topic',
-        'assistant_brief_notes' => 'Direction and notes',
+        'assistant_write_from_idea' => 'Написать пост по идее',
+        'assistant_write_from_idea_hint' => 'Берёт заголовок и заметки идеи как задание и пишет готовый пост по руководству по стилю рабочего пространства.',
+        'assistant_brief_topic' => 'Тема',
+        'assistant_brief_notes' => 'Направление и заметки',
         'assistant_suggestion' => 'Предложенный текст',
         'assistant_back' => 'Назад',
         'assistant_error' => 'Не удалось создать предложение. Попробуйте ещё раз.',
@@ -851,7 +851,7 @@ return [
             'description' => 'До 35 фото в виде листаемой карусели',
         ],
         'youtube_short' => [
-            'label' => 'Short',
+            'label' => 'Shorts',
             'description' => 'Вертикальное видео до 3 минут',
         ],
         'x_post' => [

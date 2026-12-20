@@ -8,7 +8,7 @@ return [
     'select_description' => 'Selecteer een workspace om door te gaan',
     'current' => 'Huidige',
     'connections' => ':count koppelingen',
-    'posts' => ':count posts',
+    'posts' => ':count berichten',
     'subscription_required' => 'Abonneer je om meer workspaces te maken.',
     'limit_reached' => 'Je plan bevat één workspace. Upgrade om er meer toe te voegen.',
 

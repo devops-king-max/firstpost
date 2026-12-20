@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Insights',
+    'title' => 'Statystyki',
     'detail' => [
         'content_types' => [
             'text' => 'Tekst',
@@ -115,7 +115,7 @@ return [
 
     'channel' => [
         'title' => 'Wszystkie statystyki',
-        'page_title' => 'Insights · :channel',
+        'page_title' => 'Statystyki · :channel',
         'unsupported_title' => 'Brak statystyk dla tej sieci',
         'unsupported_body' => ':network nie udostępnia statystyk aplikacjom zewnętrznym, więc na razie nie ma tu nic do pokazania.',
         'performance' => 'Wyniki według postów',

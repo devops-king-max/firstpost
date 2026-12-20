@@ -10,7 +10,7 @@ return [
     'manage' => '管理频道',
     'set_goal' => '设置发布目标',
     'publish' => '发布',
-    'insights' => 'Insights',
+    'insights' => '数据洞察',
     'new_post' => '在此频道发布新帖子',
     'empty' => '尚未连接任何频道',
     'empty_description' => '连接你的第一个频道，开始发布内容。',

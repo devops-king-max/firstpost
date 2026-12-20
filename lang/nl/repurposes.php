@@ -115,7 +115,7 @@ return [
         'source' => 'Origineel',
         'published_at' => 'Geplaatst',
         'status' => 'Status',
-        'detail' => 'Detail',
+        'detail' => 'Details',
         'posts' => 'Gerepliceerd naar',
         'view_original' => 'Origineel bekijken',
         'original_from' => 'origineel van :date',

@@ -22,7 +22,7 @@ return [
         'creator' => 'Contentmaker',
         'freelancer' => 'Freelancer',
         'developer' => 'Ontwikkelaar',
-        'startup' => 'Startup',
+        'startup' => 'Start-up',
         'agency' => 'Bureau',
         'small_business' => 'Klein bedrijf',
         'marketer' => 'Marketeer',

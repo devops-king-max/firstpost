@@ -8,18 +8,18 @@ return [
     ],
     'actions' => [
         'got_it' => 'Got it',
-        'back' => 'Back',
-        'next' => 'Next',
-        'done' => 'Done',
-        'skip' => 'Skip tour',
+        'back' => 'वापस',
+        'next' => 'आगे',
+        'done' => 'हो गया',
+        'skip' => 'टूर छोड़ें',
     ],
-    'progress' => ':current of :total',
+    'progress' => ':total में से :current',
     'publish' => [
         'views' => [
             'steps' => [
                 'views' => [
-                    'title' => 'Switch views',
-                    'description' => 'Plan your posts in the layout that works best for you.',
+                    'title' => 'व्यू बदलें',
+                    'description' => 'अपनी पोस्ट उस लेआउट में प्लान करें जो आपके लिए सबसे अच्छा हो।',
                 ],
             ],
         ],
@@ -28,16 +28,16 @@ return [
         'filters' => [
             'steps' => [
                 'range' => [
-                    'title' => 'Filter by period',
-                    'description' => 'Filter your data by recent days or by specific dates.',
+                    'title' => 'अवधि से फ़िल्टर करें',
+                    'description' => 'अपना डेटा हाल के दिनों या खास तारीखों से फ़िल्टर करें।',
                 ],
                 'channels' => [
-                    'title' => 'Filter by channel',
-                    'description' => 'See one channel\'s numbers or compare several.',
+                    'title' => 'चैनल से फ़िल्टर करें',
+                    'description' => 'एक चैनल के आंकड़े देखें या कई चैनलों की तुलना करें।',
                 ],
                 'labels' => [
-                    'title' => 'Filter by label',
-                    'description' => 'Follow a campaign or a series through its labels.',
+                    'title' => 'लेबल से फ़िल्टर करें',
+                    'description' => 'लेबल के ज़रिए किसी कैंपेन या सीरीज़ पर नज़र रखें।',
                 ],
             ],
         ],
@@ -46,9 +46,9 @@ return [
         'prompt' => [
             'steps' => [
                 'card' => [
-                    'title' => 'You haven\'t connected an AI yet',
-                    'description' => 'Connect Claude or ChatGPT to create, schedule and analyze your posts just by asking.',
-                    'not_now' => 'Not now',
+                    'title' => 'आपने अभी तक कोई AI कनेक्ट नहीं किया है',
+                    'description' => 'Claude या ChatGPT कनेक्ट करें और बस कहकर अपनी पोस्ट बनाएं, शेड्यूल करें और उनका विश्लेषण करें।',
+                    'not_now' => 'अभी नहीं',
                 ],
             ],
         ],

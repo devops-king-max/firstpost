@@ -108,7 +108,7 @@ return [
         '30d' => '30 gün',
         'mtd' => 'Bu ay',
         'custom' => 'Özel',
-        'versus' => 'vs :range',
+        'versus' => ':range ile',
         'versus_hint' => 'Değişimler bu dönemi :range dönemiyle karşılaştırır.',
         'label' => 'Tarih aralığı',
     ],

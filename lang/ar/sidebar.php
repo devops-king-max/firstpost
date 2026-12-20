@@ -9,7 +9,7 @@ return [
     'new' => 'جديد',
     'unfinished_post' => 'لديك منشور لم تُكمله',
     'create' => 'إنشاء',
-    'calendar' => 'Calendar',
+    'calendar' => 'التقويم',
     'new_menu' => [
         'post' => 'منشور',
         'post_description' => 'انشر المحتوى في قناة',

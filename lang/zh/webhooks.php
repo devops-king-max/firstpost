@@ -36,7 +36,7 @@ return [
     'create' => [
         'title' => '创建 webhook',
         'description' => '配置一个 endpoint 以接收 webhook 通知。',
-        'endpoint' => 'Endpoint URL',
+        'endpoint' => '端点 URL',
         'endpoint_placeholder' => 'https://example.com/webhooks',
         'endpoint_help' => '我们会向此 URL 发送包含 JSON 负载的 POST 请求。',
         'events' => '事件',

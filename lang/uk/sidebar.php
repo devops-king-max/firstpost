@@ -9,7 +9,7 @@ return [
     'new' => 'Створити',
     'unfinished_post' => 'У вас є незавершений допис',
     'create' => 'Створення',
-    'calendar' => 'Calendar',
+    'calendar' => 'Календар',
     'new_menu' => [
         'post' => 'Допис',
         'post_description' => 'Опублікуйте контент у каналі',
@@ -39,7 +39,7 @@ return [
     'expand' => 'Розгорнути бічну панель',
     'mobile_title' => 'Навігація',
     'mobile_description' => 'Основна навігація застосунку.',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'Повторна публікація',
     'posts' => [
         'all' => 'Усі',
     ],

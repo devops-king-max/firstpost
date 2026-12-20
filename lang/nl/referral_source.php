@@ -21,7 +21,7 @@ return [
         'ai_assistant' => 'ChatGPT / Claude',
         'friend' => 'Vriend of collega',
         'founder' => 'Oprichter',
-        'blog' => 'Blog / newsletter',
+        'blog' => 'Blog / nieuwsbrief',
         'other' => 'Iets anders',
     ],
 ];

@@ -10,7 +10,7 @@ return [
     'manage' => 'Zarządzaj kanałami',
     'set_goal' => 'Ustaw cel publikacji',
     'publish' => 'Publikuj',
-    'insights' => 'Insights',
+    'insights' => 'Statystyki',
     'new_post' => 'Nowy post w tym kanale',
     'empty' => 'Brak połączonych kanałów',
     'empty_description' => 'Połącz pierwszy kanał, aby zacząć publikować.',

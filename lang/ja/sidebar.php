@@ -9,7 +9,7 @@ return [
     'new' => '新規',
     'unfinished_post' => '完成していない投稿があります',
     'create' => '作成',
-    'calendar' => 'Calendar',
+    'calendar' => 'カレンダー',
     'new_menu' => [
         'post' => '投稿',
         'post_description' => 'チャンネルにコンテンツを公開',
@@ -39,7 +39,7 @@ return [
     'expand' => 'サイドバーを開く',
     'mobile_title' => 'ナビゲーション',
     'mobile_description' => 'アプリのメインナビゲーション。',
-    'repurposes' => 'Repurpose',
+    'repurposes' => 'リパーパス',
     'posts' => [
         'all' => 'すべて',
     ],

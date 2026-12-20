@@ -9,7 +9,7 @@ return [
     'connect' => 'Підключити :client',
     'name_label' => 'Назва',
     'url_label' => 'URL сервера',
-    'config_label' => 'Config',
+    'config_label' => 'Конфігурація',
     'tabs' => [
         'connected' => 'Підключені застосунки',
         'connect' => 'Підключити застосунок',

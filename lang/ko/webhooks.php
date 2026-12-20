@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Webhooks',
+    'title' => '웹훅',
     'description' => '게시물 변경 사항을 실시간으로 받아보세요.',
     'new' => '웹훅 만들기',
     'empty_title' => '아직 웹훅이 없습니다',
@@ -36,7 +36,7 @@ return [
     'create' => [
         'title' => '웹훅 만들기',
         'description' => '웹훅 알림을 받을 endpoint를 설정하세요.',
-        'endpoint' => 'Endpoint URL',
+        'endpoint' => '엔드포인트 URL',
         'endpoint_placeholder' => 'https://example.com/webhooks',
         'endpoint_help' => '이 URL로 JSON 페이로드가 담긴 POST 요청을 보냅니다.',
         'events' => '이벤트',

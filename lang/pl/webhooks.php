@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Webhooks',
+    'title' => 'Webhooki',
     'description' => 'Bieżące powiadomienia o Twoich postach.',
     'new' => 'Utwórz webhook',
     'empty_title' => 'Nie ma jeszcze webhooków',

@@ -21,7 +21,7 @@ return [
         'ai_assistant' => 'ChatGPT / Claude',
         'friend' => 'صديق أو زميل',
         'founder' => 'المؤسس',
-        'blog' => 'Blog / newsletter',
+        'blog' => 'مدونة / نشرة بريدية',
         'other' => 'شيء آخر',
     ],
 ];

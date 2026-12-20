@@ -10,7 +10,7 @@ return [
     'manage' => '채널 관리',
     'set_goal' => '게시 목표 설정',
     'publish' => '게시',
-    'insights' => 'Insights',
+    'insights' => '인사이트',
     'new_post' => '이 채널에 새 게시물 작성',
     'empty' => '연결된 채널이 없습니다',
     'empty_description' => '첫 번째 채널을 연결하고 게시를 시작하세요.',

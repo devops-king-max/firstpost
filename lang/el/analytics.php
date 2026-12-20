@@ -352,7 +352,7 @@ return [
         'recent_shares' => 'Πρόσφατες κοινοποιήσεις',
         'replies' => 'Απαντήσεις',
         'reposts' => 'Αναδημοσιεύσεις',
-        'retweets' => 'Retweets',
+        'retweets' => 'Αναδημοσιεύσεις',
         'saves' => 'Αποθηκεύσεις',
         'shares' => 'Κοινοποιήσεις',
         'subscribers' => 'Συνδρομητές',

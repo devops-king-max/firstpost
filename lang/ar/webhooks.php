@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Webhooks',
+    'title' => 'ويب هوك',
     'description' => 'تحديثات فورية عند تغيّر منشوراتك.',
     'new' => 'إنشاء ويب هوك',
     'empty_title' => 'لا توجد ويب هوكس بعد',

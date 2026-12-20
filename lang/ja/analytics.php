@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Insights',
+    'title' => 'インサイト',
     'detail' => [
         'content_types' => [
             'text' => 'テキスト',
@@ -115,7 +115,7 @@ return [
 
     'channel' => [
         'title' => 'すべてのインサイト',
-        'page_title' => 'Insights · :channel',
+        'page_title' => 'インサイト · :channel',
         'unsupported_title' => 'このネットワークの分析はありません',
         'unsupported_body' => ':network は分析データをサードパーティ製アプリと共有していないため、ここに表示できるものはまだありません。',
         'performance' => '投稿ごとのパフォーマンス',
@@ -450,7 +450,7 @@ return [
     ],
     'weekly_recap' => [
         'title' => '先週のまとめ',
-        'period' => ':start – :end',
+        'period' => ':start〜:end',
         'posts' => '投稿数',
         'viewers' => '視聴者',
         'viewers_help' => 'コンテンツを見た人の数（重複なし）。',

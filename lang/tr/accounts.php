@@ -7,7 +7,7 @@ return [
         'title' => 'Bluesky\'i Bağla',
         'description' => 'Bağlanmak için kimlik bilgilerinizi girin',
         'email' => 'Kullanıcı adı veya e-posta',
-        'email_placeholder' => 'yourhandle.bsky.social',
+        'email_placeholder' => 'kullaniciadin.bsky.social',
         'app_password' => 'Uygulama Parolası',
         'app_password_placeholder' => 'xxxx-xxxx-xxxx-xxxx',
         'app_password_hint' => 'Güvenlik için bir <strong>Uygulama Parolası</strong> kullanın. <a href="https://bsky.app/settings/app-passwords" target="_blank" class="underline">bsky.app/settings</a> adresinden oluşturun.',

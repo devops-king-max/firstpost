@@ -14,7 +14,7 @@ return [
         'navigation' => '탐색',
         'channels' => '채널',
         'settings' => '설정',
-        'insights' => 'Insights',
+        'insights' => '인사이트',
     ],
     'actions' => [
         'create_post' => '새 게시물 만들기',

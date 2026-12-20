@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
+    'title' => 'Повторна публікація',
     'new' => 'Новий repurpose',
 
     'flow' => [
@@ -28,9 +28,9 @@ return [
     ],
 
     'formats' => [
-        'reel' => 'Reels',
+        'reel' => 'Рілс',
         'video' => 'Відео',
-        'story' => 'Stories',
+        'story' => 'Сторіз',
     ],
 
     'source' => [
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'Повторна публікація',
         'saving' => 'Збереження...',
         'saved' => 'Збережено',
     ],

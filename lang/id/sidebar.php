@@ -9,7 +9,7 @@ return [
     'new' => 'Baru',
     'unfinished_post' => 'Ada postingan yang belum kamu selesaikan',
     'create' => 'Buat',
-    'calendar' => 'Calendar',
+    'calendar' => 'Kalender',
     'new_menu' => [
         'post' => 'Postingan',
         'post_description' => 'Terbitkan konten ke channel',

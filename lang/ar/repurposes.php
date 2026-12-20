@@ -28,9 +28,9 @@ return [
     ],
 
     'formats' => [
-        'reel' => 'Reels',
+        'reel' => 'ريلز',
         'video' => 'مقاطع الفيديو',
-        'story' => 'Stories',
+        'story' => 'القصص',
     ],
 
     'source' => [

@@ -10,7 +10,7 @@ return [
     'manage' => 'إدارة القنوات',
     'set_goal' => 'حدّد هدف النشر',
     'publish' => 'نشر',
-    'insights' => 'Insights',
+    'insights' => 'التحليلات',
     'new_post' => 'منشور جديد في هذه القناة',
     'empty' => 'لا توجد قنوات متصلة',
     'empty_description' => 'اربط قناتك الأولى لبدء النشر.',

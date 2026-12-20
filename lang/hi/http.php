@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 return [
     'errors' => [
-        'unreachable' => 'We could not reach that website (:reason).',
-        'http_status' => 'The website returned an unexpected status (:status).',
-        'invalid_scheme' => 'Only http and https URLs are supported.',
-        'missing_host' => 'The URL is missing a host.',
-        'unresolvable_host' => 'We could not resolve the host (:host).',
-        'private_network' => 'URLs pointing to private networks are not allowed.',
+        'unreachable' => 'हम उस वेबसाइट तक नहीं पहुँच सके (:reason)।',
+        'http_status' => 'वेबसाइट ने अनपेक्षित स्टेटस लौटाया (:status)।',
+        'invalid_scheme' => 'सिर्फ़ http और https URL ही काम करते हैं।',
+        'missing_host' => 'URL में होस्ट नहीं है।',
+        'unresolvable_host' => 'हम होस्ट (:host) का पता नहीं लगा सके।',
+        'private_network' => 'प्राइवेट नेटवर्क की ओर जाने वाले URL की अनुमति नहीं है।',
     ],
 ];

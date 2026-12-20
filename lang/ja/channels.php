@@ -10,7 +10,7 @@ return [
     'manage' => 'チャンネルを管理',
     'set_goal' => '投稿目標を設定',
     'publish' => '投稿する',
-    'insights' => 'Insights',
+    'insights' => 'インサイト',
     'new_post' => 'このチャンネルで新規投稿',
     'empty' => '接続されたチャンネルはありません',
     'empty_description' => '最初のチャンネルを接続して、投稿を始めましょう。',

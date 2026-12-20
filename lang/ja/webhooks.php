@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Webhooks',
+    'title' => 'Webhook',
     'description' => '投稿の変化をリアルタイムで通知します。',
     'new' => 'Webhookを作成',
     'empty_title' => 'Webhookはまだありません',
@@ -36,7 +36,7 @@ return [
     'create' => [
         'title' => 'Webhookを作成',
         'description' => '通知を受け取るEndpointを設定します。',
-        'endpoint' => 'Endpoint URL',
+        'endpoint' => 'エンドポイントURL',
         'endpoint_placeholder' => 'https://example.com/webhooks',
         'endpoint_help' => 'このURLにJSONペイロードを含むPOSTリクエストを送信します。',
         'events' => 'イベント',

@@ -9,7 +9,7 @@ return [
     'connect' => ':client verbinden',
     'name_label' => 'Name',
     'url_label' => 'Server-URL',
-    'config_label' => 'Config',
+    'config_label' => 'Konfiguration',
     'tabs' => [
         'connected' => 'Verbundene Apps',
         'connect' => 'App verbinden',

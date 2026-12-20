@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Repurpose',
+    'title' => 'リパーパス',
     'new' => '新しい Repurpose',
 
     'flow' => [
@@ -78,7 +78,7 @@ return [
     ],
 
     'show' => [
-        'title' => 'Repurpose',
+        'title' => 'リパーパス',
         'saving' => '保存中...',
         'saved' => '保存しました',
     ],

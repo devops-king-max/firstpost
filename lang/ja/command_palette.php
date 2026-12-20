@@ -14,7 +14,7 @@ return [
         'navigation' => 'ナビゲーション',
         'channels' => 'チャンネル',
         'settings' => '設定',
-        'insights' => 'Insights',
+        'insights' => 'インサイト',
     ],
     'actions' => [
         'create_post' => '新しい投稿を作成',

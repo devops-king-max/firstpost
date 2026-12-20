@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Webhooks',
+    'title' => 'Вебхуки',
     'description' => 'Миттєві сповіщення про ваші дописи.',
     'new' => 'Створити вебхук',
     'empty_title' => 'Вебхуків ще немає',

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'How did you find us?',
-    'submit' => 'Submit',
+    'title' => 'आपको हमारे बारे में कैसे पता चला?',
+    'submit' => 'भेजें',
     'options' => [
         'google' => 'Google',
         'x' => 'X (Twitter)',
@@ -17,11 +17,11 @@ return [
         'product_hunt' => 'Product Hunt',
         'github' => 'GitHub',
         'hacker_news' => 'Hacker News',
-        'directories' => 'Directory (G2, Capterra…)',
+        'directories' => 'डायरेक्टरी (G2, Capterra…)',
         'ai_assistant' => 'ChatGPT / Claude',
-        'friend' => 'Friend or colleague',
-        'founder' => 'Founder',
-        'blog' => 'Blog / newsletter',
-        'other' => 'Something else',
+        'friend' => 'दोस्त या सहकर्मी',
+        'founder' => 'फ़ाउंडर',
+        'blog' => 'ब्लॉग / न्यूज़लेटर',
+        'other' => 'कुछ और',
     ],
 ];

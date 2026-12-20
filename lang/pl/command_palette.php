@@ -14,7 +14,7 @@ return [
         'navigation' => 'Nawigacja',
         'channels' => 'Kanały',
         'settings' => 'Ustawienia',
-        'insights' => 'Insights',
+        'insights' => 'Statystyki',
     ],
     'actions' => [
         'create_post' => 'Utwórz nowy post',

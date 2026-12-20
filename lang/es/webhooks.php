@@ -82,7 +82,7 @@ return [
         'pending' => 'Pendiente',
     ],
     'events' => [
-        'group_posts' => 'Posts',
+        'group_posts' => 'Publicaciones',
         'post_created' => 'Post creado',
         'post_scheduled' => 'Post programado',
         'post_unscheduled' => 'Post desprogramado',

@@ -9,7 +9,7 @@ return [
     'connect' => ':client bağla',
     'name_label' => 'Ad',
     'url_label' => 'Sunucu URL’si',
-    'config_label' => 'Config',
+    'config_label' => 'Yapılandırma',
     'tabs' => [
         'connected' => 'Bağlı uygulamalar',
         'connect' => 'Uygulama bağla',

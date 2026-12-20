@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Insights',
+    'title' => 'التحليلات',
     'detail' => [
         'content_types' => [
             'text' => 'نص',
@@ -115,7 +115,7 @@ return [
 
     'channel' => [
         'title' => 'جميع الإحصاءات',
-        'page_title' => 'Insights · :channel',
+        'page_title' => 'التحليلات · :channel',
         'unsupported_title' => 'لا توجد تحليلات لهذه الشبكة',
         'unsupported_body' => 'لا تشارك :network بيانات التحليلات مع تطبيقات الجهات الخارجية، لذا لا يوجد ما يمكن عرضه هنا حتى الآن.',
         'performance' => 'الأداء لكل منشور',

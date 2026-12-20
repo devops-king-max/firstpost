@@ -77,7 +77,7 @@ return [
             'image' => 'Imagens',
             'video' => 'Vídeos',
             'document' => 'PDFs',
-            'analytics' => 'Analytics',
+            'analytics' => 'Análises',
         ],
         'networks' => [
             'bluesky' => [

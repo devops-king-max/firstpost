@@ -9,7 +9,7 @@ return [
     'connect' => 'Verbind :client',
     'name_label' => 'Naam',
     'url_label' => 'Server-URL',
-    'config_label' => 'Config',
+    'config_label' => 'Configuratie',
     'tabs' => [
         'connected' => 'Gekoppelde apps',
         'connect' => 'App koppelen',

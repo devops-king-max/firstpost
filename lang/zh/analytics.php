@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Insights',
+    'title' => '数据洞察',
     'detail' => [
         'content_types' => [
             'text' => '文字',
@@ -115,7 +115,7 @@ return [
 
     'channel' => [
         'title' => '全部洞察',
-        'page_title' => 'Insights · :channel',
+        'page_title' => '数据洞察 · :channel',
         'unsupported_title' => '此平台暂无分析数据',
         'unsupported_body' => ':network 不向第三方应用提供分析数据，因此这里暂时没有可显示的内容。',
         'performance' => '单篇帖子表现',

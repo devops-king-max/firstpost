@@ -7,7 +7,7 @@ return [
     'submit' => '送信',
     'options' => [
         'google' => 'Google',
-        'x' => 'X (Twitter)',
+        'x' => 'X（Twitter）',
         'linkedin' => 'LinkedIn',
         'youtube' => 'YouTube',
         'tiktok' => 'TikTok',
@@ -21,7 +21,7 @@ return [
         'ai_assistant' => 'ChatGPT / Claude',
         'friend' => '友人または同僚',
         'founder' => '創業者',
-        'blog' => 'Blog / newsletter',
+        'blog' => 'ブログ / ニュースレター',
         'other' => 'その他',
     ],
 ];

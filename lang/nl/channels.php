@@ -66,7 +66,7 @@ return [
         'why' => 'Waarom :network',
         'supported_features' => 'Ondersteunde functies',
         'works_well_with' => ':network past goed bij',
-        'help' => 'Help',
+        'help' => 'Hulp',
         'help_guide' => 'Je :network-account koppelen',
         'help_media' => 'Mediavereisten voor :network',
         'help_docs' => 'FirstPost-documentatie',

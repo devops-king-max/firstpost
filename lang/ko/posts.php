@@ -127,10 +127,10 @@ return [
         'assistant_prompt_placeholder' => '게시물 내용, 대상 독자, 원하는 결과를 설명해 주세요.',
         'assistant_tip' => '팁: 핵심 내용, 대상 독자, 원하는 결과를 포함하세요.',
         'assistant_generate' => '생성',
-        'assistant_write_from_idea' => 'Write post from idea',
-        'assistant_write_from_idea_hint' => 'Uses the idea title and notes as the brief and writes a complete post following the workspace writing guide.',
-        'assistant_brief_topic' => 'Topic',
-        'assistant_brief_notes' => 'Direction and notes',
+        'assistant_write_from_idea' => '아이디어로 게시물 작성',
+        'assistant_write_from_idea_hint' => '아이디어의 제목과 메모를 브리프로 삼아 워크스페이스 작성 가이드에 맞춘 완성된 게시물을 작성합니다.',
+        'assistant_brief_topic' => '주제',
+        'assistant_brief_notes' => '방향과 메모',
         'assistant_suggestion' => '제안된 문구',
         'assistant_back' => '뒤로',
         'assistant_error' => '제안을 생성하지 못했습니다. 다시 시도해 주세요.',
@@ -851,7 +851,7 @@ return [
             'description' => '최대 35장의 사진을 스와이프 캐러셀로',
         ],
         'youtube_short' => [
-            'label' => 'Short',
+            'label' => 'Shorts',
             'description' => '최대 3분 세로 동영상',
         ],
         'x_post' => [

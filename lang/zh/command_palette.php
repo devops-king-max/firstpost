@@ -14,7 +14,7 @@ return [
         'navigation' => '导航',
         'channels' => '频道',
         'settings' => '设置',
-        'insights' => 'Insights',
+        'insights' => '数据洞察',
     ],
     'actions' => [
         'create_post' => '创建新帖子',

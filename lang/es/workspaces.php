@@ -8,7 +8,7 @@ return [
     'select_description' => 'Selecciona un workspace para continuar',
     'current' => 'Actual',
     'connections' => ':count conexiones',
-    'posts' => ':count posts',
+    'posts' => ':count publicaciones',
     'subscription_required' => 'Suscríbete para crear más workspaces.',
     'limit_reached' => 'Tu plan incluye un workspace. Mejora tu plan para añadir más.',
 

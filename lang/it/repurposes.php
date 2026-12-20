@@ -28,7 +28,7 @@ return [
     ],
 
     'formats' => [
-        'reel' => 'Reels',
+        'reel' => 'Reel',
         'video' => 'Video',
         'story' => 'Storie',
     ],

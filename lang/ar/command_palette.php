@@ -6,7 +6,7 @@ return [
     'title' => 'لوحة الأوامر',
     'description' => 'ابحث عن القنوات والصفحات والإجراءات.',
     'placeholder' => 'ابحث عن القنوات والصفحات...',
-    'path' => ':parent → :child',
+    'path' => ':parent ← :child',
     'empty' => 'لا توجد نتائج لـ ":query". جرّب كلمات مفتاحية أخرى.',
     'groups' => [
         'recent' => 'الأخيرة',
@@ -14,7 +14,7 @@ return [
         'navigation' => 'التنقل',
         'channels' => 'القنوات',
         'settings' => 'الإعدادات',
-        'insights' => 'Insights',
+        'insights' => 'التحليلات',
     ],
     'actions' => [
         'create_post' => 'إنشاء منشور جديد',

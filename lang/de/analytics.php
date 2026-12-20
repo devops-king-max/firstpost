@@ -354,7 +354,7 @@ return [
         'reposts' => 'Reposts',
         'retweets' => 'Retweets',
         'saves' => 'Gespeichert',
-        'shares' => 'Shares',
+        'shares' => 'Geteilt',
         'subscribers' => 'Abonnenten',
         'subscribers_gained' => 'Gewonnene Abonnenten',
         'subscribers_lost' => 'Verlorene Abonnenten',

@@ -63,7 +63,7 @@ return [
 
     'current_plan' => [
         'statuses' => [
-            'active' => 'Active',
+            'active' => 'Actif',
             'trial' => 'Essai gratuit',
             'cancelling' => 'Annulée',
             'past_due' => 'En retard',

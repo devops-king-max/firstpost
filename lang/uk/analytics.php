@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Insights',
+    'title' => 'Статистика',
     'detail' => [
         'content_types' => [
             'text' => 'Текст',
@@ -108,14 +108,14 @@ return [
         '30d' => '30 днів',
         'mtd' => 'Поточний місяць',
         'custom' => 'Власний період',
-        'versus' => 'vs :range',
+        'versus' => 'проти :range',
         'versus_hint' => 'Зміни порівнюють цей період із періодом :range.',
         'label' => 'Період',
     ],
 
     'channel' => [
         'title' => 'Уся статистика',
-        'page_title' => 'Insights · :channel',
+        'page_title' => 'Статистика · :channel',
         'unsupported_title' => 'Немає аналітики для цієї мережі',
         'unsupported_body' => ':network не передає аналітику стороннім застосункам, тому поки що нема що показувати.',
         'performance' => 'Ефективність за публікаціями',
