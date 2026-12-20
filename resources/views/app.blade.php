@@ -41,6 +41,20 @@
 
         <title data-inertia>{{ config('app.name', 'FirstPost') }}</title>
 
+        {{-- Search and link previews (Zalo, Facebook, Messenger): the brand and a one-line pitch, not the server's APP_NAME. --}}
+        <meta name="description" content="FirstPost: lên kế hoạch nội dung, viết bài bằng AI, duyệt và đăng bài lên Facebook theo lịch, rồi theo dõi hiệu quả trong một nơi.">
+        <meta name="application-name" content="FirstPost">
+        <link rel="canonical" href="{{ url()->current() }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="FirstPost">
+        <meta property="og:title" content="FirstPost - Lên kế hoạch và đăng bài mạng xã hội">
+        <meta property="og:description" content="Lên kế hoạch nội dung, viết bài bằng AI, duyệt và đăng bài lên Facebook theo lịch, rồi theo dõi hiệu quả trong một nơi.">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ asset('apple-touch-icon.png') }}">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:title" content="FirstPost - Lên kế hoạch và đăng bài mạng xã hội">
+        <meta name="twitter:description" content="Lên kế hoạch nội dung, viết bài bằng AI, duyệt và đăng bài lên Facebook theo lịch, rồi theo dõi hiệu quả trong một nơi.">
+
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">

@@ -194,6 +194,7 @@ return [
         'error' => 'Không trả lời được lúc này. Bạn thử lại sau ít phút nhé.',
         'suggestions' => [
             'summary' => 'Nhận xét nhanh về kỳ này',
+            'last_week' => 'Nhìn lại 1 tuần qua',
             'next_week' => 'Tuần tới nên đăng gì, vào ngày nào?',
             'weak' => 'Điểm nào đang yếu nhất và nên làm gì?',
             'formats' => 'Dạng bài nào đang hiệu quả nhất?',

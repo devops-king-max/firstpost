@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router, useHttp } from '@inertiajs/vue3';
 import {
-    IconLock,
-    IconCircleCheck,
     IconBulb,
     IconCalendarCheck,
+    IconCircleCheck,
     IconDownload,
     IconExternalLink,
     IconFolderUp,
@@ -12,6 +11,7 @@ import {
     IconHistory,
     IconLayoutGrid,
     IconLoader2,
+    IconLock,
     IconPencilBolt,
     IconPlus,
     IconSearch,
@@ -46,6 +46,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { statusLocked } from '@/lib/contentPlanStatus';
 import { filled } from '@/lib/helpers';
 import type {
+    OtherBrandPlan,
     PlanBrand,
     PlanItem,
     PlanProps,
@@ -54,6 +55,7 @@ import type {
 
 const props = defineProps<{
     brands: { id: string; name: string }[];
+    otherBrandPlans: OtherBrandPlan[];
     brand: PlanBrand | null;
     months: string[];
     month: string;
@@ -405,7 +407,10 @@ const sendReviewTitle = computed((): ReviewTitle => {
     }
 
     if (filled(review.approver)) {
-        return { key: 'content_plans.review.to', params: { email: review.approver } };
+        return {
+            key: 'content_plans.review.to',
+            params: { email: review.approver },
+        };
     }
 
     return { key: 'content_plans.review.no_approver', params: {} };
@@ -568,9 +573,13 @@ const importOpen = ref(false);
 const takenTimes = computed((): string[] => {
     const seen = new Map<string, number>();
 
-    for (const item of props.plan?.groups.flatMap((group) => group.items) ?? []) {
+    for (const item of props.plan?.groups.flatMap((group) => group.items) ??
+        []) {
         if (item.publish_local) {
-            seen.set(item.publish_local, (seen.get(item.publish_local) ?? 0) + 1);
+            seen.set(
+                item.publish_local,
+                (seen.get(item.publish_local) ?? 0) + 1,
+            );
         }
     }
 
@@ -639,6 +648,14 @@ const scheduleMonth = (): void => {
 
 // ---- design images uploaded by folder: P01/, P02/… go to their post
 const folderOpen = ref(false);
+const brandNames = computed(() => props.brands.map((item) => item.name));
+const currentBrandName = computed(() => {
+    if (props.brand) {
+        return props.brand.name;
+    }
+
+    return '';
+});
 const planItems = computed(() =>
     (props.plan?.groups ?? []).flatMap((group) => group.items),
 );
@@ -1257,7 +1274,7 @@ const importCsv = (event: Event): void => {
                                     @dragover.prevent
                                     @drop="drop({ type: 'item', id: item.id })"
                                 >
-                                        <PlanCard
+                                    <PlanCard
                                         class="h-full"
                                         :item="item"
                                         :pillar="
@@ -1497,7 +1514,11 @@ const importCsv = (event: Event): void => {
                                                         v-if="inConflict(item)"
                                                         class="w-fit rounded-md bg-red-100 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-500/20 dark:text-red-200"
                                                         :data-testid="`plan-conflict-${item.code}`"
-                                                        >{{ $t('content_plans.idea.conflict') }}</span
+                                                        >{{
+                                                            $t(
+                                                                'content_plans.idea.conflict',
+                                                            )
+                                                        }}</span
                                                     >
                                                 </div>
                                             </div>
@@ -1709,6 +1730,9 @@ const importCsv = (event: Event): void => {
             v-model:open="folderOpen"
             :plan-id="plan.id"
             :items="planItems"
+            :brand-name="currentBrandName"
+            :brand-names="brandNames"
+            :others="otherBrandPlans"
         />
 
         <Dialog v-model:open="aiOpen">

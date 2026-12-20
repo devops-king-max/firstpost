@@ -138,3 +138,10 @@ export interface PlanReview {
     approver: string | null;
     rounds: PlanReviewRound[];
 }
+
+/** The same month's plan of another brand: where a folder that names that brand sends its images. */
+export interface OtherBrandPlan {
+    id: string;
+    brand: string;
+    items: { code: string; hook: string | null; can_attach: boolean }[];
+}

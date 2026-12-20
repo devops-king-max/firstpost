@@ -199,7 +199,7 @@ class BuildChannelScorecards
     private function change(float $value, float $previous): ?float
     {
         if ($previous == 0.0) {
-            return $value > 0 ? 100.0 : null;
+            return null;
         }
 
         return round(($value - $previous) / $previous * 100, 1);

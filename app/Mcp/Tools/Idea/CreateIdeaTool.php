@@ -24,7 +24,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly(false)]
 #[IsDestructive(false)]
 #[IsOpenWorld(false)]
-#[Description('Create an idea. It needs a title, a body or at least one media item. Media IDs must belong to the current workspace. Ideas cannot be turned into posts through MCP; use create-post-tool with the idea text if needed.')]
+#[Description('Create an idea. It needs a title, a body or at least one media item. Media IDs must belong to the current workspace. To turn an idea into posts on channels, call request-idea-approval-tool.')]
 class CreateIdeaTool extends Tool
 {
     use AuthorizesMcpTool;

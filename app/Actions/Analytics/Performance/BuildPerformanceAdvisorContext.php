@@ -178,6 +178,10 @@ class BuildPerformanceAdvisorContext
             return 'n/a';
         }
 
+        if ($metric['change'] === null && $metric['previous'] !== null && (float) $metric['previous'] === 0.0) {
+            return sprintf('%s | 0 | n/a (nothing to compare with)', round($metric['value'], 2));
+        }
+
         return sprintf(
             '%s | %s | %s',
             round($metric['value'], 2),

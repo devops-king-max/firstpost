@@ -42,6 +42,8 @@ use App\Models\RssFeedItem;
 use App\Models\SocialAccount;
 use App\Models\Subscription;
 use App\Models\SubscriptionItem;
+use App\Models\TrackedLink;
+use App\Models\TrackedLinkClick;
 use App\Models\User;
 use App\Models\Webhook;
 use App\Models\WebhookLog;
@@ -169,6 +171,8 @@ class AppServiceProvider extends ServiceProvider
             'socialAccount' => SocialAccount::class,
             'subscription' => Subscription::class,
             'subscriptionItem' => SubscriptionItem::class,
+            'trackedLink' => TrackedLink::class,
+            'trackedLinkClick' => TrackedLinkClick::class,
             'user' => User::class,
             'webhook' => Webhook::class,
             'webhookLog' => WebhookLog::class,
