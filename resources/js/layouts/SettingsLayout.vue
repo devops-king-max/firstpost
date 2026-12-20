@@ -60,7 +60,10 @@ const pageWidth = computed((): string => {
         <template v-if="$slots['header']" #header>
             <slot name="header" />
         </template>
-        <template v-if="$slots['header'] && $slots['header-actions']" #header-actions>
+        <template
+            v-if="$slots['header'] && $slots['header-actions']"
+            #header-actions
+        >
             <slot name="header-actions" />
         </template>
 

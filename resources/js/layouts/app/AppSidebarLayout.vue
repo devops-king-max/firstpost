@@ -39,14 +39,14 @@ const readSidebarOpen = (): boolean => {
         return true;
     }
 
-    return !document.cookie.split('; ').includes(`${SIDEBAR_COOKIE_NAME}=false`);
+    return !document.cookie
+        .split('; ')
+        .includes(`${SIDEBAR_COOKIE_NAME}=false`);
 };
 
 const isCompactViewport = useBelowBreakpoint('lg');
 const sidebarOpen = ref(
-    isCompactViewport.value
-        ? (compactSidebarOpen ?? false)
-        : readSidebarOpen(),
+    isCompactViewport.value ? (compactSidebarOpen ?? false) : readSidebarOpen(),
 );
 
 watch(sidebarOpen, (isOpen) => {

@@ -78,7 +78,9 @@ onUnmounted(stopClearingOnNavigate);
                 </div>
             </header>
 
-            <main class="flex flex-1 flex-col px-4 py-6 sm:min-h-0 sm:overflow-y-auto sm:px-6 sm:pt-10">
+            <main
+                class="flex flex-1 flex-col px-4 py-6 sm:min-h-0 sm:overflow-y-auto sm:px-6 sm:pt-10"
+            >
                 <div class="mx-auto flex w-full max-w-[36rem] flex-col gap-6">
                     <slot />
                 </div>

@@ -3,7 +3,6 @@ import { Form, Head, Link } from '@inertiajs/vue3';
 import { IconEye, IconEyeOff } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
 
-import LegalLinks from '@/components/auth/LegalLinks.vue';
 import SocialLogin from '@/components/auth/SocialLogin.vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -52,11 +51,7 @@ const registerHref = computed(() =>
 </script>
 
 <template>
-    <AuthBase
-        :title="$t('auth.login.title')"
-        :status="status"
-        panel
-    >
+    <AuthBase :title="$t('auth.login.title')" :status="status">
         <Head :title="$t('auth.login.page_title')" />
 
         <div
@@ -192,9 +187,5 @@ const registerHref = computed(() =>
                 </Link>
             </Button>
         </div>
-
-        <template #footer>
-            <LegalLinks />
-        </template>
     </AuthBase>
 </template>
