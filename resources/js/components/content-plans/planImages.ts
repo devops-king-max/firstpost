@@ -26,6 +26,8 @@ export interface UploadResult {
     attached: Record<string, number>;
     loose: string[];
     full: string[];
+    /** Files left out because an image of the workspace already has their name. */
+    duplicates: string[];
     errors: string[];
 }
 
@@ -186,6 +188,7 @@ export const uploadImages = async (
         attached: {},
         loose: [],
         full: [],
+        duplicates: [],
         errors: [],
     };
 
@@ -202,6 +205,7 @@ export const uploadImages = async (
                 });
                 result.loose.push(...body.loose);
                 result.full.push(...body.full);
+                result.duplicates.push(...body.duplicates);
             },
         },
     );
@@ -224,6 +228,8 @@ export interface LibraryUploadResult {
     attached: LibraryAttached[];
     loose: string[];
     full: string[];
+    /** Files left out because an image of the workspace already has their name. */
+    duplicates: string[];
     errors: string[];
 }
 
@@ -236,6 +242,7 @@ export const uploadLibraryImages = async (
         attached: [],
         loose: [],
         full: [],
+        duplicates: [],
         errors: [],
     };
 
@@ -260,6 +267,7 @@ export const uploadLibraryImages = async (
                 });
                 result.loose.push(...body.loose);
                 result.full.push(...body.full);
+                result.duplicates.push(...body.duplicates);
             },
         },
     );

@@ -313,3 +313,72 @@ test('a post that already holds the most images refuses another by hand', functi
 
     $this->actingAs($this->user)->patch(route('app.content-plans.images.move', $image), ['item_id' => $this->lxP18->id])->assertSessionHasErrors('images');
 });
+
+test('a name already in the library, in any case, or twice in one upload is not uploaded again', function () {
+    $name = libraryName('LX', 'P17', $this->month->addDays(2)->setTime(19, 0));
+    libraryUpload($this, [UploadedFile::fake()->image($name)])->assertOk();
+
+    $response = libraryUpload($this, [
+        UploadedFile::fake()->image(strtolower($name)),
+        UploadedFile::fake()->image('logo.png'),
+        UploadedFile::fake()->image('LOGO.png'),
+    ])->assertOk();
+
+    expect($response->json('duplicates'))->toBe([strtolower($name), 'LOGO.png'])
+        ->and($response->json('loose'))->toBe(['logo.png'])
+        ->and(ContentPlanImage::query()->pluck('original_name')->sort()->values()->all())->toBe([$name, 'logo.png'])
+        ->and($this->lxP17->images()->count())->toBe(1);
+    expect(Storage::disk(config('filesystems.default'))->allFiles())->toHaveCount(2);
+});
+
+test('the upload to one post refuses a name the library already has', function () {
+    libraryUpload($this, [UploadedFile::fake()->image('cover.png')])->assertOk();
+
+    $response = $this->actingAs($this->user)->post(
+        route('app.content-plans.images.store', $this->lxPlan),
+        ['files' => [UploadedFile::fake()->image('cover.png')], 'item_id' => $this->lxP18->id],
+        ['Accept' => 'application/json'],
+    )->assertOk();
+
+    expect($response->json('duplicates'))->toBe(['cover.png'])
+        ->and($this->lxP18->images()->count())->toBe(0)
+        ->and(ContentPlanImage::query()->count())->toBe(1);
+});
+
+test('several images picked in the library are deleted at once, except those of a published post', function () {
+    libraryUpload($this, [
+        UploadedFile::fake()->image('one.png'),
+        UploadedFile::fake()->image('two.png'),
+        UploadedFile::fake()->image(libraryName('LX', 'P18', $this->month->addDays(6)->setTime(10, 0))),
+        UploadedFile::fake()->image('kept.png'),
+    ])->assertOk();
+    $images = ContentPlanImage::query()->get()->keyBy('original_name');
+    $attached = $images->first(fn (ContentPlanImage $image): bool => $image->content_plan_item_id !== null);
+
+    $published = libraryPost($this->lxPlan, 'P41', $this->month->addDays(26)->setTime(8, 0), ItemStatus::Published);
+    $locked = ContentPlanImage::query()->create([
+        'workspace_id' => $this->workspace->id, 'content_plan_id' => $this->lxPlan->id, 'content_plan_item_id' => $published->id, 'position' => 1,
+        'disk' => config('filesystems.default'), 'path' => 'medias/content-plans/sent.png', 'original_name' => 'sent.png', 'mime_type' => 'image/png', 'size' => 1,
+    ]);
+
+    $this->actingAs($this->user)
+        ->delete(route('app.content-plans.images.destroy-many'), ['ids' => [$images['one.png']->id, $images['two.png']->id, $attached->id, $locked->id]])
+        ->assertRedirect();
+
+    expect(ContentPlanImage::query()->pluck('original_name')->sort()->values()->all())->toBe(['kept.png', 'sent.png'])
+        ->and($this->lxP18->images()->count())->toBe(0);
+});
+
+test('a delete of several images touches only the current workspace and needs a pick', function () {
+    libraryUpload($this, [UploadedFile::fake()->image('ours.png')])->assertOk();
+    $ours = ContentPlanImage::query()->sole();
+
+    $stranger = User::factory()->create();
+    $strangerWorkspace = Workspace::factory()->create(['user_id' => $stranger->id]);
+    $stranger->update(['current_workspace_id' => $strangerWorkspace->id]);
+
+    $this->actingAs($stranger)->delete(route('app.content-plans.images.destroy-many'), ['ids' => [$ours->id]])->assertRedirect();
+    $this->actingAs($this->user)->delete(route('app.content-plans.images.destroy-many'), ['ids' => []])->assertSessionHasErrors('ids');
+
+    expect($ours->fresh())->not->toBeNull();
+});

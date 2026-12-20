@@ -12,6 +12,7 @@ use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -27,24 +28,31 @@ class StoreContentPlanImages
     /**
      * @param  list<UploadedFile>  $files
      * @param  list<string|null>  $paths  where each file sat in the uploaded folder
-     * @return array{attached: array<string, int>, loose: list<string>, full: list<string>}
+     * @return array{attached: array<string, int>, loose: list<string>, full: list<string>, duplicates: list<string>}
      */
     public static function execute(ContentPlan $plan, array $files, array $paths = [], ?ContentPlanItem $item = null): array
     {
         $items = $plan->items()->get();
         $disk = (string) config('filesystems.default');
-        $result = ['attached' => [], 'loose' => [], 'full' => []];
+        $result = ['attached' => [], 'loose' => [], 'full' => [], 'duplicates' => []];
         $touched = [];
+        $taken = self::takenNames($plan->workspace_id);
 
         foreach ($files as $index => $file) {
             $relative = self::relative($paths[$index] ?? null);
+            $name = Str::limit($file->getClientOriginalName(), 250, '');
+
+            if (! self::claimName($taken, $name)) {
+                $result['duplicates'][] = $name;
+
+                continue;
+            }
+
             $target = $item ?? ($relative !== null ? MatchImageToPost::find($relative, $items) : null);
 
             if ($target !== null && ! self::attachable($target)) {
                 $target = null;
             }
-
-            $name = Str::limit($file->getClientOriginalName(), 250, '');
 
             if ($target !== null && $target->images()->reorder()->count() >= self::MAX_PER_POST) {
                 $result['full'][] = $name;
@@ -55,8 +63,12 @@ class StoreContentPlanImages
             $path = $file->storeAs(self::DIRECTORY.'/'.$plan->id, Str::uuid()->toString().'.'.self::extension($file), $disk);
             [$width, $height] = @getimagesize($file->getRealPath()) ?: [null, null];
 
-            DB::transaction(function () use ($plan, $target, $disk, $path, $name, $relative, $file, $width, $height): void {
+            $stored = DB::transaction(function () use ($plan, $target, $disk, $path, $name, $relative, $file, $width, $height): bool {
                 Workspace::query()->whereKey($plan->workspace_id)->lockForUpdate()->first();
+
+                if (self::nameExists($plan->workspace_id, $name)) {
+                    return false;
+                }
 
                 ContentPlanImage::query()->create([
                     'workspace_id' => $plan->workspace_id,
@@ -72,7 +84,16 @@ class StoreContentPlanImages
                     'width' => $width,
                     'height' => $height,
                 ]);
+
+                return true;
             });
+
+            if (! $stored) {
+                Storage::disk($disk)->delete((string) $path);
+                $result['duplicates'][] = $name;
+
+                continue;
+            }
 
             if ($target === null) {
                 $result['loose'][] = $relative ?? $name;
@@ -92,19 +113,27 @@ class StoreContentPlanImages
      *
      * @param  list<UploadedFile>  $files
      * @param  list<string|null>  $paths  where each file sat in the uploaded folder
-     * @return array{attached: list<array{item_id: string, brand: string, code: string, month: string, at: string, count: int}>, loose: list<string>, full: list<string>}
+     * @return array{attached: list<array{item_id: string, brand: string, code: string, month: string, at: string, count: int}>, loose: list<string>, full: list<string>, duplicates: list<string>}
      */
     public static function executeInLibrary(Workspace $workspace, array $files, array $paths = []): array
     {
         $items = self::workspaceItems($workspace);
         $prefixes = MatchImageToPost::brandPrefixes($workspace->id);
         $disk = (string) config('filesystems.default');
-        $result = ['attached' => [], 'loose' => [], 'full' => []];
+        $result = ['attached' => [], 'loose' => [], 'full' => [], 'duplicates' => []];
         $touched = [];
+        $taken = self::takenNames($workspace->id);
 
         foreach ($files as $index => $file) {
             $relative = self::relative($paths[$index] ?? null);
             $name = Str::limit($file->getClientOriginalName(), 250, '');
+
+            if (! self::claimName($taken, $name)) {
+                $result['duplicates'][] = $name;
+
+                continue;
+            }
+
             $target = MatchImageToPost::findInWorkspace($name, $relative, $items, $prefixes);
 
             if ($target !== null && ! self::attachable($target)) {
@@ -120,8 +149,12 @@ class StoreContentPlanImages
             $path = $file->storeAs(self::DIRECTORY.'/'.$workspace->id, Str::uuid()->toString().'.'.self::extension($file), $disk);
             [$width, $height] = @getimagesize($file->getRealPath()) ?: [null, null];
 
-            DB::transaction(function () use ($workspace, $target, $disk, $path, $name, $relative, $file, $width, $height): void {
+            $stored = DB::transaction(function () use ($workspace, $target, $disk, $path, $name, $relative, $file, $width, $height): bool {
                 Workspace::query()->whereKey($workspace->id)->lockForUpdate()->first();
+
+                if (self::nameExists($workspace->id, $name)) {
+                    return false;
+                }
 
                 ContentPlanImage::query()->create([
                     'workspace_id' => $workspace->id,
@@ -137,7 +170,16 @@ class StoreContentPlanImages
                     'width' => $width,
                     'height' => $height,
                 ]);
+
+                return true;
             });
+
+            if (! $stored) {
+                Storage::disk($disk)->delete((string) $path);
+                $result['duplicates'][] = $name;
+
+                continue;
+            }
 
             if ($target === null) {
                 $result['loose'][] = $relative ?? $name;
@@ -153,6 +195,47 @@ class StoreContentPlanImages
         self::finish($touched);
 
         return $result;
+    }
+
+    /**
+     * The names of the workspace's images, lowercased: an image name is used once per workspace, whatever its case.
+     *
+     * @return array<string, true>
+     */
+    private static function takenNames(string $workspaceId): array
+    {
+        return ContentPlanImage::query()
+            ->where('workspace_id', $workspaceId)
+            ->pluck('original_name')
+            ->mapWithKeys(fn (string $name): array => [Str::lower($name) => true])
+            ->all();
+    }
+
+    /**
+     * Takes the name for this upload, or answers false when an image of the workspace or an earlier file of the
+     * same upload already has it.
+     *
+     * @param  array<string, true>  $taken
+     */
+    private static function claimName(array &$taken, string $name): bool
+    {
+        $key = Str::lower($name);
+
+        if (isset($taken[$key])) {
+            return false;
+        }
+
+        $taken[$key] = true;
+
+        return true;
+    }
+
+    /**
+     * Read under the workspace lock, so two uploads of the same file at once keep only one.
+     */
+    private static function nameExists(string $workspaceId, string $name): bool
+    {
+        return ContentPlanImage::query()->where('workspace_id', $workspaceId)->where('original_name', $name)->exists();
     }
 
     /**

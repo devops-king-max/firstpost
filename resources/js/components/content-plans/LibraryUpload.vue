@@ -17,13 +17,21 @@ import {
     type LibraryUploadResult,
 } from '@/components/content-plans/planImages';
 import { Button } from '@/components/ui/button';
+import { filled } from '@/lib/helpers';
 
-defineProps<{ maxMb: number }>();
+const props = defineProps<{
+    maxMb: number;
+    /** The names already in the library: a file with one of them is not uploaded. */
+    existingNames: string[];
+}>();
+
+const NAMES_SHOWN = 8;
 
 const emit = defineEmits<{ uploaded: [] }>();
 
 const images = ref<ImageFile[]>([]);
 const skipped = ref(0);
+const duplicates = ref<string[]>([]);
 const over = ref(false);
 const reading = ref(false);
 const progress = ref<number | null>(null);
@@ -34,7 +42,18 @@ const isUploading = computed(() => progress.value !== null);
 const canStart = computed(() => hasImages.value && !isUploading.value);
 const showStart = computed(() => hasImages.value && !isUploading.value);
 const showSkipped = computed(() => skipped.value > 0 && !isUploading.value);
-const waitingNames = computed(() => result.value?.loose.slice(0, 8) ?? []);
+const waitingNames = computed(
+    () => result.value?.loose.slice(0, NAMES_SHOWN) ?? [],
+);
+const showDuplicates = computed(
+    () => filled(duplicates.value) && !isUploading.value,
+);
+const duplicateNames = computed(() => duplicates.value.slice(0, NAMES_SHOWN));
+const resultDuplicates = computed(() => result.value?.duplicates ?? []);
+const hasResultDuplicates = computed(() => filled(resultDuplicates.value));
+const resultDuplicateNames = computed(() =>
+    resultDuplicates.value.slice(0, NAMES_SHOWN),
+);
 
 const dropClass = computed(() => {
     if (over.value) {
@@ -61,9 +80,34 @@ const progressWidth = computed(() => {
     return `${(done / Math.max(images.value.length, 1)) * 100}%`;
 });
 
+/**
+ * Keeps the images whose name is new: not in the library yet, and not an earlier file of the same pick
+ * (names compare without case, as the server does).
+ */
 const take = (files: ImageFile[]): void => {
-    images.value = files.filter(({ file }) => isImage(file));
-    skipped.value = files.length - images.value.length;
+    const accepted = files.filter(({ file }) => isImage(file));
+    const taken = new Set(
+        props.existingNames.map((name) => name.toLowerCase()),
+    );
+    const unique: ImageFile[] = [];
+    const repeated: string[] = [];
+
+    accepted.forEach((image) => {
+        const key = image.file.name.toLowerCase();
+
+        if (taken.has(key)) {
+            repeated.push(image.file.name);
+
+            return;
+        }
+
+        taken.add(key);
+        unique.push(image);
+    });
+
+    images.value = unique;
+    duplicates.value = repeated;
+    skipped.value = files.length - accepted.length;
     result.value = null;
 };
 
@@ -101,6 +145,7 @@ const start = async (): Promise<void> => {
     });
     progress.value = null;
     images.value = [];
+    duplicates.value = [];
     emit('uploaded');
 };
 </script>
@@ -227,6 +272,24 @@ const start = async (): Promise<void> => {
         </p>
 
         <div
+            v-if="showDuplicates"
+            class="flex flex-col gap-0.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100"
+            data-testid="library-duplicates"
+        >
+            <span>{{
+                $t('content_plans.library.duplicates_found', {
+                    count: String(duplicates.length),
+                })
+            }}</span>
+            <span
+                v-for="name in duplicateNames"
+                :key="name"
+                class="truncate text-xs"
+                >{{ name }}</span
+            >
+        </div>
+
+        <div
             v-if="result"
             class="flex flex-col gap-1.5 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-100"
             data-testid="library-result"
@@ -257,6 +320,23 @@ const start = async (): Promise<void> => {
                 }}</span>
                 <span
                     v-for="name in waitingNames"
+                    :key="name"
+                    class="truncate text-xs"
+                    >{{ name }}</span
+                >
+            </div>
+            <div
+                v-if="hasResultDuplicates"
+                class="flex flex-col gap-0.5 text-amber-800 dark:text-amber-200"
+                data-testid="library-result-duplicates"
+            >
+                <span>{{
+                    $t('content_plans.library.result_duplicates', {
+                        count: String(resultDuplicates.length),
+                    })
+                }}</span>
+                <span
+                    v-for="name in resultDuplicateNames"
                     :key="name"
                     class="truncate text-xs"
                     >{{ name }}</span

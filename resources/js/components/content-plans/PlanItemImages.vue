@@ -78,6 +78,10 @@ const add = async (files: File[]): Promise<void> => {
             count: String(result.full.length),
             max: '30',
         });
+    } else if (result.duplicates.length) {
+        error.value = trans('content_plans.library.result_duplicates', {
+            count: String(result.duplicates.length),
+        });
     }
 
     router.reload({ only: ['plan'] });

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\App;
 use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\App\ContentPlan\DestroyLibraryImagesRequest;
 use App\Http\Requests\App\ContentPlan\MoveImageRequest;
 use App\Http\Requests\App\ContentPlan\OrderPostImagesRequest;
 use App\Http\Requests\App\ContentPlan\StorePlanImagesRequest;
@@ -179,6 +180,31 @@ class ContentPlanImageController extends Controller
 
         $image->delete();
         $item?->refresh()->syncProgress();
+
+        return back();
+    }
+
+    /**
+     * Deletes the images picked in the library. An image of a published post is kept: what went out stays as it was.
+     */
+    public function destroyMany(DestroyLibraryImagesRequest $request): RedirectResponse
+    {
+        $workspace = $this->workspace($request);
+
+        $images = ContentPlanImage::query()
+            ->where('workspace_id', $workspace->id)
+            ->whereKey($request->validated('ids'))
+            ->with('item')
+            ->get()
+            ->filter(fn (ContentPlanImage $image): bool => $image->item === null || StoreContentPlanImages::attachable($image->item));
+
+        $images->each(fn (ContentPlanImage $image): ?bool => $image->delete());
+
+        $images
+            ->pluck('item')
+            ->filter()
+            ->unique('id')
+            ->each(fn (ContentPlanItem $item): mixed => $item->refresh()->syncProgress());
 
         return back();
     }

@@ -71,7 +71,7 @@ test('a folder upload attaches each image to its post and keeps the others for a
         UploadedFile::fake()->image('logo.png'),
     ], ['T3/P01/1.png', 'T3/P01/2.jpg', 'T3/P02_a.jpg', 'T3/Khác/logo.png'])
         ->assertOk()
-        ->assertExactJson(['attached' => ['P01' => 2, 'P02' => 1], 'loose' => ['T3/Khác/logo.png'], 'full' => []]);
+        ->assertExactJson(['attached' => ['P01' => 2, 'P02' => 1], 'loose' => ['T3/Khác/logo.png'], 'full' => [], 'duplicates' => []]);
 
     $images = $this->p1->images()->get();
 

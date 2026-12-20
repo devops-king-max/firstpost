@@ -10,19 +10,36 @@ import {
     type LibraryImage,
     type LibraryPost,
 } from '@/components/content-plans/libraryImages';
+import { Checkbox } from '@/components/ui/checkbox';
 import { confirmDialog } from '@/composables/useAppDialog';
 import { destroy, move } from '@/routes/app/content-plans/images';
 
 const props = defineProps<{
     image: LibraryImage;
     posts: LibraryPost[];
+    /** Picked for a delete of several images at once. */
+    selected: boolean;
 }>();
+
+const emit = defineEmits<{ toggle: [id: string] }>();
 
 const REFRESH = ['groups', 'posts', 'counts', 'flash'];
 
 const choosing = ref(false);
 
 const isAttached = computed(() => props.image.item !== null);
+
+const cardClass = computed(() => {
+    if (props.selected) {
+        return 'border-teal-500 ring-2 ring-teal-500/40';
+    }
+
+    return '';
+});
+
+const toggleSelected = (): void => {
+    emit('toggle', props.image.id);
+};
 
 const options = computed(() =>
     props.posts.map((post) => ({ id: post.id, label: postLabel(post) })),
@@ -73,21 +90,32 @@ const remove = async (): Promise<void> => {
 <template>
     <li
         class="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card"
+        :class="cardClass"
         :data-testid="`library-image-${image.id}`"
     >
-        <a
-            :href="image.url"
-            target="_blank"
-            rel="noopener"
-            class="block aspect-square bg-muted"
-        >
-            <img
-                :src="image.url"
-                :alt="image.name"
-                loading="lazy"
-                class="size-full object-cover"
+        <div class="relative">
+            <a
+                :href="image.url"
+                target="_blank"
+                rel="noopener"
+                class="block aspect-square bg-muted"
+            >
+                <img
+                    :src="image.url"
+                    :alt="image.name"
+                    loading="lazy"
+                    class="size-full object-cover"
+                />
+            </a>
+            <Checkbox
+                :model-value="selected"
+                :disabled="image.locked"
+                :aria-label="$t('content_plans.library.select_image')"
+                class="absolute top-2 left-2 size-5 bg-card shadow"
+                data-testid="library-image-check"
+                @update:model-value="toggleSelected"
             />
-        </a>
+        </div>
         <div class="flex min-w-0 flex-1 flex-col gap-2 p-2 text-xs">
             <span class="truncate font-medium" :title="image.name">{{
                 image.name

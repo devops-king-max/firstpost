@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { IconPhoto, IconRefresh } from '@tabler/icons-vue';
-import { computed, ref } from 'vue';
+import { IconPhoto, IconRefresh, IconTrash } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPlansEmptyIllustration.vue';
 import LibraryImageCard from '@/components/content-plans/LibraryImageCard.vue';
@@ -10,14 +11,17 @@ import {
     type LibraryCounts,
     type LibraryGroup,
     type LibraryPost,
+    type Translate,
 } from '@/components/content-plans/libraryImages';
 import LibraryUpload from '@/components/content-plans/LibraryUpload.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import { Button } from '@/components/ui/button';
+import { confirmDialog } from '@/composables/useAppDialog';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { blank, filled } from '@/lib/helpers';
 import { index as plans } from '@/routes/app/content-plans';
-import { rematch } from '@/routes/app/content-plans/images';
+import { destroyMany, rematch } from '@/routes/app/content-plans/images';
 
 const props = defineProps<{
     groups: LibraryGroup[];
@@ -29,10 +33,106 @@ const props = defineProps<{
 const REFRESH = ['groups', 'posts', 'counts', 'flash'];
 
 const matching = ref(false);
+const deleting = ref(false);
+const selected = ref<string[]>([]);
 
 const isEmpty = computed(() => props.counts.total === 0);
 const hasWaiting = computed(() => props.counts.waiting > 0);
 const canRematch = computed(() => hasWaiting.value && !matching.value);
+const hasSelection = computed(() => filled(selected.value));
+
+const allImages = computed(() => props.groups.flatMap((group) => group.images));
+const existingNames = computed(() =>
+    allImages.value.map((image) => image.name),
+);
+
+/** Images of a published post stay as they went out, so they cannot be picked. */
+const selectableIds = (group: LibraryGroup): string[] =>
+    group.images.filter((image) => !image.locked).map((image) => image.id);
+
+const isSelected = (id: string): boolean => selected.value.includes(id);
+
+const hasSelectable = (group: LibraryGroup): boolean =>
+    filled(selectableIds(group));
+
+const isGroupSelected = (group: LibraryGroup): boolean => {
+    const ids = selectableIds(group);
+
+    if (blank(ids)) {
+        return false;
+    }
+
+    return ids.every((id) => selected.value.includes(id));
+};
+
+const groupToggleLabel = (group: LibraryGroup, $t: Translate): string => {
+    if (isGroupSelected(group)) {
+        return $t('content_plans.library.clear_selection');
+    }
+
+    return $t('content_plans.library.select_group');
+};
+
+const toggleImage = (id: string): void => {
+    if (isSelected(id)) {
+        selected.value = selected.value.filter((picked) => picked !== id);
+
+        return;
+    }
+
+    selected.value = [...selected.value, id];
+};
+
+const toggleGroup = (group: LibraryGroup): void => {
+    const ids = selectableIds(group);
+
+    if (isGroupSelected(group)) {
+        selected.value = selected.value.filter((id) => !ids.includes(id));
+
+        return;
+    }
+
+    selected.value = [...new Set([...selected.value, ...ids])];
+};
+
+const clearSelection = (): void => {
+    selected.value = [];
+};
+
+/** A picked image that is gone or became locked after a reload is no longer picked. */
+watch(
+    () => props.groups,
+    (groups) => {
+        const available = groups.flatMap(selectableIds);
+        selected.value = selected.value.filter((id) => available.includes(id));
+    },
+);
+
+const deleteSelected = async (): Promise<void> => {
+    const confirmed = await confirmDialog(
+        trans('content_plans.library.confirm_delete_selected', {
+            count: String(selected.value.length),
+        }),
+        'delete',
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    router.delete(destroyMany().url, {
+        data: { ids: selected.value },
+        preserveScroll: true,
+        only: REFRESH,
+        onStart: () => {
+            deleting.value = true;
+        },
+        onSuccess: clearSelection,
+        onFinish: () => {
+            deleting.value = false;
+        },
+    });
+};
 
 const refresh = (): void => {
     router.reload({ only: REFRESH });
@@ -102,7 +202,43 @@ const matchAgain = (): void => {
                 </div>
             </header>
 
-            <LibraryUpload :max-mb="maxMb" @uploaded="refresh" />
+            <LibraryUpload
+                :max-mb="maxMb"
+                :existing-names="existingNames"
+                @uploaded="refresh"
+            />
+
+            <div
+                v-if="hasSelection"
+                class="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-card/95 px-4 py-2 shadow-sm backdrop-blur dark:border-teal-500/30"
+                data-testid="library-selection"
+            >
+                <span class="text-sm font-medium">{{
+                    $t('content_plans.library.selected', {
+                        count: String(selected.length),
+                    })
+                }}</span>
+                <div class="flex items-center gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        data-testid="library-selection-clear"
+                        @click="clearSelection"
+                    >
+                        {{ $t('content_plans.library.clear_selection') }}
+                    </Button>
+                    <Button
+                        variant="destructive"
+                        size="sm"
+                        :loading="deleting"
+                        data-testid="library-selection-delete"
+                        @click="deleteSelected"
+                    >
+                        <IconTrash class="size-4" />
+                        {{ $t('content_plans.library.delete_selected') }}
+                    </Button>
+                </div>
+            </div>
 
             <EmptyState
                 v-if="isEmpty"
@@ -121,12 +257,23 @@ const matchAgain = (): void => {
                 class="flex flex-col gap-3"
                 :data-testid="`library-group-${group.key}`"
             >
-                <h2 class="text-sm font-semibold">
-                    {{ groupTitle(group, $t) }}
-                    <span class="font-normal text-muted-foreground"
-                        >({{ group.images.length }})</span
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm font-semibold">
+                        {{ groupTitle(group, $t) }}
+                        <span class="font-normal text-muted-foreground"
+                            >({{ group.images.length }})</span
+                        >
+                    </h2>
+                    <button
+                        v-if="hasSelectable(group)"
+                        type="button"
+                        class="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
+                        :data-testid="`library-group-toggle-${group.key}`"
+                        @click="toggleGroup(group)"
                     >
-                </h2>
+                        {{ groupToggleLabel(group, $t) }}
+                    </button>
+                </div>
                 <ul
                     class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
                 >
@@ -135,6 +282,8 @@ const matchAgain = (): void => {
                         :key="image.id"
                         :image="image"
                         :posts="posts"
+                        :selected="isSelected(image.id)"
+                        @toggle="toggleImage"
                     />
                 </ul>
             </section>
