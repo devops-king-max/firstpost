@@ -38,13 +38,25 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>();
 
 const TEXT_FIELDS = [
-    { field: 'hook', label: 'Tiêu đề / Hook', rows: 2 },
-    { field: 'angle', label: 'Angle', rows: 2 },
-    { field: 'image_text', label: 'Gợi ý chữ trên ảnh', rows: 2 },
-    { field: 'caption_points', label: 'Ý chính caption', rows: 4 },
-    { field: 'cta', label: 'CTA', rows: 2 },
-    { field: 'why_now', label: 'Vì sao đăng lúc này', rows: 2 },
-    { field: 'notes', label: 'Lưu ý / cần xác nhận', rows: 2 },
+    { field: 'hook', labelKey: 'content_plans.table.columns.hook', rows: 2 },
+    { field: 'angle', labelKey: 'content_plans.table.columns.angle', rows: 2 },
+    {
+        field: 'image_text',
+        labelKey: 'content_plans.table.columns.image_text_hint',
+        rows: 2,
+    },
+    {
+        field: 'caption_points',
+        labelKey: 'content_plans.table.columns.caption_points',
+        rows: 4,
+    },
+    { field: 'cta', labelKey: 'content_plans.table.columns.cta', rows: 2 },
+    {
+        field: 'why_now',
+        labelKey: 'content_plans.table.columns.why_now',
+        rows: 2,
+    },
+    { field: 'notes', labelKey: 'content_plans.table.columns.notes', rows: 2 },
 ] as const;
 
 type Draft = Record<string, string | boolean>;
@@ -579,8 +591,11 @@ const remove = (): void => {
                         />
                     </label>
                     <label class="flex flex-col gap-1">
-                        <span class="text-xs font-medium text-muted-foreground"
-                            >Ngày đăng</span
+                        <span
+                            class="text-xs font-medium text-muted-foreground"
+                            >{{
+                                $t('content_plans.table.columns.publish_date')
+                            }}</span
                         >
                         <input
                             v-model="draft.publish_at"
@@ -589,8 +604,11 @@ const remove = (): void => {
                         />
                     </label>
                     <label class="flex flex-col gap-1">
-                        <span class="text-xs font-medium text-muted-foreground"
-                            >Trụ cột</span
+                        <span
+                            class="text-xs font-medium text-muted-foreground"
+                            >{{
+                                $t('content_plans.table.columns.pillar')
+                            }}</span
                         >
                         <select
                             v-model="draft.pillar"
@@ -607,8 +625,11 @@ const remove = (): void => {
                         </select>
                     </label>
                     <label class="flex flex-col gap-1">
-                        <span class="text-xs font-medium text-muted-foreground"
-                            >Trạng thái</span
+                        <span
+                            class="text-xs font-medium text-muted-foreground"
+                            >{{
+                                $t('content_plans.table.columns.status')
+                            }}</span
                         >
                         <select
                             v-model="draft.status"
@@ -632,7 +653,7 @@ const remove = (): void => {
                     class="flex flex-col gap-1 text-sm"
                 >
                     <span class="text-xs font-medium text-muted-foreground">{{
-                        text.label
+                        $t(text.labelKey)
                     }}</span>
                     <textarea
                         v-model="draft[text.field] as string"
@@ -642,11 +663,10 @@ const remove = (): void => {
                     />
                 </label>
 
-
                 <label class="flex flex-col gap-1 text-sm">
-                    <span class="text-xs font-medium text-muted-foreground"
-                        >Link bài đăng</span
-                    >
+                    <span class="text-xs font-medium text-muted-foreground">{{
+                        $t('content_plans.table.columns.post_url')
+                    }}</span>
                     <input
                         v-model="draft.post_url"
                         class="h-9 rounded-md border bg-background px-3"

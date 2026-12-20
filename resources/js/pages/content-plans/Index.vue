@@ -69,45 +69,24 @@ type Kind = 'text' | 'date' | 'pillar' | 'status' | 'hook' | 'link' | 'boss';
 
 interface Column {
     field: Field;
-    label: string;
     width: number;
     kind: Kind;
 }
 
 const COLUMNS: Column[] = [
-    { field: 'code', label: 'ID', width: 64, kind: 'text' },
-    { field: 'publish_cell', label: 'Ngày đăng', width: 130, kind: 'date' },
-    { field: 'pillar', label: 'Trụ cột', width: 150, kind: 'pillar' },
-    { field: 'status', label: 'Trạng thái', width: 130, kind: 'status' },
-    { field: 'angle', label: 'Angle', width: 180, kind: 'text' },
-    { field: 'hook', label: 'Tiêu đề / Hook', width: 240, kind: 'hook' },
-    {
-        field: 'image_text',
-        label: 'Gợi ý chữ trên ảnh',
-        width: 200,
-        kind: 'text',
-    },
-    {
-        field: 'caption_points',
-        label: 'Ý chính caption',
-        width: 280,
-        kind: 'text',
-    },
-    { field: 'cta', label: 'CTA', width: 180, kind: 'text' },
-    {
-        field: 'why_now',
-        label: 'Vì sao đăng lúc này',
-        width: 200,
-        kind: 'text',
-    },
-    { field: 'notes', label: 'Lưu ý / cần xác nhận', width: 220, kind: 'text' },
-    { field: 'post_url', label: 'Link bài đăng', width: 160, kind: 'link' },
-    {
-        field: 'boss_feedback',
-        label: 'Duyệt ✓ / Góp ý của sếp',
-        width: 220,
-        kind: 'boss',
-    },
+    { field: 'code', width: 64, kind: 'text' },
+    { field: 'publish_cell', width: 130, kind: 'date' },
+    { field: 'pillar', width: 150, kind: 'pillar' },
+    { field: 'status', width: 130, kind: 'status' },
+    { field: 'angle', width: 180, kind: 'text' },
+    { field: 'hook', width: 240, kind: 'hook' },
+    { field: 'image_text', width: 200, kind: 'text' },
+    { field: 'caption_points', width: 280, kind: 'text' },
+    { field: 'cta', width: 180, kind: 'text' },
+    { field: 'why_now', width: 200, kind: 'text' },
+    { field: 'notes', width: 220, kind: 'text' },
+    { field: 'post_url', width: 160, kind: 'link' },
+    { field: 'boss_feedback', width: 220, kind: 'boss' },
 ];
 
 const pillarMap = computed(() =>
@@ -214,15 +193,15 @@ const weekParts = (label: string): { title: string; theme: string } => {
 };
 
 const TABLE_HEADINGS = [
-    'Bài',
-    'Tiêu đề / Hook',
-    'Trụ cột',
-    'Trạng thái',
-    'Chữ trên ảnh',
-    'Ý chính caption · CTA',
-    'Vì sao đăng · Lưu ý',
-    'Link',
-    'Sếp duyệt / góp ý',
+    'content_plans.table.columns.post',
+    'content_plans.table.columns.hook',
+    'content_plans.table.columns.pillar',
+    'content_plans.table.columns.status',
+    'content_plans.table.columns.image_text',
+    'content_plans.table.columns.caption_cta',
+    'content_plans.table.columns.why_notes',
+    'content_plans.table.columns.link',
+    'content_plans.table.columns.boss',
 ];
 
 // "T3 08/12 · 20h" -> day + time
@@ -1331,8 +1310,10 @@ const importCsv = (event: Event): void => {
                                     class="text-left text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                                 >
                                     <th
-                                        v-for="(label, index) in TABLE_HEADINGS"
-                                        :key="label"
+                                        v-for="(
+                                            heading, index
+                                        ) in TABLE_HEADINGS"
+                                        :key="heading"
                                         class="sticky top-0 z-10 border-b bg-muted/70 px-3 py-2.5 backdrop-blur"
                                         :class="{
                                             'left-0 z-20': index === 0,
@@ -1340,7 +1321,7 @@ const importCsv = (event: Event): void => {
                                                 index === 1,
                                         }"
                                     >
-                                        {{ label }}
+                                        {{ $t(heading) }}
                                     </th>
                                 </tr>
                             </thead>
