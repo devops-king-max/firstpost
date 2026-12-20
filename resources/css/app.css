@@ -685,6 +685,72 @@
     }
 }
 
+/*
+ * Empty states stand on a soft stage: a glow and a dot grid in the brand
+ * color behind the illustration, which drifts slowly.
+ */
+.empty-stage-glow {
+    position: absolute;
+    inset: -12% -8%;
+    z-index: 0;
+    border-radius: 9999px;
+    background:
+        radial-gradient(
+            closest-side,
+            color-mix(in oklab, var(--chart-4) 30%, transparent),
+            transparent
+        ),
+        radial-gradient(
+            color-mix(in oklab, var(--chart-3) 35%, transparent) 1px,
+            transparent 1.5px
+        );
+    background-size:
+        100% 100%,
+        16px 16px;
+    mask-image: radial-gradient(closest-side, black 55%, transparent);
+    pointer-events: none;
+}
+
+.empty-stage > :not(.empty-stage-glow) {
+    z-index: 1;
+}
+
+@keyframes motion-empty-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes motion-empty-orbit {
+    0%,
+    100% {
+        transform: translate(0, 0);
+        opacity: 0.9;
+    }
+    50% {
+        transform: translate(3px, -5px);
+        opacity: 0.5;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-empty-float {
+        animation: motion-empty-float 6s ease-in-out infinite;
+    }
+
+    .motion-empty-orbit {
+        animation: motion-empty-orbit 4s ease-in-out infinite;
+    }
+
+    .motion-empty-orbit-slow {
+        animation: motion-empty-orbit 5.5s ease-in-out 0.8s infinite;
+    }
+}
+
 /* The sign-in showcase's illustrations drift slowly, each on its own beat. */
 @keyframes motion-auth-float {
     0%,

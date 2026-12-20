@@ -15,7 +15,9 @@ import PerformanceChat from '@/components/analytics/performance/PerformanceChat.
 import SectionCard from '@/components/analytics/performance/SectionCard.vue';
 import TrendChart from '@/components/analytics/performance/TrendChart.vue';
 import WeekdayChart from '@/components/analytics/performance/WeekdayChart.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
+import PerformanceEmptyIllustration from '@/components/insights/PerformanceEmptyIllustration.vue';
 import { Button } from '@/components/ui/button';
 import date from '@/date';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -221,17 +223,16 @@ const rangeLabel = computed(() =>
                 />
             </header>
 
-            <div
+            <EmptyState
                 v-if="facebookChannels.length === 0"
-                class="rounded-xl border border-dashed border-border-strong p-10 text-center"
+                :title="$t('performance.no_channel_title')"
+                :description="$t('performance.no_channel_body')"
+                data-testid="performance-no-channel"
             >
-                <p class="font-semibold">
-                    {{ $t('performance.no_channel_title') }}
-                </p>
-                <p class="text-sm text-muted-foreground">
-                    {{ $t('performance.no_channel_body') }}
-                </p>
-            </div>
+                <template #illustration>
+                    <PerformanceEmptyIllustration />
+                </template>
+            </EmptyState>
 
             <template v-else>
                 <div

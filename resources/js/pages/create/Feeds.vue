@@ -27,6 +27,7 @@ import FeedItemRow from '@/components/create/feeds/FeedItemRow.vue';
 import FeedListHeader from '@/components/create/feeds/FeedListHeader.vue';
 import FeedNameDialog from '@/components/create/feeds/FeedNameDialog.vue';
 import NewFeedSplitButton from '@/components/create/feeds/NewFeedSplitButton.vue';
+import FeedsEmptyIllustration from '@/components/create/FeedsEmptyIllustration.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { Button } from '@/components/ui/button';
 import { openPostComposer } from '@/composables/useGlobalPostComposer';
@@ -356,9 +357,7 @@ const createPost = async (item: RssFeedItem): Promise<void> => {
 
     openPostComposer({
         draft: {
-            content: [item.title, item.url]
-                .filter((part) => part)
-                .join('\n\n'),
+            content: [item.title, item.url].filter((part) => part).join('\n\n'),
             media,
             scheduled_at: null,
             label_ids: [],
@@ -401,7 +400,10 @@ watch(
         }
 
         stopPolling();
-        router.reload({ only: ['items', 'last_refreshed_at'], reset: ['items'] });
+        router.reload({
+            only: ['items', 'last_refreshed_at'],
+            reset: ['items'],
+        });
     },
 );
 
@@ -413,7 +415,8 @@ const refresh = (): void => {
     router.post(
         refreshFeeds.url(),
         {
-            rss_feed_id: props.scope.kind === 'feed' ? props.scope.feed.id : null,
+            rss_feed_id:
+                props.scope.kind === 'feed' ? props.scope.feed.id : null,
             rss_feed_collection_id:
                 props.scope.kind === 'collection'
                     ? props.scope.collection.id
@@ -477,8 +480,14 @@ const refresh = (): void => {
                         :title="$t('create.feeds.empty.title')"
                         :description="$t('create.feeds.empty.body')"
                     >
+                        <template #illustration>
+                            <FeedsEmptyIllustration />
+                        </template>
                         <template #action>
-                            <Button variant="outline" @click="openModal('explore')">
+                            <Button
+                                variant="outline"
+                                @click="openModal('explore')"
+                            >
                                 <IconCompass class="size-4" />
                                 {{ $t('create.feeds.explore') }}
                             </Button>
@@ -526,7 +535,11 @@ const refresh = (): void => {
                             :icon="IconRss"
                             :title="$t('create.feeds.empty_items.title')"
                             :description="$t('create.feeds.empty_items.body')"
-                        />
+                        >
+                            <template #illustration>
+                                <FeedsEmptyIllustration />
+                            </template>
+                        </EmptyState>
                     </div>
 
                     <InfiniteScroll

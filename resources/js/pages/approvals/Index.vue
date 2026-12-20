@@ -7,6 +7,8 @@ import {
 } from '@tabler/icons-vue';
 import { reactive, ref } from 'vue';
 
+import ApprovalsEmptyIllustration from '@/components/approvals/ApprovalsEmptyIllustration.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import { Button } from '@/components/ui/button';
 import { useViewTimezone } from '@/composables/useViewTimezone';
@@ -98,6 +100,14 @@ const showsPlannedPassed = (item: ApprovalItem): boolean => {
     return item.planned_time_passed === true;
 };
 
+const emptyTitle = (t: (key: string) => string): string => {
+    if (props.isApprover) {
+        return t('approvals.empty_approver');
+    }
+
+    return t('approvals.empty_staff');
+};
+
 const pending = () => props.items.filter((item) => item.status === 'pending');
 const decided = () => props.items.filter((item) => item.status !== 'pending');
 const when = (iso: string | null): string =>
@@ -134,17 +144,15 @@ const when = (iso: string | null): string =>
                 {{ $t('approvals.no_approver') }}
             </p>
 
-            <p
+            <EmptyState
                 v-if="items.length === 0"
-                class="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground"
+                :title="emptyTitle($t)"
                 data-testid="approvals-empty"
             >
-                {{
-                    isApprover
-                        ? $t('approvals.empty_approver')
-                        : $t('approvals.empty_staff')
-                }}
-            </p>
+                <template #illustration>
+                    <ApprovalsEmptyIllustration />
+                </template>
+            </EmptyState>
 
             <template
                 v-for="group in [

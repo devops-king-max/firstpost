@@ -14,15 +14,33 @@ const props = withDefaults(
     defineProps<{
         mode: 'login' | 'signup';
         hideDivider?: boolean;
+        /** Where the "or" divider sits: under the buttons, or above them when they follow a form. */
+        dividerPosition?: 'below' | 'above';
         invite?: string | null;
     }>(),
-    { hideDivider: false },
+    { hideDivider: false, dividerPosition: 'below' },
 );
 
 const page = usePage();
 const googleEnabled = computed(() => Boolean(page.props.googleAuthEnabled));
 const githubEnabled = computed(() => Boolean(page.props.githubAuthEnabled));
 const hasSocial = computed(() => googleEnabled.value || githubEnabled.value);
+
+const showsDividerAbove = computed((): boolean => {
+    if (props.hideDivider) {
+        return false;
+    }
+
+    return props.dividerPosition === 'above';
+});
+
+const showsDividerBelow = computed((): boolean => {
+    if (props.hideDivider) {
+        return false;
+    }
+
+    return props.dividerPosition === 'below';
+});
 
 const detected = detectPreferences();
 const { signupLocale } = useGuestLocale();
@@ -44,6 +62,15 @@ const githubUrl = computed(() => githubRedirect.url({ query: query.value }));
 
 <template>
     <template v-if="hasSocial">
+        <div
+            v-if="showsDividerAbove"
+            class="flex items-center gap-3 text-sm text-muted-foreground"
+        >
+            <span class="h-px flex-1 bg-border-strong" />
+            {{ $t('auth.or_continue_with') }}
+            <span class="h-px flex-1 bg-border-strong" />
+        </div>
+
         <div class="flex flex-col gap-2">
             <Button
                 v-if="googleEnabled"
@@ -82,7 +109,7 @@ const githubUrl = computed(() => githubRedirect.url({ query: query.value }));
         </div>
 
         <div
-            v-if="!hideDivider"
+            v-if="showsDividerBelow"
             class="flex items-center gap-3 text-sm text-muted-foreground"
         >
             <span class="h-px flex-1 bg-border-strong" />

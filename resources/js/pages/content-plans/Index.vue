@@ -25,12 +25,14 @@ import { trans } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 import BrandPicker from '@/components/content-plans/BrandPicker.vue';
+import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPlansEmptyIllustration.vue';
 import PlanCard from '@/components/content-plans/PlanCard.vue';
 import PlanFolderUpload from '@/components/content-plans/PlanFolderUpload.vue';
 import PlanItemSheet from '@/components/content-plans/PlanItemSheet.vue';
 import PlanLooseImages from '@/components/content-plans/PlanLooseImages.vue';
 import PlanProposals from '@/components/content-plans/PlanProposals.vue';
 import { STATUS_STYLE } from '@/components/content-plans/planStyles';
+import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -727,15 +729,22 @@ const importCsv = (event: Event): void => {
                 </div>
             </header>
 
-            <div
+            <EmptyState
                 v-if="!brand"
-                class="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground"
+                :title="$t('content_plans.no_brand')"
+                data-testid="plans-no-brand"
             >
-                {{ $t('content_plans.no_brand') }}
-                <Link href="/content-plans/brands" class="underline">{{
-                    $t('content_plans.brand.nav')
-                }}</Link>
-            </div>
+                <template #illustration>
+                    <ContentPlansEmptyIllustration />
+                </template>
+                <template #action>
+                    <Button as-child>
+                        <Link href="/content-plans/brands">{{
+                            $t('content_plans.brand.nav')
+                        }}</Link>
+                    </Button>
+                </template>
+            </EmptyState>
 
             <template v-else>
                 <div class="flex flex-wrap items-center gap-2">

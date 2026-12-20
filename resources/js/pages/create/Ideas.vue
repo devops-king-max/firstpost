@@ -14,6 +14,7 @@ import IdeaBoard from '@/components/create/ideas/IdeaBoard.vue';
 import IdeaEditorDialog from '@/components/create/ideas/IdeaEditorDialog.vue';
 import IdeaGallery from '@/components/create/ideas/IdeaGallery.vue';
 import IdeasToolbar from '@/components/create/ideas/IdeasToolbar.vue';
+import IdeasEmptyIllustration from '@/components/create/IdeasEmptyIllustration.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -680,7 +681,11 @@ const galleryCards = computed(() => props.ideas?.data ?? []);
                         ? $t('posts.try_different_search')
                         : $t('create.ideas.empty.body')
                 "
-            />
+            >
+                <template #illustration>
+                    <IdeasEmptyIllustration />
+                </template>
+            </EmptyState>
 
             <IdeaGallery
                 v-else

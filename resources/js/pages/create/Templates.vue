@@ -13,6 +13,7 @@ import TemplateEditorDialog from '@/components/create/templates/TemplateEditorDi
 import TemplateFilterPopover from '@/components/create/templates/TemplateFilterPopover.vue';
 import TemplateScopeChips from '@/components/create/templates/TemplateScopeChips.vue';
 import TemplateSearch from '@/components/create/templates/TemplateSearch.vue';
+import TemplatesEmptyIllustration from '@/components/create/TemplatesEmptyIllustration.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -63,17 +64,13 @@ const query = (): Query => ({
 });
 
 const visitList = (): void => {
-    router.get(
-        index.url(),
-        query(),
-        {
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-            only: LIST_PROPS,
-            reset: ['templates'],
-        },
-    );
+    router.get(index.url(), query(), {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        only: LIST_PROPS,
+        reset: ['templates'],
+    });
 };
 
 watch([types, audiences, formats, goals], visitList);
@@ -234,7 +231,11 @@ const emptyKey = computed(() => (props.view === 'team' ? 'team' : 'personal'));
                                 :icon="IconTemplate"
                                 :title="$t('create.templates.empty.results')"
                                 :description="$t('posts.try_different_search')"
-                            />
+                            >
+                                <template #illustration>
+                                    <TemplatesEmptyIllustration />
+                                </template>
+                            </EmptyState>
                         </div>
                     </div>
 
@@ -249,9 +250,7 @@ const emptyKey = computed(() => (props.view === 'team' ? 'team' : 'personal'));
                             >
                                 {{ $t('create.templates.featured.eyebrow') }}
                             </p>
-                            <h2
-                                class="mt-1 font-heading text-xl font-semibold"
-                            >
+                            <h2 class="mt-1 font-heading text-xl font-semibold">
                                 {{ $t('create.templates.featured.title') }}
                             </h2>
                             <p class="mt-1 text-sm text-muted-foreground">
@@ -333,7 +332,11 @@ const emptyKey = computed(() => (props.view === 'team' ? 'team' : 'personal'));
                                           `create.templates.empty.${emptyKey}.body`,
                                       )
                             "
-                        />
+                        >
+                            <template #illustration>
+                                <TemplatesEmptyIllustration />
+                            </template>
+                        </EmptyState>
                     </div>
 
                     <InfiniteScroll
@@ -375,7 +378,11 @@ const emptyKey = computed(() => (props.view === 'team' ? 'team' : 'personal'));
 
     <TemplateDetailDialog
         v-if="detail"
-        :key="isLibraryTemplate(detail.template) ? detail.template.key : detail.template.id"
+        :key="
+            isLibraryTemplate(detail.template)
+                ? detail.template.key
+                : detail.template.id
+        "
         :template="detail.template"
         :editable="detail.kind === 'custom' && detail.template.can_edit"
         @close="closeModal"
@@ -398,7 +405,11 @@ const emptyKey = computed(() => (props.view === 'team' ? 'team' : 'personal'));
 
     <DuplicateTemplateDialog
         v-if="duplicateSource"
-        :key="duplicateSource.kind === 'library' ? duplicateSource.key : duplicateSource.id"
+        :key="
+            duplicateSource.kind === 'library'
+                ? duplicateSource.key
+                : duplicateSource.id
+        "
         mode="page"
         :source="duplicateSource"
         :default-visibility="view === 'team' ? 'team' : 'personal'"

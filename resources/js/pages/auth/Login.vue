@@ -57,8 +57,6 @@ const registerHref = computed(() =>
         <div
             class="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
         >
-            <SocialLogin mode="login" :invite="invite" />
-
             <Form
                 v-bind="store.form()"
                 :reset-on-success="['password']"
@@ -171,6 +169,12 @@ const registerHref = computed(() =>
                     {{ $t('auth.login.submit') }}
                 </Button>
             </Form>
+
+            <SocialLogin
+                mode="login"
+                divider-position="above"
+                :invite="invite"
+            />
 
             <Button
                 v-if="canRegister"
