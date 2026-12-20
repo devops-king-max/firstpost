@@ -448,4 +448,13 @@ return [
             'slate' => 'Slate',
         ],
     ],
+    'weekly_recap' => [
+        'title' => 'Last week at a glance',
+        'period' => ':start – :end',
+        'posts' => 'Posts published',
+        'viewers' => 'Viewers',
+        'viewers_help' => 'People who saw your content, counted once.',
+        'new_contacts' => 'New contacts',
+        'new_contacts_help' => 'People who started a conversation with you.',
+    ],
 ];
