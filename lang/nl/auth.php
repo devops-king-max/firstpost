@@ -32,6 +32,16 @@ return [
     'github_signup' => 'Aanmelden met GitHub',
     'github_email_unavailable' => 'Kan je e-mailadres niet ophalen van GitHub. Maak je GitHub-e-mailadres openbaar of verleen de e-mailscope en probeer het opnieuw.',
 
+    'showcase' => [
+        'title' => 'Plan, publiceer en groei met al je kanalen vanaf één plek',
+        'description' => 'Plan berichten voor al je socialemediakanalen, werk er samen met je team aan en zie wat resultaat oplevert.',
+        'points' => [
+            'schedule' => 'Plan een week aan berichten in een paar minuten',
+            'collaborate' => 'Controleer en keur berichten goed met je team',
+            'insights' => 'Zie welke berichten resultaat opleveren',
+        ],
+    ],
+
     'login' => [
         'title' => 'Inloggen bij FirstPost',
         'page_title' => 'Inloggen',

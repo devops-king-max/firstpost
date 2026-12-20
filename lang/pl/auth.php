@@ -32,6 +32,16 @@ return [
     'github_signup' => 'Zarejestruj się przez GitHub',
     'github_email_unavailable' => 'Nie udało się pobrać Twojego adresu e-mail z GitHuba. Ustaw swój adres e-mail w GitHubie jako publiczny lub przyznaj uprawnienie do e-maila, a następnie spróbuj ponownie.',
 
+    'showcase' => [
+        'title' => 'Planuj, publikuj i rozwijaj wszystkie kanały w jednym miejscu',
+        'description' => 'Planuj posty na wszystkie swoje kanały społecznościowe, pracuj nad nimi z zespołem i sprawdzaj, co daje wyniki.',
+        'points' => [
+            'schedule' => 'Zaplanuj posty na cały tydzień w kilka minut',
+            'collaborate' => 'Sprawdzaj i zatwierdzaj posty z zespołem',
+            'insights' => 'Zobacz, które posty dają wyniki',
+        ],
+    ],
+
     'login' => [
         'title' => 'Zaloguj się do FirstPost',
         'page_title' => 'Zaloguj się',

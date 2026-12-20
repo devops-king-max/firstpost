@@ -32,6 +32,16 @@ return [
     'github_signup' => 'Mit GitHub registrieren',
     'github_email_unavailable' => 'Deine E-Mail-Adresse konnte nicht von GitHub abgerufen werden. Mache deine GitHub-E-Mail-Adresse öffentlich oder erteile die Berechtigung für den E-Mail-Zugriff und versuche es dann erneut.',
 
+    'showcase' => [
+        'title' => 'Plane, veröffentliche und wachse – alle Kanäle an einem Ort',
+        'description' => 'Plane Beiträge für alle deine Social-Media-Kanäle, arbeite im Team daran und sieh, was Ergebnisse bringt.',
+        'points' => [
+            'schedule' => 'Eine Woche Beiträge in Minuten planen',
+            'collaborate' => 'Beiträge im Team prüfen und freigeben',
+            'insights' => 'Sieh, welche Beiträge wirken',
+        ],
+    ],
+
     'login' => [
         'title' => 'Bei FirstPost anmelden',
         'page_title' => 'Anmelden',

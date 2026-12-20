@@ -32,6 +32,16 @@ return [
     'github_signup' => 'Daftar dengan GitHub',
     'github_email_unavailable' => 'Kami tidak bisa mengambil emailmu dari GitHub. Jadikan email GitHub-mu publik atau berikan izin akses email, lalu coba lagi.',
 
+    'showcase' => [
+        'title' => 'Rencanakan, publikasikan, dan kembangkan semua kanal dari satu tempat',
+        'description' => 'Jadwalkan postingan untuk semua kanal sosial Anda, kerjakan bersama tim, dan lihat apa yang membawa hasil.',
+        'points' => [
+            'schedule' => 'Jadwalkan postingan seminggu dalam hitungan menit',
+            'collaborate' => 'Tinjau dan setujui postingan bersama tim',
+            'insights' => 'Lihat postingan mana yang membawa hasil',
+        ],
+    ],
+
     'login' => [
         'title' => 'Masuk ke FirstPost',
         'page_title' => 'Masuk',

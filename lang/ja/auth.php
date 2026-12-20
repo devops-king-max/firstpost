@@ -32,6 +32,16 @@ return [
     'github_signup' => 'GitHub で登録',
     'github_email_unavailable' => 'GitHub からメールアドレスを取得できませんでした。GitHub のメールアドレスを公開するか、email スコープを許可してから、もう一度お試しください。',
 
+    'showcase' => [
+        'title' => 'すべてのチャンネルを、ひとつの場所で計画・投稿・成長',
+        'description' => 'すべてのSNSチャンネルの投稿を予約し、チームで作り込み、成果につながるものを見極めましょう。',
+        'points' => [
+            'schedule' => '1週間分の投稿を数分で予約',
+            'collaborate' => 'チームで投稿を確認・承認',
+            'insights' => '成果が出ている投稿がわかる',
+        ],
+    ],
+
     'login' => [
         'title' => 'FirstPost にログイン',
         'page_title' => 'ログイン',

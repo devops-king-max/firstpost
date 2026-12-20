@@ -32,6 +32,16 @@ return [
     'github_signup' => 'Sign up with GitHub',
     'github_email_unavailable' => 'Unable to retrieve your email from GitHub. Make your GitHub email public or grant the email scope, then try again.',
 
+    'showcase' => [
+        'title' => 'Plan, publish and grow every channel from one place',
+        'description' => 'Schedule posts for all your social channels, work on them with your team and see what brings results.',
+        'points' => [
+            'schedule' => 'Schedule a week of posts in minutes',
+            'collaborate' => 'Review and approve posts with your team',
+            'insights' => 'See which posts bring results',
+        ],
+    ],
+
     'login' => [
         'title' => 'Log in to FirstPost',
         'page_title' => 'Log in',

@@ -32,6 +32,16 @@ return [
     'github_signup' => '使用 GitHub 注册',
     'github_email_unavailable' => '无法从 GitHub 获取你的邮箱。请将你的 GitHub 邮箱设为公开，或授予邮箱权限后重试。',
 
+    'showcase' => [
+        'title' => '在一个地方规划、发布并拓展所有渠道',
+        'description' => '为所有社交渠道安排帖子，与团队协作完善，并了解哪些内容带来成效。',
+        'points' => [
+            'schedule' => '几分钟安排好一周的帖子',
+            'collaborate' => '与团队一起审核并批准帖子',
+            'insights' => '了解哪些帖子带来成效',
+        ],
+    ],
+
     'login' => [
         'title' => '登录 FirstPost',
         'page_title' => '登录',

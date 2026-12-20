@@ -92,7 +92,8 @@
         BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
         sans-serif;
     --font-display: var(--font-heading);
-    --font-logo: 'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-logo:
+        'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, sans-serif;
     --radius: 0.375rem;
     --shadow-2xs: 0 1px 2px rgb(30 58 58 / 0.05);
     --shadow-xs: 0 1px 2px rgb(30 58 58 / 0.06);
@@ -200,7 +201,8 @@
         BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
         sans-serif;
     --font-display: var(--font-heading);
-    --font-logo: 'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-logo:
+        'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, sans-serif;
     --radius: 0.375rem;
     --shadow-2xs: 0 1px 2px rgb(0 0 0 / 0.3);
     --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
@@ -330,24 +332,24 @@
     }
 
     :where(
-            button:not(:disabled),
-            [role='button']:not([aria-disabled='true']),
-            [role='menuitem']:not([data-disabled]),
-            [role='menuitemcheckbox']:not([data-disabled]),
-            [role='menuitemradio']:not([data-disabled]),
-            [role='option']:not([data-disabled]),
-            [role='tab']:not([data-disabled]),
-            [role='switch']:not(:disabled),
-            [role='checkbox']:not(:disabled),
-            [role='radio']:not(:disabled),
-            [role='combobox']:not(:disabled),
-            summary,
-            label[for],
-            select:not(:disabled),
-            input[type='checkbox']:not(:disabled),
-            input[type='radio']:not(:disabled),
-            input[type='file']:not(:disabled)
-        ) {
+        button:not(:disabled),
+        [role='button']:not([aria-disabled='true']),
+        [role='menuitem']:not([data-disabled]),
+        [role='menuitemcheckbox']:not([data-disabled]),
+        [role='menuitemradio']:not([data-disabled]),
+        [role='option']:not([data-disabled]),
+        [role='tab']:not([data-disabled]),
+        [role='switch']:not(:disabled),
+        [role='checkbox']:not(:disabled),
+        [role='radio']:not(:disabled),
+        [role='combobox']:not(:disabled),
+        summary,
+        label[for],
+        select:not(:disabled),
+        input[type='checkbox']:not(:disabled),
+        input[type='radio']:not(:disabled),
+        input[type='file']:not(:disabled)
+    ) {
         cursor: pointer;
     }
 }
@@ -381,7 +383,10 @@
    actions), shared by its header and its rows so they line up. The actions column has a
    fixed width: a row that offers Reconnect must not shift the columns of the others. */
 @utility channel-list-columns {
-    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr) 13rem;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(
+            0,
+            1fr
+        ) minmax(0, 1.6fr) 13rem;
 }
 
 /* A row of a filter or group menu: tall enough to tap in a bottom sheet, menu sized from sm up. */
@@ -516,19 +521,31 @@
         animation-fill-mode: forwards;
     }
 
-    .motion-overlay:is([data-state='open'], [data-state='delayed-open'])[data-side='top'] {
+    .motion-overlay:is(
+            [data-state='open'],
+            [data-state='delayed-open']
+        )[data-side='top'] {
         animation-name: motion-slide-from-top, motion-fade-in;
     }
 
-    .motion-overlay:is([data-state='open'], [data-state='delayed-open'])[data-side='bottom'] {
+    .motion-overlay:is(
+            [data-state='open'],
+            [data-state='delayed-open']
+        )[data-side='bottom'] {
         animation-name: motion-slide-from-bottom, motion-fade-in;
     }
 
-    .motion-overlay:is([data-state='open'], [data-state='delayed-open'])[data-side='left'] {
+    .motion-overlay:is(
+            [data-state='open'],
+            [data-state='delayed-open']
+        )[data-side='left'] {
         animation-name: motion-slide-from-left, motion-fade-in;
     }
 
-    .motion-overlay:is([data-state='open'], [data-state='delayed-open'])[data-side='right'] {
+    .motion-overlay:is(
+            [data-state='open'],
+            [data-state='delayed-open']
+        )[data-side='right'] {
         animation-name: motion-slide-from-right, motion-fade-in;
     }
 
@@ -665,6 +682,27 @@
 
     .motion-auth-fade {
         animation: motion-auth-reveal 650ms ease-out 400ms both;
+    }
+}
+
+/* The sign-in showcase's illustrations drift slowly, each on its own beat. */
+@keyframes motion-auth-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-auth-float {
+        animation: motion-auth-float 7s ease-in-out infinite;
+    }
+
+    .motion-auth-float-slow {
+        animation: motion-auth-float 9s ease-in-out 1.2s infinite;
     }
 }
 

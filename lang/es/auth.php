@@ -20,6 +20,16 @@ return [
     'github_signup' => 'Registrarse con GitHub',
     'github_email_unavailable' => 'No fue posible obtener tu correo de GitHub. Haz tu correo público en GitHub o concede el permiso de correo y vuelve a intentar.',
 
+    'showcase' => [
+        'title' => 'Planifica, publica y crece en todos tus canales desde un solo lugar',
+        'description' => 'Programa publicaciones para todos tus canales sociales, trabájalas con tu equipo y descubre qué da resultados.',
+        'points' => [
+            'schedule' => 'Programa una semana de publicaciones en minutos',
+            'collaborate' => 'Revisa y aprueba publicaciones con tu equipo',
+            'insights' => 'Descubre qué publicaciones funcionan',
+        ],
+    ],
+
     'login' => [
         'title' => 'Inicia sesión en FirstPost',
         'page_title' => 'Iniciar sesión',

@@ -4,6 +4,7 @@ import { IconCircleCheck } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
+import AuthShowcase from '@/components/auth/AuthShowcase.vue';
 import LanguageSelect from '@/components/LanguageSelect.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useGuestLocale } from '@/composables/useGuestLocale';
@@ -36,7 +37,9 @@ const { locale, languages } = useGuestLocale();
 </script>
 
 <template>
-    <div class="grid min-h-svh grid-cols-1 bg-muted">
+    <div
+        class="grid min-h-svh grid-cols-1 bg-muted lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+    >
         <div
             class="relative flex min-h-svh min-w-0 flex-col items-center px-4 pt-16 pb-8 sm:px-8 sm:py-16"
         >
@@ -104,5 +107,7 @@ const { locale, languages } = useGuestLocale();
                 <slot name="footer" />
             </div>
         </div>
+
+        <AuthShowcase />
     </div>
 </template>

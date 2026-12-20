@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="310" viewBox="0 0 260 310" fill="none">
+  <defs>
+    <filter id="s" x="-20%" y="-10%" width="140%" height="135%">
+      <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#0a4f52" flood-opacity="0.2"/>
+    </filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9e2e2"/>
+      <stop offset="1" stop-color="#e3f6f6"/>
+    </linearGradient>
+    <clipPath id="img"><rect x="30" y="72" width="200" height="120" rx="12"/></clipPath>
+  </defs>
+  <g filter="url(#s)">
+    <rect x="16" y="12" width="228" height="280" rx="18" fill="#ffffff"/>
+  </g>
+  <circle cx="48" cy="44" r="16" fill="#5cc4c4"/>
+  <circle cx="48" cy="40" r="6" fill="#ffffff"/>
+  <path d="M38 54c2-6 6-8 10-8s8 2 10 8" fill="#ffffff"/>
+  <rect x="72" y="34" width="86" height="9" rx="4.5" fill="#2b2540"/>
+  <rect x="72" y="49" width="56" height="7" rx="3.5" fill="#cbe0e0"/>
+  <g clip-path="url(#img)">
+    <rect x="30" y="72" width="200" height="120" fill="url(#sky)"/>
+    <circle cx="186" cy="106" r="16" fill="#f5b942"/>
+    <path d="M30 172l46-44 34 30 26-20 50 46 44-30v58H30z" fill="#17a3a8"/>
+    <path d="M30 192l56-36 40 26 34-18 70 28v10H30z" fill="#0e7c80"/>
+  </g>
+  <rect x="30" y="206" width="196" height="8" rx="4" fill="#cbe0e0"/>
+  <rect x="30" y="222" width="150" height="8" rx="4" fill="#cbe0e0"/>
+  <line x1="30" y1="246" x2="230" y2="246" stroke="#e2eeee" stroke-width="1.5"/>
+  <circle cx="42" cy="268" r="9" fill="#7c6cf0"/>
+  <circle cx="60" cy="268" r="9" fill="#f07a55" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="78" cy="268" r="9" fill="#17a3a8" stroke="#ffffff" stroke-width="2"/>
+  <rect x="138" y="256" width="92" height="24" rx="12" fill="#e3f6f6"/>
+  <circle cx="154" cy="268" r="6" stroke="#0e7c80" stroke-width="1.8"/>
+  <path d="M154 264.5v3.5l2.5 1.5" stroke="#0e7c80" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="166" y="265" width="52" height="6" rx="3" fill="#0e7c80"/>
+</svg>

@@ -32,6 +32,16 @@ return [
     'github_signup' => 'GitHub ile kayıt ol',
     'github_email_unavailable' => 'GitHub\'dan e-postanız alınamadı. GitHub e-postanızı herkese açık yapın veya e-posta iznini verin, ardından tekrar deneyin.',
 
+    'showcase' => [
+        'title' => 'Tüm kanallarını tek yerden planla, yayınla ve büyüt',
+        'description' => 'Tüm sosyal medya kanallarına gönderi planla, ekibinle birlikte üzerinde çalış ve neyin sonuç getirdiğini gör.',
+        'points' => [
+            'schedule' => 'Bir haftalık gönderiyi dakikalar içinde planla',
+            'collaborate' => 'Gönderileri ekibinle inceleyip onayla',
+            'insights' => 'Hangi gönderilerin işe yaradığını gör',
+        ],
+    ],
+
     'login' => [
         'title' => 'FirstPost\'a giriş yapın',
         'page_title' => 'Giriş yap',

@@ -32,6 +32,16 @@ return [
     'github_signup' => 'Đăng ký bằng GitHub',
     'github_email_unavailable' => 'Không thể lấy email của bạn từ GitHub. Hãy để email GitHub ở chế độ công khai hoặc cấp quyền email, rồi thử lại.',
 
+    'showcase' => [
+        'title' => 'Lên kế hoạch, đăng bài và phát triển mọi kênh ở một nơi',
+        'description' => 'Lên lịch bài cho tất cả kênh mạng xã hội, cùng làm với đội của bạn và xem bài nào mang lại kết quả.',
+        'points' => [
+            'schedule' => 'Lên lịch cả tuần bài đăng chỉ trong vài phút',
+            'collaborate' => 'Cùng đội duyệt và phê duyệt bài viết',
+            'insights' => 'Xem bài nào mang lại kết quả',
+        ],
+    ],
+
     'login' => [
         'title' => 'Đăng nhập FirstPost',
         'page_title' => 'Đăng nhập',

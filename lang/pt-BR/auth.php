@@ -32,6 +32,16 @@ return [
     'github_signup' => 'Cadastrar com GitHub',
     'github_email_unavailable' => 'Não foi possível obter seu e-mail do GitHub. Torne seu e-mail público ou conceda a permissão de e-mail e tente novamente.',
 
+    'showcase' => [
+        'title' => 'Planeje, publique e cresça em todos os canais em um só lugar',
+        'description' => 'Agende posts para todos os seus canais sociais, trabalhe neles com sua equipe e veja o que traz resultado.',
+        'points' => [
+            'schedule' => 'Agende uma semana de posts em minutos',
+            'collaborate' => 'Revise e aprove posts com sua equipe',
+            'insights' => 'Veja quais posts trazem resultado',
+        ],
+    ],
+
     'login' => [
         'title' => 'Entrar no FirstPost',
         'page_title' => 'Entrar',

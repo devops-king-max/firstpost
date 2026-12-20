@@ -32,6 +32,16 @@ return [
     'github_signup' => 'GitHub으로 가입하기',
     'github_email_unavailable' => 'GitHub에서 이메일을 가져올 수 없습니다. GitHub 이메일을 공개로 설정하거나 이메일 권한을 부여한 후 다시 시도하세요.',
 
+    'showcase' => [
+        'title' => '모든 채널을 한곳에서 계획하고, 게시하고, 키우세요',
+        'description' => '모든 소셜 채널의 게시물을 예약하고, 팀과 함께 다듬고, 성과를 내는 게시물을 확인하세요.',
+        'points' => [
+            'schedule' => '일주일 치 게시물을 몇 분 만에 예약',
+            'collaborate' => '팀과 함께 게시물 검토 및 승인',
+            'insights' => '성과를 내는 게시물 확인',
+        ],
+    ],
+
     'login' => [
         'title' => 'FirstPost에 로그인',
         'page_title' => '로그인',

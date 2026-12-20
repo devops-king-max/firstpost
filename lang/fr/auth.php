@@ -32,6 +32,16 @@ return [
     'github_signup' => 'S\'inscrire avec GitHub',
     'github_email_unavailable' => 'Impossible de récupérer votre e-mail depuis GitHub. Rendez votre e-mail GitHub public ou accordez l\'autorisation d\'accès à l\'e-mail, puis réessayez.',
 
+    'showcase' => [
+        'title' => 'Planifiez, publiez et développez tous vos canaux au même endroit',
+        'description' => 'Programmez vos publications pour tous vos canaux sociaux, travaillez dessus avec votre équipe et voyez ce qui donne des résultats.',
+        'points' => [
+            'schedule' => 'Programmez une semaine de posts en quelques minutes',
+            'collaborate' => 'Relisez et validez les posts avec votre équipe',
+            'insights' => 'Voyez quels posts fonctionnent',
+        ],
+    ],
+
     'login' => [
         'title' => 'Connexion à FirstPost',
         'page_title' => 'Connexion',
