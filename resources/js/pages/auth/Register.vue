@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Form, Head, usePage } from '@inertiajs/vue3';
+import { Form, Head } from '@inertiajs/vue3';
 import { IconEye, IconEyeOff } from '@tabler/icons-vue';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import type { PasswordRequirement } from '@/components/auth/PasswordRequirements.vue';
 import PasswordRequirements from '@/components/auth/PasswordRequirements.vue';
@@ -39,13 +39,6 @@ const password = ref('');
 const togglePasswordVisibility = (): void => {
     showPassword.value = !showPassword.value;
 };
-
-const page = usePage();
-const hasSocial = computed(
-    () =>
-        Boolean(page.props.googleAuthEnabled) ||
-        Boolean(page.props.githubAuthEnabled),
-);
 </script>
 
 <template>
@@ -55,10 +48,6 @@ const hasSocial = computed(
         <div
             class="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
         >
-            <div v-if="hasSocial" class="flex flex-col gap-2">
-                <SocialLogin mode="signup" hide-divider :invite="invite" />
-            </div>
-
             <Form
                 v-bind="store.form()"
                 :reset-on-success="['password']"
@@ -95,15 +84,6 @@ const hasSocial = computed(
                     :value="detected.time_format ?? ''"
                     data-testid="register-time-format"
                 />
-
-                <div
-                    v-if="hasSocial"
-                    class="flex items-center gap-3 text-sm text-muted-foreground"
-                >
-                    <span class="h-px flex-1 bg-border-strong" />
-                    {{ $t('auth.or_continue_with_email') }}
-                    <span class="h-px flex-1 bg-border-strong" />
-                </div>
 
                 <div class="grid gap-4">
                     <div class="grid gap-2">
@@ -220,6 +200,12 @@ const hasSocial = computed(
                     </Button>
                 </div>
             </Form>
+
+            <SocialLogin
+                mode="signup"
+                divider-position="above"
+                :invite="invite"
+            />
 
             <p class="text-center text-sm text-muted-foreground">
                 {{ $t('auth.register.has_account') }}
