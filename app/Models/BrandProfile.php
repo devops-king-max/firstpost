@@ -24,6 +24,16 @@ class BrandProfile extends Model
         'taboos', 'hotline', 'website', 'contact_email', 'address', 'signature_style', 'hashtags', 'default_schedule', 'approver_email', 'sheet_url', 'timezone',
     ];
 
+    /**
+     * The database removes a brand's plans with it, and their images with those, so the files go first.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(fn (self $brand) => ContentPlanImage::deleteWithFiles(
+            ContentPlanImage::query()->whereIn('content_plan_id', ContentPlan::query()->where('brand_profile_id', $brand->id)->select('id'))
+        ));
+    }
+
     protected function casts(): array
     {
         return [
