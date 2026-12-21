@@ -250,6 +250,12 @@ test('the library page lists the images by brand and month, and the posts that c
             ->has('posts', 4));
 });
 
+test('the library page tells the upload how many images a post holds, from the server\'s limit', function () {
+    $this->actingAs($this->user)
+        ->get(route('app.content-plans.images.index'))
+        ->assertInertia(fn ($page) => $page->where('maxPerPost', StoreContentPlanImages::MAX_PER_POST));
+});
+
 test('the empty library renders', function () {
     $this->actingAs($this->user)
         ->get(route('app.content-plans.images.index'))

@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { IconLink, IconLinkOff, IconTrash } from '@tabler/icons-vue';
+import {
+    IconLink,
+    IconLinkOff,
+    IconLock,
+    IconPhotoOff,
+    IconTrash,
+} from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import {
     attachedTo,
@@ -12,6 +18,7 @@ import {
 } from '@/components/content-plans/libraryImages';
 import { Checkbox } from '@/components/ui/checkbox';
 import { confirmDialog } from '@/composables/useAppDialog';
+
 import { destroy, move } from '@/routes/app/content-plans/images';
 
 const props = defineProps<{
@@ -34,6 +41,19 @@ const emit = defineEmits<{
 const REFRESH = ['images', 'names', 'posts', 'counts', 'flash'];
 
 const choosing = ref(false);
+const imageFailed = ref(false);
+
+/** A different image in this card (the list reloaded under it) gets its own chance to load. */
+watch(
+    () => props.image.url,
+    () => {
+        imageFailed.value = false;
+    },
+);
+
+const markImageFailed = (): void => {
+    imageFailed.value = true;
+};
 
 const isAttached = computed(() => props.image.item !== null);
 
@@ -161,12 +181,26 @@ const remove = async (): Promise<void> => {
                 data-testid="library-image-open"
                 @click="openImage"
             >
+                <span
+                    v-if="imageFailed"
+                    class="flex size-full flex-col items-center justify-center gap-1 px-2 text-center text-muted-foreground"
+                    role="img"
+                    :aria-label="image.name"
+                    data-testid="library-image-failed"
+                >
+                    <IconPhotoOff class="size-6" />
+                    <span class="text-xs">{{
+                        $t('content_plans.library.image_unavailable')
+                    }}</span>
+                </span>
                 <img
+                    v-else
                     :src="image.url"
                     :alt="image.name"
                     loading="lazy"
                     class="size-full object-cover"
                     draggable="false"
+                    @error="markImageFailed"
                 />
             </button>
             <Checkbox
@@ -212,6 +246,15 @@ const remove = async (): Promise<void> => {
                     {{ option.label }}
                 </option>
             </select>
+
+            <span
+                v-if="image.locked"
+                class="flex items-center gap-1 text-muted-foreground"
+                data-testid="library-image-locked"
+            >
+                <IconLock class="size-3.5 shrink-0" />
+                {{ $t('content_plans.library.locked') }}
+            </span>
 
             <div class="mt-auto flex items-center justify-between gap-1">
                 <button

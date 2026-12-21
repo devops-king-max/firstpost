@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-vue';
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import {
+    IconChevronLeft,
+    IconChevronRight,
+    IconPhotoOff,
+} from '@tabler/icons-vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import {
     attachedTo,
@@ -33,6 +37,20 @@ const position = computed(() => ({
     current: String(index.value + 1),
     total: String(props.images.length),
 }));
+
+const imageFailed = ref(false);
+
+/** Moving to another image gives it its own chance to load. */
+watch(
+    () => props.imageId,
+    () => {
+        imageFailed.value = false;
+    },
+);
+
+const markImageFailed = (): void => {
+    imageFailed.value = true;
+};
 
 const showPrevious = (): void => {
     if (hasPrevious.value) {
@@ -98,11 +116,25 @@ onBeforeUnmount(() => {
             </DialogDescription>
 
             <div class="relative flex min-h-0 items-center justify-center">
+                <div
+                    v-if="imageFailed"
+                    class="flex h-[40dvh] w-full flex-col items-center justify-center gap-2 rounded-lg bg-muted text-muted-foreground"
+                    role="img"
+                    :aria-label="image.name"
+                    data-testid="library-lightbox-failed"
+                >
+                    <IconPhotoOff class="size-10" />
+                    <span class="text-sm">{{
+                        $t('content_plans.library.image_unavailable')
+                    }}</span>
+                </div>
                 <img
+                    v-else
                     :src="image.url"
                     :alt="image.name"
                     class="max-h-[65dvh] max-w-full rounded-lg object-contain"
                     data-testid="library-lightbox-image"
+                    @error="markImageFailed"
                 />
                 <button
                     v-if="hasPrevious"

@@ -7,7 +7,11 @@ import {
 } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
 
-import { attachedLine } from '@/components/content-plans/libraryImages';
+import {
+    attachedLine,
+    mergeLibraryUpload,
+    UPLOAD_CHUNK,
+} from '@/components/content-plans/libraryImages';
 import {
     fromDrop,
     fromInput,
@@ -32,6 +36,8 @@ interface NameProblem {
 
 const props = defineProps<{
     maxMb: number;
+    /** How many images one post holds: the server's limit. */
+    maxPerPost: number;
     /** The names already in the library: a file with one of them is not uploaded. */
     existingNames: string[];
 }>();
@@ -48,9 +54,12 @@ const over = ref(false);
 const reading = ref(false);
 const progress = ref<number | null>(null);
 const result = ref<LibraryUploadResult | null>(null);
+/** The names of the files whose upload failed, so the user knows which ones to send again. */
+const failedNames = ref<string[]>([]);
 
 const hasImages = computed(() => images.value.length > 0);
 const isUploading = computed(() => progress.value !== null);
+const isBusy = computed(() => isUploading.value || reading.value);
 const canStart = computed(() => hasImages.value && !isUploading.value);
 const showStart = computed(() => hasImages.value && !isUploading.value);
 const showSkipped = computed(() => skipped.value > 0 && !isUploading.value);
@@ -74,6 +83,10 @@ const resultDuplicateNames = computed(() =>
 );
 
 const dropClass = computed(() => {
+    if (isBusy.value) {
+        return 'border-border opacity-60';
+    }
+
     if (over.value) {
         return 'border-teal-500 bg-teal-50 dark:bg-teal-500/10';
     }
@@ -87,15 +100,25 @@ const attachedCount = computed(() =>
 const attachedPosts = computed(() => result.value?.attached.length ?? 0);
 const waitingCount = computed(() => result.value?.loose.length ?? 0);
 const fullCount = computed(() => result.value?.full.length ?? 0);
-const firstError = computed(() => result.value?.errors[0] ?? '');
+const shownFailedNames = computed(() =>
+    failedNames.value.slice(0, NAMES_SHOWN),
+);
 const hasWaiting = computed(() => waitingCount.value > 0);
 const hasFull = computed(() => fullCount.value > 0);
-const hasError = computed(() => firstError.value !== '');
+const hasFailed = computed(() => filled(failedNames.value));
 
 const progressWidth = computed(() => {
     const done = progress.value ?? 0;
 
     return `${(done / Math.max(images.value.length, 1)) * 100}%`;
+});
+
+const pickerClass = computed(() => {
+    if (isBusy.value) {
+        return 'pointer-events-none';
+    }
+
+    return '';
 });
 
 const hasNameProblem = ({ result }: NameProblem): boolean => {
@@ -121,6 +144,10 @@ const folderOf = (image: ImageFile): string => {
  * folder belongs to is known by the server only.
  */
 const take = (files: ImageFile[]): void => {
+    if (isUploading.value) {
+        return;
+    }
+
     const accepted = files.filter(({ file }) => isImage(file));
     const existing = new Set(
         props.existingNames.map((name) => name.toLowerCase()),
@@ -155,6 +182,7 @@ const take = (files: ImageFile[]): void => {
         .filter(hasNameProblem);
     skipped.value = files.length - accepted.length;
     result.value = null;
+    failedNames.value = [];
 };
 
 /** Drops the images whose name does not follow the format from the pick; the rest can still be uploaded. */
@@ -173,6 +201,11 @@ const onPick = (event: Event): void => {
 
 const onDrop = async (event: DragEvent): Promise<void> => {
     over.value = false;
+
+    if (isBusy.value) {
+        return;
+    }
+
     reading.value = true;
 
     try {
@@ -183,6 +216,10 @@ const onDrop = async (event: DragEvent): Promise<void> => {
 };
 
 const markOver = (): void => {
+    if (isBusy.value) {
+        return;
+    }
+
     over.value = true;
 };
 
@@ -191,12 +228,39 @@ const markLeft = (): void => {
 };
 
 const start = async (): Promise<void> => {
+    if (isUploading.value) {
+        return;
+    }
+
+    const picked = images.value;
+    const total: LibraryUploadResult = {
+        attached: [],
+        loose: [],
+        full: [],
+        duplicates: [],
+        errors: [],
+    };
+    const failed: string[] = [];
+
     progress.value = 0;
-    result.value = await uploadLibraryImages(images.value, {
-        onProgress: (done) => {
-            progress.value = done;
-        },
-    });
+
+    for (let offset = 0; offset < picked.length; offset += UPLOAD_CHUNK) {
+        const chunk = picked.slice(offset, offset + UPLOAD_CHUNK);
+        const part = await uploadLibraryImages(chunk, {
+            onProgress: (done) => {
+                progress.value = offset + done;
+            },
+        });
+
+        mergeLibraryUpload(total, part);
+
+        if (filled(part.errors)) {
+            failed.push(...chunk.map(({ file }) => file.name));
+        }
+    }
+
+    result.value = total;
+    failedNames.value = failed;
     progress.value = null;
     images.value = [];
     duplicates.value = [];
@@ -234,7 +298,10 @@ const start = async (): Promise<void> => {
                     size="sm"
                     class="cursor-pointer"
                 >
-                    <label data-testid="library-pick-folder">
+                    <label
+                        :class="pickerClass"
+                        data-testid="library-pick-folder"
+                    >
                         <IconFolderUp class="size-4" />
                         {{ $t('content_plans.library.pick_folder') }}
                         <input
@@ -242,6 +309,7 @@ const start = async (): Promise<void> => {
                             multiple
                             webkitdirectory
                             class="sr-only"
+                            :disabled="isBusy"
                             data-testid="library-folder-input"
                             @change="onPick"
                         />
@@ -253,7 +321,10 @@ const start = async (): Promise<void> => {
                     size="sm"
                     class="cursor-pointer"
                 >
-                    <label data-testid="library-pick-files">
+                    <label
+                        :class="pickerClass"
+                        data-testid="library-pick-files"
+                    >
                         <IconPhotoPlus class="size-4" />
                         {{ $t('content_plans.library.pick_files') }}
                         <input
@@ -261,6 +332,7 @@ const start = async (): Promise<void> => {
                             multiple
                             accept="image/jpeg,image/png,image/webp,image/gif"
                             class="sr-only"
+                            :disabled="isBusy"
                             data-testid="library-files-input"
                             @change="onPick"
                         />
@@ -430,14 +502,26 @@ const start = async (): Promise<void> => {
             <span v-if="hasFull" class="text-amber-700">{{
                 $t('content_plans.images.folder_full', {
                     count: String(fullCount),
-                    max: '30',
+                    max: String(maxPerPost),
                 })
             }}</span>
-            <span v-if="hasError" class="text-red-600">{{
-                $t('content_plans.images.folder_failed', {
-                    error: firstError,
-                })
-            }}</span>
+            <div
+                v-if="hasFailed"
+                class="flex flex-col gap-0.5 text-red-600"
+                data-testid="library-result-failed"
+            >
+                <span>{{
+                    $t('content_plans.library.upload_failed', {
+                        count: String(failedNames.length),
+                    })
+                }}</span>
+                <span
+                    v-for="name in shownFailedNames"
+                    :key="name"
+                    class="truncate text-xs"
+                    >{{ name }}</span
+                >
+            </div>
         </div>
     </section>
 </template>

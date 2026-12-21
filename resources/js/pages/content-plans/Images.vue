@@ -35,10 +35,12 @@ import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import SettingsSearch from '@/components/settings/SettingsSearch.vue';
 import { Button } from '@/components/ui/button';
+import { TableLoadMore } from '@/components/ui/table';
 import { confirmDialog } from '@/composables/useAppDialog';
 import debounce from '@/debounce';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { filled } from '@/lib/helpers';
+
 import { index as plans } from '@/routes/app/content-plans';
 import {
     destroyMany,
@@ -57,6 +59,7 @@ const props = defineProps<{
     brands: LibraryBrand[];
     months: string[];
     maxMb: number;
+    maxPerPost: number;
 }>();
 
 const REFRESH = ['images', 'names', 'posts', 'counts', 'flash'];
@@ -386,6 +389,7 @@ const matchAgain = (): void => {
 
             <LibraryUpload
                 :max-mb="maxMb"
+                :max-per-post="maxPerPost"
                 :existing-names="names"
                 @uploaded="refresh"
             />
@@ -522,13 +526,28 @@ const matchAgain = (): void => {
                 </button>
             </div>
 
-            <p
+            <EmptyState
                 v-if="hasNoResults"
-                class="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground"
+                :title="$t('content_plans.library.no_results_title')"
+                :description="
+                    $t('content_plans.library.no_results_description')
+                "
                 data-testid="library-no-results"
             >
-                {{ $t('content_plans.library.no_results') }}
-            </p>
+                <template #illustration>
+                    <ContentPlansEmptyIllustration />
+                </template>
+                <template v-if="hasFilters" #action>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        data-testid="library-no-results-clear"
+                        @click="clearFilters"
+                    >
+                        {{ $t('content_plans.library.clear_filters') }}
+                    </Button>
+                </template>
+            </EmptyState>
 
             <InfiniteScroll
                 v-if="!hasNoResults"
@@ -581,6 +600,9 @@ const matchAgain = (): void => {
                         </ul>
                     </section>
                 </div>
+                <template #next="{ loading }">
+                    <TableLoadMore v-if="loading" />
+                </template>
             </InfiniteScroll>
 
             <LibraryAttachDialog

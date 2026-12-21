@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import {
     postLabel,
@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { filled } from '@/lib/helpers';
 
-defineProps<{
+const props = defineProps<{
     open: boolean;
     count: number;
     posts: LibraryPost[];
@@ -27,6 +27,16 @@ const emit = defineEmits<{ cancel: []; confirm: [itemId: string] }>();
 
 const itemId = ref('');
 const canConfirm = computed(() => filled(itemId.value));
+
+/** Each opening starts with no post chosen, not with the one picked last time. */
+watch(
+    () => props.open,
+    (open) => {
+        if (open) {
+            itemId.value = '';
+        }
+    },
+);
 
 const onOpenChange = (open: boolean): void => {
     if (!open) {

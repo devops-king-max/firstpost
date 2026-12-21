@@ -82,6 +82,7 @@ class ContentPlanImageController extends Controller
             'brands' => BrandProfile::query()->where('workspace_id', $workspace->id)->orderBy('name')->get(['id', 'name'])->map(fn (BrandProfile $brand): array => ['id' => $brand->id, 'name' => $brand->name])->all(),
             'months' => $this->months($workspace),
             'maxMb' => UploadLibraryImagesRequest::IMAGE_MAX_KB / 1024,
+            'maxPerPost' => StoreContentPlanImages::MAX_PER_POST,
         ]);
     }
 

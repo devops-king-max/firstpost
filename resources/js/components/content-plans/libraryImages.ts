@@ -1,7 +1,10 @@
 /**
  * The image library: the shapes the page receives and the short texts built from them.
  */
-import type { LibraryAttached } from '@/components/content-plans/planImages';
+import type {
+    LibraryAttached,
+    LibraryUploadResult,
+} from '@/components/content-plans/planImages';
 
 export type Translate = (
     key: string,
@@ -141,4 +144,34 @@ export const groupImages = (images: LibraryImage[]): LibraryGroup[] => {
     });
 
     return groups;
+};
+
+/**
+ * How many files one upload call holds. It matches the batch of `postBatches` in planImages.ts, so a call that fails
+ * is one request and the files it held are exactly the files that did not upload.
+ */
+export const UPLOAD_CHUNK = 4;
+
+/** Adds what one upload call reported to the total of the whole pick. */
+export const mergeLibraryUpload = (
+    total: LibraryUploadResult,
+    part: LibraryUploadResult,
+): void => {
+    part.attached.forEach((row) => {
+        const known = total.attached.find(
+            (item) => item.item_id === row.item_id,
+        );
+
+        if (known) {
+            known.count += row.count;
+
+            return;
+        }
+
+        total.attached.push({ ...row });
+    });
+    total.loose.push(...part.loose);
+    total.full.push(...part.full);
+    total.duplicates.push(...part.duplicates);
+    total.errors.push(...part.errors);
 };
