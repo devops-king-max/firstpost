@@ -288,6 +288,8 @@ return [
             'cannot_delete_account' => '无法删除此账户：该成员还在你未管理的 workspace 中。',
             'cannot_manage_self' => '你不能对自己的账户执行此操作。',
             'cannot_manage_owner' => '此处无法更改账户所有者。',
+            'cannot_manage_admin' => '只有账号所有者可以更改其他管理员。',
+            'cannot_reset_account' => '无法重置此密码：此人还在你无权管理的工作区中。',
             'invite_exists' => '该邮箱已有邀请。',
             'already_member' => '此人已是所有所选工作区的成员。',
             'cannot_remove_self' => '你不能移除自己。',

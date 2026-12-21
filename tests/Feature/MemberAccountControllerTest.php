@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Models\Account;
 use App\Models\User;
 use App\Models\Workspace;
+use Database\Seeders\PassportSeeder;
+use Laravel\Passport\ClientRepository;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -199,4 +202,66 @@ test('the owner account cannot be deleted from the members page', function () {
         ->assertStatus(Response::HTTP_FORBIDDEN);
 
     $this->assertModelExists($this->owner);
+});
+
+test('an admin cannot reset the password of a member who is also in a workspace they do not manage', function () {
+    $admin = workspaceMember($this->workspace, 'admin');
+    $otherWorkspace = Workspace::factory()->create([
+        'user_id' => $this->owner->id,
+        'account_id' => $this->account->id,
+    ]);
+    $member = workspaceMember($this->workspace, 'member', ['password' => 'old-password-123']);
+    $otherWorkspace->members()->attach($member->id, membershipPivot('member'));
+
+    $this->actingAs($admin)
+        ->postJson(route('app.members.accounts.reset-password', $member->id))
+        ->assertForbidden()
+        ->assertJsonPath('message', __('settings.members.errors.cannot_reset_account'));
+
+    expect(Hash::check('old-password-123', $member->fresh()->password))->toBeTrue();
+});
+
+test('only the account owner can reset or delete another admin', function () {
+    $admin = workspaceMember($this->workspace, 'admin');
+    $otherAdmin = workspaceMember($this->workspace, 'admin', ['password' => 'old-password-123']);
+
+    $this->actingAs($admin)
+        ->postJson(route('app.members.accounts.reset-password', $otherAdmin->id))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->delete(route('app.members.accounts.destroy', $otherAdmin->id))
+        ->assertForbidden();
+
+    expect(Hash::check('old-password-123', $otherAdmin->fresh()->password))->toBeTrue();
+    $this->assertModelExists($otherAdmin);
+
+    $this->actingAs($this->owner)
+        ->postJson(route('app.members.accounts.reset-password', $otherAdmin->id))
+        ->assertOk();
+});
+
+test('resetting a password revokes the member api keys and mcp grants and ends their sessions', function () {
+    $member = workspaceMember($this->workspace, 'member');
+    app(PassportSeeder::class)->run(app(ClientRepository::class));
+    $personalClientId = DB::table('oauth_clients')->whereJsonContains('grant_types', 'personal_access')->value('id');
+    $apiKey = mcpAccessToken($member, $personalClientId, $this->workspace, ['*']);
+    $mcp = mcpAccessToken($member, mcpOauthClient('Claude'), $this->workspace);
+
+    config(['session.driver' => 'database']);
+    DB::table('sessions')->insert([
+        'id' => 'member-session',
+        'user_id' => $member->id,
+        'payload' => '',
+        'last_activity' => now()->timestamp,
+    ]);
+
+    $this->actingAs($this->owner)
+        ->postJson(route('app.members.accounts.reset-password', $member->id))
+        ->assertOk();
+
+    expect($apiKey->fresh()->revoked)->toBeTrue()
+        ->and($mcp->fresh()->revoked)->toBeTrue()
+        ->and(DB::table('sessions')->where('id', 'member-session')->exists())->toBeFalse();
+    $this->assertModelExists($member);
 });

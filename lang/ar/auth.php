@@ -29,6 +29,8 @@ return [
     'google_login' => 'تسجيل الدخول عبر Google',
     'google_signup' => 'التسجيل عبر Google',
     'github_login' => 'تسجيل الدخول عبر GitHub',
+    'social_no_account' => 'لا يوجد حساب يستخدم بريد :provider هذا بعد. اطلب من مشرف مساحة العمل إنشاء حساب لك.',
+    'google_email_not_verified' => 'لم تتحقق Google من عنوان البريد هذا، لذا لا يمكننا تسجيل دخولك به.',
     'github_signup' => 'التسجيل عبر GitHub',
     'github_email_unavailable' => 'تعذر جلب بريدك الإلكتروني من GitHub. اجعل بريدك على GitHub عامًا أو امنح نطاق الوصول إلى البريد، ثم حاول مرة أخرى.',
 

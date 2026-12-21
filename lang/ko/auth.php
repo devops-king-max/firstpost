@@ -29,6 +29,8 @@ return [
     'google_login' => 'Google로 로그인',
     'google_signup' => 'Google로 가입하기',
     'github_login' => 'GitHub으로 로그인',
+    'social_no_account' => '이 :provider 이메일을 쓰는 계정이 아직 없습니다. 워크스페이스 관리자에게 계정을 만들어 달라고 요청하세요.',
+    'google_email_not_verified' => 'Google이 이 이메일 주소를 확인하지 않아 로그인할 수 없습니다.',
     'github_signup' => 'GitHub으로 가입하기',
     'github_email_unavailable' => 'GitHub에서 이메일을 가져올 수 없습니다. GitHub 이메일을 공개로 설정하거나 이메일 권한을 부여한 후 다시 시도하세요.',
 

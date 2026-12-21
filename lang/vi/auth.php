@@ -29,6 +29,8 @@ return [
     'google_login' => 'Đăng nhập bằng Google',
     'google_signup' => 'Đăng ký bằng Google',
     'github_login' => 'Đăng nhập bằng GitHub',
+    'social_no_account' => 'Chưa có tài khoản nào dùng email :provider này. Hãy nhờ quản trị workspace tạo tài khoản cho bạn.',
+    'google_email_not_verified' => 'Google chưa xác minh địa chỉ email này nên chúng tôi không thể đăng nhập bằng email đó.',
     'github_signup' => 'Đăng ký bằng GitHub',
     'github_email_unavailable' => 'Không thể lấy email của bạn từ GitHub. Hãy để email GitHub ở chế độ công khai hoặc cấp quyền email, rồi thử lại.',
 

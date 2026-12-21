@@ -288,6 +288,8 @@ return [
             'cannot_delete_account' => 'Anda tidak bisa menghapus akun ini: orang ini juga ada di workspace yang tidak Anda kelola.',
             'cannot_manage_self' => 'Anda tidak bisa melakukan ini pada akun Anda sendiri.',
             'cannot_manage_owner' => 'Pemilik akun tidak bisa diubah di sini.',
+            'cannot_manage_admin' => 'Hanya pemilik akun yang dapat mengubah admin lain.',
+            'cannot_reset_account' => 'Anda tidak dapat mereset sandi ini: orang ini juga ada di workspace yang tidak Anda kelola.',
             'invite_exists' => 'Sudah ada undangan untuk email ini.',
             'already_member' => 'Orang ini sudah menjadi anggota semua ruang kerja yang Anda pilih.',
             'cannot_remove_self' => 'Kamu tidak bisa mengeluarkan dirimu sendiri.',

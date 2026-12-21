@@ -53,6 +53,12 @@ class MemberAccountController extends Controller
 
         $member = $this->manageableMember($request, $workspace, $userId);
 
+        abort_if(
+            $this->isOutsideTheirReach($request->user(), $workspace, $member),
+            Response::HTTP_FORBIDDEN,
+            __('settings.members.errors.cannot_reset_account'),
+        );
+
         return response()->json([
             'name' => $member->name,
             'email' => $member->email,
@@ -70,12 +76,7 @@ class MemberAccountController extends Controller
 
         // Deleting the account removes the member from every workspace of the
         // account, so the admin must be able to manage each of them.
-        $outsideTheirReach = $member->workspaces()
-            ->where('workspaces.account_id', $workspace->account_id)
-            ->get()
-            ->contains(fn (Workspace $memberWorkspace): bool => $request->user()->cannot('manageTeam', $memberWorkspace));
-
-        if ($outsideTheirReach) {
+        if ($this->isOutsideTheirReach($request->user(), $workspace, $member)) {
             return back()->withErrors(['member' => __('settings.members.errors.cannot_delete_account')]);
         }
 
@@ -88,8 +89,21 @@ class MemberAccountController extends Controller
     }
 
     /**
+     * Whether the member is in a workspace of the account that the admin cannot
+     * manage, so acting on the whole account would reach past their rights.
+     */
+    private function isOutsideTheirReach(User $admin, Workspace $workspace, User $member): bool
+    {
+        return $member->workspaces()
+            ->where('workspaces.account_id', $workspace->account_id)
+            ->get()
+            ->contains(fn (Workspace $memberWorkspace): bool => $admin->cannot('manageTeam', $memberWorkspace));
+    }
+
+    /**
      * A member of this workspace who belongs to its account, never the admin
-     * themselves or the account owner.
+     * themselves or the account owner. Another admin is only reachable by the
+     * account owner.
      */
     private function manageableMember(Request $request, Workspace $workspace, string $userId): User
     {
@@ -100,6 +114,15 @@ class MemberAccountController extends Controller
         $member = $workspace->members()->findOrFail($userId);
 
         abort_unless($member->account_id === $workspace->account_id, Response::HTTP_NOT_FOUND);
+
+        $memberIsAdmin = $member->workspaces()
+            ->where('workspaces.account_id', $workspace->account_id)
+            ->wherePivot('is_admin', true)
+            ->exists();
+
+        if ($memberIsAdmin) {
+            abort_unless($request->user()->id === $workspace->account?->owner_id, Response::HTTP_FORBIDDEN, __('settings.members.errors.cannot_manage_admin'));
+        }
 
         return $member;
     }

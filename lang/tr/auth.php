@@ -29,6 +29,8 @@ return [
     'google_login' => 'Google ile giriş yap',
     'google_signup' => 'Google ile kayıt ol',
     'github_login' => 'GitHub ile giriş yap',
+    'social_no_account' => 'Bu :provider e-postasını kullanan bir hesap henüz yok. Workspace yöneticinizden sizin için bir hesap oluşturmasını isteyin.',
+    'google_email_not_verified' => 'Google bu e-posta adresini doğrulamadı, bu yüzden onunla giriş yapamayız.',
     'github_signup' => 'GitHub ile kayıt ol',
     'github_email_unavailable' => 'GitHub\'dan e-postanız alınamadı. GitHub e-postanızı herkese açık yapın veya e-posta iznini verin, ardından tekrar deneyin.',
 

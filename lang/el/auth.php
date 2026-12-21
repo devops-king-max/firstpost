@@ -29,6 +29,8 @@ return [
     'google_login' => 'Σύνδεση με Google',
     'google_signup' => 'Εγγραφή με Google',
     'github_login' => 'Σύνδεση με GitHub',
+    'social_no_account' => 'Δεν υπάρχει ακόμη λογαριασμός με αυτό το email :provider. Ζητήστε από τον διαχειριστή του workspace να δημιουργήσει έναν για εσάς.',
+    'google_email_not_verified' => 'Η Google δεν έχει επαληθεύσει αυτό το email, οπότε δεν μπορούμε να συνδέσουμε με αυτό.',
     'github_signup' => 'Εγγραφή με GitHub',
     'github_email_unavailable' => 'Δεν ήταν δυνατή η ανάκτηση του email σας από το GitHub. Κάντε δημόσιο το email σας στο GitHub ή παραχωρήστε το scope email και δοκιμάστε ξανά.',
 

@@ -29,6 +29,8 @@ return [
     'google_login' => '使用 Google 登录',
     'google_signup' => '使用 Google 注册',
     'github_login' => '使用 GitHub 登录',
+    'social_no_account' => '还没有账号使用这个 :provider 邮箱。请让工作区管理员为你创建账号。',
+    'google_email_not_verified' => 'Google 尚未验证此邮箱地址，因此无法用它登录。',
     'github_signup' => '使用 GitHub 注册',
     'github_email_unavailable' => '无法从 GitHub 获取你的邮箱。请将你的 GitHub 邮箱设为公开，或授予邮箱权限后重试。',
 

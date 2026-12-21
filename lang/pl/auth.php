@@ -29,6 +29,8 @@ return [
     'google_login' => 'Zaloguj się przez Google',
     'google_signup' => 'Zarejestruj się przez Google',
     'github_login' => 'Zaloguj się przez GitHub',
+    'social_no_account' => 'Żadne konto nie używa jeszcze tego adresu e-mail z :provider. Poproś administratora workspace\'u o założenie konta.',
+    'google_email_not_verified' => 'Google nie zweryfikował tego adresu e-mail, więc nie możemy się nim zalogować.',
     'github_signup' => 'Zarejestruj się przez GitHub',
     'github_email_unavailable' => 'Nie udało się pobrać Twojego adresu e-mail z GitHuba. Ustaw swój adres e-mail w GitHubie jako publiczny lub przyznaj uprawnienie do e-maila, a następnie spróbuj ponownie.',
 

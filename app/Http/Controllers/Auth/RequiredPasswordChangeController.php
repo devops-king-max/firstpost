@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Auth\LogoutOtherSessions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\Auth\ChangeRequiredPasswordRequest;
 use App\Support\Auth\PasswordRequirements;
@@ -39,6 +40,9 @@ class RequiredPasswordChangeController extends Controller
         ])->save();
 
         $request->session()->regenerate();
+
+        // Whoever saw the temporary password must lose access.
+        LogoutOtherSessions::execute($request->user(), $request->session()->getId());
 
         return redirect()->intended(route('app.calendar'))
             ->with('flash.success', __('settings.flash.password_updated'));

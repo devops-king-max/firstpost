@@ -29,6 +29,8 @@ return [
     'google_login' => 'Masuk dengan Google',
     'google_signup' => 'Daftar dengan Google',
     'github_login' => 'Masuk dengan GitHub',
+    'social_no_account' => 'Belum ada akun yang memakai email :provider ini. Minta admin workspace Anda membuatkan akun.',
+    'google_email_not_verified' => 'Google belum memverifikasi alamat email ini, jadi kami tidak bisa memasukkan Anda dengannya.',
     'github_signup' => 'Daftar dengan GitHub',
     'github_email_unavailable' => 'Kami tidak bisa mengambil emailmu dari GitHub. Jadikan email GitHub-mu publik atau berikan izin akses email, lalu coba lagi.',
 

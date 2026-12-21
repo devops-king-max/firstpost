@@ -29,6 +29,8 @@ return [
     'google_login' => 'Google से लॉग इन करें',
     'google_signup' => 'Google से साइन अप करें',
     'github_login' => 'GitHub से लॉग इन करें',
+    'social_no_account' => 'इस :provider ईमेल से अभी कोई खाता नहीं है। अपने वर्कस्पेस एडमिन से आपके लिए खाता बनाने को कहें।',
+    'google_email_not_verified' => 'Google ने इस ईमेल पते की पुष्टि नहीं की है, इसलिए हम इससे साइन इन नहीं कर सकते।',
     'github_signup' => 'GitHub से साइन अप करें',
     'github_email_unavailable' => 'GitHub से आपका ईमेल नहीं मिल सका। अपना GitHub ईमेल सार्वजनिक करें या ईमेल की अनुमति दें, फिर से कोशिश करें।',
 

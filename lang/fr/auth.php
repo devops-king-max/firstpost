@@ -29,6 +29,8 @@ return [
     'google_login' => 'Se connecter avec Google',
     'google_signup' => 'S\'inscrire avec Google',
     'github_login' => 'Se connecter avec GitHub',
+    'social_no_account' => 'Aucun compte n\'utilise encore cet e-mail :provider. Demandez à l\'administrateur de votre workspace d\'en créer un.',
+    'google_email_not_verified' => 'Google n\'a pas vérifié cet e-mail, nous ne pouvons donc pas vous connecter avec.',
     'github_signup' => 'S\'inscrire avec GitHub',
     'github_email_unavailable' => 'Impossible de récupérer votre e-mail depuis GitHub. Rendez votre e-mail GitHub public ou accordez l\'autorisation d\'accès à l\'e-mail, puis réessayez.',
 

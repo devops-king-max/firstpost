@@ -288,6 +288,8 @@ return [
             'cannot_delete_account' => '이 계정은 삭제할 수 없습니다. 이 사용자는 회원님이 관리하지 않는 워크스페이스에도 속해 있습니다.',
             'cannot_manage_self' => '본인 계정에는 이 작업을 할 수 없습니다.',
             'cannot_manage_owner' => '계정 소유자는 여기서 변경할 수 없습니다.',
+            'cannot_manage_admin' => '다른 관리자는 계정 소유자만 변경할 수 있습니다.',
+            'cannot_reset_account' => '이 비밀번호는 재설정할 수 없습니다. 이 사람은 회원님이 관리하지 않는 워크스페이스에도 있습니다.',
             'invite_exists' => '이 이메일에 대한 초대가 이미 존재합니다.',
             'already_member' => '이 사람은 선택한 모든 워크스페이스의 멤버입니다.',
             'cannot_remove_self' => '자신을 제거할 수 없습니다.',

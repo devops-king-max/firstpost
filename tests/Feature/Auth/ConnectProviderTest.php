@@ -130,6 +130,7 @@ test('authenticated callback rejects when github account is already linked to an
 });
 
 test('authenticated callback connects google to the current user', function () {
+    config(['trypost.google_auth_enabled' => true]);
     $user = User::factory()->create([
         'email' => 'me@example.com',
         'github_id' => 'gh-me',
@@ -154,6 +155,7 @@ test('authenticated callback connects google to the current user', function () {
 });
 
 test('authenticated callback rejects when google account is already linked to another user', function () {
+    config(['trypost.google_auth_enabled' => true]);
     User::factory()->create(['google_id' => 'g-taken']);
 
     $me = User::factory()->create(['email' => 'me@example.com', 'google_id' => null]);
