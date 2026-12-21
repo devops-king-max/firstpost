@@ -18,6 +18,17 @@ import {
 } from '@/components/content-plans/planImages';
 import { Button } from '@/components/ui/button';
 import { filled } from '@/lib/helpers';
+import {
+    imageFileNameProblem,
+    parseImageFileName,
+    type ImageFileNameResult,
+} from '@/lib/imageFileName';
+
+/** An image whose name the server could not match to a post, with why. */
+interface NameProblem {
+    name: string;
+    result: ImageFileNameResult;
+}
 
 const props = defineProps<{
     maxMb: number;
@@ -32,6 +43,7 @@ const emit = defineEmits<{ uploaded: [] }>();
 const images = ref<ImageFile[]>([]);
 const skipped = ref(0);
 const duplicates = ref<string[]>([]);
+const nameProblems = ref<NameProblem[]>([]);
 const over = ref(false);
 const reading = ref(false);
 const progress = ref<number | null>(null);
@@ -49,6 +61,12 @@ const showDuplicates = computed(
     () => filled(duplicates.value) && !isUploading.value,
 );
 const duplicateNames = computed(() => duplicates.value.slice(0, NAMES_SHOWN));
+const showNameProblems = computed(
+    () => filled(nameProblems.value) && !isUploading.value,
+);
+const shownNameProblems = computed(() =>
+    nameProblems.value.slice(0, NAMES_SHOWN),
+);
 const resultDuplicates = computed(() => result.value?.duplicates ?? []);
 const hasResultDuplicates = computed(() => filled(resultDuplicates.value));
 const resultDuplicateNames = computed(() =>
@@ -80,6 +98,14 @@ const progressWidth = computed(() => {
     return `${(done / Math.max(images.value.length, 1)) * 100}%`;
 });
 
+const hasNameProblem = ({ result }: NameProblem): boolean => {
+    if (result.failure === null) {
+        return false;
+    }
+
+    return true;
+};
+
 /**
  * Keeps the images whose name is new: not in the library yet, and not an earlier file of the same pick
  * (names compare without case, as the server does).
@@ -107,8 +133,22 @@ const take = (files: ImageFile[]): void => {
 
     images.value = unique;
     duplicates.value = repeated;
+    nameProblems.value = unique
+        .map(({ file }) => ({
+            name: file.name,
+            result: parseImageFileName(file.name),
+        }))
+        .filter(hasNameProblem);
     skipped.value = files.length - accepted.length;
     result.value = null;
+};
+
+/** Drops the images whose name does not follow the format from the pick; the rest can still be uploaded. */
+const leaveOutBadNames = (): void => {
+    const leftOut = new Set(nameProblems.value.map(({ name }) => name));
+
+    images.value = images.value.filter(({ file }) => !leftOut.has(file.name));
+    nameProblems.value = [];
 };
 
 const onPick = (event: Event): void => {
@@ -146,6 +186,7 @@ const start = async (): Promise<void> => {
     progress.value = null;
     images.value = [];
     duplicates.value = [];
+    nameProblems.value = [];
     emit('uploaded');
 };
 </script>
@@ -287,6 +328,36 @@ const start = async (): Promise<void> => {
                 class="truncate text-xs"
                 >{{ name }}</span
             >
+        </div>
+
+        <div
+            v-if="showNameProblems"
+            class="flex flex-col gap-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100"
+            data-testid="library-name-problems"
+        >
+            <span>{{
+                $t('content_plans.library.name_problems_found', {
+                    count: String(nameProblems.length),
+                })
+            }}</span>
+            <span
+                v-for="problem in shownNameProblems"
+                :key="problem.name"
+                class="flex flex-col text-xs"
+                data-testid="library-name-problem"
+            >
+                <span class="truncate font-medium">{{ problem.name }}</span>
+                <span>{{ imageFileNameProblem(problem.result, $t) }}</span>
+            </span>
+            <Button
+                size="sm"
+                variant="outline"
+                class="mt-1 self-start"
+                data-testid="library-leave-out"
+                @click="leaveOutBadNames"
+            >
+                {{ $t('content_plans.library.leave_out') }}
+            </Button>
         </div>
 
         <div
