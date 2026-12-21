@@ -424,4 +424,12 @@ return [
         'pick_all' => 'Chọn mỗi giờ một ý',
         'discard' => 'Bỏ hết đề xuất',
     ],
+
+    'image_reminder' => [
+        'title' => ':count bài đăng sẽ lên trong 7 ngày tới vẫn chưa có ảnh.',
+        'soonest' => 'Gần nhất: :code của :brand, :when.',
+        'waiting' => 'Có :count ảnh đang chờ trong thư viện. Hãy ghép chúng với bài đăng.',
+        'open_library' => 'Mở ảnh đang chờ',
+        'dismiss' => 'Ẩn',
+    ],
 ];

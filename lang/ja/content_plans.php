@@ -424,4 +424,12 @@ return [
         'pick_all' => '時刻ごとに1つ選択',
         'discard' => 'すべての提案を破棄',
     ],
+
+    'image_reminder' => [
+        'title' => '今後7日以内に投稿予定の :count 件に、まだ画像がありません。',
+        'soonest' => '最も近い投稿: :brand の :code、:when。',
+        'waiting' => 'ライブラリに :count 枚の画像が待機中です。対応する投稿に紐付けてください。',
+        'open_library' => '待機中の画像を開く',
+        'dismiss' => '閉じる',
+    ],
 ];

@@ -27,6 +27,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import BrandPicker from '@/components/content-plans/BrandPicker.vue';
 import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPlansEmptyIllustration.vue';
 import PlanCard from '@/components/content-plans/PlanCard.vue';
+import PlanImageReminder from '@/components/content-plans/PlanImageReminder.vue';
 import PlanItemSheet from '@/components/content-plans/PlanItemSheet.vue';
 import PlanProposals from '@/components/content-plans/PlanProposals.vue';
 import { STATUS_STYLE } from '@/components/content-plans/planStyles';
@@ -50,6 +51,7 @@ import { destroy as destroyPlan } from '@/routes/app/content-plans';
 import { index as imageLibrary } from '@/routes/app/content-plans/images';
 import type {
     PlanBrand,
+    PlanImageReminder as PlanImageReminderProps,
     PlanItem,
     PlanProps,
     PlanStatus,
@@ -61,6 +63,7 @@ const props = defineProps<{
     months: string[];
     month: string;
     plan: PlanProps | null;
+    imageReminder: PlanImageReminderProps | null;
     statuses: PlanStatus[];
     aiModel: string;
 }>();
@@ -783,6 +786,10 @@ const importCsv = (event: Event): void => {
             </EmptyState>
 
             <template v-else>
+                <PlanImageReminder
+                    v-if="imageReminder"
+                    :reminder="imageReminder"
+                />
                 <div class="flex flex-wrap items-center gap-2">
                     <Button
                         size="sm"

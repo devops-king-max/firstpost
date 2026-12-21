@@ -328,4 +328,6 @@ return [
     'content_plans.library.detach_selected' => 11,
     'content_plans.library.attach_confirm' => 10,
     'content_plans.library.attach_choose' => 21,
+    'content_plans.image_reminder.open_library' => 25,
+    'content_plans.image_reminder.dismiss' => 10,
 ];

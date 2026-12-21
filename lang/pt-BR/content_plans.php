@@ -424,4 +424,12 @@ return [
         'pick_all' => 'Escolher uma por horário',
         'discard' => 'Descartar todas as propostas',
     ],
+
+    'image_reminder' => [
+        'title' => ':count posts dos próximos 7 dias ainda estão sem imagem.',
+        'soonest' => 'O mais próximo: :code de :brand, :when.',
+        'waiting' => 'Há :count imagens esperando na biblioteca. Associe-as aos posts.',
+        'open_library' => 'Abrir imagens em espera',
+        'dismiss' => 'Ocultar',
+    ],
 ];

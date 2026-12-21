@@ -424,4 +424,12 @@ return [
         'pick_all' => 'Pick one per time',
         'discard' => 'Discard all proposals',
     ],
+
+    'image_reminder' => [
+        'title' => ':count posts due in the next 7 days still have no image.',
+        'soonest' => 'Soonest: :code of :brand, :when.',
+        'waiting' => ':count images are waiting in the library. Match them to their posts.',
+        'open_library' => 'Open waiting images',
+        'dismiss' => 'Dismiss',
+    ],
 ];

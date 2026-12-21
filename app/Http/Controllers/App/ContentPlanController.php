@@ -13,6 +13,7 @@ use App\Actions\ContentPlan\Module\ExportContentPlan;
 use App\Actions\ContentPlan\Module\GenerateMonthlyIdeas;
 use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Actions\ContentPlan\Module\ImportContentPlan;
+use App\Actions\ContentPlan\Module\PlanImageReminder;
 use App\Actions\ContentPlan\Module\Publish\PublishContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\ScheduleContentPlanItem;
 use App\Actions\ContentPlan\Module\ReplaceContentPlanIdea;
@@ -80,6 +81,7 @@ class ContentPlanController extends Controller
             'months' => $months,
             'month' => $month,
             'plan' => $plan === null ? null : $this->planProps($plan),
+            'imageReminder' => PlanImageReminder::execute($workspace, CarbonImmutable::now()),
             'aiModel' => $this->aiModelLabel(),
             'statuses' => collect(ItemStatus::cases())->map(fn (ItemStatus $status): array => ['value' => $status->value, 'label' => $status->label()])->values(),
         ]);

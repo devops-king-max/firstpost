@@ -424,4 +424,12 @@ return [
         'pick_all' => 'Wybierz po jednym na termin',
         'discard' => 'Odrzuć wszystkie propozycje',
     ],
+
+    'image_reminder' => [
+        'title' => 'Brakuje obrazów w :count postach zaplanowanych na najbliższe 7 dni.',
+        'soonest' => 'Najbliższy: :code marki :brand, :when.',
+        'waiting' => 'W bibliotece czeka :count obrazów. Przypisz je do postów.',
+        'open_library' => 'Otwórz oczekujące obrazy',
+        'dismiss' => 'Ukryj',
+    ],
 ];

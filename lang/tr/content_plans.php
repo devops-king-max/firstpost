@@ -424,4 +424,12 @@ return [
         'pick_all' => 'Her saate bir tane seç',
         'discard' => 'Tüm önerileri at',
     ],
+
+    'image_reminder' => [
+        'title' => 'Önümüzdeki 7 gün içindeki :count gönderinin henüz görseli yok.',
+        'soonest' => 'En yakını: :brand markasının :code gönderisi, :when.',
+        'waiting' => 'Kütüphanede :count görsel bekliyor. Bunları gönderilerle eşleştirin.',
+        'open_library' => 'Bekleyen görselleri aç',
+        'dismiss' => 'Gizle',
+    ],
 ];

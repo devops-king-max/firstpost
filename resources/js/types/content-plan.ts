@@ -137,3 +137,9 @@ export interface PlanReview {
     approver: string | null;
     rounds: PlanReviewRound[];
 }
+
+export interface PlanImageReminder {
+    count: number;
+    soonest: { brand: string; code: string; publish_cell: string };
+    waiting_images: number;
+}
