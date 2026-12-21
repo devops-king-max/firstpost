@@ -25,6 +25,18 @@ function cleanupFile(string $path): string
     return $path;
 }
 
+/**
+ * A file written two hours ago: the prune command reads the file's own modification time, which comes from the
+ * filesystem's clock, so a file written just now can read a second ahead of the app's clock.
+ */
+function cleanupOldFile(string $path): string
+{
+    cleanupFile($path);
+    touch(Storage::disk(cleanupDisk())->path($path), now()->subHours(2)->getTimestamp());
+
+    return $path;
+}
+
 function cleanupImage(Workspace $workspace, ?ContentPlan $plan = null, ?ContentPlanItem $item = null, ?string $path = null): ContentPlanImage
 {
     $path ??= cleanupFile(StoreContentPlanImages::DIRECTORY."/{$workspace->id}/".fake()->uuid().'.png');
@@ -99,9 +111,9 @@ test('discarding the AI drafts of a plan takes the files of their images', funct
 
 test('the prune command lists orphan files without deleting them on a dry run', function () {
     $kept = cleanupImage($this->workspace, $this->plan, $this->item);
-    $orphan = cleanupFile(StoreContentPlanImages::DIRECTORY."/{$this->workspace->id}/orphan.png");
+    $orphan = cleanupOldFile(StoreContentPlanImages::DIRECTORY."/{$this->workspace->id}/orphan.png");
 
-    $this->artisan('content-plans:prune-image-files', ['--dry-run' => true, '--older-than' => 0])
+    $this->artisan('content-plans:prune-image-files', ['--dry-run' => true])
         ->expectsOutputToContain('orphan.png')
         ->expectsOutputToContain('1 orphan file(s), 1 B, would be deleted.')
         ->assertSuccessful();
@@ -112,11 +124,11 @@ test('the prune command lists orphan files without deleting them on a dry run', 
 
 test('the prune command deletes orphan files only, and only under the content plan folder', function () {
     $kept = cleanupImage($this->workspace, $this->plan, $this->item);
-    $orphan = cleanupFile(StoreContentPlanImages::DIRECTORY."/{$this->workspace->id}/orphan.png");
-    $outside = cleanupFile("medias/other/{$this->workspace->id}/photo.png");
-    $sibling = cleanupFile('medias/content-plans-old/photo.png');
+    $orphan = cleanupOldFile(StoreContentPlanImages::DIRECTORY."/{$this->workspace->id}/orphan.png");
+    $outside = cleanupOldFile("medias/other/{$this->workspace->id}/photo.png");
+    $sibling = cleanupOldFile('medias/content-plans-old/photo.png');
 
-    $this->artisan('content-plans:prune-image-files', ['--older-than' => 0])
+    $this->artisan('content-plans:prune-image-files')
         ->expectsOutputToContain('1 orphan file(s), 1 B, deleted.')
         ->assertSuccessful();
 
