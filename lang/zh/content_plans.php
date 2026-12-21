@@ -377,6 +377,7 @@ return [
         'bad_status' => '状态无效。',
         'time_taken' => '已有其他帖子使用此时间。一个时间只能有一篇帖子。',
         'boss_only' => '只有负责人能通过邮件中的链接更改审批状态。',
+        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
         'bad_date' => '日期和时间无效。',
         'code_taken' => 'ID 为空或已在此计划中使用。',
     ],

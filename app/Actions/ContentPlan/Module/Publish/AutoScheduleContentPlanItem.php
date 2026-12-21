@@ -56,7 +56,15 @@ class AutoScheduleContentPlanItem
             return;
         }
 
-        if (in_array($item->status, [ItemStatus::Scheduled, ItemStatus::Published, ItemStatus::Failed], true)) {
+        // a scheduled post still waiting follows what changed on the item (caption, time, images); a published or
+        // failed one is left alone (a retry refreshes the failed one)
+        if ($item->status === ItemStatus::Scheduled) {
+            PostForContentPlanItem::refreshUnsent($item);
+
+            return;
+        }
+
+        if (in_array($item->status, [ItemStatus::Published, ItemStatus::Failed], true)) {
             return;
         }
 

@@ -377,6 +377,7 @@ return [
         'bad_status' => 'Μη έγκυρη κατάσταση.',
         'time_taken' => 'Άλλη ανάρτηση έχει ήδη αυτήν την ώρα. Μία ώρα, μία ανάρτηση.',
         'boss_only' => 'Μόνο ο υπεύθυνος αλλάζει την κατάσταση έγκρισης, μέσω του συνδέσμου στο email.',
+        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
         'bad_date' => 'Μη έγκυρη ημερομηνία και ώρα.',
         'code_taken' => 'Το ID είναι κενό ή χρησιμοποιείται ήδη σε αυτό το πλάνο.',
     ],

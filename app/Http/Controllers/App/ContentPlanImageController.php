@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App;
 
+use App\Actions\ContentPlan\Module\Publish\PostForContentPlanItem;
 use App\Actions\ContentPlan\Module\Image\MoveLibraryImages;
 use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Enums\ContentPlan\ItemStatus;
@@ -233,6 +234,10 @@ class ContentPlanImageController extends Controller
         $image->delete();
         $item?->refresh()->syncProgress();
 
+        if ($item !== null) {
+            PostForContentPlanItem::refreshUnsent($item->refresh());
+        }
+
         return back();
     }
 
@@ -258,7 +263,10 @@ class ContentPlanImageController extends Controller
             ->pluck('item')
             ->filter()
             ->unique('id')
-            ->each(fn (ContentPlanItem $item): mixed => $item->refresh()->syncProgress());
+            ->each(function (ContentPlanItem $item): void {
+                $item->refresh()->syncProgress();
+                PostForContentPlanItem::refreshUnsent($item->refresh());
+            });
 
         if ($kept > 0) {
             return back()->with('flash.success', __('content_plans.library.bulk_delete_kept', ['count' => $kept]));

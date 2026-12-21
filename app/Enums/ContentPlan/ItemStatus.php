@@ -45,6 +45,11 @@ enum ItemStatus: string
             return false;
         }
 
+        // these follow the real post: scheduling goes through the schedule action, the rest comes from the publisher
+        if (in_array($to, [self::Scheduled, self::Published, self::Failed], true)) {
+            return false;
+        }
+
         return $this->isApproved() || ! $to->isApproved();
     }
 

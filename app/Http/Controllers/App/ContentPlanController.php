@@ -12,6 +12,7 @@ use App\Actions\ContentPlan\Module\ContentPlanOrder;
 use App\Actions\ContentPlan\Module\ExportContentPlan;
 use App\Actions\ContentPlan\Module\GenerateMonthlyIdeas;
 use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
+use App\Actions\ContentPlan\Module\Publish\PostForContentPlanItem;
 use App\Actions\ContentPlan\Module\ImportContentPlan;
 use App\Actions\ContentPlan\Module\PlanImageReminder;
 use App\Actions\ContentPlan\Module\Publish\PublishContentPlanItem;
@@ -211,6 +212,10 @@ class ContentPlanController extends Controller
             default => filled(is_string($value) ? trim($value) : $value) ? Str::limit((string) $value, 5000, '') : null,
         };
 
+        if ($value instanceof ItemStatus && in_array($value, [ItemStatus::Scheduled, ItemStatus::Published, ItemStatus::Failed], true) && $value !== $item->status) {
+            throw ValidationException::withMessages(['value' => __('content_plans.errors.status_by_schedule')]);
+        }
+
         if ($value instanceof ItemStatus && ! $item->status->canBeSetByHand($value)) {
             throw ValidationException::withMessages(['value' => __('content_plans.errors.boss_only')]);
         }
@@ -254,6 +259,7 @@ class ContentPlanController extends Controller
     public function destroyItem(Request $request, ContentPlanItem $item): RedirectResponse
     {
         $this->ownPlan($request, $item->plan);
+        PostForContentPlanItem::assertRemovable($item);
         $item->images->each(fn (ContentPlanImage $image): bool => $image->delete());
         $item->delete();
 
@@ -519,7 +525,22 @@ class ContentPlanController extends Controller
             throw ValidationException::withMessages(['publish' => __('content_plans.publish.nothing_ready')]);
         }
 
-        $ready->each(fn (ContentPlanItem $item) => ScheduleContentPlanItem::execute($item, $request->user()));
+        $failures = [];
+
+        foreach ($ready as $item) {
+            try {
+                ScheduleContentPlanItem::execute($item, $request->user());
+            } catch (\RuntimeException $exception) {
+                $failures[] = $exception->getMessage();
+            } catch (\Throwable $exception) {
+                report($exception);
+                $failures[] = __('content_plans.publish.cannot_schedule', ['code' => $item->code, 'problems' => $exception->getMessage()]);
+            }
+        }
+
+        if ($failures !== []) {
+            throw ValidationException::withMessages(['publish' => implode(' ', $failures)]);
+        }
 
         return back()->with('flash.success', __('content_plans.publish.month_scheduled', ['count' => $ready->count()]));
     }

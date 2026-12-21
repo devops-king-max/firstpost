@@ -377,6 +377,7 @@ return [
         'bad_status' => 'Trạng thái không hợp lệ.',
         'time_taken' => 'Giờ này đã có bài khác. Mỗi giờ chỉ đăng một bài.',
         'boss_only' => 'Chỉ sếp đổi được trạng thái duyệt, qua link trong email.',
+        'status_by_schedule' => 'Trạng thái đã lên lịch, đã đăng và lỗi đăng không đổi tay được: hãy dùng nút Đặt lịch.',
         'bad_date' => 'Ngày giờ không hợp lệ.',
         'code_taken' => 'ID trống hoặc đã có trong kế hoạch.',
     ],

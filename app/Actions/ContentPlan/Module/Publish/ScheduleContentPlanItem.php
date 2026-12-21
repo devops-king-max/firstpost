@@ -10,7 +10,9 @@ use App\Models\ContentPlan;
 use App\Models\ContentPlanItem;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use Throwable;
 
 /**
  * Puts a post in the schedule: it goes out by itself at its publish time (Vietnam time unless the brand picked
@@ -74,17 +76,27 @@ class ScheduleContentPlanItem
             return;
         }
 
-        $item->update([
-            'status' => ItemStatus::Scheduled,
-            'scheduled_by' => $user?->id,
-            'publish_attempts' => 0,
-            'next_attempt_at' => null,
-            'publishing_at' => null,
-            'publish_error' => null,
-            'keep_off_calendar' => false,
-        ]);
+        // the status and the post change together: when the post cannot be made the item is not left scheduled
+        // without one, where the plan's own publisher would send it
+        try {
+            DB::transaction(function () use ($item, $user): void {
+                $item->update([
+                    'status' => ItemStatus::Scheduled,
+                    'scheduled_by' => $user?->id,
+                    'publish_attempts' => 0,
+                    'next_attempt_at' => null,
+                    'publishing_at' => null,
+                    'publish_error' => null,
+                    'keep_off_calendar' => false,
+                ]);
 
-        PostForContentPlanItem::schedule($item->refresh(), $user);
+                PostForContentPlanItem::schedule($item->refresh(), $user);
+            });
+        } catch (Throwable $exception) {
+            $item->refresh();
+
+            throw $exception;
+        }
     }
 
     /**
@@ -122,36 +134,39 @@ class ScheduleContentPlanItem
             throw new RuntimeException(__('content_plans.publish.not_failed', ['code' => $item->code]));
         }
 
-        $item->update(['status' => ItemStatus::HasMedia]);
-        $item->refresh();
-
+        // a failed post already counts as approved, so the checks run as they are, before anything changes
         // a post already due goes out at the next minute, so the "in the past" rule does not apply
         $problems = collect(self::problems($item))->reject(fn (string $problem): bool => $problem === __('content_plans.publish.problem_past'))->all();
 
         if ($problems !== []) {
-            $item->update(['status' => ItemStatus::Failed]);
-
             throw new RuntimeException(__('content_plans.publish.cannot_schedule', ['code' => $item->code, 'problems' => implode(' ', $problems)]));
         }
 
-        $item->update([
-            'status' => ItemStatus::Scheduled,
-            'scheduled_by' => $user?->id ?? $item->scheduled_by,
-            'publish_attempts' => 0,
-            'next_attempt_at' => null,
-            'publishing_at' => null,
-            'publish_error' => null,
-        ]);
+        try {
+            DB::transaction(function () use ($item, $user): void {
+                $item->update([
+                    'status' => ItemStatus::Scheduled,
+                    'scheduled_by' => $user?->id ?? $item->scheduled_by,
+                    'publish_attempts' => 0,
+                    'next_attempt_at' => null,
+                    'publishing_at' => null,
+                    'publish_error' => null,
+                    'keep_off_calendar' => false,
+                ]);
 
-        $item->update(['keep_off_calendar' => false]);
+                if ($item->post_id !== null) {
+                    PostForContentPlanItem::retry($item->refresh());
 
-        if ($item->post_id !== null) {
-            PostForContentPlanItem::retry($item->refresh());
+                    return;
+                }
 
-            return;
+                PostForContentPlanItem::schedule($item->refresh(), $user);
+            });
+        } catch (Throwable $exception) {
+            $item->refresh();
+
+            throw $exception;
         }
-
-        PostForContentPlanItem::schedule($item->refresh(), $user);
     }
 
     /**
@@ -162,7 +177,7 @@ class ScheduleContentPlanItem
     public static function ready(ContentPlan $plan): Collection
     {
         return $plan->items()
-            ->with('plan.brand.socialAccount')
+            ->with('plan.brand.socialAccount', 'images')
             ->where('status', ItemStatus::HasMedia)
             ->orderBy('publish_at')
             ->orderBy('position')

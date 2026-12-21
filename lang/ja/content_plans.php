@@ -377,6 +377,7 @@ return [
         'bad_status' => '無効なステータスです。',
         'time_taken' => 'この時刻にはすでに別の投稿があります。1つの時刻に1投稿です。',
         'boss_only' => '承認ステータスを変更できるのは、メール内のリンクから承認者のみです。',
+        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
         'bad_date' => '日時が無効です。',
         'code_taken' => 'IDが空か、このプランですでに使われています。',
     ],

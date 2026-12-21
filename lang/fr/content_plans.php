@@ -377,6 +377,7 @@ return [
         'bad_status' => 'Statut non valide.',
         'time_taken' => 'Une autre publication a déjà cet horaire. Un horaire, une publication.',
         'boss_only' => "Seul le responsable modifie le statut d'approbation, via le lien de l'e-mail.",
+        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
         'bad_date' => 'Date et heure non valides.',
         'code_taken' => "L'ID est vide ou déjà utilisé dans ce plan.",
     ],

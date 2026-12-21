@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\ContentPlan\Module\Image;
 
+use App\Actions\ContentPlan\Module\Publish\PostForContentPlanItem;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Models\ContentPlan;
 use App\Models\ContentPlanImage;
@@ -393,6 +394,14 @@ class StoreContentPlanImages
             self::sortBySlides($target);
         }
 
+        if ($from !== null) {
+            PostForContentPlanItem::refreshUnsent($from->refresh());
+        }
+
+        if ($target !== null) {
+            PostForContentPlanItem::refreshUnsent($target->refresh());
+        }
+
         return true;
     }
 
@@ -417,6 +426,8 @@ class StoreContentPlanImages
                 ContentPlanImage::query()->whereKey($id)->update(['position' => $position + 1]);
             }
         });
+
+        PostForContentPlanItem::refreshUnsent($item->refresh());
     }
 
     /**
@@ -504,6 +515,7 @@ class StoreContentPlanImages
         foreach ($touched as $post) {
             self::sortBySlides($post);
             $post->refresh()->syncProgress();
+            PostForContentPlanItem::refreshUnsent($post->refresh());
         }
     }
 

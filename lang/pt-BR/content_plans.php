@@ -377,6 +377,7 @@ return [
         'bad_status' => 'Status inválido.',
         'time_taken' => 'Outro post já tem este horário. Um horário, um post.',
         'boss_only' => 'Só o gestor muda o status de aprovação, pelo link do e-mail.',
+        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
         'bad_date' => 'Data e hora inválidas.',
         'code_taken' => 'O ID está vazio ou já é usado neste plano.',
     ],

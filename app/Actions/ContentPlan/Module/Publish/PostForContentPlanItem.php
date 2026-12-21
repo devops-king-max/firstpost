@@ -19,6 +19,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The real post behind a scheduled content plan item. It is the one that shows in Lịch and Xuất bản and the one the
@@ -36,7 +37,14 @@ class PostForContentPlanItem
         $item->loadMissing('plan.brand.workspace.owner', 'plan.brand.socialAccount', 'images', 'post');
 
         return DB::transaction(function () use ($item, $user, $status): Post {
-            $post = $item->post;
+            // one post per item: the row is locked and its link read again, so a double click or a concurrent sync
+            // finds the post the other one just made instead of creating a second
+            $locked = ContentPlanItem::query()->whereKey($item->id)->lockForUpdate()->first(['id', 'post_id']);
+            $post = $locked?->post_id === null ? null : Post::query()->find($locked->post_id);
+
+            $item->setAttribute('post_id', $post?->id);
+            $item->syncOriginalAttribute('post_id');
+            $item->setRelation('post', $post);
 
             if (! $post instanceof Post) {
                 $post = self::create($item, $user, $status);
@@ -77,6 +85,78 @@ class PostForContentPlanItem
     }
 
     /**
+     * Brings the post of an item that has not gone out up to date with the item's caption, time and images, without
+     * changing its status. A failed or publishing post is left alone (a retry refreshes it).
+     */
+    public static function refreshUnsent(ContentPlanItem $item): void
+    {
+        if ($item->post_id === null) {
+            return;
+        }
+
+        $item->loadMissing('images', 'post');
+        $post = $item->post;
+
+        if (! $post instanceof Post) {
+            return;
+        }
+
+        if ($post->publish_status->wentOut() || ! in_array($post->status, [PostStatus::Scheduled, PostStatus::Draft], true)) {
+            return;
+        }
+
+        $content = self::content($item);
+
+        if ($post->content !== $content || $post->scheduled_at?->ne($item->publish_at) === true || ($post->scheduled_at === null && $item->publish_at !== null)) {
+            $post->forceFill(['content' => $content, 'scheduled_at' => $item->publish_at])->save();
+        }
+
+        if (! self::mediaIsCurrent($post, $item)) {
+            self::replaceMedia($post, $item);
+        }
+    }
+
+    /**
+     * Whether the post already holds a copy of each of the item's images, in order.
+     */
+    private static function mediaIsCurrent(Post $post, ContentPlanItem $item): bool
+    {
+        $copied = $post->ownedMedia()->orderBy('order')->get()->map(fn (Media $media): mixed => data_get($media->meta, 'content_plan_image_id'))->all();
+
+        return $copied === $item->images->sortBy('position')->pluck('id')->values()->all();
+    }
+
+    /**
+     * Whether the item's post may be deleted along with it: one being published right now cannot.
+     */
+    public static function assertRemovable(ContentPlanItem $item): void
+    {
+        if ($item->post_id === null) {
+            return;
+        }
+
+        if (Post::query()->find($item->post_id)?->status === PostStatus::Publishing) {
+            throw ValidationException::withMessages(['publish' => __('content_plans.publish.busy', ['code' => $item->code])]);
+        }
+    }
+
+    /**
+     * Deletes the item's post when it has not gone out; a published one stays as it is.
+     */
+    public static function removeUnsent(ContentPlanItem $item): void
+    {
+        self::assertRemovable($item);
+
+        $item->loadMissing('post');
+
+        if (! $item->post instanceof Post || $item->post->publish_status->wentOut()) {
+            return;
+        }
+
+        self::remove($item);
+    }
+
+    /**
      * Takes the post out of the schedule and deletes it: the item goes back to "has images".
      */
     public static function remove(ContentPlanItem $item): void
@@ -107,6 +187,8 @@ class PostForContentPlanItem
             return;
         }
 
+        $item->loadMissing('plan.brand.workspace.owner', 'plan.brand.socialAccount', 'images');
+
         $post->forceFill([
             'content' => self::content($item),
             'status' => PostStatus::Scheduled,
@@ -117,6 +199,8 @@ class PostForContentPlanItem
             'error_context' => null,
             'retry_at' => null,
         ])->save();
+
+        self::replaceMedia($post, $item);
     }
 
     private static function create(ContentPlanItem $item, ?User $user, PostStatus $status): Post

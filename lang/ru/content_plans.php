@@ -377,6 +377,7 @@ return [
         'bad_status' => 'Недопустимый статус.',
         'time_taken' => 'На это время уже есть пост. Одно время — один пост.',
         'boss_only' => 'Статус одобрения меняет только руководитель — по ссылке из письма.',
+        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
         'bad_date' => 'Недопустимые дата и время.',
         'code_taken' => 'ID пустой или уже используется в этом плане.',
     ],

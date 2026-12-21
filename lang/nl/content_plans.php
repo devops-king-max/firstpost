@@ -377,6 +377,7 @@ return [
         'bad_status' => 'Ongeldige status.',
         'time_taken' => 'Een ander bericht heeft dit tijdstip al. Eén tijdstip, één bericht.',
         'boss_only' => 'Alleen de leidinggevende wijzigt de goedkeuringsstatus, via de link in de e-mail.',
+        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
         'bad_date' => 'Ongeldige datum en tijd.',
         'code_taken' => 'De ID is leeg of al gebruikt in dit plan.',
     ],

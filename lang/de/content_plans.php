@@ -377,6 +377,7 @@ return [
         'bad_status' => 'Ungültiger Status.',
         'time_taken' => 'Ein anderer Beitrag hat schon diese Zeit. Eine Zeit, ein Beitrag.',
         'boss_only' => 'Nur der Chef ändert den Freigabestatus, über den Link in der E-Mail.',
+        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
         'bad_date' => 'Ungültiges Datum oder ungültige Uhrzeit.',
         'code_taken' => 'Die ID ist leer oder wird in diesem Plan schon verwendet.',
     ],
