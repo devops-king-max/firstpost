@@ -359,8 +359,12 @@ return [
             'why_notes' => '지금 이유 · 메모',
             'link' => '링크',
             'post_url' => '게시물 링크',
+            'code' => 'ID',
             'boss' => '책임자 승인 / 피드백',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => '소셜 콘텐츠 플랜',
     ],
     'import' => [
         'button' => '가져오기',

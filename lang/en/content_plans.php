@@ -359,8 +359,12 @@ return [
             'why_notes' => 'Why now · Notes',
             'link' => 'Link',
             'post_url' => 'Post link',
+            'code' => 'ID',
             'boss' => 'Boss approval / feedback',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'Social content plan',
     ],
     'import' => [
         'button' => 'Import',

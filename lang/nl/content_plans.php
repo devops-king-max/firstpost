@@ -359,8 +359,12 @@ return [
             'why_notes' => 'Waarom nu · Notities',
             'link' => 'Link',
             'post_url' => 'Link naar bericht',
+            'code' => 'ID',
             'boss' => 'Goedkeuring / feedback leidinggevende',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'Social contentplan',
     ],
     'import' => [
         'button' => 'Importeren',

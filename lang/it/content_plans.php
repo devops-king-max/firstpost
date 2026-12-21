@@ -359,8 +359,12 @@ return [
             'why_notes' => 'Perché ora · Note',
             'link' => 'Link',
             'post_url' => 'Link del post',
+            'code' => 'ID',
             'boss' => 'Approvazione / feedback del responsabile',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'Piano dei contenuti social',
     ],
     'import' => [
         'button' => 'Importa',

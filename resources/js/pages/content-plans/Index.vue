@@ -42,8 +42,15 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { confirmDialog, promptDialog } from '@/composables/useAppDialog';
 import { useUserStorage } from '@/composables/useBrowserStorage';
+import date from '@/date';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { statusLocked } from '@/lib/contentPlanStatus';
 import { filled } from '@/lib/helpers';
@@ -405,10 +412,12 @@ const historyOpen = ref(false);
 const sendingReview = ref(false);
 const reviewError = ref<string | null>(null);
 const ROUND_STATE_STYLE: Record<string, string> = {
-    waiting: 'bg-amber-100 text-amber-800',
-    answered: 'bg-emerald-100 text-emerald-800',
-    expired: 'bg-slate-100 text-slate-600',
-    replaced: 'bg-slate-100 text-slate-600',
+    waiting:
+        'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200',
+    answered:
+        'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200',
+    expired: 'bg-muted text-muted-foreground',
+    replaced: 'bg-muted text-muted-foreground',
 };
 
 const sendReview = async (): Promise<void> => {
@@ -462,7 +471,7 @@ const otherMonth = ref(props.month);
 const monthLabel = (value: string): string => {
     const [year, month] = value.split('-');
 
-    return `Tháng ${Number(month)}/${year}`;
+    return date.formatMonthYear(Number(month), Number(year));
 };
 
 const deletePlanError = ref<string | null>(null);
@@ -593,8 +602,6 @@ const drop = (target: Row): void => {
 };
 
 // ---- import
-const importOpen = ref(false);
-
 // ---- one publishing time, one post
 const takenTimes = computed((): string[] => {
     const seen = new Map<string, number>();
@@ -687,7 +694,6 @@ const importSheet = (): void => {
             brand_id: props.brand.id,
             source: 'sheet',
         });
-        importOpen.value = false;
     }
 };
 
@@ -700,7 +706,6 @@ const importCsv = (event: Event): void => {
             { brand_id: props.brand.id, source: 'csv', file },
             { forceFormData: true },
         );
-        importOpen.value = false;
     }
 };
 </script>
@@ -907,52 +912,49 @@ const importCsv = (event: Event): void => {
                             >
                         </Button>
                     </template>
-                    <div class="relative">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            data-testid="plan-import"
-                            @click="importOpen = !importOpen"
-                        >
-                            <IconUpload class="size-4" />
-                            {{ $t('content_plans.import.button') }}
-                        </Button>
-                        <div
-                            v-if="importOpen"
-                            class="absolute z-30 mt-1 flex w-64 flex-col gap-1 rounded-md border bg-card p-2 text-sm shadow-lg"
-                        >
-                            <button
-                                type="button"
-                                class="rounded px-2 py-1.5 text-left hover:bg-muted disabled:opacity-50"
+                    <DropdownMenu>
+                        <DropdownMenuTrigger as-child>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                data-testid="plan-import"
+                            >
+                                <IconUpload class="size-4" />
+                                {{ $t('content_plans.import.button') }}
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" class="w-64">
+                            <DropdownMenuItem
                                 :disabled="!brand.has_sheet"
                                 data-testid="plan-import-sheet"
-                                @click="importSheet"
+                                @select="importSheet"
                             >
-                                {{ $t('content_plans.import.from_sheet') }}
-                                <span
-                                    v-if="!brand.has_sheet"
-                                    class="block text-xs text-muted-foreground"
-                                    >{{
-                                        $t('content_plans.import.no_sheet')
-                                    }}</span
-                                >
-                            </button>
-                            <button
-                                type="button"
-                                class="rounded px-2 py-1.5 text-left hover:bg-muted"
-                                @click="csvInput?.click()"
+                                <span class="flex flex-col">
+                                    {{ $t('content_plans.import.from_sheet') }}
+                                    <span
+                                        v-if="!brand.has_sheet"
+                                        class="text-xs text-muted-foreground"
+                                        >{{
+                                            $t('content_plans.import.no_sheet')
+                                        }}</span
+                                    >
+                                </span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                data-testid="plan-import-csv"
+                                @select="csvInput?.click()"
                             >
                                 {{ $t('content_plans.import.from_csv') }}
-                            </button>
-                            <input
-                                ref="csvInput"
-                                type="file"
-                                accept=".csv,text/csv"
-                                class="hidden"
-                                @change="importCsv"
-                            />
-                        </div>
-                    </div>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <input
+                        ref="csvInput"
+                        type="file"
+                        accept=".csv,text/csv"
+                        class="hidden"
+                        @change="importCsv"
+                    />
                     <template v-if="plan">
                         <a
                             :href="`/content-plans/${plan.id}/export/csv`"
@@ -1081,7 +1083,9 @@ const importCsv = (event: Event): void => {
                             <div class="flex flex-col gap-0.5">
                                 <span
                                     class="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-                                    >Social content plan</span
+                                    >{{
+                                        $t('content_plans.overview.eyebrow')
+                                    }}</span
                                 >
                                 <h2
                                     class="text-xl font-bold"
@@ -1297,7 +1301,7 @@ const importCsv = (event: Event): void => {
                                 >
                                 <button
                                     type="button"
-                                    class="rounded-md p-1.5 text-muted-foreground opacity-0 group-hover/week:opacity-100 hover:bg-background hover:text-destructive"
+                                    class="rounded-md p-1.5 text-muted-foreground opacity-0 group-hover/week:opacity-100 hover:bg-background hover:text-destructive focus-visible:opacity-100 pointer-coarse:opacity-100"
                                     :aria-label="
                                         $t('content_plans.table.delete')
                                     "
@@ -1487,7 +1491,7 @@ const importCsv = (event: Event): void => {
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    class="rounded p-1 text-muted-foreground opacity-0 group-hover/week:opacity-100 hover:bg-background hover:text-destructive"
+                                                    class="rounded p-1 text-muted-foreground opacity-0 group-hover/week:opacity-100 hover:bg-background hover:text-destructive focus-visible:opacity-100 pointer-coarse:opacity-100"
                                                     :aria-label="
                                                         $t(
                                                             'content_plans.table.delete',

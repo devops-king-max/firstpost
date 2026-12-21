@@ -359,8 +359,12 @@ return [
             'why_notes' => 'Dlaczego teraz · Notatki',
             'link' => 'Link',
             'post_url' => 'Link do posta',
+            'code' => 'ID',
             'boss' => 'Zatwierdzenie / uwagi przełożonego',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'Plan treści social media',
     ],
     'import' => [
         'button' => 'Importuj',

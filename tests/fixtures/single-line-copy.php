@@ -330,4 +330,6 @@ return [
     'content_plans.library.attach_choose' => 21,
     'content_plans.image_reminder.open_library' => 25,
     'content_plans.image_reminder.dismiss' => 10,
+    'content_plans.overview.eyebrow' => 29,
+    'content_plans.table.columns.code' => 2,
 ];

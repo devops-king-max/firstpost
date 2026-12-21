@@ -359,8 +359,12 @@ return [
             'why_notes' => 'Kenapa sekarang · Catatan',
             'link' => 'Tautan',
             'post_url' => 'Tautan postingan',
+            'code' => 'ID',
             'boss' => 'Persetujuan / masukan atasan',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'Rencana konten sosial',
     ],
     'import' => [
         'button' => 'Impor',

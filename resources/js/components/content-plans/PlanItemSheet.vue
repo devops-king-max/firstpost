@@ -593,8 +593,9 @@ const remove = async (): Promise<void> => {
 
                 <div class="grid grid-cols-2 gap-3 text-sm">
                     <label class="flex flex-col gap-1">
-                        <span class="text-xs font-medium text-muted-foreground"
-                            >ID</span
+                        <span
+                            class="text-xs font-medium text-muted-foreground"
+                            >{{ $t('content_plans.table.columns.code') }}</span
                         >
                         <input
                             v-model="draft.code"
@@ -688,12 +689,6 @@ const remove = async (): Promise<void> => {
 
                 <div class="flex items-center gap-2">
                     <Button
-                        type="submit"
-                        :disabled="saving"
-                        data-testid="plan-item-save"
-                        >{{ $t('content_plans.card.save') }}</Button
-                    >
-                    <Button
                         type="button"
                         variant="ghost"
                         @click="emit('close')"
@@ -702,12 +697,19 @@ const remove = async (): Promise<void> => {
                     <Button
                         type="button"
                         variant="ghost"
-                        class="ms-auto text-destructive"
+                        class="text-destructive"
                         @click="remove"
                     >
                         <IconTrash class="size-4" />
                         {{ $t('content_plans.table.delete') }}
                     </Button>
+                    <Button
+                        type="submit"
+                        class="ms-auto"
+                        :disabled="saving"
+                        data-testid="plan-item-save"
+                        >{{ $t('content_plans.card.save') }}</Button
+                    >
                 </div>
             </form>
         </SheetContent>

@@ -359,8 +359,12 @@ return [
             'why_notes' => 'Vì sao đăng · Lưu ý',
             'link' => 'Link',
             'post_url' => 'Link bài đăng',
+            'code' => 'ID',
             'boss' => 'Sếp duyệt / góp ý',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'Kế hoạch nội dung mạng xã hội',
     ],
     'import' => [
         'button' => 'Nhập',

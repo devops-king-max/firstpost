@@ -359,8 +359,12 @@ return [
             'why_notes' => '今の理由 · メモ',
             'link' => 'リンク',
             'post_url' => '投稿リンク',
+            'code' => 'ID',
             'boss' => '承認者の承認 / フィードバック',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'SNSコンテンツプラン',
     ],
     'import' => [
         'button' => 'インポート',

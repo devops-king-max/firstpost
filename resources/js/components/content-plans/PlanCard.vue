@@ -152,7 +152,7 @@ const statusLabel = computed(
             :href="item.post_url"
             target="_blank"
             rel="noopener"
-            class="inline-flex items-center gap-1 self-start text-xs text-blue-600 hover:underline"
+            class="inline-flex items-center gap-1 self-start text-xs text-blue-600 hover:underline dark:text-blue-400"
             @click.stop
         >
             <IconExternalLink class="size-3.5" />

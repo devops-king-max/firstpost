@@ -359,8 +359,12 @@ return [
             'why_notes' => '为何现在 · 备注',
             'link' => '链接',
             'post_url' => '帖子链接',
+            'code' => 'ID',
             'boss' => '负责人审批 / 反馈',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => '社交内容计划',
     ],
     'import' => [
         'button' => '导入',

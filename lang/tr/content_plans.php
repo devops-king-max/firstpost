@@ -359,8 +359,12 @@ return [
             'why_notes' => 'Neden şimdi · Notlar',
             'link' => 'Bağlantı',
             'post_url' => 'Gönderi bağlantısı',
+            'code' => 'ID',
             'boss' => 'Yönetici onayı / geri bildirimi',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'Sosyal içerik planı',
     ],
     'import' => [
         'button' => 'İçe aktar',

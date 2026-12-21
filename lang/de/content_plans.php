@@ -359,8 +359,12 @@ return [
             'why_notes' => 'Warum jetzt · Notizen',
             'link' => 'Link',
             'post_url' => 'Beitragslink',
+            'code' => 'ID',
             'boss' => 'Freigabe / Feedback vom Chef',
         ],
+    ],
+    'overview' => [
+        'eyebrow' => 'Social-Media-Inhaltsplan',
     ],
     'import' => [
         'button' => 'Importieren',
