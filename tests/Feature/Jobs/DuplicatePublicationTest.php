@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\Post\PublishStatus;
+use App\Enums\Post\RecurrenceFrequency;
 use App\Jobs\PublishToSocialPlatform;
 use App\Models\Post;
 use App\Models\SocialAccount;
@@ -87,3 +88,15 @@ test('the same text still goes out when the first copy cannot block it', functio
 
     expect($post->refresh()->publish_status)->toBe(PublishStatus::Published);
 })->with(['another channel', 'deleted on the network', 'failed', 'published long ago', 'a different text']);
+
+test('the next occurrence of a recurring post still goes out', function () {
+    $series = ['recurrence_frequency' => RecurrenceFrequency::Week, 'recurrence_interval' => 1, 'recurrence_remaining' => 3];
+    duplicateLivePost($this->account, 'Mỗi thứ Hai: mẹo marketing', $series);
+    $next = duplicateDuePost($this->account, 'Mỗi thứ Hai: mẹo marketing');
+    $next->forceFill($series)->save();
+    expectPublisherCalls(1);
+
+    (new PublishToSocialPlatform($next))->handle();
+
+    expect($next->refresh()->publish_status)->toBe(PublishStatus::Published);
+});

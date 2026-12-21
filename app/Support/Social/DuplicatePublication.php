@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Cache;
  * One text goes to a channel once. A post whose text is already live on its channel (published, being published or
  * waiting for the network's review) is not sent again: a second copy scheduled by the content plan, or published by
  * hand on top of one that already went out, would show twice on the Page. A copy deleted on the network no longer
- * counts, so the user can publish it again after removing the first one.
+ * counts, so the user can publish it again after removing the first one. A recurring post repeats its text on purpose,
+ * so its occurrences are never held back.
  */
 class DuplicatePublication
 {
@@ -38,7 +39,7 @@ class DuplicatePublication
     {
         $text = self::text($post->content);
 
-        if ($text === '' || $post->social_account_id === null) {
+        if ($text === '' || $post->social_account_id === null || $post->isRecurring()) {
             $post->markPublicationPublishing();
 
             return null;
