@@ -15,6 +15,13 @@ export interface LibraryImageItem {
     at: string | null;
 }
 
+/** The brand and month an image is listed under; `unsorted` holds images that sit in no plan. */
+export interface LibraryImageGroup {
+    key: string;
+    brand: string;
+    month: string | null;
+}
+
 export interface LibraryImage {
     id: string;
     url: string;
@@ -26,6 +33,25 @@ export interface LibraryImage {
     /** The post is published: its images can no longer change. */
     locked: boolean;
     item: LibraryImageItem | null;
+    group: LibraryImageGroup;
+}
+
+/** The images the page has loaded so far (Inertia's scroll prop). */
+export interface LibraryImagePage {
+    data: LibraryImage[];
+    meta: { hasNextPage: boolean };
+}
+
+export interface LibraryFilters {
+    q: string;
+    brand: string;
+    month: string;
+    status: string;
+}
+
+export interface LibraryBrand {
+    id: string;
+    name: string;
 }
 
 /** The images of one brand's plan for one month; a group with no month holds images that sit in no plan. */
@@ -44,6 +70,12 @@ export interface LibraryPost {
     code: string;
     at: string | null;
 }
+
+export const BRAND_NONE = 'none';
+
+export const STATUS_ATTACHED = 'attached';
+
+export const STATUS_WAITING = 'waiting';
 
 export interface LibraryCounts {
     total: number;
@@ -91,3 +123,22 @@ export const attachedTo = (item: LibraryImageItem, $t: Translate): string =>
         code: item.code,
         time: item.at ?? '',
     });
+
+/** The loaded images in their order, split into the group headers (brand · month) they sit under. */
+export const groupImages = (images: LibraryImage[]): LibraryGroup[] => {
+    const groups: LibraryGroup[] = [];
+
+    images.forEach((image) => {
+        const last = groups[groups.length - 1];
+
+        if (last !== undefined && last.key === image.group.key) {
+            last.images.push(image);
+
+            return;
+        }
+
+        groups.push({ ...image.group, images: [image] });
+    });
+
+    return groups;
+};

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\ContentPlan\Module\Image\ParseImageFileName;
+use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Models\BrandProfile;
 use App\Models\ContentPlan;
@@ -235,20 +236,24 @@ test('the library page lists the images by brand and month, and the posts that c
         ->assertInertia(fn ($page) => $page
             ->component('content-plans/Images')
             ->where('counts', ['total' => 2, 'waiting' => 1])
-            ->has('groups', 2)
-            ->where('groups.0.month', null)
-            ->where('groups.0.images.0.name', 'logo.png')
-            ->where('groups.1.brand', 'Luxe Hotel')
-            ->where('groups.1.month', $this->month->format('Y-m'))
-            ->where('groups.1.images.0.item.code', 'P17')
-            ->where('groups.1.images.0.item.at', $local->format('d/m H:i'))
+            ->has('images.data', 2)
+            ->where('images.data.0.name', 'logo.png')
+            ->where('images.data.0.group.key', 'unsorted')
+            ->where('images.data.0.group.month', null)
+            ->where('images.data.1.group.brand', 'Luxe Hotel')
+            ->where('images.data.1.group.month', $this->month->format('Y-m'))
+            ->where('images.data.1.item.code', 'P17')
+            ->where('images.data.1.item.at', $local->format('d/m H:i'))
+            ->has('names', 2)
+            ->has('brands', 2)
+            ->where('months', [$this->month->format('Y-m')])
             ->has('posts', 4));
 });
 
 test('the empty library renders', function () {
     $this->actingAs($this->user)
         ->get(route('app.content-plans.images.index'))
-        ->assertInertia(fn ($page) => $page->where('counts', ['total' => 0, 'waiting' => 0])->has('groups', 0));
+        ->assertInertia(fn ($page) => $page->where('counts', ['total' => 0, 'waiting' => 0])->has('images.data', 0));
 });
 
 test('an image is attached to a post, detached and deleted from the library', function () {
@@ -381,4 +386,169 @@ test('a delete of several images touches only the current workspace and needs a 
     $this->actingAs($this->user)->delete(route('app.content-plans.images.destroy-many'), ['ids' => []])->assertSessionHasErrors('ids');
 
     expect($ours->fresh())->not->toBeNull();
+});
+
+
+/**
+ * Creates one image row straight in the library, without the upload and its matcher.
+ */
+function libraryImage(array $attributes = []): ContentPlanImage
+{
+    static $counter = 0;
+    $counter++;
+
+    return ContentPlanImage::query()->create([
+        'workspace_id' => test()->workspace->id, 'content_plan_id' => null, 'content_plan_item_id' => null, 'position' => $counter,
+        'disk' => config('filesystems.default'), 'path' => "medias/content-plans/seed-{$counter}.png", 'original_name' => "seed-{$counter}.png",
+        'mime_type' => 'image/png', 'size' => 1, ...$attributes,
+    ]);
+}
+
+function libraryNames($response): array
+{
+    return collect($response->viewData('page')['props']['images']['data'])->pluck('name')->all();
+}
+
+test('the library page pages the images and keeps the groups together', function () {
+    config(['app.pagination.default' => 3]);
+
+    libraryImage(['original_name' => 'loose.png']);
+    $nextMonth = $this->month->addMonthNoOverflow();
+    $laterPlan = ContentPlan::query()->create(['workspace_id' => $this->workspace->id, 'brand_profile_id' => $this->lx->id, 'month' => $nextMonth->toDateString()]);
+
+    foreach (['a.png' => [$this->lxPlan, 1], 'b.png' => [$this->lxPlan, 2], 'c.png' => [$laterPlan, 1], 'd.png' => [$this->fpPlan, 1]] as $name => [$plan, $position]) {
+        libraryImage(['original_name' => $name, 'content_plan_id' => $plan->id, 'position' => $position]);
+    }
+
+    $first = $this->actingAs($this->user)->get(route('app.content-plans.images.index'))->assertOk();
+
+    // no plan first, then brand name (First Post before Luxe Hotel), then the newest month first
+    expect(libraryNames($first))->toBe(['loose.png', 'd.png', 'c.png']);
+
+    $this->actingAs($this->user)->get(route('app.content-plans.images.index', ['page' => 2]))
+        ->assertInertia(fn ($page) => $page->has('images.data', 2)->where('images.data.0.name', 'a.png')->where('images.data.1.name', 'b.png')->where('counts.total', 5));
+});
+
+test('the search matches every word of the name in any case, and a percent sign is not a wildcard', function () {
+    libraryImage(['original_name' => 'Summer Sale_Banner.png']);
+    libraryImage(['original_name' => 'Summer 50% off.png']);
+    libraryImage(['original_name' => 'winter.png']);
+
+    $names = fn (string $q): array => libraryNames($this->actingAs($this->user)->get(route('app.content-plans.images.index', ['q' => $q])));
+
+    expect($names('SALE summer'))->toBe(['Summer Sale_Banner.png'])
+        ->and($names('50%'))->toBe(['Summer 50% off.png'])
+        ->and($names('%'))->toBe(['Summer 50% off.png'])
+        ->and($names('sale_banner'))->toBe(['Summer Sale_Banner.png'])
+        ->and($names('sale-banner'))->toBe([])
+        ->and($names('nothing'))->toBe([]);
+});
+
+test('the brand, month and status filters narrow the images, and none means no plan', function () {
+    $nextMonth = $this->month->addMonthNoOverflow();
+    $laterPlan = ContentPlan::query()->create(['workspace_id' => $this->workspace->id, 'brand_profile_id' => $this->lx->id, 'month' => $nextMonth->toDateString()]);
+
+    libraryImage(['original_name' => 'loose.png']);
+    libraryImage(['original_name' => 'lx-attached.png', 'content_plan_id' => $this->lxPlan->id, 'content_plan_item_id' => $this->lxP17->id]);
+    libraryImage(['original_name' => 'lx-waiting.png', 'content_plan_id' => $this->lxPlan->id]);
+    libraryImage(['original_name' => 'lx-later.png', 'content_plan_id' => $laterPlan->id]);
+    libraryImage(['original_name' => 'fp.png', 'content_plan_id' => $this->fpPlan->id, 'content_plan_item_id' => $this->fpP01->id]);
+
+    $names = fn (array $query): array => libraryNames($this->actingAs($this->user)->get(route('app.content-plans.images.index', $query)));
+    $sorted = fn (array $list): array => collect($list)->sort()->values()->all();
+
+    expect($sorted($names(['brand' => 'none'])))->toBe(['loose.png'])
+        ->and($sorted($names(['brand' => $this->fp->id])))->toBe(['fp.png'])
+        ->and($sorted($names(['brand' => $this->lx->id])))->toBe(['lx-attached.png', 'lx-later.png', 'lx-waiting.png'])
+        ->and($sorted($names(['month' => $nextMonth->format('Y-m')])))->toBe(['lx-later.png'])
+        ->and($sorted($names(['status' => 'waiting'])))->toBe(['loose.png', 'lx-later.png', 'lx-waiting.png'])
+        ->and($sorted($names(['status' => 'attached'])))->toBe(['fp.png', 'lx-attached.png'])
+        ->and($sorted($names(['brand' => $this->lx->id, 'month' => $this->month->format('Y-m'), 'status' => 'waiting'])))->toBe(['lx-waiting.png']);
+
+    // the counts and the name list are the whole library, whatever the filters
+    $this->actingAs($this->user)->get(route('app.content-plans.images.index', ['status' => 'waiting']))
+        ->assertInertia(fn ($page) => $page->where('counts', ['total' => 5, 'waiting' => 3])->has('names', 5)->where('filters.status', 'waiting'));
+});
+
+test('a filter that is not valid is refused', function (array $query, string $field) {
+    $this->actingAs($this->user)->get(route('app.content-plans.images.index', $query))->assertSessionHasErrors($field);
+})->with([
+    'status' => [['status' => 'all'], 'status'],
+    'month' => [['month' => '2027-13'], 'month'],
+    'brand' => [['brand' => 'not-a-brand'], 'brand'],
+]);
+
+test('the library of another workspace never shows in the list or the filters', function () {
+    libraryImage(['original_name' => 'ours.png']);
+
+    $stranger = User::factory()->create();
+    $strangerWorkspace = Workspace::factory()->create(['user_id' => $stranger->id]);
+    $stranger->update(['current_workspace_id' => $strangerWorkspace->id]);
+
+    $this->actingAs($stranger)->get(route('app.content-plans.images.index', ['q' => 'ours']))
+        ->assertInertia(fn ($page) => $page->has('images.data', 0)->has('names', 0)->has('brands', 0)->has('months', 0));
+});
+
+test('several images are attached to one post at once, in their order, up to what fits', function () {
+    $first = libraryImage(['original_name' => 'one.png']);
+    $second = libraryImage(['original_name' => 'two.png']);
+
+    $this->actingAs($this->user)
+        ->patch(route('app.content-plans.images.move-many'), ['ids' => [$second->id, $first->id], 'item_id' => $this->lxP18->id])
+        ->assertRedirect()
+        ->assertSessionHas('flash.success');
+
+    expect($this->lxP18->images()->pluck('original_name')->all())->toBe(['one.png', 'two.png'])
+        ->and($first->fresh()->content_plan_id)->toBe($this->lxPlan->id);
+});
+
+test('a bulk attach stops at the post cap and reports what it left', function () {
+    for ($i = 0; $i < StoreContentPlanImages::MAX_PER_POST - 1; $i++) {
+        libraryImage(['content_plan_id' => $this->lxPlan->id, 'content_plan_item_id' => $this->lxP18->id]);
+    }
+    $a = libraryImage(['original_name' => 'a.png']);
+    $b = libraryImage(['original_name' => 'b.png']);
+
+    $this->actingAs($this->user)
+        ->patch(route('app.content-plans.images.move-many'), ['ids' => [$a->id, $b->id], 'item_id' => $this->lxP18->id])
+        ->assertSessionHas('flash.success', fn (string $message): bool => str_contains($message, 'P18'));
+
+    expect($this->lxP18->images()->count())->toBe(StoreContentPlanImages::MAX_PER_POST)
+        ->and($a->fresh()->content_plan_item_id)->toBe($this->lxP18->id)
+        ->and($b->fresh()->content_plan_item_id)->toBeNull();
+});
+
+test('a bulk attach or detach leaves the images of a published post alone and refuses a published target', function () {
+    $published = libraryPost($this->lxPlan, 'P41', $this->month->addDays(26)->setTime(8, 0), ItemStatus::Published);
+    $locked = libraryImage(['content_plan_id' => $this->lxPlan->id, 'content_plan_item_id' => $published->id]);
+    $free = libraryImage(['content_plan_id' => $this->lxPlan->id, 'content_plan_item_id' => $this->lxP17->id]);
+
+    $this->actingAs($this->user)
+        ->patch(route('app.content-plans.images.move-many'), ['ids' => [$locked->id, $free->id], 'item_id' => null])
+        ->assertRedirect();
+
+    expect($locked->fresh()->content_plan_item_id)->toBe($published->id)
+        ->and($free->fresh()->content_plan_item_id)->toBeNull();
+
+    $this->actingAs($this->user)
+        ->patch(route('app.content-plans.images.move-many'), ['ids' => [$free->id], 'item_id' => $published->id])
+        ->assertSessionHasErrors('images');
+
+    expect($free->fresh()->content_plan_item_id)->toBeNull();
+});
+
+test('a bulk move touches only the current workspace', function () {
+    $ours = libraryImage(['original_name' => 'ours.png']);
+
+    $stranger = User::factory()->create();
+    $strangerWorkspace = Workspace::factory()->create(['user_id' => $stranger->id]);
+    $stranger->update(['current_workspace_id' => $strangerWorkspace->id]);
+
+    // their images only: ours is ignored, and a post of ours is not theirs to fill
+    $this->actingAs($stranger)->patch(route('app.content-plans.images.move-many'), ['ids' => [$ours->id], 'item_id' => null])->assertRedirect();
+    $this->actingAs($stranger)->patch(route('app.content-plans.images.move-many'), ['ids' => [$ours->id], 'item_id' => $this->lxP18->id])->assertNotFound();
+
+    $this->actingAs($this->user)->patch(route('app.content-plans.images.move-many'), ['ids' => []])->assertSessionHasErrors('ids');
+
+    expect($ours->fresh()->content_plan_item_id)->toBeNull()->and($this->lxP18->images()->count())->toBe(0);
 });

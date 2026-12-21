@@ -1,0 +1,93 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+
+import {
+    postLabel,
+    type LibraryPost,
+} from '@/components/content-plans/libraryImages';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { filled } from '@/lib/helpers';
+
+defineProps<{
+    open: boolean;
+    count: number;
+    posts: LibraryPost[];
+    loading: boolean;
+}>();
+
+const emit = defineEmits<{ cancel: []; confirm: [itemId: string] }>();
+
+const itemId = ref('');
+const canConfirm = computed(() => filled(itemId.value));
+
+const onOpenChange = (open: boolean): void => {
+    if (!open) {
+        emit('cancel');
+    }
+};
+
+const cancel = (): void => {
+    emit('cancel');
+};
+
+const confirm = (): void => {
+    if (canConfirm.value) {
+        emit('confirm', itemId.value);
+    }
+};
+</script>
+
+<template>
+    <Dialog :open="open" @update:open="onOpenChange">
+        <DialogContent data-testid="library-attach-dialog">
+            <DialogHeader>
+                <DialogTitle>{{
+                    $t('content_plans.library.attach_title', {
+                        count: String(count),
+                    })
+                }}</DialogTitle>
+                <DialogDescription class="sr-only">{{
+                    $t('content_plans.library.attach_choose')
+                }}</DialogDescription>
+            </DialogHeader>
+            <select
+                v-model="itemId"
+                class="h-9 w-full min-w-0 rounded-md border bg-card px-2 text-sm"
+                :aria-label="$t('content_plans.library.attach_choose')"
+                data-testid="library-attach-select"
+            >
+                <option value="">
+                    {{ $t('content_plans.library.attach_choose') }}
+                </option>
+                <option v-for="post in posts" :key="post.id" :value="post.id">
+                    {{ postLabel(post) }}
+                </option>
+            </select>
+            <DialogFooter>
+                <Button
+                    variant="outline"
+                    data-testid="library-attach-cancel"
+                    @click="cancel"
+                >
+                    {{ $t('common.cancel') }}
+                </Button>
+                <Button
+                    :loading="loading"
+                    :disabled="!canConfirm"
+                    data-testid="library-attach-confirm"
+                    @click="confirm"
+                >
+                    {{ $t('content_plans.library.attach_confirm') }}
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+</template>

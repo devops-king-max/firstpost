@@ -19,23 +19,77 @@ const props = defineProps<{
     posts: LibraryPost[];
     /** Picked for a delete of several images at once. */
     selected: boolean;
+    /** Another image is being dragged and may be dropped here, onto this image's post. */
+    droppable: boolean;
 }>();
 
-const emit = defineEmits<{ toggle: [id: string] }>();
+const emit = defineEmits<{
+    toggle: [id: string];
+    open: [id: string];
+    dragStart: [id: string];
+    dragEnd: [];
+    drop: [image: LibraryImage];
+}>();
 
-const REFRESH = ['groups', 'posts', 'counts', 'flash'];
+const REFRESH = ['images', 'names', 'posts', 'counts', 'flash'];
 
 const choosing = ref(false);
 
 const isAttached = computed(() => props.image.item !== null);
 
+const isOver = ref(false);
+
 const cardClass = computed(() => {
+    if (isOver.value) {
+        return 'border-teal-500 bg-teal-50 ring-2 ring-teal-500 dark:bg-teal-500/10';
+    }
+
     if (props.selected) {
         return 'border-teal-500 ring-2 ring-teal-500/40';
     }
 
     return '';
 });
+
+const isDraggable = computed(() => !props.image.locked);
+
+const openImage = (): void => {
+    emit('open', props.image.id);
+};
+
+const onDragStart = (event: DragEvent): void => {
+    event.dataTransfer?.setData('text/plain', props.image.id);
+    emit('dragStart', props.image.id);
+};
+
+const onDragEnd = (): void => {
+    isOver.value = false;
+    emit('dragEnd');
+};
+
+const onDragOver = (event: DragEvent): void => {
+    if (!props.droppable) {
+        return;
+    }
+
+    event.preventDefault();
+    isOver.value = true;
+};
+
+const onDragLeave = (): void => {
+    isOver.value = false;
+};
+
+const onDrop = (event: DragEvent): void => {
+    isOver.value = false;
+
+    if (!props.droppable) {
+        return;
+    }
+
+    event.preventDefault();
+    emit('drop', props.image);
+};
 
 const toggleSelected = (): void => {
     emit('toggle', props.image.id);
@@ -91,22 +145,30 @@ const remove = async (): Promise<void> => {
     <li
         class="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card"
         :class="cardClass"
+        :draggable="isDraggable"
         :data-testid="`library-image-${image.id}`"
+        @dragstart="onDragStart"
+        @dragend="onDragEnd"
+        @dragover="onDragOver"
+        @dragleave="onDragLeave"
+        @drop="onDrop"
     >
         <div class="relative">
-            <a
-                :href="image.url"
-                target="_blank"
-                rel="noopener"
-                class="block aspect-square bg-muted"
+            <button
+                type="button"
+                class="block aspect-square w-full bg-muted"
+                :aria-label="image.name"
+                data-testid="library-image-open"
+                @click="openImage"
             >
                 <img
                     :src="image.url"
                     :alt="image.name"
                     loading="lazy"
                     class="size-full object-cover"
+                    draggable="false"
                 />
-            </a>
+            </button>
             <Checkbox
                 :model-value="selected"
                 :disabled="image.locked"
