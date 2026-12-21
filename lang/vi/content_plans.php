@@ -251,6 +251,7 @@ return [
         'bulk_detached' => 'Đã gỡ :count ảnh khỏi bài.',
         'bulk_skipped_full' => ':count ảnh chưa gắn được: :code đã có :max ảnh.',
         'bulk_skipped_locked' => ':count ảnh được giữ nguyên: bài của chúng đã đăng.',
+        'bulk_delete_kept' => ':count ảnh không bị xóa: bài của chúng đã đăng.',
         'lightbox_title' => 'Xem ảnh',
         'lightbox_close' => 'Đóng',
         'lightbox_previous' => 'Ảnh trước',

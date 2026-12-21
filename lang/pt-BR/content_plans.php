@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count imagens desanexadas.',
         'bulk_skipped_full' => ':count imagens não anexadas: :code já tem :max imagens.',
         'bulk_skipped_locked' => ':count imagens ficaram como estão: o post delas já foi publicado.',
+        'bulk_delete_kept' => ':count imagens não foram excluídas: o post delas já foi publicado.',
         'lightbox_title' => 'Prévia da imagem',
         'lightbox_close' => 'Fechar',
         'lightbox_previous' => 'Imagem anterior',

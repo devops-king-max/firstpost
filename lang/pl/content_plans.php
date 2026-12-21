@@ -251,6 +251,7 @@ return [
         'bulk_detached' => 'Odpięto :count obrazów.',
         'bulk_skipped_full' => 'Nie przypisano :count obrazów: :code ma już :max obrazów.',
         'bulk_skipped_locked' => 'Bez zmian zostało :count obrazów: ich post jest opublikowany.',
+        'bulk_delete_kept' => 'Nie usunięto :count obrazów: ich post jest opublikowany.',
         'lightbox_title' => 'Podgląd obrazu',
         'lightbox_close' => 'Zamknij',
         'lightbox_previous' => 'Poprzedni obraz',

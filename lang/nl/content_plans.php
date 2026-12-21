@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count afbeeldingen ontkoppeld.',
         'bulk_skipped_full' => ':count afbeeldingen niet gekoppeld: :code heeft al :max afbeeldingen.',
         'bulk_skipped_locked' => ':count afbeeldingen blijven zoals ze zijn: hun post is gepubliceerd.',
+        'bulk_delete_kept' => ':count afbeeldingen niet verwijderd: hun post is gepubliceerd.',
         'lightbox_title' => 'Afbeeldingsvoorbeeld',
         'lightbox_close' => 'Sluiten',
         'lightbox_previous' => 'Vorige afbeelding',

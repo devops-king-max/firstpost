@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count Bilder gelöst.',
         'bulk_skipped_full' => ':count Bilder nicht zugeordnet: :code hat schon :max Bilder.',
         'bulk_skipped_locked' => ':count Bilder bleiben, wie sie sind: ihr Beitrag ist veröffentlicht.',
+        'bulk_delete_kept' => ':count Bilder nicht gelöscht: ihr Beitrag ist veröffentlicht.',
         'lightbox_title' => 'Bildvorschau',
         'lightbox_close' => 'Schließen',
         'lightbox_previous' => 'Vorheriges Bild',

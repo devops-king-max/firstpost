@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\ContentPlan\Module\Image;
 
+use App\Enums\ContentPlan\ItemStatus;
 use App\Models\ContentPlanImage;
 use App\Models\ContentPlanItem;
 use Illuminate\Support\Collection;
@@ -74,8 +75,10 @@ class MatchImageToPost
      */
     public static function byName(array $parsed, Collection $items, array $brandPrefixes = []): ?ContentPlanItem
     {
-        $candidates = $items->filter(function (ContentPlanItem $item) use ($parsed): bool {
-            if ($item->publish_at === null) {
+        $now = now();
+
+        $candidates = $items->filter(function (ContentPlanItem $item) use ($parsed, $now): bool {
+            if ($item->publish_at === null || $item->status === ItemStatus::Published || $item->publish_at->lessThan($now)) {
                 return false;
             }
 
@@ -103,6 +106,11 @@ class MatchImageToPost
             if ($candidates->count() > 1) {
                 $candidates = self::narrow($candidates, fn (ContentPlanItem $item): bool => in_array($prefix, $brandPrefixes[$item->plan->brand_profile_id] ?? [], true));
             }
+        }
+
+        if ($candidates->count() > 1) {
+            $nearestYear = $candidates->min(fn (ContentPlanItem $item): int => $item->publish_at->setTimezone($item->plan->brand?->tz() ?? 'Asia/Ho_Chi_Minh')->year);
+            $candidates = $candidates->filter(fn (ContentPlanItem $item): bool => $item->publish_at->setTimezone($item->plan->brand?->tz() ?? 'Asia/Ho_Chi_Minh')->year === $nearestYear)->values();
         }
 
         return $candidates->count() === 1 ? $candidates->first() : null;

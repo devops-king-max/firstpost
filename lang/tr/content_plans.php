@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count görsel ayrıldı.',
         'bulk_skipped_full' => ':count görsel eklenemedi: :code zaten :max görsele sahip.',
         'bulk_skipped_locked' => ':count görsel olduğu gibi kaldı: gönderileri yayınlanmış.',
+        'bulk_delete_kept' => ':count görsel silinmedi: gönderileri yayınlanmış.',
         'lightbox_title' => 'Görsel önizleme',
         'lightbox_close' => 'Kapat',
         'lightbox_previous' => 'Önceki görsel',

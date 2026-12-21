@@ -52,7 +52,13 @@ class MoveLibraryImages
                 continue;
             }
 
-            StoreContentPlanImages::move($image, $target);
+            if (! StoreContentPlanImages::move($image, $target)) {
+                $result['skipped_full']++;
+                $room = 0;
+
+                continue;
+            }
+
             $result['moved']++;
 
             if ($room !== null) {

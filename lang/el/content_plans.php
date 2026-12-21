@@ -251,6 +251,7 @@ return [
         'bulk_detached' => 'Αποσυνδέθηκαν :count εικόνες.',
         'bulk_skipped_full' => 'Δεν συνδέθηκαν :count εικόνες: η :code έχει ήδη :max εικόνες.',
         'bulk_skipped_locked' => 'Έμειναν ως έχουν :count εικόνες: η ανάρτησή τους έχει δημοσιευτεί.',
+        'bulk_delete_kept' => 'Δεν διαγράφηκαν :count εικόνες: η ανάρτησή τους έχει δημοσιευτεί.',
         'lightbox_title' => 'Προεπισκόπηση εικόνας',
         'lightbox_close' => 'Κλείσιμο',
         'lightbox_previous' => 'Προηγούμενη εικόνα',

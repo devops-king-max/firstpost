@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count 枚の画像を外しました。',
         'bulk_skipped_full' => ':count 枚は添付できませんでした：:code はすでに :max 枚あります。',
         'bulk_skipped_locked' => ':count 枚はそのままです：投稿が公開済みです。',
+        'bulk_delete_kept' => ':count 枚は削除されていません：投稿が公開済みです。',
         'lightbox_title' => '画像プレビュー',
         'lightbox_close' => '閉じる',
         'lightbox_previous' => '前の画像',

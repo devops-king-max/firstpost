@@ -251,6 +251,7 @@ return [
         'bulk_detached' => 'Відкріплено зображень: :count.',
         'bulk_skipped_full' => 'Не прикріплено зображень: :count. У :code вже :max зображень.',
         'bulk_skipped_locked' => 'Без змін лишилося зображень: :count. Їхній допис опубліковано.',
+        'bulk_delete_kept' => 'Не видалено зображень: :count. Їхній допис опубліковано.',
         'lightbox_title' => 'Перегляд зображення',
         'lightbox_close' => 'Закрити',
         'lightbox_previous' => 'Попереднє зображення',

@@ -251,6 +251,7 @@ return [
         'bulk_detached' => '已取消关联 :count 张图片。',
         'bulk_skipped_full' => ':count 张图片未能关联：:code 已有 :max 张图片。',
         'bulk_skipped_locked' => ':count 张图片保持不变：其帖子已发布。',
+        'bulk_delete_kept' => ':count 张图片未删除：其帖子已发布。',
         'lightbox_title' => '图片预览',
         'lightbox_close' => '关闭',
         'lightbox_previous' => '上一张',

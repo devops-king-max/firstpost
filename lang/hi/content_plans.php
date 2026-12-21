@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count इमेज अलग की गईं।',
         'bulk_skipped_full' => ':count इमेज नहीं जुड़ीं: :code में पहले से :max इमेज हैं।',
         'bulk_skipped_locked' => ':count इमेज जैसी थीं वैसी रहीं: उनकी पोस्ट प्रकाशित हो चुकी है।',
+        'bulk_delete_kept' => ':count इमेज नहीं हटाई गईं: उनकी पोस्ट प्रकाशित हो चुकी है।',
         'lightbox_title' => 'इमेज पूर्वावलोकन',
         'lightbox_close' => 'बंद करें',
         'lightbox_previous' => 'पिछली इमेज',

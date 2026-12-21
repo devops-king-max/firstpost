@@ -251,6 +251,7 @@ return [
         'bulk_detached' => 'Отвязано изображений: :count.',
         'bulk_skipped_full' => 'Не привязано изображений: :count. В :code уже :max изображений.',
         'bulk_skipped_locked' => 'Без изменений осталось изображений: :count. Их пост опубликован.',
+        'bulk_delete_kept' => 'Не удалено изображений: :count. Их пост опубликован.',
         'lightbox_title' => 'Просмотр изображения',
         'lightbox_close' => 'Закрыть',
         'lightbox_previous' => 'Предыдущее изображение',

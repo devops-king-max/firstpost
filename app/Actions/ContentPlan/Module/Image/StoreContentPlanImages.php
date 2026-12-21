@@ -41,17 +41,16 @@ class StoreContentPlanImages
         foreach ($files as $index => $file) {
             $relative = self::relative($paths[$index] ?? null);
             $name = Str::limit($file->getClientOriginalName(), 250, '');
-
-            if (! self::claimName($taken, $name)) {
-                $result['duplicates'][] = $name;
-
-                continue;
-            }
-
             $target = $item ?? ($relative !== null ? MatchImageToPost::find($relative, $items) : null);
 
             if ($target !== null && ! self::attachable($target)) {
                 $target = null;
+            }
+
+            if (! self::claimName($taken, $name, $target)) {
+                $result['duplicates'][] = $name;
+
+                continue;
             }
 
             if ($target !== null && $target->images()->reorder()->count() >= self::MAX_PER_POST) {
@@ -63,11 +62,15 @@ class StoreContentPlanImages
             $path = $file->storeAs(self::DIRECTORY.'/'.$plan->id, Str::uuid()->toString().'.'.self::extension($file), $disk);
             [$width, $height] = @getimagesize($file->getRealPath()) ?: [null, null];
 
-            $stored = DB::transaction(function () use ($plan, $target, $disk, $path, $name, $relative, $file, $width, $height): bool {
+            $stored = DB::transaction(function () use ($plan, $target, $disk, $path, $name, $relative, $file, $width, $height): string {
                 Workspace::query()->whereKey($plan->workspace_id)->lockForUpdate()->first();
 
-                if (self::nameExists($plan->workspace_id, $name)) {
-                    return false;
+                if (self::nameExists($plan->workspace_id, $name, $target)) {
+                    return 'duplicate';
+                }
+
+                if (self::isFull($target)) {
+                    return 'full';
                 }
 
                 ContentPlanImage::query()->create([
@@ -85,12 +88,12 @@ class StoreContentPlanImages
                     'height' => $height,
                 ]);
 
-                return true;
+                return 'stored';
             });
 
-            if (! $stored) {
+            if ($stored !== 'stored') {
                 Storage::disk($disk)->delete((string) $path);
-                $result['duplicates'][] = $name;
+                $result[$stored === 'full' ? 'full' : 'duplicates'][] = $name;
 
                 continue;
             }
@@ -127,17 +130,16 @@ class StoreContentPlanImages
         foreach ($files as $index => $file) {
             $relative = self::relative($paths[$index] ?? null);
             $name = Str::limit($file->getClientOriginalName(), 250, '');
-
-            if (! self::claimName($taken, $name)) {
-                $result['duplicates'][] = $name;
-
-                continue;
-            }
-
             $target = MatchImageToPost::findInWorkspace($name, $relative, $items, $prefixes);
 
             if ($target !== null && ! self::attachable($target)) {
                 $target = null;
+            }
+
+            if (! self::claimName($taken, $name, $target)) {
+                $result['duplicates'][] = $name;
+
+                continue;
             }
 
             if ($target !== null && $target->images()->reorder()->count() >= self::MAX_PER_POST) {
@@ -149,11 +151,15 @@ class StoreContentPlanImages
             $path = $file->storeAs(self::DIRECTORY.'/'.$workspace->id, Str::uuid()->toString().'.'.self::extension($file), $disk);
             [$width, $height] = @getimagesize($file->getRealPath()) ?: [null, null];
 
-            $stored = DB::transaction(function () use ($workspace, $target, $disk, $path, $name, $relative, $file, $width, $height): bool {
+            $stored = DB::transaction(function () use ($workspace, $target, $disk, $path, $name, $relative, $file, $width, $height): string {
                 Workspace::query()->whereKey($workspace->id)->lockForUpdate()->first();
 
-                if (self::nameExists($workspace->id, $name)) {
-                    return false;
+                if (self::nameExists($workspace->id, $name, $target)) {
+                    return 'duplicate';
+                }
+
+                if (self::isFull($target)) {
+                    return 'full';
                 }
 
                 ContentPlanImage::query()->create([
@@ -171,12 +177,12 @@ class StoreContentPlanImages
                     'height' => $height,
                 ]);
 
-                return true;
+                return 'stored';
             });
 
-            if (! $stored) {
+            if ($stored !== 'stored') {
                 Storage::disk($disk)->delete((string) $path);
-                $result['duplicates'][] = $name;
+                $result[$stored === 'full' ? 'full' : 'duplicates'][] = $name;
 
                 continue;
             }
@@ -198,17 +204,43 @@ class StoreContentPlanImages
     }
 
     /**
-     * The names of the workspace's images, lowercased: an image name is used once per workspace, whatever its case.
+     * What makes an image name "the same": a name in the library format is used once per workspace, whatever its case;
+     * any other name ("banner.png" in a folder per post) only collides with the same name on the same post, or among the
+     * images still waiting.
+     */
+    private static function nameKey(string $name, ?ContentPlanItem $target): string
+    {
+        $lower = Str::lower($name);
+
+        if (ParseImageFileName::parse($name) !== null) {
+            return "library:{$lower}";
+        }
+
+        return 'post:'.($target?->id ?? 'waiting').":{$lower}";
+    }
+
+    /**
+     * The keys of the workspace's images.
      *
      * @return array<string, true>
      */
     private static function takenNames(string $workspaceId): array
     {
-        return ContentPlanImage::query()
+        $taken = [];
+
+        ContentPlanImage::query()
             ->where('workspace_id', $workspaceId)
-            ->pluck('original_name')
-            ->mapWithKeys(fn (string $name): array => [Str::lower($name) => true])
-            ->all();
+            ->get(['original_name', 'content_plan_item_id'])
+            ->each(function (ContentPlanImage $image) use (&$taken): void {
+                $lower = Str::lower($image->original_name);
+                $key = ParseImageFileName::parse($image->original_name) !== null
+                    ? "library:{$lower}"
+                    : 'post:'.($image->content_plan_item_id ?? 'waiting').":{$lower}";
+
+                $taken[$key] = true;
+            });
+
+        return $taken;
     }
 
     /**
@@ -217,9 +249,9 @@ class StoreContentPlanImages
      *
      * @param  array<string, true>  $taken
      */
-    private static function claimName(array &$taken, string $name): bool
+    private static function claimName(array &$taken, string $name, ?ContentPlanItem $target): bool
     {
-        $key = Str::lower($name);
+        $key = self::nameKey($name, $target);
 
         if (isset($taken[$key])) {
             return false;
@@ -231,11 +263,36 @@ class StoreContentPlanImages
     }
 
     /**
-     * Read under the workspace lock, so two uploads of the same file at once keep only one.
+     * Read under the workspace lock, so two uploads of the same file at once keep only one. Compared lowercased in the
+     * database, since PostgreSQL compares case-sensitively.
      */
-    private static function nameExists(string $workspaceId, string $name): bool
+    private static function nameExists(string $workspaceId, string $name, ?ContentPlanItem $target): bool
     {
-        return ContentPlanImage::query()->where('workspace_id', $workspaceId)->where('original_name', $name)->exists();
+        $query = ContentPlanImage::query()
+            ->where('workspace_id', $workspaceId)
+            ->whereRaw('LOWER(original_name) = ?', [Str::lower($name)]);
+
+        if (ParseImageFileName::parse($name) !== null) {
+            return $query->exists();
+        }
+
+        if ($target === null) {
+            return $query->whereNull('content_plan_item_id')->exists();
+        }
+
+        return $query->where('content_plan_item_id', $target->id)->exists();
+    }
+
+    /**
+     * Counted under the workspace lock, so two uploads at once cannot both take the last place.
+     */
+    private static function isFull(?ContentPlanItem $target): bool
+    {
+        if ($target === null) {
+            return false;
+        }
+
+        return ContentPlanImage::query()->where('content_plan_item_id', $target->id)->count() >= self::MAX_PER_POST;
     }
 
     /**
@@ -267,14 +324,27 @@ class StoreContentPlanImages
                 continue;
             }
 
-            DB::transaction(function () use ($image, $target, $workspace): void {
+            $placed = DB::transaction(function () use ($image, $target, $workspace): bool {
                 Workspace::query()->whereKey($workspace->id)->lockForUpdate()->first();
+
+                if (self::isFull($target)) {
+                    return false;
+                }
+
                 $image->update([
                     'content_plan_id' => $target->content_plan_id,
                     'content_plan_item_id' => $target->id,
                     'position' => self::nextPosition($workspace->id, $target),
                 ]);
+
+                return true;
             });
+
+            if (! $placed) {
+                $result['loose'][] = $image->relative_path ?? $image->original_name;
+
+                continue;
+            }
 
             self::rememberPrefix($prefixes, $target, $image->original_name);
             $touched[$target->id] = $target;
@@ -287,20 +357,34 @@ class StoreContentPlanImages
     }
 
     /**
-     * Moves an image to a post (at the end), or back to the images waiting to be attached.
+     * Moves an image to a post (at the end), or back to the images waiting to be attached. False when the post turned
+     * out to be full once the workspace was locked.
      */
-    public static function move(ContentPlanImage $image, ?ContentPlanItem $target): void
+    public static function move(ContentPlanImage $image, ?ContentPlanItem $target): bool
     {
         $from = $image->item;
 
-        DB::transaction(function () use ($image, $target): void {
+        $moved = DB::transaction(function () use ($image, $target): bool {
             Workspace::query()->whereKey($image->workspace_id)->lockForUpdate()->first();
+
+            $alreadyThere = $target !== null && $image->content_plan_item_id === $target->id;
+
+            if (! $alreadyThere && self::isFull($target)) {
+                return false;
+            }
+
             $image->update([
                 'content_plan_id' => $target?->content_plan_id ?? $image->content_plan_id,
                 'content_plan_item_id' => $target?->id,
                 'position' => self::nextPosition($image->workspace_id, $target),
             ]);
+
+            return true;
         });
+
+        if (! $moved) {
+            return false;
+        }
 
         $from?->refresh()->syncProgress();
         $target?->refresh()->syncProgress();
@@ -308,6 +392,8 @@ class StoreContentPlanImages
         if ($target !== null) {
             self::sortBySlides($target);
         }
+
+        return true;
     }
 
     /**

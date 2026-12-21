@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count imágenes desasignadas.',
         'bulk_skipped_full' => ':count imágenes sin asignar: :code ya tiene :max imágenes.',
         'bulk_skipped_locked' => ':count imágenes se quedan como están: su publicación ya está publicada.',
+        'bulk_delete_kept' => ':count imágenes no se borraron: su publicación ya está publicada.',
         'lightbox_title' => 'Vista previa de la imagen',
         'lightbox_close' => 'Cerrar',
         'lightbox_previous' => 'Imagen anterior',

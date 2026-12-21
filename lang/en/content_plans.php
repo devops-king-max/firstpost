@@ -251,6 +251,7 @@ return [
         'bulk_detached' => 'Detached :count images.',
         'bulk_skipped_full' => ':count images not attached: :code already has :max images.',
         'bulk_skipped_locked' => ':count images left as they are: their post is published.',
+        'bulk_delete_kept' => ':count images not deleted: their post is published.',
         'lightbox_title' => 'Image preview',
         'lightbox_close' => 'Close',
         'lightbox_previous' => 'Previous image',

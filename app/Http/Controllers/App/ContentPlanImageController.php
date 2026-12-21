@@ -165,11 +165,9 @@ class ContentPlanImageController extends Controller
             }
         }
 
-        if ($target !== null && $target->images()->reorder()->count() >= StoreContentPlanImages::MAX_PER_POST) {
-            throw ValidationException::withMessages(['images' => __('content_plans.library.full', ['code' => $target->code, 'max' => StoreContentPlanImages::MAX_PER_POST])]);
+        if (! StoreContentPlanImages::move($image, $target)) {
+            throw ValidationException::withMessages(['images' => __('content_plans.library.full', ['code' => $target?->code, 'max' => StoreContentPlanImages::MAX_PER_POST])]);
         }
-
-        StoreContentPlanImages::move($image, $target);
 
         if ($target === null) {
             return back()->with('flash.success', __('content_plans.images.detached'));
@@ -245,12 +243,14 @@ class ContentPlanImageController extends Controller
     {
         $workspace = $this->workspace($request);
 
-        $images = ContentPlanImage::query()
+        $picked = ContentPlanImage::query()
             ->where('workspace_id', $workspace->id)
             ->whereKey($request->validated('ids'))
             ->with('item')
-            ->get()
-            ->filter(fn (ContentPlanImage $image): bool => $image->item === null || StoreContentPlanImages::attachable($image->item));
+            ->get();
+
+        $images = $picked->filter(fn (ContentPlanImage $image): bool => $image->item === null || StoreContentPlanImages::attachable($image->item));
+        $kept = $picked->count() - $images->count();
 
         $images->each(fn (ContentPlanImage $image): ?bool => $image->delete());
 
@@ -259,6 +259,10 @@ class ContentPlanImageController extends Controller
             ->filter()
             ->unique('id')
             ->each(fn (ContentPlanItem $item): mixed => $item->refresh()->syncProgress());
+
+        if ($kept > 0) {
+            return back()->with('flash.success', __('content_plans.library.bulk_delete_kept', ['count' => $kept]));
+        }
 
         return back();
     }

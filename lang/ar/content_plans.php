@@ -251,6 +251,7 @@ return [
         'bulk_detached' => 'تم فصل :count صورة.',
         'bulk_skipped_full' => 'لم يتم إرفاق :count صورة: لدى :code بالفعل :max صورة.',
         'bulk_skipped_locked' => 'بقيت :count صورة كما هي: منشورها منشور بالفعل.',
+        'bulk_delete_kept' => 'لم تُحذف :count صورة: منشورها منشور بالفعل.',
         'lightbox_title' => 'معاينة الصورة',
         'lightbox_close' => 'إغلاق',
         'lightbox_previous' => 'الصورة السابقة',

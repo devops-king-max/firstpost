@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count gambar dilepas.',
         'bulk_skipped_full' => ':count gambar belum terpasang: :code sudah punya :max gambar.',
         'bulk_skipped_locked' => ':count gambar dibiarkan apa adanya: postingannya sudah terbit.',
+        'bulk_delete_kept' => ':count gambar tidak dihapus: postingannya sudah terbit.',
         'lightbox_title' => 'Pratinjau gambar',
         'lightbox_close' => 'Tutup',
         'lightbox_previous' => 'Gambar sebelumnya',

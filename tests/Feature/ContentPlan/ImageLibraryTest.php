@@ -336,16 +336,17 @@ test('a name already in the library, in any case, or twice in one upload is not 
     expect(Storage::disk(config('filesystems.default'))->allFiles())->toHaveCount(2);
 });
 
-test('the upload to one post refuses a name the library already has', function () {
-    libraryUpload($this, [UploadedFile::fake()->image('cover.png')])->assertOk();
+test('the upload to one post refuses a library name the library already has', function () {
+    $name = libraryName('LX', 'P17', $this->month->addDays(2)->setTime(19, 0));
+    libraryUpload($this, [UploadedFile::fake()->image($name)])->assertOk();
 
     $response = $this->actingAs($this->user)->post(
         route('app.content-plans.images.store', $this->lxPlan),
-        ['files' => [UploadedFile::fake()->image('cover.png')], 'item_id' => $this->lxP18->id],
+        ['files' => [UploadedFile::fake()->image($name)], 'item_id' => $this->lxP18->id],
         ['Accept' => 'application/json'],
     )->assertOk();
 
-    expect($response->json('duplicates'))->toBe(['cover.png'])
+    expect($response->json('duplicates'))->toBe([$name])
         ->and($this->lxP18->images()->count())->toBe(0)
         ->and(ContentPlanImage::query()->count())->toBe(1);
 });
@@ -551,4 +552,107 @@ test('a bulk move touches only the current workspace', function () {
     $this->actingAs($this->user)->patch(route('app.content-plans.images.move-many'), ['ids' => []])->assertSessionHasErrors('ids');
 
     expect($ours->fresh()->content_plan_item_id)->toBeNull()->and($this->lxP18->images()->count())->toBe(0);
+});
+
+function fillPost(ContentPlanItem $post, ContentPlan $plan, int $count): void
+{
+    foreach (range(1, $count) as $position) {
+        ContentPlanImage::query()->create([
+            'workspace_id' => $plan->workspace_id, 'content_plan_id' => $plan->id, 'content_plan_item_id' => $post->id, 'position' => $position,
+            'disk' => config('filesystems.default'), 'path' => "medias/content-plans/fill-{$post->id}-{$position}.png", 'original_name' => "fill-{$position}.png", 'mime_type' => 'image/png', 'size' => 1,
+        ]);
+    }
+}
+
+test('a folder upload keeps the same file name in the folder of each post', function () {
+    $response = $this->actingAs($this->user)->post(
+        route('app.content-plans.images.store', $this->lxPlan),
+        ['files' => [UploadedFile::fake()->image('banner.png'), UploadedFile::fake()->image('banner.png'), UploadedFile::fake()->image('banner.png')], 'paths' => ['Tháng 12/P17/banner.png', 'Tháng 12/P18/banner.png', 'Tháng 12/P18/banner.png']],
+        ['Accept' => 'application/json'],
+    )->assertOk();
+
+    expect($response->json('attached'))->toBe(['P17' => 1, 'P18' => 1])
+        ->and($response->json('duplicates'))->toBe(['banner.png'])
+        ->and($this->lxP17->images()->count())->toBe(1)
+        ->and($this->lxP18->images()->count())->toBe(1);
+});
+
+test('a plain name collides only among the images waiting, while a library name stays unique everywhere', function () {
+    libraryUpload($this, [UploadedFile::fake()->image('logo.png')])->assertOk();
+    $again = libraryUpload($this, [UploadedFile::fake()->image('LOGO.png')])->assertOk();
+
+    expect($again->json('duplicates'))->toBe(['LOGO.png']);
+
+    $this->actingAs($this->user)->post(
+        route('app.content-plans.images.store', $this->lxPlan),
+        ['files' => [UploadedFile::fake()->image('logo.png')], 'item_id' => $this->lxP18->id],
+        ['Accept' => 'application/json'],
+    )->assertOk()->assertJsonPath('duplicates', []);
+
+    expect(ContentPlanImage::query()->where('original_name', 'logo.png')->count())->toBe(2);
+});
+
+test('the duplicate check under the lock ignores case', function () {
+    ContentPlanImage::query()->create([
+        'workspace_id' => $this->workspace->id, 'content_plan_id' => $this->lxPlan->id, 'content_plan_item_id' => $this->lxP18->id, 'position' => 1,
+        'disk' => config('filesystems.default'), 'path' => 'medias/content-plans/a.png', 'original_name' => 'Banner.PNG', 'mime_type' => 'image/png', 'size' => 1,
+    ]);
+    $exists = new ReflectionMethod(StoreContentPlanImages::class, 'nameExists');
+
+    expect($exists->invoke(null, $this->workspace->id, 'banner.png', $this->lxP18))->toBeTrue()
+        ->and($exists->invoke(null, $this->workspace->id, 'banner.png', $this->lxP17))->toBeFalse();
+});
+
+test('the cap of a post is counted when the image is placed, not only before', function () {
+    fillPost($this->lxP18, $this->lxPlan, StoreContentPlanImages::MAX_PER_POST);
+    $isFull = new ReflectionMethod(StoreContentPlanImages::class, 'isFull');
+    libraryUpload($this, [UploadedFile::fake()->image('logo.png')])->assertOk();
+    $image = ContentPlanImage::query()->where('original_name', 'logo.png')->sole();
+
+    expect($isFull->invoke(null, $this->lxP18))->toBeTrue()
+        ->and(StoreContentPlanImages::move($image, $this->lxP18))->toBeFalse()
+        ->and($image->refresh()->content_plan_item_id)->toBeNull();
+});
+
+test('moving an image onto the post it already belongs to works when that post holds the most', function () {
+    fillPost($this->lxP18, $this->lxPlan, StoreContentPlanImages::MAX_PER_POST);
+    $image = $this->lxP18->images()->first();
+
+    $this->actingAs($this->user)->patch(route('app.content-plans.images.move', $image), ['item_id' => $this->lxP18->id])
+        ->assertSessionHasNoErrors();
+});
+
+test('deleting several images says how many were kept because their post is published', function () {
+    $published = libraryPost($this->lxPlan, 'P41', $this->month->addDays(26)->setTime(8, 0), ItemStatus::Published);
+    fillPost($published, $this->lxPlan, 2);
+
+    $this->actingAs($this->user)
+        ->delete(route('app.content-plans.images.destroy-many'), ['ids' => $published->images()->pluck('id')->all()])
+        ->assertSessionHas('flash.success', trans('content_plans.library.bulk_delete_kept', ['count' => 2], 'vi'));
+
+    expect($published->images()->count())->toBe(2);
+});
+
+test('a name never lands on a post that already went out or whose time has passed, so the current post is chosen', function () {
+    $local = $this->month->addDays(15)->setTime(11, 0);
+    $past = libraryPost($this->lxPlan, 'P50', $local->subYear());
+    $sent = libraryPost($this->fpPlan, 'P50', $local, ItemStatus::Published);
+    $current = libraryPost($this->lxPlan, 'P51', $local);
+
+    libraryUpload($this, [UploadedFile::fake()->image(libraryName('LX', 'P99', $local))])->assertOk();
+
+    expect($current->images()->count())->toBe(1)->and($past->images()->count() + $sent->images()->count())->toBe(0);
+});
+
+test('when the same day and hour repeat across years, the nearest upcoming post is chosen', function () {
+    $local = $this->month->addDays(16)->setTime(14, 0);
+    $nearest = libraryPost($this->lxPlan, 'P61', $local->addYear());
+    $later = libraryPost($this->lxPlan, 'P62', $local->addYears(3));
+    $taken = [$nearest->publish_at->setTimezone(LIBRARY_TZ)->dayOfWeekIso, $later->publish_at->setTimezone(LIBRARY_TZ)->dayOfWeekIso];
+    $weekday = collect(range(1, 6))->first(fn (int $iso): bool => ! in_array($iso, $taken, true));
+    $name = sprintf('LX-P99_T%d-%s_14h.png', $weekday + 1, $local->format('d-m'));
+
+    libraryUpload($this, [UploadedFile::fake()->image($name)])->assertOk();
+
+    expect($nearest->images()->count())->toBe(1)->and($later->images()->count())->toBe(0);
 });

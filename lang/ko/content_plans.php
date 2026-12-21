@@ -251,6 +251,7 @@ return [
         'bulk_detached' => ':count개 이미지를 분리했습니다.',
         'bulk_skipped_full' => ':count개 이미지를 첨부하지 못했습니다: :code에 이미 :max개가 있습니다.',
         'bulk_skipped_locked' => ':count개 이미지는 그대로 두었습니다: 게시물이 이미 게시되었습니다.',
+        'bulk_delete_kept' => ':count개 이미지는 삭제하지 않았습니다: 게시물이 이미 게시되었습니다.',
         'lightbox_title' => '이미지 미리보기',
         'lightbox_close' => '닫기',
         'lightbox_previous' => '이전 이미지',

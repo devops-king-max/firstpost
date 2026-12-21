@@ -107,27 +107,41 @@ const hasNameProblem = ({ result }: NameProblem): boolean => {
 };
 
 /**
- * Keeps the images whose name is new: not in the library yet, and not an earlier file of the same pick
- * (names compare without case, as the server does).
+ * The folder a file sat in, so two "banner.png" of different post folders are not the same image.
+ */
+const folderOf = (image: ImageFile): string => {
+    const path = image.path ?? '';
+
+    return path.slice(0, Math.max(path.lastIndexOf('/'), 0)).toLowerCase();
+};
+
+/**
+ * Keeps the images whose name is new, as the server decides it (names compare without case): a name in the library
+ * format is used once in the library; any other name only repeats within the same folder of the pick, since the post a
+ * folder belongs to is known by the server only.
  */
 const take = (files: ImageFile[]): void => {
     const accepted = files.filter(({ file }) => isImage(file));
-    const taken = new Set(
+    const existing = new Set(
         props.existingNames.map((name) => name.toLowerCase()),
     );
+    const seen = new Set<string>();
     const unique: ImageFile[] = [];
     const repeated: string[] = [];
 
     accepted.forEach((image) => {
-        const key = image.file.name.toLowerCase();
+        const name = image.file.name.toLowerCase();
+        const inLibraryFormat =
+            parseImageFileName(image.file.name).failure === null;
+        const key = inLibraryFormat ? name : `${folderOf(image)}/${name}`;
 
-        if (taken.has(key)) {
+        if ((inLibraryFormat && existing.has(name)) || seen.has(key)) {
             repeated.push(image.file.name);
 
             return;
         }
 
-        taken.add(key);
+        seen.add(key);
         unique.push(image);
     });
 
