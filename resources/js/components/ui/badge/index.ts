@@ -21,7 +21,7 @@ export const badgeVariants = cva(
         info:
           "border-transparent bg-info-subtle text-info-text",
         warning:
-          "border-transparent bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-400",
+          "border-transparent bg-warning-subtle text-warning-text",
         outline:
           "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
       },
