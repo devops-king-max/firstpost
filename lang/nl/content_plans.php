@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => ':count afbeeldingen verwijderen?',
         'duplicates_found' => ':count afbeeldingen hebben een naam die al in de bibliotheek staat en worden niet geüpload. Hernoem ze om te uploaden.',
         'result_duplicates' => ':count afbeeldingen overgeslagen: hun naam staat al in de bibliotheek.',
+        'search' => 'Afbeeldingen zoeken op naam…',
+        'no_results' => 'Geen afbeeldingen gevonden. Probeer een andere naam of wis de zoekopdracht.',
         'rematch' => 'Opnieuw koppelen',
         'rematch_done' => ':attached afbeeldingen gekoppeld, :waiting wachten nog.',
         'rematch_none' => 'Geen afbeeldingen wachten op een post.',

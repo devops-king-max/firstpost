@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => ':count görsel silinsin mi?',
         'duplicates_found' => ':count görselin adı kütüphanede zaten var, bu yüzden yüklenmeyecek. Yüklemek için yeniden adlandırın.',
         'result_duplicates' => ':count görsel atlandı: adı kütüphanede zaten var.',
+        'search' => 'Görselleri ada göre ara…',
+        'no_results' => 'Aramanızla eşleşen görsel yok. Başka bir ad deneyin veya aramayı temizleyin.',
         'rematch' => 'Yeniden eşleştir',
         'rematch_done' => ':attached görsel eklendi, :waiting hâlâ bekliyor.',
         'rematch_none' => 'Gönderi bekleyen görsel yok.',

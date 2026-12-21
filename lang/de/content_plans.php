@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => ':count Bilder löschen?',
         'duplicates_found' => ':count Bilder haben einen Namen, der schon in der Bibliothek ist, und werden nicht hochgeladen. Benenne sie zum Hochladen um.',
         'result_duplicates' => ':count Bilder übersprungen: Ihr Name ist schon in der Bibliothek.',
+        'search' => 'Bilder nach Namen suchen…',
+        'no_results' => 'Keine Bilder passen zu deiner Suche. Versuche einen anderen Namen oder leere die Suche.',
         'rematch' => 'Erneut zuordnen',
         'rematch_done' => ':attached Bilder angehängt, :waiting warten noch.',
         'rematch_none' => 'Kein Bild wartet auf einen Beitrag.',

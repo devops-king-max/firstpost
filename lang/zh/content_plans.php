@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => '删除 :count 张图片？',
         'duplicates_found' => ':count 张图片的名称已存在于图库中，不会上传。请重命名后再上传。',
         'result_duplicates' => '已跳过 :count 张图片：图库中已有同名图片。',
+        'search' => '按名称搜索图片…',
+        'no_results' => '没有与搜索匹配的图片。请尝试其他名称或清除搜索。',
         'rematch' => '重新匹配',
         'rematch_done' => '已关联 :attached 张，:waiting 张仍在等待。',
         'rematch_none' => '没有等待帖子的图片。',

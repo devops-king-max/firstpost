@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => 'Delete :count images?',
         'duplicates_found' => ':count images have a name already in the library and won\'t be uploaded. Rename them to upload.',
         'result_duplicates' => ':count images skipped: their name is already in the library.',
+        'search' => 'Search images by name…',
+        'no_results' => 'No images match your search. Try another name or clear the search.',
         'rematch' => 'Match again',
         'rematch_done' => 'Attached :attached images, :waiting still waiting.',
         'rematch_none' => 'No images are waiting for a post.',

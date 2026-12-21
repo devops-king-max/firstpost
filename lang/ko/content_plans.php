@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => '이미지 :count개를 삭제할까요?',
         'duplicates_found' => '이미지 :count개는 라이브러리에 같은 이름이 있어 업로드되지 않습니다. 이름을 바꿔 업로드하세요.',
         'result_duplicates' => '이미지 :count개를 건너뛰었습니다: 같은 이름이 라이브러리에 있습니다.',
+        'search' => '이름으로 이미지 검색…',
+        'no_results' => '검색과 일치하는 이미지가 없습니다. 다른 이름을 입력하거나 검색을 지우세요.',
         'rematch' => '다시 매칭',
         'rematch_done' => '이미지 :attached개 연결, :waiting개는 대기 중입니다.',
         'rematch_none' => '게시물을 기다리는 이미지가 없습니다.',

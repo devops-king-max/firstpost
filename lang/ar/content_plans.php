@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => 'حذف :count صور؟',
         'duplicates_found' => ':count صور تحمل اسمًا موجودًا في المكتبة ولن يتم رفعها. غيّر اسمها لرفعها.',
         'result_duplicates' => 'تم تخطي :count صور: اسمها موجود في المكتبة.',
+        'search' => 'ابحث عن الصور بالاسم…',
+        'no_results' => 'لا توجد صور تطابق بحثك. جرّب اسمًا آخر أو امسح البحث.',
         'rematch' => 'مطابقة مجددًا',
         'rematch_done' => 'تم ربط :attached صورة، وما زالت :waiting بالانتظار.',
         'rematch_none' => 'لا توجد صور بانتظار منشور.',

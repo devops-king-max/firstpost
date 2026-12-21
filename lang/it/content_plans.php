@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => 'Eliminare :count immagini?',
         'duplicates_found' => ':count immagini hanno un nome già presente nella libreria e non verranno caricate. Rinominale per caricarle.',
         'result_duplicates' => ':count immagini saltate: il loro nome è già nella libreria.',
+        'search' => 'Cerca immagini per nome…',
+        'no_results' => 'Nessuna immagine corrisponde alla ricerca. Prova un altro nome o cancella la ricerca.',
         'rematch' => 'Abbina di nuovo',
         'rematch_done' => ':attached immagini collegate, :waiting ancora in attesa.',
         'rematch_none' => 'Nessuna immagine attende un post.',

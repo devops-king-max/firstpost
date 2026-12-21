@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => 'Hapus :count gambar?',
         'duplicates_found' => ':count gambar memiliki nama yang sudah ada di pustaka dan tidak akan diunggah. Ganti namanya untuk mengunggah.',
         'result_duplicates' => ':count gambar dilewati: namanya sudah ada di pustaka.',
+        'search' => 'Cari gambar berdasarkan nama…',
+        'no_results' => 'Tidak ada gambar yang cocok dengan pencarian. Coba nama lain atau hapus pencarian.',
         'rematch' => 'Cocokkan lagi',
         'rematch_done' => ':attached gambar dipasang, :waiting masih menunggu.',
         'rematch_none' => 'Tidak ada gambar yang menunggu postingan.',

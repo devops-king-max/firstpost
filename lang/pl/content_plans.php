@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => 'Usunąć obrazy (:count)?',
         'duplicates_found' => 'Obrazy (:count) mają nazwę, która jest już w bibliotece, i nie zostaną przesłane. Zmień ich nazwę, aby je przesłać.',
         'result_duplicates' => 'Pominięto obrazy (:count): ich nazwa jest już w bibliotece.',
+        'search' => 'Szukaj obrazów po nazwie…',
+        'no_results' => 'Żaden obraz nie pasuje do wyszukiwania. Wpisz inną nazwę lub wyczyść wyszukiwanie.',
         'rematch' => 'Dopasuj ponownie',
         'rematch_done' => 'Dołączono obrazy (:attached), czekają jeszcze (:waiting).',
         'rematch_none' => 'Żaden obraz nie czeka na post.',

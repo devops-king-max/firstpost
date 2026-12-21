@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => '¿Eliminar :count imágenes?',
         'duplicates_found' => ':count imágenes tienen un nombre que ya está en la biblioteca y no se subirán. Cámbiales el nombre para subirlas.',
         'result_duplicates' => 'Se omitieron :count imágenes: su nombre ya está en la biblioteca.',
+        'search' => 'Buscar imágenes por nombre…',
+        'no_results' => 'Ninguna imagen coincide con tu búsqueda. Prueba otro nombre o borra la búsqueda.',
         'rematch' => 'Asociar de nuevo',
         'rematch_done' => 'Se asociaron :attached imágenes, :waiting siguen en espera.',
         'rematch_none' => 'Ninguna imagen espera una publicación.',

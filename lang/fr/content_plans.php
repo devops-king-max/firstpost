@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => 'Supprimer :count images ?',
         'duplicates_found' => ':count images portent un nom déjà présent dans la bibliothèque et ne seront pas importées. Renommez-les pour les importer.',
         'result_duplicates' => ':count images ignorées : leur nom est déjà dans la bibliothèque.',
+        'search' => 'Rechercher des images par nom…',
+        'no_results' => 'Aucune image ne correspond à votre recherche. Essayez un autre nom ou effacez la recherche.',
         'rematch' => 'Associer à nouveau',
         'rematch_done' => ':attached images rattachées, :waiting en attente.',
         'rematch_none' => 'Aucune image n’attend un post.',

@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => ':count 件の画像を削除しますか？',
         'duplicates_found' => ':count 件の画像はライブラリに同じ名前があるため、アップロードされません。名前を変えてからアップロードしてください。',
         'result_duplicates' => ':count 件の画像をスキップしました：同じ名前がライブラリにあります。',
+        'search' => '名前で画像を検索…',
+        'no_results' => '検索に一致する画像はありません。別の名前を試すか、検索をクリアしてください。',
         'rematch' => '再マッチ',
         'rematch_done' => ':attached 枚を紐づけました。:waiting 枚は待機中です。',
         'rematch_none' => '投稿を待っている画像はありません。',

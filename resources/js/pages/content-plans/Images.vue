@@ -16,10 +16,12 @@ import {
 import LibraryUpload from '@/components/content-plans/LibraryUpload.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
+import SettingsSearch from '@/components/settings/SettingsSearch.vue';
 import { Button } from '@/components/ui/button';
 import { confirmDialog } from '@/composables/useAppDialog';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { blank, filled } from '@/lib/helpers';
+import { filterBySearch } from '@/lib/search';
 import { index as plans } from '@/routes/app/content-plans';
 import { destroyMany, rematch } from '@/routes/app/content-plans/images';
 
@@ -35,11 +37,27 @@ const REFRESH = ['groups', 'posts', 'counts', 'flash'];
 const matching = ref(false);
 const deleting = ref(false);
 const selected = ref<string[]>([]);
+const query = ref('');
 
 const isEmpty = computed(() => props.counts.total === 0);
 const hasWaiting = computed(() => props.counts.waiting > 0);
 const canRematch = computed(() => hasWaiting.value && !matching.value);
 const hasSelection = computed(() => filled(selected.value));
+
+/** The groups with only the images whose name matches the search; a group left empty is hidden. */
+const visibleGroups = computed(() =>
+    props.groups
+        .map((group) => ({
+            ...group,
+            images: filterBySearch(group.images, query.value, (image) => [
+                image.name,
+            ]),
+        }))
+        .filter((group) => filled(group.images)),
+);
+const hasNoResults = computed(
+    () => filled(query.value) && blank(visibleGroups.value),
+);
 
 const allImages = computed(() => props.groups.flatMap((group) => group.images));
 const existingNames = computed(() =>
@@ -251,8 +269,23 @@ const matchAgain = (): void => {
                 </template>
             </EmptyState>
 
+            <SettingsSearch
+                v-if="!isEmpty"
+                v-model="query"
+                :placeholder="$t('content_plans.library.search')"
+                class="sm:max-w-sm"
+            />
+
+            <p
+                v-if="hasNoResults"
+                class="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground"
+                data-testid="library-no-results"
+            >
+                {{ $t('content_plans.library.no_results') }}
+            </p>
+
             <section
-                v-for="group in groups"
+                v-for="group in visibleGroups"
                 :key="group.key"
                 class="flex flex-col gap-3"
                 :data-testid="`library-group-${group.key}`"

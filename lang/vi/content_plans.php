@@ -213,6 +213,8 @@ return [
         'confirm_delete_selected' => 'Xoá :count ảnh?',
         'duplicates_found' => ':count ảnh trùng tên với ảnh đã có trong thư viện nên sẽ không được tải lên. Đổi tên để tải lên.',
         'result_duplicates' => 'Bỏ qua :count ảnh vì tên đã có trong thư viện.',
+        'search' => 'Tìm ảnh theo tên…',
+        'no_results' => 'Không có ảnh nào khớp với từ khoá. Thử tên khác hoặc xoá ô tìm kiếm.',
         'rematch' => 'Ghép lại',
         'rematch_done' => 'Đã gắn :attached ảnh, còn :waiting ảnh đang chờ.',
         'rematch_none' => 'Không có ảnh nào đang chờ gắn.',
