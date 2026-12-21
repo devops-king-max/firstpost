@@ -317,4 +317,6 @@ return [
     'content_plans.library.rematch' => 18,
     'content_plans.library.start' => 24,
     'content_plans.library.waiting' => 13,
+    'content_plans.image_reminder.open_library' => 25,
+    'content_plans.image_reminder.dismiss' => 10,
 ];

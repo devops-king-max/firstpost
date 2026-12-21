@@ -393,4 +393,12 @@ return [
         'pick_all' => 'Une par horaire',
         'discard' => 'Rejeter toutes les propositions',
     ],
+
+    'image_reminder' => [
+        'title' => ':count publications des 7 prochains jours n\'ont pas encore d\'image.',
+        'soonest' => 'La plus proche : :code de :brand, :when.',
+        'waiting' => ':count images attendent dans la bibliothèque. Associez-les à leurs publications.',
+        'open_library' => 'Images en attente',
+        'dismiss' => 'Masquer',
+    ],
 ];

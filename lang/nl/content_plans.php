@@ -393,4 +393,12 @@ return [
         'pick_all' => 'Kies er één per tijdstip',
         'discard' => 'Alle voorstellen verwerpen',
     ],
+
+    'image_reminder' => [
+        'title' => ':count posts van de komende 7 dagen hebben nog geen afbeelding.',
+        'soonest' => 'Eerstvolgende: :code van :brand, :when.',
+        'waiting' => 'Er wachten :count afbeeldingen in de bibliotheek. Koppel ze aan hun posts.',
+        'open_library' => 'Wachtende afbeeldingen',
+        'dismiss' => 'Verbergen',
+    ],
 ];

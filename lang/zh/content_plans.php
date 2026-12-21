@@ -393,4 +393,12 @@ return [
         'pick_all' => '每个时间选一个',
         'discard' => '放弃所有建议',
     ],
+
+    'image_reminder' => [
+        'title' => '未来 7 天内有 :count 篇帖子还没有图片。',
+        'soonest' => '最近的一篇：:brand 的 :code，:when。',
+        'waiting' => '图库中有 :count 张图片在等待匹配。请把它们对应到帖子。',
+        'open_library' => '打开待匹配图片',
+        'dismiss' => '隐藏',
+    ],
 ];

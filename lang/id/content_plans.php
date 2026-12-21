@@ -393,4 +393,12 @@ return [
         'pick_all' => 'Pilih satu per waktu',
         'discard' => 'Buang semua usulan',
     ],
+
+    'image_reminder' => [
+        'title' => ':count postingan dalam 7 hari ke depan belum punya gambar.',
+        'soonest' => 'Terdekat: :code milik :brand, :when.',
+        'waiting' => 'Ada :count gambar menunggu di pustaka. Cocokkan dengan postingannya.',
+        'open_library' => 'Buka gambar menunggu',
+        'dismiss' => 'Tutup',
+    ],
 ];

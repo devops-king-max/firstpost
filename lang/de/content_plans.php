@@ -393,4 +393,12 @@ return [
         'pick_all' => 'Eine pro Zeit wählen',
         'discard' => 'Alle Vorschläge verwerfen',
     ],
+
+    'image_reminder' => [
+        'title' => ':count Beiträge in den nächsten 7 Tagen haben noch kein Bild.',
+        'soonest' => 'Als Nächstes: :code von :brand, :when.',
+        'waiting' => ':count Bilder warten in der Bibliothek. Ordne sie ihren Beiträgen zu.',
+        'open_library' => 'Wartende Bilder öffnen',
+        'dismiss' => 'Ausblenden',
+    ],
 ];

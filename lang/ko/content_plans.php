@@ -393,4 +393,12 @@ return [
         'pick_all' => '시간마다 하나씩 선택',
         'discard' => '모든 제안 버리기',
     ],
+
+    'image_reminder' => [
+        'title' => '앞으로 7일 안에 게시할 :count개 게시물에 아직 이미지가 없습니다.',
+        'soonest' => '가장 가까운 게시물: :brand의 :code, :when.',
+        'waiting' => '라이브러리에 :count개의 이미지가 대기 중입니다. 해당 게시물에 연결해 주세요.',
+        'open_library' => '대기 중인 이미지 열기',
+        'dismiss' => '닫기',
+    ],
 ];
