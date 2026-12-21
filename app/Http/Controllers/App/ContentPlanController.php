@@ -353,7 +353,7 @@ class ContentPlanController extends Controller
         $this->ownPlan($request, $plan);
 
         DB::transaction(function () use ($plan): void {
-            $plan->items()->where('status', ItemStatus::AiDraft)->delete();
+            $plan->items()->where('status', ItemStatus::AiDraft)->each(fn (ContentPlanItem $item): ?bool => $item->delete());
             $plan->weeks()->whereDoesntHave('items')->where('label', 'like', '%Nháp AI')->delete();
         });
 

@@ -23,6 +23,14 @@ class ContentPlan extends Model
     protected $fillable = ['workspace_id', 'brand_profile_id', 'month', 'title', 'ai_status', 'ai_error', 'ai_requested_at', 'reminded_at',
         'writing_status', 'writing_error', 'writing_requested_at'];
 
+    /**
+     * The database removes a plan's images with it, so their files go first, one by one.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(fn (self $plan) => ContentPlanImage::deleteWithFiles(ContentPlanImage::query()->where('content_plan_id', $plan->id)));
+    }
+
     protected function casts(): array
     {
         return [

@@ -6,6 +6,7 @@ namespace App\Actions\Workspace;
 
 use App\Actions\Media\DeleteOwnedMedia;
 use App\Enums\SocialAccount\Platform;
+use App\Models\ContentPlanImage;
 use App\Models\Post;
 use App\Models\Workspace;
 use App\Support\Social\GoogleBusinessDerivativeCleaner;
@@ -24,6 +25,7 @@ class PurgeWorkspace
             ->each(fn (Post $post) => app(GoogleBusinessDerivativeCleaner::class)->cleanup($post));
 
         DeleteOwnedMedia::forWorkspace($workspace);
+        ContentPlanImage::deleteWithFiles(ContentPlanImage::query()->where('workspace_id', $workspace->id));
         $workspace->delete();
     }
 }
