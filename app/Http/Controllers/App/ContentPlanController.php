@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App;
 
+use App\Actions\ContentPlan\Module\DeleteContentPlan;
 use App\Actions\ContentPlan\Module\AcceptContentPlanDrafts;
 use App\Actions\ContentPlan\Module\Caption\SaveContentPlanCaption;
 use App\Actions\ContentPlan\Module\Caption\WriteContentPlanCaption;
@@ -155,6 +156,22 @@ class ContentPlanController extends Controller
                 'Content-Type' => 'text/csv; charset=UTF-8',
                 'Content-Disposition' => "attachment; filename=\"{$name}.csv\"",
             ]);
+    }
+
+    /**
+     * Deletes the month's plan; the page then shows that month as empty.
+     */
+    public function destroy(Request $request, ContentPlan $plan): RedirectResponse
+    {
+        $this->ownPlan($request, $plan);
+
+        try {
+            DeleteContentPlan::execute($plan);
+        } catch (\RuntimeException $exception) {
+            throw ValidationException::withMessages(['plan' => $exception->getMessage()]);
+        }
+
+        return back();
     }
 
     public function storeItem(Request $request, ContentPlan $plan): RedirectResponse

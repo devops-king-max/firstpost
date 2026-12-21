@@ -7,6 +7,10 @@ return [
     'no_brand' => 'No brand yet. Create a brand profile first:',
     'month_other' => 'Pick another month',
     'empty' => 'No plan for :month yet.',
+    'delete_month' => [
+        'button' => 'Delete month',
+        'confirm' => 'Delete the :month plan of :brand? Its ideas, captions and unpublished calendar posts are removed. Published posts stay, and its design images go back to the image library.',
+    ],
     'create' => 'Create this month\'s plan',
     'progress' => ':approved/:total approved · :published published',
     'status' => [

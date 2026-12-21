@@ -310,6 +310,7 @@ return [
     'content_plans.library.nav' => 23,
     'content_plans.library.pick_folder' => 18,
     'content_plans.library.pick_files' => 19,
+    'content_plans.delete_month.button' => 18,
     'content_plans.library.select_group' => 17,
     'content_plans.library.clear_selection' => 13,
     'content_plans.library.delete_selected' => 11,

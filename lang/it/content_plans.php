@@ -7,6 +7,10 @@ return [
     'no_brand' => 'Nessun brand ancora. Crea prima un profilo brand:',
     'month_other' => 'Scegli un altro mese',
     'empty' => 'Nessun piano per :month.',
+    'delete_month' => [
+        'button' => 'Elimina mese',
+        'confirm' => 'Eliminare il piano di :month di :brand? Idee, didascalie e post del calendario non pubblicati vengono rimossi. I post pubblicati restano e le immagini tornano nella libreria.',
+    ],
     'create' => 'Crea il piano di questo mese',
     'progress' => ':approved/:total approvati · :published pubblicati',
     'status' => [

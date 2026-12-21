@@ -7,6 +7,10 @@ return [
     'no_brand' => '还没有品牌。请先创建品牌资料：',
     'month_other' => '选择其他月份',
     'empty' => ':month 还没有计划。',
+    'delete_month' => [
+        'button' => '删除本月',
+        'confirm' => '删除 :brand 的 :month 计划？其创意、文案和日历中未发布的帖子将被删除。已发布的帖子保留，设计图片回到图库。',
+    ],
     'create' => '创建本月计划',
     'progress' => ':approved/:total 已通过 · :published 已发布',
     'status' => [

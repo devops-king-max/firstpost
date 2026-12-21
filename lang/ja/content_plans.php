@@ -7,6 +7,10 @@ return [
     'no_brand' => 'ブランドがまだありません。先にブランドプロフィールを作成してください：',
     'month_other' => '別の月を選択',
     'empty' => ':monthのプランはまだありません。',
+    'delete_month' => [
+        'button' => '月を削除',
+        'confirm' => ':brand の :month の計画を削除しますか？アイデア、キャプション、未公開のカレンダー投稿は削除されます。公開済みの投稿は残り、デザイン画像は画像ライブラリに戻ります。',
+    ],
     'create' => '今月のプランを作成',
     'progress' => ':approved/:total件承認済み · :published件公開済み',
     'status' => [

@@ -7,6 +7,10 @@ return [
     'no_brand' => 'Noch keine Marke. Lege zuerst ein Markenprofil an:',
     'month_other' => 'Anderen Monat wählen',
     'empty' => 'Noch kein Plan für :month.',
+    'delete_month' => [
+        'button' => 'Monat löschen',
+        'confirm' => 'Plan :month von :brand löschen? Ideen, Texte und noch nicht veröffentlichte Kalenderposts werden entfernt. Veröffentlichte Posts bleiben, die Designbilder gehen zurück in die Bildbibliothek.',
+    ],
     'create' => 'Plan für diesen Monat erstellen',
     'progress' => ':approved/:total freigegeben · :published veröffentlicht',
     'status' => [

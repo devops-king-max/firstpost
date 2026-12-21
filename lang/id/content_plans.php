@@ -7,6 +7,10 @@ return [
     'no_brand' => 'Belum ada brand. Buat profil brand dulu:',
     'month_other' => 'Pilih bulan lain',
     'empty' => 'Belum ada rencana untuk :month.',
+    'delete_month' => [
+        'button' => 'Hapus bulan',
+        'confirm' => 'Hapus rencana :month milik :brand? Ide, caption, dan postingan kalender yang belum terbit akan dihapus. Postingan yang sudah terbit tetap ada, dan gambar desain kembali ke pustaka gambar.',
+    ],
     'create' => 'Buat rencana bulan ini',
     'progress' => ':approved/:total disetujui · :published terbit',
     'status' => [

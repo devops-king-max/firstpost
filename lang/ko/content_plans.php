@@ -7,6 +7,10 @@ return [
     'no_brand' => '아직 브랜드가 없습니다. 먼저 브랜드 프로필을 만드세요:',
     'month_other' => '다른 달 선택',
     'empty' => ':month 계획이 아직 없습니다.',
+    'delete_month' => [
+        'button' => '월 삭제',
+        'confirm' => ':brand의 :month 계획을 삭제할까요? 아이디어, 캡션, 게시되지 않은 캘린더 게시물이 삭제됩니다. 게시된 게시물은 남고 디자인 이미지는 이미지 라이브러리로 돌아갑니다.',
+    ],
     'create' => '이번 달 계획 만들기',
     'progress' => ':approved/:total 승인 · :published 게시됨',
     'status' => [

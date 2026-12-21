@@ -7,6 +7,10 @@ return [
     'no_brand' => 'Ainda não há marca. Crie primeiro um perfil de marca:',
     'month_other' => 'Escolher outro mês',
     'empty' => 'Ainda não há plano para :month.',
+    'delete_month' => [
+        'button' => 'Excluir mês',
+        'confirm' => 'Excluir o plano de :month de :brand? Ideias, legendas e posts não publicados do calendário serão removidos. Posts publicados continuam e as imagens voltam para a biblioteca.',
+    ],
     'create' => 'Criar o plano deste mês',
     'progress' => ':approved/:total aprovados · :published publicados',
     'status' => [

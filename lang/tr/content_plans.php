@@ -7,6 +7,10 @@ return [
     'no_brand' => 'Henüz marka yok. Önce bir marka profili oluştur:',
     'month_other' => 'Başka bir ay seç',
     'empty' => ':month için henüz plan yok.',
+    'delete_month' => [
+        'button' => 'Ayı sil',
+        'confirm' => ':brand için :month planı silinsin mi? Fikirler, açıklamalar ve yayınlanmamış takvim gönderileri kaldırılır. Yayınlanmış gönderiler kalır, tasarım görselleri kütüphaneye döner.',
+    ],
     'create' => 'Bu ayın planını oluştur',
     'progress' => ':approved/:total onaylandı · :published yayınlandı',
     'status' => [

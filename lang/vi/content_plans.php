@@ -7,6 +7,10 @@ return [
     'no_brand' => 'Chưa có thương hiệu nào. Tạo hồ sơ thương hiệu trước:',
     'month_other' => 'Chọn tháng khác',
     'empty' => 'Chưa có kế hoạch cho :month.',
+    'delete_month' => [
+        'button' => 'Xoá kế hoạch tháng',
+        'confirm' => 'Xoá kế hoạch :month của :brand? Ý tưởng, chú thích và các bài chưa đăng trên lịch sẽ bị xoá. Bài đã đăng vẫn giữ nguyên, ảnh thiết kế được trả về Thư viện ảnh.',
+    ],
     'create' => 'Tạo kế hoạch tháng này',
     'progress' => ':approved/:total đã duyệt · :published đã đăng',
     'status' => [

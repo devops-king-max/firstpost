@@ -16,6 +16,7 @@ use App\Jobs\ContentPlan\PublishContentPlanItemJob;
 use App\Mail\ContentPlanPublishFailed;
 use App\Models\BrandProfile;
 use App\Models\ContentPlan;
+use App\Models\ContentPlanImage;
 use App\Models\ContentPlanItem;
 use App\Models\Post;
 use App\Models\SocialAccount;
@@ -408,4 +409,45 @@ test('content-plans:sync-posts gives the approved posts that have none their cal
     $this->artisan('content-plans:sync-posts')->assertSuccessful();
 
     expect($orphan->fresh()->post_id)->not->toBeNull();
+});
+
+test('deleting the month removes the plan and the calendar posts it scheduled, and gives its images back to the library', function () {
+    schedulePost($this, $this->ready)->assertSessionHasNoErrors();
+    $postId = $this->ready->fresh()->post_id;
+
+    $this->actingAs($this->user)->delete(route('app.content-plans.destroy', $this->plan))->assertSessionHasNoErrors()->assertRedirect();
+
+    expect(ContentPlan::query()->whereKey($this->plan->id)->exists())->toBeFalse()
+        ->and(ContentPlanItem::query()->where('content_plan_id', $this->plan->id)->exists())->toBeFalse()
+        ->and(Post::query()->whereKey($postId)->exists())->toBeFalse()
+        ->and(ContentPlanImage::query()->where('workspace_id', $this->workspace->id)->count())->toBe(2)
+        ->and(ContentPlanImage::query()->whereNotNull('content_plan_id')->orWhereNotNull('content_plan_item_id')->exists())->toBeFalse();
+});
+
+test('a published post of a deleted month stays', function () {
+    schedulePost($this, $this->ready)->assertSessionHasNoErrors();
+    $post = Post::query()->findOrFail($this->ready->fresh()->post_id);
+    $post->forceFill(['status' => PostStatus::Published])->saveQuietly();
+
+    $this->actingAs($this->user)->delete(route('app.content-plans.destroy', $this->plan))->assertSessionHasNoErrors();
+
+    expect(Post::query()->whereKey($post->id)->exists())->toBeTrue()
+        ->and(ContentPlan::query()->whereKey($this->plan->id)->exists())->toBeFalse();
+});
+
+test('a month whose post is being published right now is not deleted', function () {
+    ContentPlanItem::withoutEvents(fn () => $this->ready->forceFill(['publishing_at' => now()])->save());
+
+    $this->actingAs($this->user)->delete(route('app.content-plans.destroy', $this->plan))->assertSessionHasErrors('plan');
+
+    expect(ContentPlan::query()->whereKey($this->plan->id)->exists())->toBeTrue();
+});
+
+test('another workspace cannot delete the month', function () {
+    $stranger = User::factory()->create();
+    $stranger->update(['current_workspace_id' => Workspace::factory()->create(['user_id' => $stranger->id])->id]);
+
+    $this->actingAs($stranger)->delete(route('app.content-plans.destroy', $this->plan))->assertNotFound();
+
+    expect(ContentPlan::query()->whereKey($this->plan->id)->exists())->toBeTrue();
 });

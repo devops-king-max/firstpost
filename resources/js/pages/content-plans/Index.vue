@@ -46,6 +46,7 @@ import { useUserStorage } from '@/composables/useBrowserStorage';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { statusLocked } from '@/lib/contentPlanStatus';
 import { filled } from '@/lib/helpers';
+import { destroy as destroyPlan } from '@/routes/app/content-plans';
 import { index as imageLibrary } from '@/routes/app/content-plans/images';
 import type {
     PlanBrand,
@@ -459,6 +460,35 @@ const monthLabel = (value: string): string => {
     const [year, month] = value.split('-');
 
     return `Tháng ${Number(month)}/${year}`;
+};
+
+const deletePlanError = ref<string | null>(null);
+
+/** Deletes the whole month once it is no longer needed; the page then shows the month empty. */
+const deletePlan = async (): Promise<void> => {
+    if (!props.plan || !props.brand) {
+        return;
+    }
+
+    const confirmed = await confirmDialog(
+        trans('content_plans.delete_month.confirm', {
+            month: monthLabel(props.month),
+            brand: props.brand.name,
+        }),
+        'delete',
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    deletePlanError.value = null;
+    router.delete(destroyPlan(props.plan.id).url, {
+        preserveScroll: true,
+        onError: (bag) => {
+            deletePlanError.value = Object.values(bag)[0] ?? null;
+        },
+    });
 };
 
 const createPlan = (): void => {
@@ -945,6 +975,16 @@ const importCsv = (event: Event): void => {
                             <IconPlus class="size-4" />
                             {{ $t('content_plans.table.add_row') }}
                         </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            class="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-500/40 dark:hover:bg-red-500/10"
+                            data-testid="plan-delete-month"
+                            @click="deletePlan"
+                        >
+                            <IconTrash class="size-4" />
+                            {{ $t('content_plans.delete_month.button') }}
+                        </Button>
                         <div class="ms-auto flex items-center gap-2">
                             <div class="relative">
                                 <IconSearch
@@ -1166,6 +1206,13 @@ const importCsv = (event: Event): void => {
                         data-testid="plan-schedule-error"
                     >
                         {{ scheduleError }}
+                    </div>
+                    <div
+                        v-if="deletePlanError"
+                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        data-testid="plan-delete-error"
+                    >
+                        {{ deletePlanError }}
                     </div>
                     <div
                         v-if="takenTimes.length"

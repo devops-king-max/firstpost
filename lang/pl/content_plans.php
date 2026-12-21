@@ -7,6 +7,10 @@ return [
     'no_brand' => 'Nie ma jeszcze marki. Najpierw utwórz profil marki:',
     'month_other' => 'Wybierz inny miesiąc',
     'empty' => 'Brak planu na :month.',
+    'delete_month' => [
+        'button' => 'Usuń miesiąc',
+        'confirm' => 'Usunąć plan :month marki :brand? Pomysły, opisy i nieopublikowane posty z kalendarza zostaną usunięte. Opublikowane posty zostają, a grafiki wracają do biblioteki obrazów.',
+    ],
     'create' => 'Utwórz plan na ten miesiąc',
     'progress' => ':approved/:total zatwierdzonych · :published opublikowanych',
     'status' => [

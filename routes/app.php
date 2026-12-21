@@ -388,6 +388,7 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::get('content-plans', [ContentPlanController::class, 'index'])->name('app.content-plans.index');
     Route::post('content-plans', [ContentPlanController::class, 'store'])->name('app.content-plans.store');
     Route::post('content-plans/import', [ContentPlanController::class, 'import'])->middleware('throttle:20,1')->name('app.content-plans.import');
+    Route::delete('content-plans/{plan}', [ContentPlanController::class, 'destroy'])->whereUuid('plan')->name('app.content-plans.destroy');
     Route::get('content-plans/{plan}/export/{format}', [ContentPlanController::class, 'export'])->whereUuid('plan')->whereIn('format', ['csv', 'xlsx'])->name('app.content-plans.export');
     Route::post('content-plans/{plan}/items', [ContentPlanController::class, 'storeItem'])->whereUuid('plan')->name('app.content-plans.items.store');
     Route::put('content-plans/{plan}/order', [ContentPlanController::class, 'order'])->whereUuid('plan')->name('app.content-plans.order');

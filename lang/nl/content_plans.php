@@ -7,6 +7,10 @@ return [
     'no_brand' => 'Nog geen merk. Maak eerst een merkprofiel aan:',
     'month_other' => 'Kies een andere maand',
     'empty' => 'Nog geen plan voor :month.',
+    'delete_month' => [
+        'button' => 'Maand verwijderen',
+        'confirm' => 'Het plan :month van :brand verwijderen? Ideeën, teksten en niet-gepubliceerde agendaposts worden verwijderd. Gepubliceerde posts blijven en de ontwerpafbeeldingen gaan terug naar de bibliotheek.',
+    ],
     'create' => 'Plan voor deze maand maken',
     'progress' => ':approved/:total goedgekeurd · :published gepubliceerd',
     'status' => [
