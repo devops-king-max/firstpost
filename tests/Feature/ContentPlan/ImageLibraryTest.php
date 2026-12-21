@@ -79,7 +79,7 @@ test('the parser reads the team naming, in any case, with minutes, slides and ei
 
 test('names that are not in the format give nothing', function (string $name) {
     expect(ParseImageFileName::parse($name))->toBeNull();
-})->with(['logo.png', 'P01.png', 'IMG_2031.jpg', 'LX-P17_T9-03-02_19h.png', 'LX-P17_T4-32-02_19h.png', 'LX-P17_T4-03-13_19h.png', 'LX-P17_T4-03-02_25h.png', 'LX-P17_T4-03-02_19h75.png', '']);
+})->with(['logo.png', 'P01.png', 'IMG_2031.jpg', 'LX-P17_T9-03-02_19h.png', 'LX-P17_T4-32-02_19h.png', 'LX-P17_T4-03-13_19h.png', 'LX-P17_T4-31-02_19h.png', 'LX-P17_T4-31-04_19h.png', 'LX-P17_T4-03-02_25h.png', 'LX-P17_T4-03-02_19h75.png', '']);
 
 test('each image finds the post of its brand by day and hour, though both brands share codes', function () {
     $fpName = libraryName('FP', 'P01', $this->month->addDays(7)->setTime(20, 0));
