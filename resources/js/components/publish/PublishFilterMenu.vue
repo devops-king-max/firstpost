@@ -54,7 +54,7 @@ const selectStatus = (value: CalendarStatus): void => {
 <template>
     <ResponsivePopover
         v-if="isCompact"
-        :title="$t('posts.table.actions')"
+        :title="$t('posts.publish.menu.title')"
         :test-id="`${testId}-menu-content`"
         content-class="w-72 p-2"
         sheet-class="px-4 pb-6"
@@ -64,7 +64,7 @@ const selectStatus = (value: CalendarStatus): void => {
                 variant="ghost"
                 size="icon"
                 class="shrink-0 data-[state=open]:bg-accent"
-                :aria-label="$t('posts.table.actions')"
+                :aria-label="$t('posts.publish.menu.filters')"
                 :data-testid="`${testId}-menu`"
             >
                 <IconFilter2 class="size-4" />
@@ -148,7 +148,6 @@ const selectStatus = (value: CalendarStatus): void => {
             :model-value="status"
             @update:model-value="selectStatus"
         />
-        <slot name="desktop-filters" />
         <div
             class="shrink-0"
             role="group"
@@ -169,7 +168,7 @@ const selectStatus = (value: CalendarStatus): void => {
                     variant="ghost"
                     size="icon"
                     class="order-last shrink-0 data-[state=open]:bg-accent"
-                    :aria-label="$t('posts.table.actions')"
+                    :aria-label="$t('posts.publish.menu.more')"
                     :data-testid="`${testId}-menu`"
                 >
                     <IconDotsVertical class="size-4" />

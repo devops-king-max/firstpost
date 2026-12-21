@@ -246,20 +246,18 @@ const newPostAccountIds = computed((): string[] => {
                         :channels="filterAccounts"
                         sheet-below-sm
                     />
+                    <LabelFilter
+                        v-model="selectedLabelIds"
+                        v-model:untagged="selectedUntagged"
+                        :labels="labels"
+                        sheet-below-sm
+                    />
                     <PublishFilterMenu
                         :timezone="timezone"
                         test-id="board"
                         :timezones="timezones"
                         @update:timezone="setTimezone"
-                    >
-                        <template #desktop-filters>
-                            <LabelFilter
-                                v-model="selectedLabelIds"
-                                v-model:untagged="selectedUntagged"
-                                :labels="labels"
-                            />
-                        </template>
-                    </PublishFilterMenu>
+                    />
                     <AppHeaderActions :on-phones="!channel">
                         <div class="flex items-center gap-2">
                             <ScheduleViewSwitch

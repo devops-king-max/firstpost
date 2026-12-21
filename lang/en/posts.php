@@ -317,7 +317,6 @@ return [
         'platforms' => 'Platforms',
         'labels' => 'Labels',
         'scheduled_at' => 'Date',
-        'actions' => '',
     ],
     'manage_posts' => 'Manage all your posts',
     'delete_confirm' => 'Are you sure you want to delete this post?',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => 'Show posting times',
             'manage_posting_times' => 'Manage posting times',
+            'filters' => 'Filters',
+            'more' => 'More options',
+            'title' => 'View options',
         ],
         'timezone' => [
             'label' => 'Time zone',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => 'No sent posts',
                 'description' => 'Posts you publish will appear here.',
+            ],
+            'filtered' => [
+                'title' => 'No posts match these filters',
+                'description' => 'Change or clear the filters to see more posts.',
             ],
         ],
     ],

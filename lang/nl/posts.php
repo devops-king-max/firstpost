@@ -317,7 +317,6 @@ return [
         'platforms' => 'Platformen',
         'labels' => 'Labels',
         'scheduled_at' => 'Datum',
-        'actions' => '',
     ],
     'manage_posts' => 'Beheer al je posts',
     'delete_confirm' => 'Weet je zeker dat je deze post wilt verwijderen?',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => 'Publicatietijden tonen',
             'manage_posting_times' => 'Publicatietijden beheren',
+            'filters' => 'Filters',
+            'more' => 'Meer opties',
+            'title' => 'Weergaveopties',
         ],
         'timezone' => [
             'label' => 'Tijdzone',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => 'Geen verzonden berichten',
                 'description' => 'Berichten die je publiceert, verschijnen hier.',
+            ],
+            'filtered' => [
+                'title' => 'Geen berichten voldoen aan deze filters',
+                'description' => 'Wijzig of wis de filters om meer berichten te zien.',
             ],
         ],
     ],

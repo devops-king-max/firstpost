@@ -2508,7 +2508,7 @@ const onDialogOpenChange = (value: boolean): void => {
                     <p
                         v-if="Object.keys(errors).length"
                         data-testid="composer-errors"
-                        class="rounded-lg border border-destructive bg-destructive/10 p-3 text-sm text-destructive"
+                        class="mx-auto w-full max-w-[744px] rounded-lg border border-destructive bg-destructive/10 p-3 text-sm text-destructive"
                     >
                         {{ Object.values(errors)[0] }}
                     </p>

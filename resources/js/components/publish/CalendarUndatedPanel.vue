@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { InfiniteScroll, Link } from '@inertiajs/vue3';
-import { IconEdit, IconX } from '@tabler/icons-vue';
+import { IconX } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
-import { Badge } from '@/components/ui/badge';
+import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
+import PostStatusBadge from '@/components/publish/PostStatusBadge.vue';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
     calendarTargetKey,
     HINT_ID_PREFIX,
     useCalendarDragContext,
 } from '@/composables/calendar/useCalendarDrag';
-import {
-    getPlatformLabel,
-    getPlatformLogo,
-} from '@/composables/usePlatformLogo';
 import type { CalendarDropTarget } from '@/lib/calendarDrop';
 import { isImage } from '@/lib/mediaType';
 import { htmlToPlainText } from '@/lib/utils';
@@ -102,10 +100,10 @@ const preview = (draft: UndatedDraft): DraftPreview =>
                 class="flex flex-col gap-2"
                 aria-hidden="true"
             >
-                <div
+                <Skeleton
                     v-for="index in 3"
                     :key="index"
-                    class="h-[59px] animate-pulse rounded-lg bg-secondary"
+                    class="h-[59px] rounded-lg"
                 />
             </div>
             <p
@@ -146,11 +144,11 @@ const preview = (draft: UndatedDraft): DraftPreview =>
                             :data-testid="`calendar-undated-${draft.id}`"
                         >
                             <div class="flex min-w-0 items-center gap-2">
-                                <img
+                                <PlatformBrandIcon
                                     v-if="draft.platform"
-                                    :src="getPlatformLogo(draft.platform)"
-                                    :alt="getPlatformLabel(draft.platform)"
-                                    class="size-4 shrink-0 rounded-sm"
+                                    :platform="draft.platform"
+                                    colored
+                                    class="size-4 shrink-0"
                                 />
                                 <span
                                     class="min-w-0 flex-1 truncate text-sm leading-[17.5px] font-emphasis text-foreground"
@@ -160,10 +158,10 @@ const preview = (draft: UndatedDraft): DraftPreview =>
                                         $t('calendar.undated.no_channel')
                                     }}
                                 </span>
-                                <Badge variant="info" class="shrink-0">
-                                    <IconEdit />
-                                    {{ $t('calendar.undated.draft') }}
-                                </Badge>
+                                <PostStatusBadge
+                                    status="draft"
+                                    class="shrink-0"
+                                />
                             </div>
                             <div
                                 v-if="preview(draft).text || preview(draft).thumbnail"

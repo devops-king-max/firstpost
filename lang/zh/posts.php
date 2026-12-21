@@ -317,7 +317,6 @@ return [
         'platforms' => '平台',
         'labels' => '标签',
         'scheduled_at' => '日期',
-        'actions' => '',
     ],
     'manage_posts' => '管理你所有的帖子',
     'delete_confirm' => '确定要删除此帖子吗？',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => '显示发布时间',
             'manage_posting_times' => '管理发布时间',
+            'filters' => '筛选',
+            'more' => '更多选项',
+            'title' => '视图选项',
         ],
         'timezone' => [
             'label' => '时区',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => '没有已发送的帖子',
                 'description' => '你发布的帖子会显示在这里。',
+            ],
+            'filtered' => [
+                'title' => '没有符合这些筛选条件的帖子',
+                'description' => '更改或清除筛选条件以查看更多帖子。',
             ],
         ],
     ],

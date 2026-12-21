@@ -65,6 +65,7 @@ import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import date from '@/date';
 import dayjs from '@/dayjs';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { filled } from '@/lib/helpers';
 import { afterHistorySettles, cameFromAppPage } from '@/lib/inAppHistory';
 import { postAttemptAt } from '@/lib/postCard';
 import { grid, settings } from '@/routes/app/channels';
@@ -558,6 +559,26 @@ const isEmpty = computed(() =>
         : (props.posts?.data.length ?? 0) === 0,
 );
 
+const hasActiveFilters = computed((): boolean => {
+    if (filled(selectedLabelIds.value)) {
+        return true;
+    }
+
+    if (selectedUntagged.value) {
+        return true;
+    }
+
+    return filled(selectedChannelIds.value);
+});
+
+const emptyStateKey = computed((): string => {
+    if (hasActiveFilters.value) {
+        return 'filtered';
+    }
+
+    return props.tab;
+});
+
 const listProps = computed<string[]>(() =>
     props.tab === 'queue' ? ['posts', 'queue'] : ['posts'],
 );
@@ -822,6 +843,12 @@ const submitComposition = (
                         :channels="filterAccounts"
                         sheet-below-sm
                     />
+                    <LabelFilter
+                        v-model="selectedLabelIds"
+                        v-model:untagged="selectedUntagged"
+                        :labels="labels"
+                        sheet-below-sm
+                    />
                     <PublishFilterMenu
                         :timezone="timezone"
                         test-id="publish"
@@ -834,15 +861,7 @@ const submitComposition = (
                         "
                         @update:timezone="setTimezone"
                         @update:show-slots="setShowSlots"
-                    >
-                        <template #desktop-filters>
-                            <LabelFilter
-                                v-model="selectedLabelIds"
-                                v-model:untagged="selectedUntagged"
-                                :labels="labels"
-                            />
-                        </template>
-                    </PublishFilterMenu>
+                    />
                     <AppHeaderActions :on-phones="!channel">
                         <div class="flex items-center gap-2">
                             <ScheduleViewSwitch
@@ -933,8 +952,10 @@ const submitComposition = (
                 <EmptyState
                     v-if="isEmpty"
                     :icon="IconFileText"
-                    :title="$t('posts.no_search_results')"
-                    :description="$t('posts.try_different_search')"
+                    :title="$t(`posts.publish.empty.${emptyStateKey}.title`)"
+                    :description="
+                        $t(`posts.publish.empty.${emptyStateKey}.description`)
+                    "
                 />
 
                 <div

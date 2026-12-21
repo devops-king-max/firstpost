@@ -317,7 +317,6 @@ return [
         'platforms' => '플랫폼',
         'labels' => '라벨',
         'scheduled_at' => '날짜',
-        'actions' => '',
     ],
     'manage_posts' => '모든 게시물 관리',
     'delete_confirm' => '이 게시물을 삭제하시겠습니까?',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => '게시 시간 표시',
             'manage_posting_times' => '게시 시간 관리',
+            'filters' => '필터',
+            'more' => '더 보기 옵션',
+            'title' => '보기 옵션',
         ],
         'timezone' => [
             'label' => '시간대',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => '보낸 게시물이 없습니다',
                 'description' => '게시한 게시물이 여기에 표시됩니다.',
+            ],
+            'filtered' => [
+                'title' => '이 필터에 맞는 게시물이 없습니다',
+                'description' => '필터를 변경하거나 지우면 더 많은 게시물을 볼 수 있습니다.',
             ],
         ],
     ],

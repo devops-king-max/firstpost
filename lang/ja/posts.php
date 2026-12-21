@@ -317,7 +317,6 @@ return [
         'platforms' => 'プラットフォーム',
         'labels' => 'ラベル',
         'scheduled_at' => '日付',
-        'actions' => '',
     ],
     'manage_posts' => 'すべての投稿を管理',
     'delete_confirm' => 'この投稿を削除してもよろしいですか？',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => '投稿時間を表示',
             'manage_posting_times' => '投稿時間を管理',
+            'filters' => 'フィルター',
+            'more' => 'その他のオプション',
+            'title' => '表示オプション',
         ],
         'timezone' => [
             'label' => 'タイムゾーン',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => '送信済みの投稿はありません',
                 'description' => '公開した投稿はここに表示されます。',
+            ],
+            'filtered' => [
+                'title' => 'このフィルターに一致する投稿はありません',
+                'description' => 'フィルターを変更またはクリアすると、ほかの投稿を表示できます。',
             ],
         ],
     ],

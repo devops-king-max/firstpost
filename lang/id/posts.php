@@ -317,7 +317,6 @@ return [
         'platforms' => 'Platform',
         'labels' => 'Label',
         'scheduled_at' => 'Tanggal',
-        'actions' => '',
     ],
     'manage_posts' => 'Kelola semua postinganmu',
     'delete_confirm' => 'Kamu yakin ingin menghapus postingan ini?',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => 'Tampilkan waktu posting',
             'manage_posting_times' => 'Kelola waktu posting',
+            'filters' => 'Filter',
+            'more' => 'Opsi lainnya',
+            'title' => 'Opsi tampilan',
         ],
         'timezone' => [
             'label' => 'Zona waktu',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => 'Belum ada postingan terkirim',
                 'description' => 'Postingan yang kamu terbitkan akan muncul di sini.',
+            ],
+            'filtered' => [
+                'title' => 'Tidak ada postingan yang cocok dengan filter ini',
+                'description' => 'Ubah atau hapus filter untuk melihat lebih banyak postingan.',
             ],
         ],
     ],

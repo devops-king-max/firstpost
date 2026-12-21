@@ -317,7 +317,6 @@ return [
         'platforms' => 'Platformlar',
         'labels' => 'Etiketler',
         'scheduled_at' => 'Tarih',
-        'actions' => '',
     ],
     'manage_posts' => 'Tüm gönderilerinizi yönetin',
     'delete_confirm' => 'Bu gönderiyi silmek istediğinizden emin misiniz?',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => 'Paylaşım saatlerini göster',
             'manage_posting_times' => 'Paylaşım saatlerini yönet',
+            'filters' => 'Filtreler',
+            'more' => 'Daha fazla seçenek',
+            'title' => 'Görünüm seçenekleri',
         ],
         'timezone' => [
             'label' => 'Saat dilimi',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => 'Gönderilmiş gönderi yok',
                 'description' => 'Yayınladığın gönderiler burada görünecek.',
+            ],
+            'filtered' => [
+                'title' => 'Bu filtrelere uyan gönderi yok',
+                'description' => 'Daha fazla gönderi görmek için filtreleri değiştir veya temizle.',
             ],
         ],
     ],

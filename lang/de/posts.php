@@ -317,7 +317,6 @@ return [
         'platforms' => 'Plattformen',
         'labels' => 'Labels',
         'scheduled_at' => 'Datum',
-        'actions' => '',
     ],
     'manage_posts' => 'Verwalte all deine Beiträge',
     'delete_confirm' => 'Möchtest du diesen Beitrag wirklich löschen?',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => 'Veröffentlichungszeiten anzeigen',
             'manage_posting_times' => 'Veröffentlichungszeiten verwalten',
+            'filters' => 'Filter',
+            'more' => 'Weitere Optionen',
+            'title' => 'Ansichtsoptionen',
         ],
         'timezone' => [
             'label' => 'Zeitzone',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => 'Keine gesendeten Beiträge',
                 'description' => 'Beiträge, die du veröffentlichst, erscheinen hier.',
+            ],
+            'filtered' => [
+                'title' => 'Keine Beiträge passen zu diesen Filtern',
+                'description' => 'Ändere die Filter oder setze sie zurück, um mehr Beiträge zu sehen.',
             ],
         ],
     ],

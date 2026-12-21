@@ -317,7 +317,6 @@ return [
         'platforms' => 'Plataformas',
         'labels' => 'Etiquetas',
         'scheduled_at' => 'Fecha',
-        'actions' => '',
     ],
     'manage_posts' => 'Administra todos tus posts',
     'delete_confirm' => '¿Estás seguro de que deseas eliminar este post?',
@@ -1085,6 +1084,9 @@ return [
         'menu' => [
             'show_posting_times' => 'Mostrar horarios de publicación',
             'manage_posting_times' => 'Gestionar horarios de publicación',
+            'filters' => 'Filtros',
+            'more' => 'Más opciones',
+            'title' => 'Opciones de vista',
         ],
         'timezone' => [
             'label' => 'Zona horaria',
@@ -1144,6 +1146,10 @@ return [
             'sent' => [
                 'title' => 'No hay publicaciones enviadas',
                 'description' => 'Las publicaciones que publiques aparecerán aquí.',
+            ],
+            'filtered' => [
+                'title' => 'Ninguna publicación coincide con estos filtros',
+                'description' => 'Cambia o borra los filtros para ver más publicaciones.',
             ],
         ],
     ],

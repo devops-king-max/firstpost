@@ -633,11 +633,12 @@ const goToDay = (key: string): void => {
                         :channels="filterAccounts"
                         sheet-below-sm
                     />
-                    <div class="shrink-0 max-md:hidden">
+                    <div class="shrink-0">
                         <LabelFilter
                             v-model="selectedLabelIds"
                             v-model:untagged="selectedUntagged"
                             :labels="labels"
+                            sheet-below-sm
                         />
                     </div>
                     <PublishFilterMenu

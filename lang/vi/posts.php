@@ -317,7 +317,6 @@ return [
         'platforms' => 'Nền tảng',
         'labels' => 'Nhãn',
         'scheduled_at' => 'Ngày',
-        'actions' => '',
     ],
     'manage_posts' => 'Quản lý tất cả bài đăng của bạn',
     'delete_confirm' => 'Bạn có chắc muốn xóa bài đăng này?',
@@ -1063,6 +1062,9 @@ return [
         'menu' => [
             'show_posting_times' => 'Hiện giờ đăng',
             'manage_posting_times' => 'Quản lý giờ đăng',
+            'filters' => 'Bộ lọc',
+            'more' => 'Tùy chọn khác',
+            'title' => 'Tùy chọn hiển thị',
         ],
         'timezone' => [
             'label' => 'Múi giờ',
@@ -1122,6 +1124,10 @@ return [
             'sent' => [
                 'title' => 'Không có bài đăng đã gửi',
                 'description' => 'Các bài đăng bạn đăng sẽ xuất hiện ở đây.',
+            ],
+            'filtered' => [
+                'title' => 'Không có bài đăng nào khớp với các bộ lọc này',
+                'description' => 'Đổi hoặc xóa bộ lọc để xem thêm bài đăng.',
             ],
         ],
     ],

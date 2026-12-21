@@ -317,7 +317,6 @@ return [
         'platforms' => 'Plateformes',
         'labels' => 'Étiquettes',
         'scheduled_at' => 'Date',
-        'actions' => '',
     ],
     'manage_posts' => 'Gérez toutes vos publications',
     'delete_confirm' => 'Voulez-vous vraiment supprimer cette publication ?',
@@ -1084,6 +1083,9 @@ return [
         'menu' => [
             'show_posting_times' => 'Afficher les horaires de publication',
             'manage_posting_times' => 'Gérer les horaires de publication',
+            'filters' => 'Filtres',
+            'more' => 'Plus d\'options',
+            'title' => 'Options d\'affichage',
         ],
         'timezone' => [
             'label' => 'Fuseau horaire',
@@ -1143,6 +1145,10 @@ return [
             'sent' => [
                 'title' => 'Aucune publication envoyée',
                 'description' => 'Les publications que vous publiez apparaîtront ici.',
+            ],
+            'filtered' => [
+                'title' => 'Aucune publication ne correspond à ces filtres',
+                'description' => 'Modifie ou efface les filtres pour voir plus de publications.',
             ],
         ],
     ],
