@@ -317,4 +317,13 @@ return [
     'content_plans.library.rematch' => 18,
     'content_plans.library.start' => 24,
     'content_plans.library.waiting' => 13,
+    'content_plans.library.filter_brand' => 18,
+    'content_plans.library.filter_month' => 18,
+    'content_plans.library.filter_status' => 18,
+    'content_plans.library.filter_attached' => 12,
+    'content_plans.library.clear_filters' => 19,
+    'content_plans.library.attach_selected' => 26,
+    'content_plans.library.detach_selected' => 11,
+    'content_plans.library.attach_confirm' => 10,
+    'content_plans.library.attach_choose' => 21,
 ];

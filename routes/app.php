@@ -399,6 +399,7 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::get('content-plans/images', [ContentPlanImageController::class, 'index'])->name('app.content-plans.images.index');
     Route::post('content-plans/images', [ContentPlanImageController::class, 'upload'])->middleware('throttle:120,1')->name('app.content-plans.images.upload');
     Route::delete('content-plans/images', [ContentPlanImageController::class, 'destroyMany'])->name('app.content-plans.images.destroy-many');
+    Route::patch('content-plans/images', [ContentPlanImageController::class, 'moveMany'])->name('app.content-plans.images.move-many');
     Route::post('content-plans/images/match', [ContentPlanImageController::class, 'rematch'])->middleware('throttle:20,1')->name('app.content-plans.images.rematch');
     Route::post('content-plans/{plan}/images', [ContentPlanImageController::class, 'store'])->whereUuid('plan')->middleware('throttle:120,1')->name('app.content-plans.images.store');
     Route::put('content-plan-items/{item}/images/order', [ContentPlanImageController::class, 'order'])->whereUuid('item')->name('app.content-plans.items.images.order');

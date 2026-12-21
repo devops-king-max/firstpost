@@ -1,68 +1,107 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
-import { IconPhoto, IconRefresh, IconTrash } from '@tabler/icons-vue';
+import { Head, InfiniteScroll, Link, router } from '@inertiajs/vue3';
+import {
+    IconLink,
+    IconLinkOff,
+    IconPhoto,
+    IconRefresh,
+    IconTrash,
+} from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPlansEmptyIllustration.vue';
+import LibraryAttachDialog from '@/components/content-plans/LibraryAttachDialog.vue';
 import LibraryImageCard from '@/components/content-plans/LibraryImageCard.vue';
 import {
+    BRAND_NONE,
+    groupImages,
     groupTitle,
+    monthLabel,
+    STATUS_ATTACHED,
+    STATUS_WAITING,
+    type LibraryBrand,
     type LibraryCounts,
+    type LibraryFilters,
     type LibraryGroup,
+    type LibraryImage,
+    type LibraryImagePage,
     type LibraryPost,
     type Translate,
 } from '@/components/content-plans/libraryImages';
+import LibraryLightbox from '@/components/content-plans/LibraryLightbox.vue';
 import LibraryUpload from '@/components/content-plans/LibraryUpload.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import SettingsSearch from '@/components/settings/SettingsSearch.vue';
 import { Button } from '@/components/ui/button';
 import { confirmDialog } from '@/composables/useAppDialog';
+import debounce from '@/debounce';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { blank, filled } from '@/lib/helpers';
-import { filterBySearch } from '@/lib/search';
+import { filled } from '@/lib/helpers';
 import { index as plans } from '@/routes/app/content-plans';
-import { destroyMany, rematch } from '@/routes/app/content-plans/images';
+import {
+    destroyMany,
+    index as library,
+    moveMany,
+    rematch,
+} from '@/routes/app/content-plans/images';
 
 const props = defineProps<{
-    groups: LibraryGroup[];
+    images: LibraryImagePage;
+    /** Every image name in the library, for the upload's duplicate check. */
+    names: string[];
     posts: LibraryPost[];
     counts: LibraryCounts;
+    filters: LibraryFilters;
+    brands: LibraryBrand[];
+    months: string[];
     maxMb: number;
 }>();
 
-const REFRESH = ['groups', 'posts', 'counts', 'flash'];
+const REFRESH = ['images', 'names', 'posts', 'counts', 'flash'];
 
 const matching = ref(false);
 const deleting = ref(false);
+const moving = ref(false);
+const attachOpen = ref(false);
 const selected = ref<string[]>([]);
-const query = ref('');
+const query = ref(props.filters.q);
+const brand = ref(props.filters.brand);
+const month = ref(props.filters.month);
+const status = ref(props.filters.status);
+const draggingId = ref<string | null>(null);
+const lightboxId = ref<string | null>(null);
 
+const loaded = computed(() => props.images.data);
+const groups = computed(() => groupImages(loaded.value));
 const isEmpty = computed(() => props.counts.total === 0);
+const hasNoResults = computed(() => !isEmpty.value && !filled(loaded.value));
 const hasWaiting = computed(() => props.counts.waiting > 0);
 const canRematch = computed(() => hasWaiting.value && !matching.value);
 const hasSelection = computed(() => filled(selected.value));
-
-/** The groups with only the images whose name matches the search; a group left empty is hidden. */
-const visibleGroups = computed(() =>
-    props.groups
-        .map((group) => ({
-            ...group,
-            images: filterBySearch(group.images, query.value, (image) => [
-                image.name,
-            ]),
-        }))
-        .filter((group) => filled(group.images)),
-);
-const hasNoResults = computed(
-    () => filled(query.value) && blank(visibleGroups.value),
+const hasFilters = computed(
+    () =>
+        filled(query.value) ||
+        filled(brand.value) ||
+        filled(month.value) ||
+        filled(status.value),
 );
 
-const allImages = computed(() => props.groups.flatMap((group) => group.images));
-const existingNames = computed(() =>
-    allImages.value.map((image) => image.name),
+const draggedImage = computed(
+    () => loaded.value.find((image) => image.id === draggingId.value) ?? null,
 );
+
+/** Another image can be dropped on one that sits in a post other than its own, unless that post is published. */
+const isDroppable = (image: LibraryImage): boolean => {
+    const dragged = draggedImage.value;
+
+    if (dragged === null || image.item === null || image.locked) {
+        return false;
+    }
+
+    return image.item.id !== dragged.item?.id;
+};
 
 /** Images of a published post stay as they went out, so they cannot be picked. */
 const selectableIds = (group: LibraryGroup): string[] =>
@@ -76,7 +115,7 @@ const hasSelectable = (group: LibraryGroup): boolean =>
 const isGroupSelected = (group: LibraryGroup): boolean => {
     const ids = selectableIds(group);
 
-    if (blank(ids)) {
+    if (!filled(ids)) {
         return false;
     }
 
@@ -119,12 +158,56 @@ const clearSelection = (): void => {
 
 /** A picked image that is gone or became locked after a reload is no longer picked. */
 watch(
-    () => props.groups,
-    (groups) => {
-        const available = groups.flatMap(selectableIds);
+    () => props.images.data,
+    (images) => {
+        const available = images
+            .filter((image) => !image.locked)
+            .map((image) => image.id);
         selected.value = selected.value.filter((id) => available.includes(id));
     },
 );
+
+/** The search and filters go to the server as the query string, which also resets the paging. */
+const applyFilters = (): void => {
+    const params: Record<string, string> = {};
+
+    if (filled(query.value)) {
+        params.q = query.value;
+    }
+
+    if (filled(brand.value)) {
+        params.brand = brand.value;
+    }
+
+    if (filled(month.value)) {
+        params.month = month.value;
+    }
+
+    if (filled(status.value)) {
+        params.status = status.value;
+    }
+
+    router.get(library().url, params, {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        only: ['images', 'filters'],
+        reset: ['images'],
+    });
+};
+
+const searchLater = debounce(applyFilters, 300);
+
+watch(query, () => searchLater());
+watch([brand, month, status], () => applyFilters());
+
+const clearFilters = (): void => {
+    searchLater.cancel();
+    query.value = '';
+    brand.value = '';
+    month.value = '';
+    status.value = '';
+};
 
 const deleteSelected = async (): Promise<void> => {
     const confirmed = await confirmDialog(
@@ -150,6 +233,87 @@ const deleteSelected = async (): Promise<void> => {
             deleting.value = false;
         },
     });
+};
+
+/** Attaches the given images to a post, or detaches them when no post is given. */
+const moveImages = (
+    ids: string[],
+    itemId: string | null,
+    onDone: () => void,
+): void => {
+    router.patch(
+        moveMany().url,
+        { ids, item_id: itemId },
+        {
+            preserveScroll: true,
+            only: REFRESH,
+            onStart: () => {
+                moving.value = true;
+            },
+            onSuccess: onDone,
+            onFinish: () => {
+                moving.value = false;
+            },
+        },
+    );
+};
+
+const openAttach = (): void => {
+    attachOpen.value = true;
+};
+
+const closeAttach = (): void => {
+    attachOpen.value = false;
+};
+
+const attachSelected = (itemId: string): void => {
+    moveImages(selected.value, itemId, () => {
+        closeAttach();
+        clearSelection();
+    });
+};
+
+const detachSelected = async (): Promise<void> => {
+    const confirmed = await confirmDialog(
+        trans('content_plans.library.confirm_detach_selected', {
+            count: String(selected.value.length),
+        }),
+        'continue',
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    moveImages(selected.value, null, clearSelection);
+};
+
+const startDrag = (id: string): void => {
+    draggingId.value = id;
+};
+
+const endDrag = (): void => {
+    draggingId.value = null;
+};
+
+/** Dropping an image on a card moves it to the post of that card. */
+const dropOn = (target: LibraryImage): void => {
+    const dragged = draggedImage.value;
+    draggingId.value = null;
+
+    if (dragged === null || target.item === null) {
+        return;
+    }
+
+    moveImages([dragged.id], target.item.id, () => undefined);
+};
+
+const openLightbox = (id: string): void => {
+    lightboxId.value = id;
+};
+
+const closeLightbox = (): void => {
+    lightboxId.value = null;
 };
 
 const refresh = (): void => {
@@ -222,7 +386,7 @@ const matchAgain = (): void => {
 
             <LibraryUpload
                 :max-mb="maxMb"
-                :existing-names="existingNames"
+                :existing-names="names"
                 @uploaded="refresh"
             />
 
@@ -244,6 +408,25 @@ const matchAgain = (): void => {
                         @click="clearSelection"
                     >
                         {{ $t('content_plans.library.clear_selection') }}
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        data-testid="library-selection-attach"
+                        @click="openAttach"
+                    >
+                        <IconLink class="size-4" />
+                        {{ $t('content_plans.library.attach_selected') }}
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        :loading="moving"
+                        data-testid="library-selection-detach"
+                        @click="detachSelected"
+                    >
+                        <IconLinkOff class="size-4" />
+                        {{ $t('content_plans.library.detach_selected') }}
                     </Button>
                     <Button
                         variant="destructive"
@@ -269,12 +452,75 @@ const matchAgain = (): void => {
                 </template>
             </EmptyState>
 
-            <SettingsSearch
+            <div
                 v-if="!isEmpty"
-                v-model="query"
-                :placeholder="$t('content_plans.library.search')"
-                class="sm:max-w-sm"
-            />
+                class="flex flex-wrap items-center gap-2"
+                data-testid="library-filters"
+            >
+                <SettingsSearch
+                    v-model="query"
+                    :placeholder="$t('content_plans.library.search')"
+                    class="w-full sm:w-72"
+                />
+                <select
+                    v-model="brand"
+                    class="h-8 min-w-0 rounded-md border bg-card px-2 text-sm"
+                    :aria-label="$t('content_plans.library.filter_brand')"
+                    data-testid="library-filter-brand"
+                >
+                    <option value="">
+                        {{ $t('content_plans.library.filter_brand') }}
+                    </option>
+                    <option :value="BRAND_NONE">
+                        {{ $t('content_plans.library.unsorted') }}
+                    </option>
+                    <option
+                        v-for="option in brands"
+                        :key="option.id"
+                        :value="option.id"
+                    >
+                        {{ option.name }}
+                    </option>
+                </select>
+                <select
+                    v-model="month"
+                    class="h-8 min-w-0 rounded-md border bg-card px-2 text-sm"
+                    :aria-label="$t('content_plans.library.filter_month')"
+                    data-testid="library-filter-month"
+                >
+                    <option value="">
+                        {{ $t('content_plans.library.filter_month') }}
+                    </option>
+                    <option v-for="value in months" :key="value" :value="value">
+                        {{ monthLabel(value) }}
+                    </option>
+                </select>
+                <select
+                    v-model="status"
+                    class="h-8 min-w-0 rounded-md border bg-card px-2 text-sm"
+                    :aria-label="$t('content_plans.library.filter_status')"
+                    data-testid="library-filter-status"
+                >
+                    <option value="">
+                        {{ $t('content_plans.library.filter_status') }}
+                    </option>
+                    <option :value="STATUS_ATTACHED">
+                        {{ $t('content_plans.library.filter_attached') }}
+                    </option>
+                    <option :value="STATUS_WAITING">
+                        {{ $t('content_plans.library.waiting') }}
+                    </option>
+                </select>
+                <button
+                    v-if="hasFilters"
+                    type="button"
+                    class="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
+                    data-testid="library-filters-clear"
+                    @click="clearFilters"
+                >
+                    {{ $t('content_plans.library.clear_filters') }}
+                </button>
+            </div>
 
             <p
                 v-if="hasNoResults"
@@ -284,42 +530,75 @@ const matchAgain = (): void => {
                 {{ $t('content_plans.library.no_results') }}
             </p>
 
-            <section
-                v-for="group in visibleGroups"
-                :key="group.key"
-                class="flex flex-col gap-3"
-                :data-testid="`library-group-${group.key}`"
+            <InfiniteScroll
+                v-if="!hasNoResults"
+                data="images"
+                items-element="#library-groups"
+                preserve-url
             >
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="text-sm font-semibold">
-                        {{ groupTitle(group, $t) }}
-                        <span class="font-normal text-muted-foreground"
-                            >({{ group.images.length }})</span
-                        >
-                    </h2>
-                    <button
-                        v-if="hasSelectable(group)"
-                        type="button"
-                        class="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
-                        :data-testid="`library-group-toggle-${group.key}`"
-                        @click="toggleGroup(group)"
+                <div id="library-groups" class="flex flex-col gap-6">
+                    <section
+                        v-for="group in groups"
+                        :key="group.key"
+                        class="flex flex-col gap-3"
+                        :data-testid="`library-group-${group.key}`"
                     >
-                        {{ groupToggleLabel(group, $t) }}
-                    </button>
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2"
+                        >
+                            <h2 class="text-sm font-semibold">
+                                {{ groupTitle(group, $t) }}
+                                <span class="font-normal text-muted-foreground"
+                                    >({{ group.images.length }})</span
+                                >
+                            </h2>
+                            <button
+                                v-if="hasSelectable(group)"
+                                type="button"
+                                class="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
+                                :data-testid="`library-group-toggle-${group.key}`"
+                                @click="toggleGroup(group)"
+                            >
+                                {{ groupToggleLabel(group, $t) }}
+                            </button>
+                        </div>
+                        <ul
+                            class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                        >
+                            <LibraryImageCard
+                                v-for="image in group.images"
+                                :key="image.id"
+                                :image="image"
+                                :posts="posts"
+                                :selected="isSelected(image.id)"
+                                :droppable="isDroppable(image)"
+                                @toggle="toggleImage"
+                                @open="openLightbox"
+                                @drag-start="startDrag"
+                                @drag-end="endDrag"
+                                @drop="dropOn"
+                            />
+                        </ul>
+                    </section>
                 </div>
-                <ul
-                    class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-                >
-                    <LibraryImageCard
-                        v-for="image in group.images"
-                        :key="image.id"
-                        :image="image"
-                        :posts="posts"
-                        :selected="isSelected(image.id)"
-                        @toggle="toggleImage"
-                    />
-                </ul>
-            </section>
+            </InfiniteScroll>
+
+            <LibraryAttachDialog
+                :open="attachOpen"
+                :count="selected.length"
+                :posts="posts"
+                :loading="moving"
+                @cancel="closeAttach"
+                @confirm="attachSelected"
+            />
+
+            <LibraryLightbox
+                v-if="lightboxId"
+                :images="loaded"
+                :image-id="lightboxId"
+                @close="closeLightbox"
+                @show="openLightbox"
+            />
         </div>
     </AppLayout>
 </template>

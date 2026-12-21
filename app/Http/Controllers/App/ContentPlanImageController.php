@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App;
 
+use App\Actions\ContentPlan\Module\Image\MoveLibraryImages;
 use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\ContentPlan\DestroyLibraryImagesRequest;
+use App\Http\Requests\App\ContentPlan\IndexLibraryImagesRequest;
 use App\Http\Requests\App\ContentPlan\MoveImageRequest;
+use App\Http\Requests\App\ContentPlan\MoveLibraryImagesRequest;
 use App\Http\Requests\App\ContentPlan\OrderPostImagesRequest;
 use App\Http\Requests\App\ContentPlan\StorePlanImagesRequest;
 use App\Http\Requests\App\ContentPlan\UploadLibraryImagesRequest;
+use App\Models\BrandProfile;
 use App\Models\ContentPlan;
 use App\Models\ContentPlanImage;
 use App\Models\ContentPlanItem;
 use App\Models\Workspace;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,23 +37,15 @@ class ContentPlanImageController extends Controller
 {
     private const string DEFAULT_TIMEZONE = 'Asia/Ho_Chi_Minh';
 
-    public function index(Request $request): Response
+    public function index(IndexLibraryImagesRequest $request): Response
     {
         $workspace = $this->workspace($request);
+        $filters = $request->validated();
 
-        $images = ContentPlanImage::query()
-            ->where('workspace_id', $workspace->id)
+        $images = $this->filteredImages($workspace, $filters)
             ->with(['item', 'plan.brand'])
-            ->orderBy('position')
-            ->orderBy('created_at')
-            ->get();
-
-        $groups = $images
-            ->groupBy(fn (ContentPlanImage $image): string => $this->groupKey($image))
-            ->map(fn ($group): array => $this->groupProps($group->first(), $group->all()))
-            ->sortBy([['sort_unsorted', 'desc'], ['brand', 'asc'], ['month', 'desc']])
-            ->map(fn (array $group): array => collect($group)->except('sort_unsorted')->all())
-            ->values();
+            ->paginate((int) config('app.pagination.default'))
+            ->through(fn (ContentPlanImage $image): array => $this->imageProps($image));
 
         $posts = ContentPlanItem::query()
             ->whereHas('plan', fn ($query) => $query->where('workspace_id', $workspace->id))
@@ -64,13 +62,24 @@ class ContentPlanImageController extends Controller
             ->map(fn (ContentPlanItem $item): array => $this->postProps($item))
             ->values();
 
+        $inWorkspace = ContentPlanImage::query()->where('workspace_id', $workspace->id);
+
         return Inertia::render('content-plans/Images', [
-            'groups' => $groups,
+            'images' => Inertia::scroll(fn () => $images),
+            'names' => ContentPlanImage::query()->where('workspace_id', $workspace->id)->pluck('original_name')->all(),
             'posts' => $posts,
             'counts' => [
-                'total' => $images->count(),
-                'waiting' => $images->whereNull('content_plan_item_id')->count(),
+                'total' => (clone $inWorkspace)->count(),
+                'waiting' => (clone $inWorkspace)->whereNull('content_plan_item_id')->count(),
             ],
+            'filters' => [
+                'q' => (string) data_get($filters, 'q', ''),
+                'brand' => (string) data_get($filters, 'brand', ''),
+                'month' => (string) data_get($filters, 'month', ''),
+                'status' => (string) data_get($filters, 'status', ''),
+            ],
+            'brands' => BrandProfile::query()->where('workspace_id', $workspace->id)->orderBy('name')->get(['id', 'name'])->map(fn (BrandProfile $brand): array => ['id' => $brand->id, 'name' => $brand->name])->all(),
+            'months' => $this->months($workspace),
             'maxMb' => UploadLibraryImagesRequest::IMAGE_MAX_KB / 1024,
         ]);
     }
@@ -169,6 +178,51 @@ class ContentPlanImageController extends Controller
         return back()->with('flash.success', __('content_plans.images.moved', ['code' => $target->code]));
     }
 
+    /**
+     * Attaches the images picked in the library to a post, or detaches them (`item_id` empty). What does not fit is left where it
+     * was and reported.
+     */
+    public function moveMany(MoveLibraryImagesRequest $request): RedirectResponse
+    {
+        $workspace = $this->workspace($request);
+
+        $itemId = $request->validated('item_id');
+        $target = null;
+
+        if (filled($itemId)) {
+            $target = ContentPlanItem::query()
+                ->whereKey($itemId)
+                ->whereHas('plan', fn ($query) => $query->where('workspace_id', $workspace->id))
+                ->firstOrFail();
+
+            if (! StoreContentPlanImages::attachable($target)) {
+                throw ValidationException::withMessages(['images' => __('content_plans.images.published', ['code' => $target->code])]);
+            }
+        }
+
+        $result = MoveLibraryImages::execute($workspace, $request->validated('ids'), $target);
+
+        $parts = [];
+
+        if ($target === null) {
+            $parts[] = __('content_plans.library.bulk_detached', ['count' => $result['moved']]);
+        }
+
+        if ($target !== null) {
+            $parts[] = __('content_plans.library.bulk_attached', ['count' => $result['moved'], 'code' => $target->code]);
+        }
+
+        if ($result['skipped_full'] > 0) {
+            $parts[] = __('content_plans.library.bulk_skipped_full', ['count' => $result['skipped_full'], 'code' => $target?->code, 'max' => StoreContentPlanImages::MAX_PER_POST]);
+        }
+
+        if ($result['skipped_locked'] > 0) {
+            $parts[] = __('content_plans.library.bulk_skipped_locked', ['count' => $result['skipped_locked']]);
+        }
+
+        return back()->with('flash.success', implode(' ', $parts));
+    }
+
     public function destroy(Request $request, ContentPlanImage $image): RedirectResponse
     {
         $this->ownImage($request, $image);
@@ -210,32 +264,93 @@ class ContentPlanImageController extends Controller
     }
 
     /**
-     * Images are grouped by the brand and month of the plan they sit in; those with no plan form their own group.
+     * The workspace's images narrowed by the search and filters, ordered so a group stays together: images with no plan first, then
+     * by brand name, month (newest first) and position.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<ContentPlanImage>
      */
-    private function groupKey(ContentPlanImage $image): string
+    private function filteredImages(Workspace $workspace, array $filters): Builder
     {
-        if ($image->plan === null) {
-            return 'unsorted';
+        $query = ContentPlanImage::query()
+            ->select('content_plan_images.*')
+            ->leftJoin('content_plans', 'content_plans.id', '=', 'content_plan_images.content_plan_id')
+            ->leftJoin('brand_profiles', 'brand_profiles.id', '=', 'content_plans.brand_profile_id')
+            ->where('content_plan_images.workspace_id', $workspace->id);
+
+        foreach (preg_split('/\s+/', trim((string) data_get($filters, 'q', '')), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            $query->whereLike('content_plan_images.original_name', '%'.addcslashes($word, '%_\\').'%');
         }
 
-        return $image->plan->id;
+        $brand = data_get($filters, 'brand');
+
+        if ($brand === IndexLibraryImagesRequest::BRAND_NONE) {
+            $query->whereNull('content_plan_images.content_plan_id');
+        }
+
+        if (filled($brand) && $brand !== IndexLibraryImagesRequest::BRAND_NONE) {
+            $query->where('content_plans.brand_profile_id', $brand);
+        }
+
+        $month = data_get($filters, 'month');
+
+        if (filled($month)) {
+            $start = CarbonImmutable::createFromFormat('!Y-m', (string) $month);
+            $query->whereBetween('content_plans.month', [$start->toDateString(), $start->endOfMonth()->toDateString()]);
+        }
+
+        $status = data_get($filters, 'status');
+
+        if ($status === IndexLibraryImagesRequest::STATUS_ATTACHED) {
+            $query->whereNotNull('content_plan_images.content_plan_item_id');
+        }
+
+        if ($status === IndexLibraryImagesRequest::STATUS_WAITING) {
+            $query->whereNull('content_plan_images.content_plan_item_id');
+        }
+
+        return $query
+            ->orderByRaw('CASE WHEN content_plan_images.content_plan_id IS NULL THEN 0 ELSE 1 END')
+            ->orderBy('brand_profiles.name')
+            ->orderByDesc('content_plans.month')
+            ->orderBy('content_plans.id')
+            ->orderBy('content_plan_images.position')
+            ->orderBy('content_plan_images.created_at')
+            ->orderBy('content_plan_images.id');
     }
 
     /**
-     * @param  list<ContentPlanImage>  $images
+     * The months (YYYY-MM, newest first) of the plans that hold images, for the month filter.
+     *
+     * @return list<string>
+     */
+    private function months(Workspace $workspace): array
+    {
+        return ContentPlan::query()
+            ->where('workspace_id', $workspace->id)
+            ->whereIn('id', ContentPlanImage::query()->where('workspace_id', $workspace->id)->whereNotNull('content_plan_id')->select('content_plan_id'))
+            ->orderByDesc('month')
+            ->get(['month'])
+            ->map(fn (ContentPlan $plan): string => $plan->month->format('Y-m'))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The group an image is listed under: the brand and month of the plan it sits in; images with no plan form their own.
+     *
      * @return array<string, mixed>
      */
-    private function groupProps(ContentPlanImage $first, array $images): array
+    private function groupProps(ContentPlanImage $image): array
     {
-        $plan = $first->plan;
+        $plan = $image->plan;
 
-        return [
-            'key' => $this->groupKey($first),
-            'sort_unsorted' => $plan === null ? 1 : 0,
-            'brand' => (string) $plan?->brand?->name,
-            'month' => $plan?->month->format('Y-m'),
-            'images' => array_map(fn (ContentPlanImage $image): array => $this->imageProps($image), $images),
-        ];
+        if ($plan === null) {
+            return ['key' => 'unsorted', 'brand' => '', 'month' => null];
+        }
+
+        return ['key' => $plan->id, 'brand' => (string) $plan->brand?->name, 'month' => $plan->month->format('Y-m')];
     }
 
     /**
@@ -258,6 +373,7 @@ class ContentPlanImageController extends Controller
             'width' => $image->width,
             'height' => $image->height,
             'size' => $image->size,
+            'group' => $this->groupProps($image),
             'locked' => $item !== null && ! StoreContentPlanImages::attachable($item),
             'item' => $post,
         ];
