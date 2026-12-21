@@ -7,6 +7,7 @@ use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
 use App\Actions\ContentPlan\Module\Publish\PostForContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\ScheduleContentPlanItem;
 use App\Enums\ContentPlan\ItemStatus;
+use App\Enums\Post\PublishStatus;
 use App\Enums\Post\Status as PostStatus;
 use App\Models\BrandProfile;
 use App\Models\ContentPlan;
@@ -70,7 +71,7 @@ test('deleting an item is refused while its post publishes, and keeps a post tha
         ->and(Post::query()->find($item->post_id))->not->toBeNull();
 
     // gone out: the post stays
-    Post::query()->whereKey($item->post_id)->update(['status' => PostStatus::Published]);
+    Post::query()->whereKey($item->post_id)->update(['status' => PostStatus::Published, 'publish_status' => PublishStatus::Published]);
     $this->actingAs($this->user)->delete(route('app.content-plans.items.destroy', $item))->assertSessionHasNoErrors();
     expect(ContentPlanItem::query()->find($item->id))->toBeNull()
         ->and(Post::query()->find($item->post_id))->not->toBeNull();
