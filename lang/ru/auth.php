@@ -29,6 +29,8 @@ return [
     'google_login' => 'Войти через Google',
     'google_signup' => 'Зарегистрироваться через Google',
     'github_login' => 'Войти через GitHub',
+    'social_no_account' => 'Аккаунта с этим адресом :provider пока нет. Попросите администратора workspace создать его для вас.',
+    'google_email_not_verified' => 'Google не подтвердил этот адрес почты, поэтому войти с ним нельзя.',
     'github_signup' => 'Зарегистрироваться через GitHub',
     'github_email_unavailable' => 'Не удалось получить ваш email из GitHub. Сделайте email в GitHub публичным или предоставьте доступ к email, затем попробуйте снова.',
 

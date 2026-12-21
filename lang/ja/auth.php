@@ -29,6 +29,8 @@ return [
     'google_login' => 'Google でログイン',
     'google_signup' => 'Google で登録',
     'github_login' => 'GitHub でログイン',
+    'social_no_account' => 'この :provider のメールアドレスを使うアカウントはまだありません。ワークスペースの管理者にアカウントの作成を依頼してください。',
+    'google_email_not_verified' => 'Google がこのメールアドレスを確認していないため、ログインできません。',
     'github_signup' => 'GitHub で登録',
     'github_email_unavailable' => 'GitHub からメールアドレスを取得できませんでした。GitHub のメールアドレスを公開するか、email スコープを許可してから、もう一度お試しください。',
 

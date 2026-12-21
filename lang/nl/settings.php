@@ -288,6 +288,8 @@ return [
             'cannot_delete_account' => 'Je kunt dit account niet verwijderen: de persoon zit ook in een workspace die je niet beheert.',
             'cannot_manage_self' => 'Dit kun je niet doen met je eigen account.',
             'cannot_manage_owner' => 'De accounteigenaar kan hier niet worden gewijzigd.',
+            'cannot_manage_admin' => 'Alleen de accounteigenaar kan een andere beheerder wijzigen.',
+            'cannot_reset_account' => 'Je kunt dit wachtwoord niet resetten: deze persoon zit ook in een workspace die je niet beheert.',
             'invite_exists' => 'Er bestaat al een uitnodiging voor dit e-mailadres.',
             'already_member' => 'Deze persoon is al lid van alle geselecteerde workspaces.',
             'cannot_remove_self' => 'Je kunt jezelf niet verwijderen.',

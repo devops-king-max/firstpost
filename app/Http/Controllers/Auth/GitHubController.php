@@ -110,6 +110,10 @@ class GitHubController extends Controller
     {
         $invite = $this->resolveInviteForRegistration();
 
+        if ($redirect = $this->registrationClosedRedirect($invite, 'GitHub')) {
+            return $redirect;
+        }
+
         if ($redirect = $this->inviteEmailMismatchRedirect($invite, $githubUser->getEmail())) {
             return $redirect;
         }

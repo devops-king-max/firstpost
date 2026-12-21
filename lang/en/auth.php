@@ -29,6 +29,8 @@ return [
     'google_login' => 'Log in with Google',
     'google_signup' => 'Sign up with Google',
     'github_login' => 'Log in with GitHub',
+    'social_no_account' => 'No account uses this :provider email yet. Ask your workspace admin to create one for you.',
+    'google_email_not_verified' => 'Google hasn\'t verified this email address, so we can\'t sign you in with it.',
     'github_signup' => 'Sign up with GitHub',
     'github_email_unavailable' => 'Unable to retrieve your email from GitHub. Make your GitHub email public or grant the email scope, then try again.',
 

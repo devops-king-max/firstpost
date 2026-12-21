@@ -35,6 +35,8 @@ class GoogleController extends Controller
 
     public function callback(): RedirectResponse
     {
+        abort_unless(SocialAuthProvider::Google->isEnabled(), 404);
+
         try {
             $googleUser = Socialite::driver('google-auth')->user();
         } catch (\Exception) {
@@ -46,15 +48,33 @@ class GoogleController extends Controller
             return $this->connectToCurrentUser(Auth::user(), $googleUser->getId());
         }
 
-        $user = User::where('google_id', $googleUser->getId())
-            ->orWhere('email', $googleUser->getEmail())
-            ->first();
+        $user = User::where('google_id', $googleUser->getId())->first();
 
         if ($user) {
             return $this->loginExistingUser($user, $googleUser->getId());
         }
 
+        $userByEmail = User::where('email', $googleUser->getEmail())->first();
+
+        if ($userByEmail) {
+            // Linking by email is only safe when Google vouches for the address.
+            if (! $this->emailIsVerified($googleUser)) {
+                return redirect()->route('login')->withErrors([
+                    'email' => __('auth.google_email_not_verified'),
+                ]);
+            }
+
+            return $this->loginExistingUser($userByEmail, $googleUser->getId());
+        }
+
         return $this->registerNewUser($googleUser);
+    }
+
+    private function emailIsVerified(\Laravel\Socialite\Contracts\User $googleUser): bool
+    {
+        $claim = data_get($googleUser->user ?? [], 'email_verified');
+
+        return $claim === true || $claim === 'true';
     }
 
     private function connectToCurrentUser(User $user, string $googleId): RedirectResponse
@@ -101,6 +121,10 @@ class GoogleController extends Controller
     private function registerNewUser(\Laravel\Socialite\Contracts\User $googleUser): RedirectResponse
     {
         $invite = $this->resolveInviteForRegistration();
+
+        if ($redirect = $this->registrationClosedRedirect($invite, 'Google')) {
+            return $redirect;
+        }
 
         if ($redirect = $this->inviteEmailMismatchRedirect($invite, $googleUser->getEmail())) {
             return $redirect;

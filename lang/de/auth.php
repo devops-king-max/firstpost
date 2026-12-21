@@ -29,6 +29,8 @@ return [
     'google_login' => 'Mit Google anmelden',
     'google_signup' => 'Mit Google registrieren',
     'github_login' => 'Mit GitHub anmelden',
+    'social_no_account' => 'Mit dieser :provider-E-Mail gibt es noch kein Konto. Bitte den Admin deines Workspaces, eines für dich anzulegen.',
+    'google_email_not_verified' => 'Google hat diese E-Mail-Adresse nicht bestätigt, daher können wir dich damit nicht anmelden.',
     'github_signup' => 'Mit GitHub registrieren',
     'github_email_unavailable' => 'Deine E-Mail-Adresse konnte nicht von GitHub abgerufen werden. Mache deine GitHub-E-Mail-Adresse öffentlich oder erteile die Berechtigung für den E-Mail-Zugriff und versuche es dann erneut.',
 

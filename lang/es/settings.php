@@ -288,6 +288,8 @@ return [
             'cannot_delete_account' => 'No puedes eliminar esta cuenta: la persona también está en un workspace que no administras.',
             'cannot_manage_self' => 'No puedes hacer esto con tu propia cuenta.',
             'cannot_manage_owner' => 'Aquí no se puede modificar al propietario de la cuenta.',
+            'cannot_manage_admin' => 'Solo el propietario de la cuenta puede cambiar a otro administrador.',
+            'cannot_reset_account' => 'No puedes restablecer esta contraseña: esta persona también está en un workspace que no gestionas.',
             'invite_exists' => 'Ya existe una invitación para este correo.',
             'already_member' => 'Esta persona ya es miembro de todos los espacios de trabajo seleccionados.',
             'cannot_remove_self' => 'No puedes eliminarte a ti mismo.',

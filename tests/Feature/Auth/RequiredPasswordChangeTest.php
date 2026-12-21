@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Account;
 use App\Models\User;
 use App\Models\Workspace;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 beforeEach(function () {
@@ -93,4 +94,23 @@ test('a user without the requirement never sees the change page', function () {
     $this->actingAs($this->member)
         ->get(route('app.calendar'))
         ->assertOk();
+});
+
+test('choosing a new password ends the other sessions of the user', function () {
+    config(['session.driver' => 'database']);
+    DB::table('sessions')->insert([
+        'id' => 'other-session',
+        'user_id' => $this->member->id,
+        'payload' => '',
+        'last_activity' => now()->timestamp,
+    ]);
+
+    $this->actingAs($this->member)
+        ->put(route('password.change.update'), [
+            'password' => 'My-own-password-42',
+            'password_confirmation' => 'My-own-password-42',
+        ])
+        ->assertRedirect(route('app.calendar'));
+
+    expect(DB::table('sessions')->where('id', 'other-session')->exists())->toBeFalse();
 });

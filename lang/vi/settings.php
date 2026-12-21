@@ -288,6 +288,8 @@ return [
             'cannot_delete_account' => 'Bạn không thể xoá tài khoản này: người này còn ở một workspace bạn không quản lý.',
             'cannot_manage_self' => 'Bạn không thể làm việc này với tài khoản của chính mình.',
             'cannot_manage_owner' => 'Không thể thay đổi tài khoản của chủ sở hữu ở đây.',
+            'cannot_manage_admin' => 'Chỉ chủ tài khoản mới có thể thay đổi một quản trị viên khác.',
+            'cannot_reset_account' => 'Bạn không thể đặt lại mật khẩu này: người này còn ở một workspace mà bạn không quản lý.',
             'invite_exists' => 'Đã có lời mời cho email này.',
             'already_member' => 'Người này đã là thành viên của tất cả không gian làm việc bạn chọn.',
             'cannot_remove_self' => 'Bạn không thể tự gỡ mình.',

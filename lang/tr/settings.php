@@ -288,6 +288,8 @@ return [
             'cannot_delete_account' => "Bu hesabı silemezsiniz: kişi, yönetmediğiniz bir workspace'te de bulunuyor.",
             'cannot_manage_self' => 'Bunu kendi hesabınıza yapamazsınız.',
             'cannot_manage_owner' => 'Hesap sahibi buradan değiştirilemez.',
+            'cannot_manage_admin' => 'Başka bir yöneticiyi yalnızca hesap sahibi değiştirebilir.',
+            'cannot_reset_account' => 'Bu şifreyi sıfırlayamazsınız: bu kişi yönetmediğiniz bir workspace\'te de yer alıyor.',
             'invite_exists' => 'Bu e-posta için zaten bir davet var.',
             'already_member' => 'Bu kişi seçtiğiniz tüm çalışma alanlarının zaten üyesi.',
             'cannot_remove_self' => 'Kendinizi kaldıramazsınız.',

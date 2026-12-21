@@ -17,6 +17,8 @@ return [
     'google_login' => 'Iniciar sesión con Google',
     'google_signup' => 'Registrarse con Google',
     'github_login' => 'Iniciar sesión con GitHub',
+    'social_no_account' => 'Todavía no hay ninguna cuenta con este correo de :provider. Pide al administrador de tu workspace que te cree una.',
+    'google_email_not_verified' => 'Google no ha verificado este correo, así que no podemos iniciar sesión con él.',
     'github_signup' => 'Registrarse con GitHub',
     'github_email_unavailable' => 'No fue posible obtener tu correo de GitHub. Haz tu correo público en GitHub o concede el permiso de correo y vuelve a intentar.',
 

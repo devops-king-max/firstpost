@@ -37,6 +37,7 @@ test('google callback logs in existing user by email', function () {
         'id' => '123456',
         'name' => 'Existing User',
         'email' => 'existing@example.com',
+        'user' => ['email_verified' => true],
     ]);
 
     Socialite::shouldReceive('driver')
@@ -55,7 +56,7 @@ test('an existing user signing in with google or github returns to the page that
     $intended = route('app.insights', ['range' => '30d']);
 
     $socialiteUser = new SocialiteUser;
-    $socialiteUser->map(['id' => 'deep-link', 'name' => 'Deep Link', 'email' => 'deep-link@example.com']);
+    $socialiteUser->map(['id' => 'deep-link', 'name' => 'Deep Link', 'email' => 'deep-link@example.com', 'user' => ['email_verified' => true]]);
 
     Socialite::shouldReceive('driver')
         ->with($driver)
@@ -202,6 +203,7 @@ test('google login with a pending invite sends an existing user there instead of
         'id' => 'g-existing-invited',
         'name' => 'Existing Invited',
         'email' => 'existing-invited@example.com',
+        'user' => ['email_verified' => true],
     ]);
 
     Socialite::shouldReceive('driver')
@@ -416,7 +418,7 @@ test('a stale invite id from an aborted oauth attempt does not leak into a later
 // Self-hosted registration gate
 // ========================================
 
-test('google registration 404s in self-hosted mode without an invite param', function () {
+test('google registration in self-hosted mode without an invite param sends the stranger back to login', function () {
     config()->set('trypost.self_hosted', true);
 
     $socialiteUser = new SocialiteUser;
@@ -431,7 +433,9 @@ test('google registration 404s in self-hosted mode without an invite param', fun
         ->andReturn($driver = Mockery::mock());
     $driver->shouldReceive('user')->andReturn($socialiteUser);
 
-    $this->get(route('auth.google.callback'))->assertNotFound();
+    $this->get(route('auth.google.callback'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors(['email' => __('auth.social_no_account', ['provider' => 'Google'])]);
 
     expect(User::where('email', 'no-invite@example.com')->exists())->toBeFalse();
 });
@@ -483,6 +487,7 @@ test('google login for an existing user is never blocked by the self-hosted gate
         'id' => 'g-existing-self-hosted',
         'name' => 'Existing Self Hosted',
         'email' => 'existing-self-hosted@example.com',
+        'user' => ['email_verified' => true],
     ]);
 
     Socialite::shouldReceive('driver')
@@ -496,7 +501,7 @@ test('google login for an existing user is never blocked by the self-hosted gate
     $this->assertAuthenticatedAs($user);
 });
 
-test('github registration 404s in self-hosted mode without an invite param', function () {
+test('github registration in self-hosted mode without an invite param sends the stranger back to login', function () {
     config()->set('trypost.self_hosted', true);
 
     $socialiteUser = new SocialiteUser;
@@ -511,7 +516,9 @@ test('github registration 404s in self-hosted mode without an invite param', fun
         ->andReturn($driver = Mockery::mock());
     $driver->shouldReceive('user')->andReturn($socialiteUser);
 
-    $this->get(route('auth.github.callback'))->assertNotFound();
+    $this->get(route('auth.github.callback'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors(['email' => __('auth.social_no_account', ['provider' => 'GitHub'])]);
 
     expect(User::where('email', 'gh-no-invite@example.com')->exists())->toBeFalse();
 });
@@ -587,6 +594,7 @@ test('google callback marks unverified existing user as verified', function () {
         'id' => '456',
         'name' => 'Unverified User',
         'email' => 'unverified@example.com',
+        'user' => ['email_verified' => true],
     ]);
 
     Socialite::shouldReceive('driver')
@@ -597,4 +605,34 @@ test('google callback marks unverified existing user as verified', function () {
     $this->get(route('auth.google.callback'));
 
     expect($user->fresh()->email_verified_at)->not->toBeNull();
+});
+
+test('google callback does not link or log in an existing account when google has not verified the email', function () {
+    $user = User::factory()->create(['email' => 'takeover@example.com', 'google_id' => null]);
+
+    $socialiteUser = new SocialiteUser;
+    $socialiteUser->map([
+        'id' => 'g-takeover',
+        'name' => 'Takeover',
+        'email' => 'takeover@example.com',
+        'user' => ['email_verified' => false],
+    ]);
+
+    Socialite::shouldReceive('driver')
+        ->with('google-auth')
+        ->andReturn($driver = Mockery::mock());
+    $driver->shouldReceive('user')->andReturn($socialiteUser);
+
+    $this->get(route('auth.google.callback'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors(['email' => __('auth.google_email_not_verified')]);
+
+    $this->assertGuest();
+    expect($user->fresh()->google_id)->toBeNull();
+});
+
+test('google callback is a 404 when google sign-in is turned off', function () {
+    config(['trypost.google_auth_enabled' => false]);
+
+    $this->get(route('auth.google.callback'))->assertNotFound();
 });

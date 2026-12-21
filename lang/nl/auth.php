@@ -29,6 +29,8 @@ return [
     'google_login' => 'Inloggen met Google',
     'google_signup' => 'Aanmelden met Google',
     'github_login' => 'Inloggen met GitHub',
+    'social_no_account' => 'Er is nog geen account met dit :provider-e-mailadres. Vraag de beheerder van je workspace er een voor je aan te maken.',
+    'google_email_not_verified' => 'Google heeft dit e-mailadres niet geverifieerd, dus we kunnen je er niet mee inloggen.',
     'github_signup' => 'Aanmelden met GitHub',
     'github_email_unavailable' => 'Kan je e-mailadres niet ophalen van GitHub. Maak je GitHub-e-mailadres openbaar of verleen de e-mailscope en probeer het opnieuw.',
 
