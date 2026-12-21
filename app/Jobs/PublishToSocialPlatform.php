@@ -32,6 +32,7 @@ use App\Services\Social\ThreadsPublisher;
 use App\Services\Social\TikTokPublisher;
 use App\Services\Social\XPublisher;
 use App\Services\Social\YouTubePublisher;
+use App\Support\Social\DuplicatePublication;
 use App\Support\Social\GoogleBusinessDerivativeCleaner;
 use App\Support\Social\LimitRetryPolicy;
 use App\Support\Social\PublishCheckpoint;
@@ -119,7 +120,15 @@ class PublishToSocialPlatform implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $this->post->markPublicationPublishing();
+        if (DuplicatePublication::claim($this->post) instanceof Post) {
+            $this->failAndFinalize(__('posts.errors.already_published'), [
+                'category' => ErrorCategory::Unknown->value,
+                'failed_at' => now()->toIso8601String(),
+            ]);
+
+            return;
+        }
+
         $this->broadcastStatus();
 
         $maxAttempts = 2; // Original attempt + 1 retry after token refresh

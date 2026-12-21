@@ -944,6 +944,7 @@ return [
         'choose_channel' => 'Escolha um canal antes de agendar ou publicar este post.',
         'queue_order_stale' => 'A fila mudou desde que você abriu. Atualize e tente de novo.',
         'account_disconnected' => 'Conta social está desconectada',
+        'already_published' => 'Este texto já está neste canal, então o post não foi publicado de novo. Altere o texto para publicá-lo.',
         'account_token_expired' => 'Sessão da conta social expirou — reconecte a conta',
         'platform_unavailable' => 'A plataforma está temporariamente indisponível. Vamos tentar de novo em breve.',
         'platform_unavailable_exhausted' => 'A plataforma continuou indisponível após várias tentativas. Tente de novo mais tarde.',

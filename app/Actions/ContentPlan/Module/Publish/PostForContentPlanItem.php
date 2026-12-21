@@ -45,6 +45,11 @@ class PostForContentPlanItem
                 return $post;
             }
 
+            // a post already on the Page stays as it is: putting it back in the schedule would publish it twice
+            if ($post->publish_status->wentOut()) {
+                return $post;
+            }
+
             $post->forceFill([
                 'content' => self::content($item),
                 'status' => $status,
@@ -95,6 +100,10 @@ class PostForContentPlanItem
         $post = $item->post;
 
         if (! $post instanceof Post) {
+            return;
+        }
+
+        if ($post->publish_status->wentOut()) {
             return;
         }
 

@@ -944,6 +944,7 @@ return [
         'choose_channel' => '请先选择一个频道，再安排或发布此帖子。',
         'queue_order_stale' => '自你打开以来队列已发生变化。请刷新后重试。',
         'account_disconnected' => '社交账号已断开连接',
+        'already_published' => '此文本已在该频道发布，因此帖子未再次发布。如需发布，请修改文本。',
         'account_token_expired' => '社交账号会话已过期——请重新连接',
         'platform_unavailable' => '平台暂时不可用。我们稍后会重试。',
         'platform_unavailable_exhausted' => '多次重试后平台仍不可用。请稍后再试。',

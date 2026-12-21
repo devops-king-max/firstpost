@@ -944,6 +944,7 @@ return [
         'choose_channel' => 'Wähle einen Kanal, bevor du diesen Beitrag planst oder veröffentlichst.',
         'queue_order_stale' => 'Die Warteschlange hat sich geändert, seit du sie geöffnet hast. Aktualisiere die Seite und versuche es erneut.',
         'account_disconnected' => 'Social-Media-Konto ist getrennt',
+        'already_published' => 'Dieser Text ist schon auf diesem Kanal, daher wurde der Beitrag nicht erneut veröffentlicht. Ändere den Text, um ihn zu veröffentlichen.',
         'account_token_expired' => 'Sitzung des Social-Media-Kontos abgelaufen – bitte erneut verbinden',
         'platform_unavailable' => 'Die Plattform ist vorübergehend nicht verfügbar. Wir versuchen es in Kürze erneut.',
         'platform_unavailable_exhausted' => 'Die Plattform blieb nach mehreren Versuchen nicht verfügbar. Bitte später erneut versuchen.',

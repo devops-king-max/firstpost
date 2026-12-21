@@ -944,6 +944,7 @@ return [
         'choose_channel' => 'Choose a channel before scheduling or publishing this post.',
         'queue_order_stale' => 'The queue changed since you opened it. Refresh and try again.',
         'account_disconnected' => 'Social account is disconnected',
+        'already_published' => 'This text is already on this channel, so the post wasn\'t published again. Change the text to publish it.',
         'account_token_expired' => 'Social account session expired — please reconnect',
         'platform_unavailable' => 'The platform is temporarily unavailable. We\'ll retry shortly.',
         'platform_unavailable_exhausted' => 'The platform stayed unavailable after several retries. Please try again later.',

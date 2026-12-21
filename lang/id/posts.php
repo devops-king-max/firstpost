@@ -944,6 +944,7 @@ return [
         'choose_channel' => 'Pilih channel sebelum menjadwalkan atau menerbitkan postingan ini.',
         'queue_order_stale' => 'Antrean berubah sejak kamu membukanya. Muat ulang dan coba lagi.',
         'account_disconnected' => 'Akun media sosial terputus',
+        'already_published' => 'Teks ini sudah ada di saluran ini, jadi postingan tidak dipublikasikan lagi. Ubah teksnya untuk memublikasikannya.',
         'account_token_expired' => 'Sesi akun media sosial berakhir — hubungkan kembali',
         'platform_unavailable' => 'Platform sedang tidak tersedia. Kami akan segera mencoba lagi.',
         'platform_unavailable_exhausted' => 'Platform tetap tidak tersedia setelah beberapa percobaan. Coba lagi nanti.',

@@ -944,6 +944,7 @@ return [
         'choose_channel' => 'Kies een kanaal voordat je dit bericht inplant of publiceert.',
         'queue_order_stale' => 'De wachtrij is gewijzigd sinds je hem opende. Vernieuw en probeer het opnieuw.',
         'account_disconnected' => 'Social account is losgekoppeld',
+        'already_published' => 'Deze tekst staat al op dit kanaal, dus het bericht is niet opnieuw gepubliceerd. Pas de tekst aan om het te publiceren.',
         'account_token_expired' => 'Sessie van social account verlopen — koppel opnieuw',
         'platform_unavailable' => 'Het platform is tijdelijk niet beschikbaar. We proberen het zo opnieuw.',
         'platform_unavailable_exhausted' => 'Het platform bleef na meerdere pogingen niet beschikbaar. Probeer het later opnieuw.',

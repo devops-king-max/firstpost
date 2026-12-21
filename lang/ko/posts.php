@@ -944,6 +944,7 @@ return [
         'choose_channel' => '이 게시물을 예약하거나 게시하기 전에 채널을 선택하세요.',
         'queue_order_stale' => '대기열을 연 이후 변경되었습니다. 새로 고침한 후 다시 시도해 주세요.',
         'account_disconnected' => '소셜 계정 연결이 해제되었습니다',
+        'already_published' => '이 텍스트는 이미 이 채널에 게시되어 있어 게시물을 다시 게시하지 않았습니다. 게시하려면 텍스트를 변경하세요.',
         'account_token_expired' => '소셜 계정 세션이 만료되었습니다 — 재연결하세요',
         'platform_unavailable' => '플랫폼을 일시적으로 사용할 수 없습니다. 곧 다시 시도합니다.',
         'platform_unavailable_exhausted' => '여러 번 재시도했지만 플랫폼을 사용할 수 없었습니다. 나중에 다시 시도하세요.',

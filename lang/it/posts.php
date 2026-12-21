@@ -944,6 +944,7 @@ return [
         'choose_channel' => 'Scegli un canale prima di programmare o pubblicare questo post.',
         'queue_order_stale' => 'La coda è cambiata da quando l\'hai aperta. Aggiorna e riprova.',
         'account_disconnected' => 'L\'account social è scollegato',
+        'already_published' => 'Questo testo è già su questo canale, quindi il post non è stato pubblicato di nuovo. Modifica il testo per pubblicarlo.',
         'account_token_expired' => 'Sessione dell\'account social scaduta — ricollegalo',
         'platform_unavailable' => 'La piattaforma è temporaneamente non disponibile. Riproveremo a breve.',
         'platform_unavailable_exhausted' => 'La piattaforma è rimasta non disponibile dopo diversi tentativi. Riprova più tardi.',

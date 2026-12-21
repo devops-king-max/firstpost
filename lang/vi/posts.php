@@ -927,6 +927,7 @@ return [
         'choose_channel' => 'Chọn kênh trước khi lên lịch hoặc đăng bài này.',
         'queue_order_stale' => 'Hàng đợi đã thay đổi từ khi bạn mở. Làm mới rồi thử lại.',
         'account_disconnected' => 'Tài khoản mạng xã hội đã bị ngắt kết nối',
+        'already_published' => 'Nội dung này đã được đăng trên kênh này nên bài không được đăng lại. Hãy sửa nội dung nếu muốn đăng.',
         'account_token_expired' => 'Phiên tài khoản mạng xã hội đã hết hạn — hãy kết nối lại',
         'platform_unavailable' => 'Nền tảng tạm thời không khả dụng. Chúng tôi sẽ thử lại ngay.',
         'platform_unavailable_exhausted' => 'Nền tảng vẫn không khả dụng sau nhiều lần thử. Hãy thử lại sau.',

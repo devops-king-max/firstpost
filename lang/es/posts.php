@@ -944,6 +944,7 @@ return [
         'choose_channel' => 'Elige un canal antes de programar o publicar esta publicación.',
         'queue_order_stale' => 'La cola ha cambiado desde que la abriste. Actualiza e inténtalo de nuevo.',
         'account_disconnected' => 'Cuenta social desconectada',
+        'already_published' => 'Este texto ya está en este canal, así que la publicación no se volvió a publicar. Cambia el texto para publicarla.',
         'account_token_expired' => 'Sesión de la cuenta social expirada — reconecta la cuenta',
         'platform_unavailable' => 'La plataforma no está disponible temporalmente. Reintentaremos en breve.',
         'platform_unavailable_exhausted' => 'La plataforma siguió sin estar disponible tras varios reintentos. Inténtalo de nuevo más tarde.',

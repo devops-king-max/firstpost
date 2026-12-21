@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actions\ContentPlan\Module\Caption\SaveContentPlanCaption;
 use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
+use App\Actions\ContentPlan\Module\Publish\PostForContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\PublishContentPlanItem;
 use App\Actions\Media\DeleteOwnedMedia;
 use App\Actions\Post\DeletePost;
@@ -450,4 +451,17 @@ test('another workspace cannot delete the month', function () {
     $this->actingAs($stranger)->delete(route('app.content-plans.destroy', $this->plan))->assertNotFound();
 
     expect(ContentPlan::query()->whereKey($this->plan->id)->exists())->toBeTrue();
+});
+
+test('a plan post already on the Page is never put back in the schedule', function () {
+    schedulePost($this, $this->ready);
+    $post = Post::query()->findOrFail($this->ready->fresh()->post_id);
+    $post->forceFill(['status' => PostStatus::Published, 'publish_status' => PublishStatus::Published, 'published_at' => now()])->save();
+
+    PostForContentPlanItem::schedule($this->ready->fresh(), $this->user);
+    PostForContentPlanItem::retry($this->ready->fresh());
+
+    $post->refresh();
+    expect($post->status)->toBe(PostStatus::Published)
+        ->and($post->publish_status)->toBe(PublishStatus::Published);
 });
