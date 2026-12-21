@@ -377,7 +377,7 @@ return [
         'bad_status' => 'حالة غير صالحة.',
         'time_taken' => 'يوجد منشور آخر في هذا الموعد بالفعل. موعد واحد لمنشور واحد.',
         'boss_only' => 'المدير وحده يغيّر حالة الموافقة، عبر الرابط في البريد الإلكتروني.',
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => 'يضبط التطبيق حالات «مجدول» و«منشور» و«فشل» تلقائيًا. لجدولة هذا المنشور، استخدم زر الجدولة.',
         'bad_date' => 'تاريخ ووقت غير صالحين.',
         'code_taken' => 'المعرّف فارغ أو مستخدم بالفعل في هذه الخطة.',
     ],

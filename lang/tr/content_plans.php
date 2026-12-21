@@ -377,7 +377,7 @@ return [
         'bad_status' => 'Geçersiz durum.',
         'time_taken' => 'Bu saatte zaten başka bir gönderi var. Bir saate bir gönderi.',
         'boss_only' => 'Onay durumunu yalnızca yönetici, e-postadaki bağlantıyla değiştirir.',
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => 'Planlandı, Yayınlandı ve Başarısız durumlarını uygulama belirler. Bu gönderiyi planlamak için Planla\'yı kullanın.',
         'bad_date' => 'Geçersiz tarih ve saat.',
         'code_taken' => 'ID boş veya bu planda zaten kullanılıyor.',
     ],

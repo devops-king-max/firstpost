@@ -377,7 +377,7 @@ return [
         'bad_status' => 'Status tidak valid.',
         'time_taken' => 'Postingan lain sudah memakai waktu ini. Satu waktu, satu postingan.',
         'boss_only' => 'Hanya atasan yang bisa mengubah status persetujuan, lewat tautan di email.',
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => 'Terjadwal, Terbit, dan Gagal diatur oleh aplikasi. Untuk menjadwalkan postingan ini, gunakan Jadwalkan.',
         'bad_date' => 'Tanggal dan waktu tidak valid.',
         'code_taken' => 'ID kosong atau sudah dipakai di rencana ini.',
     ],

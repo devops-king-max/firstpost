@@ -377,7 +377,7 @@ return [
         'bad_status' => 'Invalid status.',
         'time_taken' => 'Another post already has this time. One time, one post.',
         'boss_only' => 'Only the boss changes the approval status, through the link in the email.',
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => 'Scheduled, Published and Failed are set by the app. To schedule this post, use Schedule.',
         'bad_date' => 'Invalid date and time.',
         'code_taken' => 'The ID is empty or already used in this plan.',
     ],

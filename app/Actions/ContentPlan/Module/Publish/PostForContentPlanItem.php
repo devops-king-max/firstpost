@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\ContentPlan\Module\Publish;
 
 use App\Actions\Post\DeletePost;
+use App\Enums\ContentPlan\ItemStatus;
 use App\Enums\Media\Type as MediaType;
 use App\Enums\Post\CreatedVia;
 use App\Enums\Post\PublishStatus;
@@ -102,6 +103,15 @@ class PostForContentPlanItem
         }
 
         if ($post->publish_status->wentOut() || ! in_array($post->status, [PostStatus::Scheduled, PostStatus::Draft], true)) {
+            return;
+        }
+
+        // a scheduled post left without images is not ready any more: it waits as a draft until it has images again
+        if ($item->status === ItemStatus::Scheduled && $item->images->isEmpty()) {
+            $item->update(['status' => ItemStatus::Written]);
+            $item->syncProgress();
+            self::schedule($item->refresh(), null, PostStatus::Draft);
+
             return;
         }
 

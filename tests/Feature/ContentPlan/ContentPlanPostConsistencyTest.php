@@ -172,3 +172,13 @@ test('schedule all reports the items it could not schedule instead of failing mi
     expect($this->item->fresh()->status)->toBe(ItemStatus::HasMedia)
         ->and($this->plan->items()->where('code', 'P02')->first()->status)->toBe(ItemStatus::Scheduled);
 });
+
+test('a scheduled item that loses all its images goes back to a draft instead of publishing without them', function () {
+    $item = scheduledItem($this);
+    $post = Post::query()->findOrFail($item->post_id);
+
+    $item->images->each(fn ($image) => $this->actingAs($this->user)->delete(route('app.content-plans.images.destroy', $image))->assertSessionHasNoErrors());
+
+    expect($post->refresh()->status)->toBe(PostStatus::Draft)
+        ->and($item->fresh()->status)->toBe(ItemStatus::Written);
+});

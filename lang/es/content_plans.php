@@ -377,7 +377,7 @@ return [
         'bad_status' => 'Estado no válido.',
         'time_taken' => 'Otra publicación ya tiene esta hora. Una hora, una publicación.',
         'boss_only' => 'Solo el responsable cambia el estado de aprobación, desde el enlace del email.',
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => 'La app marca Programado, Publicado y Error. Para programar esta publicación, usa Programar.',
         'bad_date' => 'Fecha y hora no válidas.',
         'code_taken' => 'El ID está vacío o ya se usa en este plan.',
     ],

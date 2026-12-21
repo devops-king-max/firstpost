@@ -377,7 +377,7 @@ return [
         'bad_status' => 'Nieprawidłowy status.',
         'time_taken' => 'Inny post ma już ten termin. Jeden termin, jeden post.',
         'boss_only' => 'Status zatwierdzenia zmienia tylko przełożony, przez link w e-mailu.',
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => 'Statusy Zaplanowany, Opublikowany i Błąd ustawia aplikacja. Aby zaplanować ten post, użyj przycisku Zaplanuj.',
         'bad_date' => 'Nieprawidłowa data i godzina.',
         'code_taken' => 'ID jest puste lub już użyte w tym planie.',
     ],

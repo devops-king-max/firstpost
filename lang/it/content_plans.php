@@ -377,7 +377,7 @@ return [
         'bad_status' => 'Stato non valido.',
         'time_taken' => 'Un altro post ha già questo orario. Un orario, un post.',
         'boss_only' => "Solo il responsabile cambia lo stato di approvazione, tramite il link nell'email.",
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => 'Programmato, Pubblicato e Non riuscito li imposta l\'app. Per programmare questo post, usa Programma.',
         'bad_date' => 'Data e ora non valide.',
         'code_taken' => "L'ID è vuoto o già usato in questo piano.",
     ],

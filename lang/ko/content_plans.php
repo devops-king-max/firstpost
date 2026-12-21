@@ -377,7 +377,7 @@ return [
         'bad_status' => '잘못된 상태입니다.',
         'time_taken' => '이 시간에는 이미 다른 게시물이 있습니다. 한 시간에 게시물 하나만 가능합니다.',
         'boss_only' => '승인 상태는 책임자만 이메일의 링크로 바꿀 수 있습니다.',
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => '예약됨, 게시됨, 실패는 앱이 설정합니다. 이 게시물을 예약하려면 예약 버튼을 사용하세요.',
         'bad_date' => '잘못된 날짜와 시간입니다.',
         'code_taken' => 'ID가 비어 있거나 이 계획에서 이미 사용 중입니다.',
     ],

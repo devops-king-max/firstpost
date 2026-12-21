@@ -377,7 +377,7 @@ return [
         'bad_status' => 'अमान्य स्थिति।',
         'time_taken' => 'इस समय पर पहले से एक पोस्ट है। एक समय, एक पोस्ट।',
         'boss_only' => 'मंज़ूरी की स्थिति सिर्फ़ प्रबंधक ही ईमेल के लिंक से बदल सकते हैं।',
-        'status_by_schedule' => 'Scheduled, published and failed cannot be set by hand: use the schedule button.',
+        'status_by_schedule' => 'शेड्यूल्ड, प्रकाशित और विफल स्थिति ऐप खुद सेट करता है। इस पोस्ट को शेड्यूल करने के लिए शेड्यूल बटन का उपयोग करें।',
         'bad_date' => 'अमान्य तारीख और समय।',
         'code_taken' => 'ID खाली है या इस प्लान में पहले से इस्तेमाल हो चुकी है।',
     ],
