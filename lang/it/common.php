@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'Selettore data',
         'select' => 'Seleziona data',
+        'hour_placeholder' => 'HH',
+        'minute_placeholder' => 'MM',
     ],
 
     'date_range_picker' => [

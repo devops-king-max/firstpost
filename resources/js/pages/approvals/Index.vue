@@ -10,12 +10,14 @@ import { reactive, ref } from 'vue';
 import ApprovalsEmptyIllustration from '@/components/approvals/ApprovalsEmptyIllustration.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge, approvalBadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useViewTimezone } from '@/composables/useViewTimezone';
 import date from '@/date';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { filled } from '@/lib/helpers';
-import type { ApprovalItem, ApprovalItemStatus } from '@/types/approvals';
+import type { ApprovalItem } from '@/types/approvals';
 
 const props = defineProps<{
     isApprover: boolean;
@@ -23,12 +25,6 @@ const props = defineProps<{
     items: ApprovalItem[];
     feedbackMax: number;
 }>();
-
-const BADGE: Record<ApprovalItemStatus, string> = {
-    pending: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-    approved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-    rejected: 'bg-red-500/15 text-red-700 dark:text-red-300',
-};
 
 interface Draft {
     title: string;
@@ -117,7 +113,9 @@ const when = (iso: string | null): string =>
 <template>
     <AppLayout>
         <Head :title="$t('approvals.nav')" />
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6">
+        <div
+            class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-8"
+        >
             <header class="flex flex-col gap-1">
                 <HeaderTitle
                     :title="
@@ -136,13 +134,15 @@ const when = (iso: string | null): string =>
                 </p>
             </header>
 
-            <p
+            <Alert
                 v-if="!hasApprover"
-                class="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm"
+                variant="warning"
                 data-testid="approvals-no-approver"
             >
-                {{ $t('approvals.no_approver') }}
-            </p>
+                <AlertDescription>{{
+                    $t('approvals.no_approver')
+                }}</AlertDescription>
+            </Alert>
 
             <EmptyState
                 v-if="items.length === 0"
@@ -176,12 +176,11 @@ const when = (iso: string | null): string =>
                         :data-testid="`approval-${item.key}`"
                     >
                         <div class="flex flex-wrap items-center gap-2 text-xs">
-                            <span
-                                class="rounded-full px-2 py-0.5 font-emphasis"
-                                :class="BADGE[item.status]"
+                            <Badge
+                                :variant="approvalBadgeVariant(item.status)"
                                 >{{
                                     $t(`approvals.status.${item.status}`)
-                                }}</span
+                                }}</Badge
                             >
                             <span class="text-muted-foreground">{{
                                 $t(`approvals.kind.${item.kind}`)
@@ -213,16 +212,16 @@ const when = (iso: string | null): string =>
                             <IconCalendarTime class="size-4 shrink-0" />
                             {{ plannedLabel($t, item) }}
                         </p>
-                        <p
+                        <Alert
                             v-if="showsPlannedPassed(item)"
-                            class="flex items-start gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm"
+                            variant="warning"
                             :data-testid="`approval-planned-passed-${item.key}`"
                         >
-                            <IconAlertTriangle
-                                class="mt-0.5 size-4 shrink-0 text-amber-600"
-                            />
-                            {{ $t('approvals.planned_passed') }}
-                        </p>
+                            <IconAlertTriangle />
+                            <AlertDescription>{{
+                                $t('approvals.planned_passed')
+                            }}</AlertDescription>
+                        </Alert>
 
                         <template
                             v-if="isApprover && item.status === 'pending'"
@@ -292,18 +291,18 @@ const when = (iso: string | null): string =>
                             >
                                 ✎ {{ $t('approvals.edited') }}
                             </p>
-                            <div
+                            <Alert
                                 v-if="item.feedback"
-                                class="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm"
+                                variant="warning"
                                 :data-testid="`approval-result-feedback-${item.key}`"
                             >
-                                <p class="font-emphasis">
-                                    {{ $t('approvals.feedback_label') }}
-                                </p>
-                                <p class="whitespace-pre-line">
-                                    {{ item.feedback }}
-                                </p>
-                            </div>
+                                <AlertTitle>{{
+                                    $t('approvals.feedback_label')
+                                }}</AlertTitle>
+                                <AlertDescription class="whitespace-pre-line">{{
+                                    item.feedback
+                                }}</AlertDescription>
+                            </Alert>
                         </template>
                     </article>
                 </section>

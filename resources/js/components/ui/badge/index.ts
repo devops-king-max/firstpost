@@ -32,3 +32,26 @@ export const badgeVariants = cva(
   },
 )
 export type BadgeVariants = VariantProps<typeof badgeVariants>
+
+export type ApprovalStatus = "pending" | "approved" | "rejected"
+
+/**
+ * The one colour trio of an approval (idea or post): pending, approved, rejected.
+ */
+export const approvalBadgeVariant = (status: ApprovalStatus): BadgeVariants["variant"] => {
+  if (status === "pending") {
+    return "warning"
+  }
+
+  if (status === "approved") {
+    return "success"
+  }
+
+  if (status === "rejected") {
+    return "destructive-subtle"
+  }
+
+  const unknownStatus: never = status
+
+  throw new Error(`Unknown approval status: ${unknownStatus}`)
+}

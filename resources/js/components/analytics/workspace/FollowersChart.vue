@@ -2,6 +2,7 @@
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import AnalyticsEmptyBox from '@/components/analytics/AnalyticsEmptyBox.vue';
 import MetricChange from '@/components/analytics/MetricChange.vue';
 import ShareChartButton from '@/components/analytics/ShareChartButton.vue';
 import AnalyticsModeToggle from '@/components/analytics/workspace/AnalyticsModeToggle.vue';
@@ -193,10 +194,9 @@ const buildShareOption = (): ShareMetricOption =>
             />
         </template>
 
-        <div
+        <AnalyticsEmptyBox
             v-if="followers.accounts.length === 0"
             data-testid="analytics-followers-empty"
-            class="rounded-lg border border-dashed border-border-strong px-5 py-12 text-center text-sm text-muted-foreground"
         >
             {{
                 $t(
@@ -205,7 +205,7 @@ const buildShareOption = (): ShareMetricOption =>
                         : 'analytics.dashboard.no_follower_data',
                 )
             }}
-        </div>
+        </AnalyticsEmptyBox>
         <div v-else class="min-w-0">
             <div class="mb-5 grid gap-1">
                 <div class="flex flex-wrap items-baseline gap-2">

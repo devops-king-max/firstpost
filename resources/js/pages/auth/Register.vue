@@ -11,7 +11,6 @@ import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import {
     Tooltip,
     TooltipContent,
@@ -192,10 +191,9 @@ const togglePasswordVisibility = (): void => {
                         type="submit"
                         class="w-full"
                         :tabindex="4"
-                        :disabled="processing"
+                        :loading="processing"
                         data-testid="register-user-button"
                     >
-                        <Spinner v-if="processing" />
                         {{ $t('auth.register.submit') }}
                     </Button>
                 </div>

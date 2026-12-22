@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'منتقي التاريخ',
         'select' => 'اختر التاريخ',
+        'hour_placeholder' => 'س',
+        'minute_placeholder' => 'د',
     ],
 
     'date_range_picker' => [

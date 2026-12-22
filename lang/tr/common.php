@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'Tarih seçici',
         'select' => 'Tarih seç',
+        'hour_placeholder' => 'SS',
+        'minute_placeholder' => 'DD',
     ],
 
     'date_range_picker' => [

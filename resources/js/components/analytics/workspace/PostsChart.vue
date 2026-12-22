@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import AnalyticsEmptyBox from '@/components/analytics/AnalyticsEmptyBox.vue';
 import ShareChartButton from '@/components/analytics/ShareChartButton.vue';
 import AccountIdentity from '@/components/analytics/workspace/AccountIdentity.vue';
 import AnalyticsModeToggle from '@/components/analytics/workspace/AnalyticsModeToggle.vue';
@@ -92,10 +93,9 @@ const buildShareOption = (): ShareMetricOption =>
             />
         </template>
 
-        <div
+        <AnalyticsEmptyBox
             v-if="posts.accounts.length === 0"
             data-testid="analytics-posts-empty"
-            class="rounded-lg border border-dashed border-border-strong px-5 py-12 text-center text-sm text-muted-foreground"
         >
             {{
                 $t(
@@ -104,7 +104,7 @@ const buildShareOption = (): ShareMetricOption =>
                         : 'analytics.dashboard.no_post_data',
                 )
             }}
-        </div>
+        </AnalyticsEmptyBox>
         <div v-else class="min-w-0">
             <div class="mb-5 flex flex-wrap items-baseline gap-2">
                 <span

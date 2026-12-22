@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import AnalyticsEmptyBox from '@/components/analytics/AnalyticsEmptyBox.vue';
 import RankBadge from '@/components/analytics/RankBadge.vue';
 import AccountIdentity from '@/components/analytics/workspace/AccountIdentity.vue';
 import AnalyticsModeToggle from '@/components/analytics/workspace/AnalyticsModeToggle.vue';
@@ -87,9 +88,8 @@ const thumbnailFor = (post: TopPost): string | null => {
         </template>
 
         <div v-if="posts.length === 0" class="px-4 pb-4 sm:px-5 sm:pb-5">
-            <div
+            <AnalyticsEmptyBox
                 data-testid="analytics-top-posts-empty"
-                class="rounded-lg border border-dashed border-border-strong px-5 py-10 text-center text-sm text-muted-foreground"
             >
                 {{
                     $t(
@@ -98,7 +98,7 @@ const thumbnailFor = (post: TopPost): string | null => {
                             : 'analytics.dashboard.no_ranked_posts',
                     )
                 }}
-            </div>
+            </AnalyticsEmptyBox>
         </div>
         <div
             v-else

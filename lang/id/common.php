@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'Pemilih tanggal',
         'select' => 'Pilih tanggal',
+        'hour_placeholder' => 'JJ',
+        'minute_placeholder' => 'MM',
     ],
 
     'date_range_picker' => [

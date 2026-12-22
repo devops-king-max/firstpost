@@ -2,6 +2,7 @@
 import { IconAlertTriangle, IconRefresh } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { ChannelAccount } from '@/types/channel';
 import type { Repurpose } from '@/types/repurpose';
 import { RepurposeHealth, type RepurposeHealthValue, RepurposeStatus } from '@/types/repurpose-status';
@@ -35,23 +36,25 @@ const state = computed<RepurposeHealthValue | null>(() => {
 
     return usable.length === 0 ? RepurposeHealth.NoDestinations : RepurposeHealth.Ready;
 });
+
+const isReady = computed((): boolean => state.value === RepurposeHealth.Ready);
+
+const bannerVariant = computed((): 'success' | 'warning' => {
+    if (isReady.value) {
+        return 'success';
+    }
+
+    return 'warning';
+});
 </script>
 
 <template>
-    <div
-        v-if="state"
-        data-testid="repurpose-health-banner"
-        :class="[
-            'flex items-start gap-3 rounded-lg border px-4 py-3 text-sm',
-            state === RepurposeHealth.Ready
-                ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400'
-                : 'border-amber-500/30 bg-amber-500/5 text-amber-700 dark:text-amber-400',
-        ]"
-    >
-        <component :is="state === RepurposeHealth.Ready ? IconRefresh : IconAlertTriangle" class="mt-0.5 size-4 shrink-0" />
+    <Alert v-if="state" :variant="bannerVariant" data-testid="repurpose-health-banner">
+        <IconRefresh v-if="isReady" />
+        <IconAlertTriangle v-else />
 
-        <p class="leading-relaxed">
+        <AlertDescription class="leading-relaxed">
             {{ $t(`repurposes.health.${state}`) }}
-        </p>
-    </div>
+        </AlertDescription>
+    </Alert>
 </template>

@@ -136,7 +136,7 @@ const send = async (
                     class="max-w-[90%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap"
                     :class="
                         turn.role === 'user'
-                            ? 'self-end bg-[#E8F7F6] dark:bg-teal-950/40'
+                            ? 'self-end bg-primary-subtle'
                             : 'self-start bg-muted'
                     "
                 >
@@ -148,7 +148,9 @@ const send = async (
                 >
                     {{ $t('performance.chat.thinking') }}
                 </p>
-                <p v-if="error" class="text-sm text-[#DF0689]">{{ error }}</p>
+                <p v-if="error" class="text-sm text-destructive-text">
+                    {{ error }}
+                </p>
             </div>
 
             <form
@@ -182,7 +184,7 @@ const send = async (
             @click="toggleChat"
         >
             <span
-                class="max-w-0 overflow-hidden text-sm font-semibold whitespace-nowrap text-[#0B6F72] opacity-0 transition-all duration-300 ease-out group-hover:max-w-40 group-hover:pr-2 group-hover:pl-4 group-hover:opacity-100 group-focus-visible:max-w-40 group-focus-visible:pr-2 group-focus-visible:pl-4 group-focus-visible:opacity-100"
+                class="max-w-0 overflow-hidden text-sm font-semibold whitespace-nowrap text-primary-text opacity-0 transition-all duration-300 ease-out group-hover:max-w-40 group-hover:pr-2 group-hover:pl-4 group-hover:opacity-100 group-focus-visible:max-w-40 group-focus-visible:pr-2 group-focus-visible:pl-4 group-focus-visible:opacity-100"
                 data-testid="performance-chat-label"
             >
                 {{ $t('performance.chat.button') }}

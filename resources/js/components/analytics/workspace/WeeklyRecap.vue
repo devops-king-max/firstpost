@@ -90,7 +90,7 @@ const hasSeries = computed<boolean>(() =>
                         v-if="hasSeries"
                         :width="SPARK_WIDTH"
                         :height="SPARK_HEIGHT"
-                        class="mb-1 text-[#05C9C2]"
+                        class="mb-1 text-primary"
                         aria-hidden="true"
                     >
                         <polyline

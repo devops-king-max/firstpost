@@ -6,7 +6,6 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { store } from '@/routes/password';
 
@@ -78,10 +77,9 @@ const inputEmail = ref(props.email);
             <Button
                 type="submit"
                 class="w-full"
-                :disabled="processing"
+                :loading="processing"
                 data-test="reset-password-button"
             >
-                <Spinner v-if="processing" />
                 {{ $t('auth.reset_password.submit') }}
             </Button>
         </Form>

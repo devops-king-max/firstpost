@@ -3,7 +3,6 @@ import { Form, Head } from '@inertiajs/vue3';
 
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
@@ -29,8 +28,7 @@ defineProps<{
             class="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
         >
             <Form v-bind="send.form()" v-slot="{ processing }">
-                <Button type="submit" :disabled="processing" class="w-full">
-                    <Spinner v-if="processing" />
+                <Button type="submit" :loading="processing" class="w-full">
                     {{ $t('auth.verify_email.resend') }}
                 </Button>
             </Form>

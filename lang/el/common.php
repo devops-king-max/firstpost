@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'Επιλογή ημερομηνίας',
         'select' => 'Επιλογή ημερομηνίας',
+        'hour_placeholder' => 'ΩΩ',
+        'minute_placeholder' => 'ΛΛ',
     ],
 
     'date_range_picker' => [

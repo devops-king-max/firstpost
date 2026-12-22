@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'तारीख चुनने वाला',
         'select' => 'तारीख चुनें',
+        'hour_placeholder' => 'घं',
+        'minute_placeholder' => 'मि',
     ],
 
     'date_range_picker' => [

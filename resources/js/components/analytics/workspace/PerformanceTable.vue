@@ -6,6 +6,7 @@ import {
 } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
 
+import AnalyticsEmptyBox from '@/components/analytics/AnalyticsEmptyBox.vue';
 import MetricChange from '@/components/analytics/MetricChange.vue';
 import AccountIdentity from '@/components/analytics/workspace/AccountIdentity.vue';
 import AnalyticsSection from '@/components/analytics/workspace/AnalyticsSection.vue';
@@ -170,9 +171,8 @@ const change = (row: PerformanceRow, key: PerformanceMetric): string =>
         </DropdownMenu>
         </template>
         <div v-if="rows.length === 0" class="px-4 pb-4 sm:px-5 sm:pb-5">
-            <div
+            <AnalyticsEmptyBox
                 data-testid="analytics-performance-empty"
-                class="rounded-lg border border-dashed border-border-strong px-5 py-10 text-center text-sm text-muted-foreground"
             >
                 {{
                     $t(
@@ -181,7 +181,7 @@ const change = (row: PerformanceRow, key: PerformanceMetric): string =>
                             : 'analytics.dashboard.no_performance',
                     )
                 }}
-            </div>
+            </AnalyticsEmptyBox>
         </div>
         <div v-else class="min-w-0 border-t border-border">
             <div class="min-w-0 overflow-x-auto">

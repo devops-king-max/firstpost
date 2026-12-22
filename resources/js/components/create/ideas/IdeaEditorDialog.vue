@@ -22,6 +22,7 @@ import MediaEditorDialog, {
 } from '@/components/posts/composer/MediaEditorDialog.vue';
 import MediaSourceMenu from '@/components/posts/composer/MediaSourceMenu.vue';
 import EmojiPicker from '@/components/posts/EmojiPicker.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -558,26 +559,25 @@ const iconButtonClass =
                     </LabelFilter>
                 </header>
 
-                <div
+                <Alert
                     v-if="idea?.approval_feedback && idea.approval_status"
-                    class="mx-6 mb-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm"
+                    variant="warning"
+                    class="mx-6 mb-3 w-auto"
                     data-testid="idea-editor-approval-feedback"
                 >
-                    <p class="font-emphasis">
+                    <AlertTitle class="line-clamp-none">
                         {{ $t('create.ideas.approval.feedback_label') }}
                         <span
                             v-if="idea.approval_edited"
-                            class="ms-1 text-xs font-normal text-muted-foreground"
+                            class="ms-1 text-xs font-normal"
                         >
                             · ✎ {{ $t('create.ideas.approval.edited') }}
                         </span>
-                    </p>
-                    <p
-                        class="mt-1 break-words whitespace-pre-line text-muted-foreground"
-                    >
+                    </AlertTitle>
+                    <AlertDescription class="break-words whitespace-pre-line">
                         {{ idea.approval_feedback }}
-                    </p>
-                </div>
+                    </AlertDescription>
+                </Alert>
 
                 <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-6">
                     <input
