@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Idea',
         'post' => 'Post',
+        'plan' => 'Piano dei contenuti',
     ],
     'title_placeholder' => 'Titolo',
     'feedback_placeholder' => 'Commento o feedback per il team (obbligatorio se rimandi indietro)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Feedback del responsabile',
     'planned_for' => 'Previsto per :time',
     'planned_passed' => 'L’orario previsto è passato. Se approvi, il post va nel prossimo slot libero degli orari del canale.',
+    'approve_selected' => 'Approva selezionati (:count)',
+    'select_all' => 'Seleziona tutto',
+    'select' => 'Seleziona questo elemento',
+    'bulk_failed' => 'Non approvati: :count. Il motivo è indicato su ogni elemento.',
+    'plan_time_passed' => 'L\'orario previsto è passato. Se approvi, il post resta una bozza finché il team non imposta un nuovo orario.',
 ];

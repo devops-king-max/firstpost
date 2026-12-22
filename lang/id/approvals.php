@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Ide',
         'post' => 'Postingan',
+        'plan' => 'Rencana konten',
     ],
     'title_placeholder' => 'Judul',
     'feedback_placeholder' => 'Komentar atau masukan untuk tim (wajib saat dikembalikan)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Masukan atasan',
     'planned_for' => 'Direncanakan :time',
     'planned_passed' => 'Waktu yang direncanakan sudah lewat. Jika Anda setujui, postingan masuk ke slot kosong berikutnya di kanal.',
+    'approve_selected' => 'Setujui yang dipilih (:count)',
+    'select_all' => 'Pilih semua',
+    'select' => 'Pilih item ini',
+    'bulk_failed' => ':count item tidak dapat disetujui. Alasannya ada di setiap item.',
+    'plan_time_passed' => 'Waktu yang direncanakan sudah lewat. Jika disetujui, postingan tetap menjadi draf sampai tim menetapkan waktu baru.',
 ];

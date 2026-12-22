@@ -432,6 +432,8 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::get('approvals', [ApprovalController::class, 'index'])->name('app.approvals.index');
     Route::post('approvals/ideas/{idea}/{decision}', [ApprovalController::class, 'decideIdea'])->whereUuid('idea')->whereIn('decision', ['approve', 'reject'])->name('app.approvals.ideas.decide');
     Route::post('approvals/posts/{post}/{decision}', [ApprovalController::class, 'decidePost'])->whereUuid('post')->whereIn('decision', ['approve', 'reject'])->name('app.approvals.posts.decide');
+    Route::post('approvals/plan-posts/{item}/{decision}', [ApprovalController::class, 'decidePlanPost'])->whereUuid('item')->whereIn('decision', ['approve', 'reject'])->name('app.approvals.plan-posts.decide');
+    Route::post('approvals/approve-selected', [ApprovalController::class, 'approveSelected'])->name('app.approvals.approve-selected');
 
     Route::get('create/feeds', [RssFeedController::class, 'index'])->name('app.create.feeds.index');
     Route::get('create/feeds/collections/{rssFeedCollection}', [RssFeedController::class, 'collection'])->whereUuid('rssFeedCollection')->name('app.create.feeds.collections.show');

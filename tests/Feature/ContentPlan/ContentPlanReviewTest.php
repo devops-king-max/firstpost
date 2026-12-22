@@ -209,3 +209,68 @@ test('nobody filling the table can approve a post or write on the boss column', 
 
     expect($this->p3->fresh()->status)->toBe(ItemStatus::Written);
 });
+
+test('a post with no tick and no feedback keeps waiting and the round stays open for it', function () {
+    $review = sendRound($this);
+    auth()->logout();
+
+    $this->post($review->submitUrl(), ['answers' => [
+        $this->p1->id => ['approved' => '1', 'feedback' => ''],
+        $this->p2->id => ['approved' => '0', 'feedback' => '  '],
+    ]])->assertRedirect($review->url());
+
+    expect($this->p1->fresh()->status)->toBe(ItemStatus::Approved)
+        ->and($this->p2->fresh()->status)->toBe(ItemStatus::PendingReview)
+        ->and($review->fresh()->state())->toBe('waiting')
+        ->and($review->fresh()->submitted_at)->toBeNull();
+    Mail::assertNotQueued(ContentPlanReviewSubmitted::class);
+
+    // the page shows the answer already given and still asks for the other one
+    $this->get($review->url())->assertOk()
+        ->assertDontSee("answers[{$this->p1->id}][approved]", false)
+        ->assertSee("answers[{$this->p2->id}][approved]", false);
+
+    // an answer already given stands; the last answer closes the round
+    $this->post($review->submitUrl(), ['answers' => [
+        $this->p1->id => ['approved' => '0', 'feedback' => 'Đổi ý'],
+        $this->p2->id => ['approved' => '1'],
+    ]])->assertRedirect($review->url());
+
+    expect($this->p1->fresh()->status)->toBe(ItemStatus::Approved)
+        ->and($this->p2->fresh()->status)->toBe(ItemStatus::Approved)
+        ->and($review->fresh()->state())->toBe('answered');
+    Mail::assertQueued(ContentPlanReviewSubmitted::class, 1);
+});
+
+test('sending the review page back empty decides nothing and says so', function () {
+    $review = sendRound($this);
+    auth()->logout();
+
+    $this->followingRedirects()->post($review->submitUrl(), ['answers' => []])
+        ->assertOk()->assertSee(__('content_plans.review.page_nothing', [], 'vi'));
+
+    expect($this->p1->fresh()->status)->toBe(ItemStatus::PendingReview)
+        ->and($review->fresh()->state())->toBe('waiting');
+});
+
+test('feedback in a partial answer reaches the sender without listing the posts still waiting', function () {
+    $review = sendRound($this);
+
+    $this->post($review->submitUrl(), ['answers' => [
+        $this->p1->id => ['approved' => '0', 'feedback' => 'Đổi ảnh'],
+    ]]);
+
+    Mail::assertQueued(ContentPlanReviewSubmitted::class, 1);
+    expect((new ContentPlanReviewSubmitted($review->id))->render())
+        ->toContain('Tiêu đề P01', 'Đổi ảnh')
+        ->not->toContain('Tiêu đề P02');
+});
+
+test('a post deleted from the plan does not keep its round open', function () {
+    $review = sendRound($this);
+    $this->p2->delete();
+
+    $this->post($review->submitUrl(), ['answers' => [$this->p1->id => ['approved' => '1']]]);
+
+    expect($review->fresh()->state())->toBe('answered');
+});

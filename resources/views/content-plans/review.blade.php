@@ -59,6 +59,10 @@
     <div class="notice warn">{{ __('content_plans.review.page_replaced') }}</div>
   @elseif($state === 'expired')
     <div class="notice warn">{{ __('content_plans.review.page_expired') }}</div>
+  @elseif($nothingDecided)
+    <div class="notice warn">{{ __('content_plans.review.page_nothing') }}</div>
+  @elseif(filled($results))
+    <div class="notice ok">{{ __('content_plans.review.page_partial', ['count' => $remaining, 'date' => $expires]) }}</div>
   @endif
 
   <form method="POST" action="{{ $submitUrl }}" id="review">
@@ -81,7 +85,7 @@
         @if(filled($post['caption'] ?? null))<div class="caption"><span class="muted">{{ __('content_plans.review.caption') }}:</span>{{ $post['caption'] }}</div>@endif
         @if($post['previous_feedback'])<div class="prev">{{ __('content_plans.review.previous_feedback') }}: {{ $post['previous_feedback'] }}</div>@endif
 
-        @if($state === 'waiting')
+        @if($state === 'waiting' && ! $result)
           <div class="decision">
             <label class="approve">
               <input type="hidden" name="answers[{{ $post['id'] }}][approved]" value="0">

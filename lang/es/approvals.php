@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Idea',
         'post' => 'Publicación',
+        'plan' => 'Plan de contenido',
     ],
     'title_placeholder' => 'Título',
     'feedback_placeholder' => 'Comentario para el equipo (obligatorio al devolverlo)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Comentarios del responsable',
     'planned_for' => 'Previsto para :time',
     'planned_passed' => 'La hora prevista ya pasó. Si lo apruebas, la publicación irá al siguiente hueco libre del horario del canal.',
+    'approve_selected' => 'Aprobar selección (:count)',
+    'select_all' => 'Seleccionar todo',
+    'select' => 'Seleccionar este elemento',
+    'bulk_failed' => 'No se pudieron aprobar: :count. El motivo aparece en cada elemento.',
+    'plan_time_passed' => 'La hora prevista ya pasó. Si la apruebas, la publicación queda como borrador hasta que el equipo fije otra hora.',
 ];

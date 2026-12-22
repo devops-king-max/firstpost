@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => '创意',
         'post' => '帖子',
+        'plan' => '内容计划',
     ],
     'title_placeholder' => '标题',
     'feedback_placeholder' => '给团队的评论或反馈（退回修改时必填）',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => '负责人反馈',
     'planned_for' => '计划于 :time',
     'planned_passed' => '计划时间已过。批准后，帖子将排入该频道下一个空闲时段。',
+    'approve_selected' => '通过所选 (:count)',
+    'select_all' => '全选',
+    'select' => '选择此项',
+    'bulk_failed' => '有 :count 项未能通过。原因显示在各项中。',
+    'plan_time_passed' => '计划时间已过。通过后，帖子会保留为草稿，直到团队设置新的时间。',
 ];

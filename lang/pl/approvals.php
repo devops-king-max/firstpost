@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Pomysł',
         'post' => 'Post',
+        'plan' => 'Plan treści',
     ],
     'title_placeholder' => 'Tytuł',
     'feedback_placeholder' => 'Komentarz lub uwagi dla zespołu (wymagane przy odesłaniu)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Uwagi przełożonego',
     'planned_for' => 'Zaplanowano na :time',
     'planned_passed' => 'Planowana godzina minęła. Po zatwierdzeniu post trafi do najbliższego wolnego terminu kanału.',
+    'approve_selected' => 'Zatwierdź wybrane (:count)',
+    'select_all' => 'Zaznacz wszystko',
+    'select' => 'Zaznacz ten element',
+    'bulk_failed' => 'Nie zatwierdzono: :count. Powód jest podany przy każdym elemencie.',
+    'plan_time_passed' => 'Planowana godzina minęła. Po zatwierdzeniu post pozostanie szkicem, dopóki zespół nie ustawi nowej godziny.',
 ];

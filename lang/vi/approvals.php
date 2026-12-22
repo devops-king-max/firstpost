@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Ý tưởng',
         'post' => 'Bài đăng',
+        'plan' => 'Kế hoạch nội dung',
     ],
     'title_placeholder' => 'Tiêu đề',
     'feedback_placeholder' => 'Nhận xét, góp ý cho nhân viên (bắt buộc khi gửi lại)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Góp ý của sếp',
     'planned_for' => 'Dự kiến đăng :time',
     'planned_passed' => 'Đã quá thời gian dự kiến. Nếu bạn duyệt, bài sẽ vào khung giờ trống tiếp theo của kênh.',
+    'approve_selected' => 'Duyệt mục đã chọn (:count)',
+    'select_all' => 'Chọn tất cả',
+    'select' => 'Chọn mục này',
+    'bulk_failed' => 'Có :count mục chưa duyệt được. Lý do nằm ở từng mục.',
+    'plan_time_passed' => 'Giờ đăng dự kiến đã qua. Nếu duyệt, bài sẽ là bản nháp cho đến khi team đặt giờ mới.',
 ];

@@ -47,7 +47,7 @@ class ContentPlanReviewSubmitted extends Mailable implements ShouldQueue
                 'heading' => __('content_plans.review.done_heading', ['month' => $plan->month->format('n/Y')]),
                 'intro' => __('content_plans.review.done_intro', ['approved' => $approved, 'total' => count($review->items), 'round' => $review->round]),
                 'changes' => collect($review->items)
-                    ->reject(fn (array $post): bool => (bool) ($results[$post['id']]['approved'] ?? false))
+                    ->filter(fn (array $post): bool => data_get($results, "{$post['id']}.approved") === false)
                     ->map(fn (array $post): array => ['code' => $post['code'], 'hook' => $post['hook'], 'feedback' => $results[$post['id']]['feedback'] ?? null])
                     ->values()
                     ->all(),

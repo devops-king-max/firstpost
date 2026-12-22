@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Idea',
         'post' => 'Post',
+        'plan' => 'Content plan',
     ],
     'title_placeholder' => 'Title',
     'feedback_placeholder' => 'Comment or feedback for the team (required when sending back)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Boss feedback',
     'planned_for' => 'Planned for :time',
     'planned_passed' => 'The planned time has passed. If you approve, the post goes to the next free slot of the channel\'s posting times.',
+    'approve_selected' => 'Approve selected (:count)',
+    'select_all' => 'Select all',
+    'select' => 'Select this item',
+    'bulk_failed' => ':count items couldn\'t be approved. The reason is on each one.',
+    'plan_time_passed' => 'The planned time has passed. If you approve, the post stays a draft until the team sets a new time.',
 ];

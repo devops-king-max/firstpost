@@ -1,12 +1,21 @@
 export type ApprovalItemStatus = 'pending' | 'approved' | 'rejected';
 
+export type ApprovalKind = 'idea' | 'post' | 'plan';
+
+export interface ApprovalChannel {
+    id: string;
+    name: string;
+}
+
 export interface ApprovalItem {
     key: string;
-    kind: 'idea' | 'post';
+    kind: ApprovalKind;
     id: string;
     title: string | null;
     body: string;
-    channels: string[];
+    channels: ApprovalChannel[];
+    can_decide: boolean;
+    feedback_max: number;
     requester: string | null;
     requested_at: string | null;
     status: ApprovalItemStatus;
