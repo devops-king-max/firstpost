@@ -205,4 +205,6 @@ export type PerformanceChatReply = {
     reply: string;
     charts: PerformanceChatChart[];
     report_url: string | null;
+    review_url: string | null;
+    follow_ups: string[];
 };

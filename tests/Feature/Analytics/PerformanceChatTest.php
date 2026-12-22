@@ -8,6 +8,7 @@ use App\Models\AnalyticsPageDailyInsight;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Support\Analytics\AdvisorReply;
 use Laravel\Ai\Prompts\AgentPrompt;
 
 beforeEach(function () {
@@ -112,7 +113,7 @@ test('without data an answer has no chart and no report', function () {
     $this->actingAs($this->user)
         ->postJson(route('app.insights.performance.chat'), ['message' => 'Gửi báo cáo'])
         ->assertOk()
-        ->assertExactJson(['reply' => 'Chưa có số liệu.', 'charts' => [], 'report_url' => null]);
+        ->assertExactJson(['reply' => 'Chưa có số liệu.', 'charts' => [], 'report_url' => null, 'review_url' => null, 'follow_ups' => []]);
 });
 
 test('a report the user asks for downloads as Excel with the numbers of that period', function () use ($seedInsights) {
@@ -158,4 +159,24 @@ test('the report never holds another workspace', function () {
 
 test('guests cannot download the report', function () {
     $this->get(route('app.insights.performance.report'))->assertRedirect(route('login'));
+});
+
+test('the review and follow-up tags become data and never reach the text', function () {
+    $reply = AdvisorReply::parse("Views fell.\n[[review]]\n[[next: Which day? | Which post? | Extra?]]");
+
+    expect($reply->text)->toBe('Views fell.')
+        ->and($reply->review)->toBeTrue()
+        ->and($reply->followUps)->toBe(['Which day?', 'Which post?']);
+});
+
+test('the review page renders for the signed-in user', function () {
+    $user = User::factory()->create();
+    $workspace = Workspace::factory()->create(['user_id' => $user->id]);
+    $workspace->members()->attach($user->id, membershipPivot('member'));
+    $user->update(['current_workspace_id' => $workspace->id]);
+
+    $this->actingAs($user)
+        ->get(route('app.insights.performance.review', ['days' => 7]))
+        ->assertOk()
+        ->assertSee(__('performance.review.title'));
 });

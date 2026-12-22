@@ -39,6 +39,7 @@ use App\Http\Controllers\App\MemberAccountController;
 use App\Http\Controllers\App\PerformanceChatController;
 use App\Http\Controllers\App\PerformanceController;
 use App\Http\Controllers\App\PerformanceReportController;
+use App\Http\Controllers\App\PerformanceReviewController;
 use App\Http\Controllers\App\PinterestBoardController;
 use App\Http\Controllers\App\PostAiAssistantController;
 use App\Http\Controllers\App\PostApprovalController;
@@ -260,6 +261,9 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::get('insights/performance/report', [PerformanceReportController::class, 'show'])
         ->middleware('throttle:12,1')
         ->name('app.insights.performance.report');
+    Route::get('insights/performance/review', [PerformanceReviewController::class, 'show'])
+        ->middleware('throttle:12,1')
+        ->name('app.insights.performance.review');
     Route::post('insights/performance/sync', [PerformanceController::class, 'sync'])
         ->middleware('throttle:6,1')
         ->name('app.insights.performance.sync');

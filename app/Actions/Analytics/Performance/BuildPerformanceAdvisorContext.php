@@ -151,7 +151,7 @@ class BuildPerformanceAdvisorContext
             $lines[] = 'Automatic findings already noticed:';
 
             foreach ($findings as $finding) {
-                $lines[] = '- '.$this->finding($finding);
+                $lines[] = '- '.$this->insights->sentence($finding);
             }
         }
 
@@ -169,31 +169,15 @@ class BuildPerformanceAdvisorContext
             return sprintf('%s | 0 | n/a (nothing to compare with)', round($metric['value'], 2));
         }
 
+        if ($metric['change'] === null && $metric['previous'] !== null) {
+            return sprintf('%s | %s | n/a (previous period too small to compare)', round($metric['value'], 2), round($metric['previous'], 2));
+        }
+
         return sprintf(
             '%s | %s | %s',
             round($metric['value'], 2),
             $metric['previous'] === null ? 'n/a' : round($metric['previous'], 2),
             $metric['change'] === null ? 'n/a' : ($metric['change'] > 0 ? '+' : '').$metric['change'].'%',
         );
-    }
-
-    /** @param  array{key: string, params: array<string, mixed>}  $finding */
-    private function finding(array $finding): string
-    {
-        $params = $finding['params'];
-
-        if (isset($params['weekday'])) {
-            $params['day'] = __('performance.charts.weekdays_long.'.$params['weekday']);
-        }
-
-        if (isset($params['type'])) {
-            $params['format'] = BuildPerformanceCharts::formatName((string) $params['type']);
-        }
-
-        if (isset($params['metric'])) {
-            $params['goal'] = __('performance.goals.metrics.'.$params['metric']);
-        }
-
-        return __('performance.insights.'.$finding['key'], $params);
     }
 }

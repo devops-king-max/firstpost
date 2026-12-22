@@ -2,6 +2,7 @@
 import { useHttp } from '@inertiajs/vue3';
 import {
     IconFileSpreadsheet,
+    IconFileTypePdf,
     IconRefresh,
     IconSend,
     IconX,
@@ -12,7 +13,7 @@ import { computed, nextTick, ref } from 'vue';
 import ChatChart from '@/components/analytics/performance/ChatChart.vue';
 import { Button } from '@/components/ui/button';
 import { BRAND_GRADIENT } from '@/lib/brandColors';
-import { filled } from '@/lib/helpers';
+import { blank, filled } from '@/lib/helpers';
 import { extractErrorMessage } from '@/lib/httpError';
 import {
     chat as chatRoute,
@@ -29,6 +30,10 @@ type Message = { role: 'user' | 'assistant'; content: string };
 type Turn = Message & {
     charts: PerformanceChatChart[];
     reportUrl: string | null;
+    reviewUrl: string | null;
+    followUps: string[];
+    /** The period the answer read, kept by its follow-up questions. */
+    days: number;
 };
 
 const open = ref(false);
@@ -68,9 +73,6 @@ const suggestions: { key: string; days: number | null }[] = [
     { key: 'performance.chat.suggestions.summary', days: null },
     { key: 'performance.chat.suggestions.last_week', days: LAST_WEEK_DAYS },
     { key: 'performance.chat.suggestions.next_week', days: null },
-    { key: 'performance.chat.suggestions.weak', days: null },
-    { key: 'performance.chat.suggestions.formats', days: null },
-    { key: 'performance.chat.suggestions.report', days: null },
 ];
 
 const scroll = async (): Promise<void> => {
@@ -95,6 +97,21 @@ const reportHref = computed((): string => {
     return reportRoute.url({
         query: { channel: props.channel, days: props.days },
     });
+});
+
+/** Only the latest answer offers follow-up questions, so the thread does not fill up with them. */
+const followUpTurn = computed((): Turn | null => {
+    const last = turns.value.at(-1);
+
+    if (http.processing) {
+        return null;
+    }
+
+    if (last === undefined || blank(last.followUps)) {
+        return null;
+    }
+
+    return last;
 });
 
 /** Counts restarts, so an answer to the conversation that was thrown away never lands in the new one. */
@@ -133,11 +150,15 @@ const send = async (
         content: message,
         charts: [],
         reportUrl: null,
+        reviewUrl: null,
+        followUps: [],
+        days: http.days,
     });
     draft.value = '';
     void scroll();
 
     const askedIn = conversation;
+    const askedDays = http.days;
 
     try {
         const answer = await http.post(chatRoute.url());
@@ -151,6 +172,9 @@ const send = async (
             content: answer.reply,
             charts: answer.charts,
             reportUrl: answer.report_url,
+            reviewUrl: answer.review_url,
+            followUps: answer.follow_ups,
+            days: askedDays,
         });
         void scrollToAnswer();
     } catch (exception) {
@@ -264,6 +288,22 @@ const send = async (
                         :chart="chart"
                     />
                     <Button
+                        v-if="turn.reviewUrl"
+                        variant="outline"
+                        class="self-start"
+                        as-child
+                    >
+                        <a
+                            :href="turn.reviewUrl"
+                            target="_blank"
+                            rel="noopener"
+                            data-testid="performance-chat-review-file"
+                        >
+                            <IconFileTypePdf aria-hidden="true" />
+                            {{ $t('performance.chat.review') }}
+                        </a>
+                    </Button>
+                    <Button
                         v-if="turn.reportUrl"
                         variant="outline"
                         class="self-start"
@@ -278,6 +318,24 @@ const send = async (
                             {{ $t('performance.chat.report.download') }}
                         </a>
                     </Button>
+                </div>
+                <div
+                    v-if="followUpTurn"
+                    class="flex flex-col items-start gap-2"
+                    data-testid="performance-chat-follow-ups"
+                >
+                    <p class="text-xs text-muted-foreground">
+                        {{ $t('performance.chat.follow_ups') }}
+                    </p>
+                    <button
+                        v-for="question in followUpTurn.followUps"
+                        :key="question"
+                        type="button"
+                        class="rounded-full border border-border-strong px-3 py-1.5 text-left text-sm transition hover:bg-muted/60"
+                        @click="send(question, followUpTurn.days)"
+                    >
+                        {{ question }}
+                    </button>
                 </div>
                 <p
                     v-if="http.processing"
