@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import { router, useHttp } from '@inertiajs/vue3';
-import {
-    IconChevronDown,
-    IconLoader2,
-    IconSparkles,
-    IconTrash,
-} from '@tabler/icons-vue';
+import { IconChevronDown, IconSparkles, IconTrash } from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, reactive, ref, watch } from 'vue';
 
 import PlanItemImages from '@/components/content-plans/PlanItemImages.vue';
 import PlanItemPublish from '@/components/content-plans/PlanItemPublish.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Sheet,
     SheetContent,
@@ -19,6 +24,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { Textarea } from '@/components/ui/textarea';
 import { confirmDialog } from '@/composables/useAppDialog';
 import { statusLocked } from '@/lib/contentPlanStatus';
 import type {
@@ -111,6 +117,28 @@ watch(
 );
 
 // ---- the finished caption of an approved post: written by the AI or by hand, every save kept as a version
+/** Reka's select refuses an empty value, so "no pillar" travels as this word. */
+const NO_PILLAR = 'none';
+
+const pillarModel = computed({
+    get: (): string => {
+        if (draft.pillar) {
+            return String(draft.pillar);
+        }
+
+        return NO_PILLAR;
+    },
+    set: (value: string): void => {
+        if (value === NO_PILLAR) {
+            draft.pillar = '';
+
+            return;
+        }
+
+        draft.pillar = value;
+    },
+});
+
 const content = reactive({ caption: '', hashtags: '' });
 const guidance = ref('');
 const writing = ref(false);
@@ -214,6 +242,33 @@ const useVersion = (id: string): void => {
 
 // ---- AI rewrite after the boss's feedback; nothing is saved until Save is pressed
 const revising = ref(false);
+
+const reviseLabelKey = computed((): string => {
+    if (revising.value) {
+        return 'content_plans.review.ai_revising';
+    }
+
+    return 'content_plans.review.ai_revise';
+});
+
+const writeCaptionLabelKey = computed((): string => {
+    if (writing.value) {
+        return 'content_plans.caption.writing';
+    }
+
+    if (props.item?.caption) {
+        return 'content_plans.caption.rewrite';
+    }
+
+    return 'content_plans.caption.write';
+});
+
+const versionIsCurrent = (version: {
+    caption: string | null;
+    hashtags?: string | null;
+}): boolean =>
+    version.caption === props.item?.caption &&
+    (version.hashtags ?? '') === (props.item?.hashtags ?? '');
 const reviseHttp = useHttp<
     { feedback: string },
     { fields: Record<string, string> }
@@ -341,7 +396,7 @@ const remove = async (): Promise<void> => {
             >
                 <div
                     v-if="item.boss_feedback"
-                    class="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100"
+                    class="flex flex-col gap-2 rounded-lg border border-warning/30 bg-warning-subtle p-3 text-sm text-warning-text"
                     data-testid="plan-item-feedback"
                 >
                     <span class="text-xs font-semibold uppercase">{{
@@ -351,37 +406,27 @@ const remove = async (): Promise<void> => {
                     <Button
                         type="button"
                         size="sm"
-                        class="w-fit bg-violet-600 text-white hover:bg-violet-700"
+                        class="w-fit"
+                        :loading="revising"
                         :disabled="revising"
                         data-testid="plan-item-revise"
                         @click="reviseWithAi"
                     >
-                        <IconLoader2
-                            v-if="revising"
-                            class="size-4 animate-spin"
-                        />
-                        <IconSparkles v-else class="size-4" />
-                        {{
-                            revising
-                                ? $t('content_plans.review.ai_revising')
-                                : $t('content_plans.review.ai_revise')
-                        }}
+                        <IconSparkles class="size-4" />
+                        {{ $t(reviseLabelKey) }}
                     </Button>
-                    <p
-                        v-if="revised"
-                        class="text-xs text-violet-800 dark:text-violet-200"
-                    >
+                    <p v-if="revised" class="text-xs text-primary-text">
                         {{ $t('content_plans.review.ai_revised') }}
                     </p>
                 </div>
 
                 <section
-                    class="flex flex-col gap-3 rounded-lg border border-sky-200 bg-sky-50/60 p-3 dark:border-sky-500/30 dark:bg-sky-500/10"
+                    class="flex flex-col gap-3 rounded-lg border border-info/30 bg-info-subtle p-3"
                     data-testid="plan-item-content"
                 >
                     <div class="flex items-center justify-between gap-2">
                         <span
-                            class="text-xs font-semibold text-sky-900 uppercase dark:text-sky-100"
+                            class="text-xs font-semibold text-info-text uppercase"
                             >{{ $t('content_plans.caption.section') }}</span
                         >
                         <span
@@ -407,10 +452,10 @@ const remove = async (): Promise<void> => {
                                 class="text-xs font-medium text-muted-foreground"
                                 >{{ $t('content_plans.caption.caption') }}</span
                             >
-                            <textarea
+                            <Textarea
                                 v-model="content.caption"
                                 rows="10"
-                                class="rounded-md border bg-background p-2 leading-relaxed"
+                                class="leading-relaxed"
                                 data-testid="plan-item-caption"
                             />
                         </label>
@@ -421,9 +466,8 @@ const remove = async (): Promise<void> => {
                                     $t('content_plans.caption.hashtags')
                                 }}</span
                             >
-                            <input
+                            <Input
                                 v-model="content.hashtags"
-                                class="h-9 rounded-md border bg-background px-3"
                                 placeholder="#firstpost #marketing"
                                 data-testid="plan-item-hashtags"
                             />
@@ -435,9 +479,8 @@ const remove = async (): Promise<void> => {
                                     $t('content_plans.caption.guidance')
                                 }}</span
                             >
-                            <input
+                            <Input
                                 v-model="guidance"
-                                class="h-9 rounded-md border bg-background px-3"
                                 :placeholder="
                                     $t(
                                         'content_plans.caption.guidance_placeholder',
@@ -450,23 +493,13 @@ const remove = async (): Promise<void> => {
                             <Button
                                 type="button"
                                 size="sm"
-                                class="bg-violet-600 text-white hover:bg-violet-700"
+                                :loading="writing"
                                 :disabled="writing"
                                 data-testid="plan-item-write-caption"
                                 @click="writeCaption"
                             >
-                                <IconLoader2
-                                    v-if="writing"
-                                    class="size-4 animate-spin"
-                                />
-                                <IconSparkles v-else class="size-4" />
-                                {{
-                                    writing
-                                        ? $t('content_plans.caption.writing')
-                                        : item.caption
-                                          ? $t('content_plans.caption.rewrite')
-                                          : $t('content_plans.caption.write')
-                                }}
+                                <IconSparkles class="size-4" />
+                                {{ $t(writeCaptionLabelKey) }}
                             </Button>
                             <Button
                                 type="button"
@@ -480,18 +513,20 @@ const remove = async (): Promise<void> => {
                             </Button>
                             <span
                                 v-if="contentDirty"
-                                class="text-xs text-amber-700 dark:text-amber-300"
+                                class="text-xs text-warning-text"
                                 >{{ $t('content_plans.caption.unsaved') }}</span
                             >
                         </div>
-                        <p v-if="contentError" class="text-sm text-destructive">
-                            {{ contentError }}
-                        </p>
+                        <Alert v-if="contentError" variant="destructive">
+                            <AlertDescription>{{
+                                contentError
+                            }}</AlertDescription>
+                        </Alert>
 
                         <div v-if="item.captions.length" class="text-sm">
                             <button
                                 type="button"
-                                class="flex items-center gap-1 text-xs font-medium text-sky-900 dark:text-sky-100"
+                                class="flex items-center gap-1 text-xs font-medium text-info-text"
                                 data-testid="plan-item-versions"
                                 @click="versionsOpen = !versionsOpen"
                             >
@@ -531,38 +566,26 @@ const remove = async (): Promise<void> => {
                                                 )
                                             }}</span
                                         >
-                                        <span
-                                            class="rounded-full px-1.5"
-                                            :class="
-                                                version.source === 'ai'
-                                                    ? 'bg-violet-100 text-violet-800'
-                                                    : 'bg-slate-100 text-slate-700'
-                                            "
-                                            >{{
-                                                $t(
-                                                    `content_plans.caption.source_${version.source}`,
-                                                )
-                                            }}</span
-                                        >
+                                        <Badge variant="secondary">{{
+                                            $t(
+                                                `content_plans.caption.source_${version.source}`,
+                                            )
+                                        }}</Badge>
                                         <span>{{ version.created_at }}</span>
-                                        <span
-                                            v-if="
-                                                version.caption ===
-                                                    item.caption &&
-                                                (version.hashtags ?? '') ===
-                                                    (item.hashtags ?? '')
-                                            "
-                                            class="ms-auto rounded-full bg-emerald-100 px-1.5 text-emerald-800"
+                                        <Badge
+                                            v-if="versionIsCurrent(version)"
+                                            variant="success"
+                                            class="ms-auto"
                                             >{{
                                                 $t(
                                                     'content_plans.caption.current',
                                                 )
-                                            }}</span
+                                            }}</Badge
                                         >
                                         <button
                                             v-else
                                             type="button"
-                                            class="ms-auto font-medium text-sky-700 hover:underline dark:text-sky-300"
+                                            class="ms-auto font-medium text-info-text hover:underline"
                                             @click="useVersion(version.id)"
                                         >
                                             {{
@@ -572,7 +595,7 @@ const remove = async (): Promise<void> => {
                                     </div>
                                     <p
                                         v-if="version.guidance"
-                                        class="mb-1 text-xs text-violet-800 italic dark:text-violet-200"
+                                        class="mb-1 text-xs text-primary-text italic"
                                     >
                                         “{{ version.guidance }}”
                                     </p>
@@ -597,10 +620,7 @@ const remove = async (): Promise<void> => {
                             class="text-xs font-medium text-muted-foreground"
                             >{{ $t('content_plans.table.columns.code') }}</span
                         >
-                        <input
-                            v-model="draft.code"
-                            class="h-9 rounded-md border bg-background px-3"
-                        />
+                        <Input v-model="draft.code as string" />
                     </label>
                     <label class="flex flex-col gap-1">
                         <span
@@ -609,10 +629,9 @@ const remove = async (): Promise<void> => {
                                 $t('content_plans.table.columns.publish_date')
                             }}</span
                         >
-                        <input
-                            v-model="draft.publish_at"
+                        <Input
+                            v-model="draft.publish_at as string"
                             type="datetime-local"
-                            class="h-9 rounded-md border bg-background px-2"
                         />
                     </label>
                     <label class="flex flex-col gap-1">
@@ -622,19 +641,21 @@ const remove = async (): Promise<void> => {
                                 $t('content_plans.table.columns.pillar')
                             }}</span
                         >
-                        <select
-                            v-model="draft.pillar"
-                            class="h-9 rounded-md border bg-background px-2"
-                        >
-                            <option value="">—</option>
-                            <option
-                                v-for="pillar in pillars"
-                                :key="pillar.code"
-                                :value="pillar.code"
-                            >
-                                {{ pillar.code }} · {{ pillar.name }}
-                            </option>
-                        </select>
+                        <Select v-model="pillarModel">
+                            <SelectTrigger class="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem :value="NO_PILLAR">—</SelectItem>
+                                <SelectItem
+                                    v-for="pillar in pillars"
+                                    :key="pillar.code"
+                                    :value="pillar.code"
+                                >
+                                    {{ pillar.code }} · {{ pillar.name }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
                     </label>
                     <label class="flex flex-col gap-1">
                         <span
@@ -643,19 +664,21 @@ const remove = async (): Promise<void> => {
                                 $t('content_plans.table.columns.status')
                             }}</span
                         >
-                        <select
-                            v-model="draft.status"
-                            class="h-9 rounded-md border bg-background px-2"
-                        >
-                            <option
-                                v-for="status in statuses"
-                                :key="status.value"
-                                :value="status.value"
-                                :disabled="statusLocked(item, status.value)"
-                            >
-                                {{ status.label }}
-                            </option>
-                        </select>
+                        <Select v-model="draft.status as string">
+                            <SelectTrigger class="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem
+                                    v-for="status in statuses"
+                                    :key="status.value"
+                                    :value="status.value"
+                                    :disabled="statusLocked(item, status.value)"
+                                >
+                                    {{ status.label }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
                     </label>
                 </div>
 
@@ -667,10 +690,10 @@ const remove = async (): Promise<void> => {
                     <span class="text-xs font-medium text-muted-foreground">{{
                         $t(text.labelKey)
                     }}</span>
-                    <textarea
+                    <Textarea
                         v-model="draft[text.field] as string"
                         :rows="text.rows"
-                        class="rounded-md border bg-background p-2 leading-relaxed"
+                        class="leading-relaxed"
                         :data-testid="`plan-item-${text.field}`"
                     />
                 </label>
@@ -679,13 +702,12 @@ const remove = async (): Promise<void> => {
                     <span class="text-xs font-medium text-muted-foreground">{{
                         $t('content_plans.table.columns.post_url')
                     }}</span>
-                    <input
-                        v-model="draft.post_url"
-                        class="h-9 rounded-md border bg-background px-3"
-                    />
+                    <Input v-model="draft.post_url as string" />
                 </label>
 
-                <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
+                <Alert v-if="error" variant="destructive">
+                    <AlertDescription>{{ error }}</AlertDescription>
+                </Alert>
 
                 <div class="flex items-center gap-2">
                     <Button
@@ -706,6 +728,7 @@ const remove = async (): Promise<void> => {
                     <Button
                         type="submit"
                         class="ms-auto"
+                        :loading="saving"
                         :disabled="saving"
                         data-testid="plan-item-save"
                         >{{ $t('content_plans.card.save') }}</Button

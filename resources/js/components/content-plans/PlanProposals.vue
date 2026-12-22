@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { IconLoader2, IconRefresh, IconTrash } from '@tabler/icons-vue';
+import { IconRefresh, IconTrash } from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { confirmDialog } from '@/composables/useAppDialog';
 import type { PlanItem, PlanProposal } from '@/types/content-plan';
 
@@ -158,13 +160,12 @@ const remove = (proposal: PlanProposal): void => {
                 :key="proposal.id"
                 class="flex items-start gap-3 rounded-md border px-3 py-2"
             >
-                <input
-                    type="checkbox"
-                    class="mt-1 size-4 shrink-0 accent-violet-600"
-                    :checked="isPicked(proposal)"
+                <Checkbox
+                    class="mt-1"
+                    :model-value="isPicked(proposal)"
                     :aria-label="proposal.hook ?? undefined"
                     :data-testid="`plan-proposal-pick-${proposal.id}`"
-                    @change="toggle(slot, proposal)"
+                    @update:model-value="toggle(slot, proposal)"
                 />
                 <div class="min-w-0 flex-1">
                     <p class="text-sm font-semibold text-foreground">
@@ -178,35 +179,35 @@ const remove = (proposal: PlanProposal): void => {
                     </p>
                 </div>
                 <div class="flex shrink-0 flex-col gap-1">
-                    <button
-                        type="button"
-                        class="flex items-center gap-1 rounded-md border px-1.5 py-1 text-xs hover:bg-muted disabled:opacity-50"
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        :loading="busyId === proposal.id"
                         :disabled="busyId !== null"
                         :data-testid="`plan-proposal-another-${proposal.id}`"
                         @click="another(proposal)"
                     >
-                        <IconLoader2
-                            v-if="busyId === proposal.id"
-                            class="size-3 animate-spin"
-                        />
-                        <IconRefresh v-else class="size-3" />
+                        <IconRefresh class="size-3" />
                         {{ $t('content_plans.idea.replace') }}
-                    </button>
-                    <button
-                        type="button"
-                        class="flex items-center gap-1 rounded-md border px-1.5 py-1 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-50"
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        class="text-destructive-text hover:text-destructive-text"
                         :disabled="busyId !== null"
                         :data-testid="`plan-proposal-delete-${proposal.id}`"
                         @click="remove(proposal)"
                     >
                         <IconTrash class="size-3" />
                         {{ $t('content_plans.idea.delete') }}
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>
 
-        <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
+        <Alert v-if="error" variant="destructive">
+            <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
 
         <footer class="flex flex-wrap justify-end gap-2">
             <Button variant="outline" size="sm" @click="discardAll">

@@ -33,7 +33,10 @@ import PlanProposals from '@/components/content-plans/PlanProposals.vue';
 import { STATUS_STYLE } from '@/components/content-plans/planStyles';
 import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -48,12 +51,21 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { confirmDialog, promptDialog } from '@/composables/useAppDialog';
 import { useUserStorage } from '@/composables/useBrowserStorage';
 import date from '@/date';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { statusLocked } from '@/lib/contentPlanStatus';
-import { filled } from '@/lib/helpers';
+import { filled, isString } from '@/lib/helpers';
 import { destroy as destroyPlan } from '@/routes/app/content-plans';
 import { index as imageLibrary } from '@/routes/app/content-plans/images';
 import type {
@@ -411,14 +423,15 @@ const sendReviewTitle = computed((): ReviewTitle => {
 const historyOpen = ref(false);
 const sendingReview = ref(false);
 const reviewError = ref<string | null>(null);
-const ROUND_STATE_STYLE: Record<string, string> = {
-    waiting:
-        'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200',
-    answered:
-        'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200',
-    expired: 'bg-muted text-muted-foreground',
-    replaced: 'bg-muted text-muted-foreground',
+const ROUND_STATE_VARIANT: Record<string, BadgeVariants['variant']> = {
+    waiting: 'warning',
+    answered: 'success',
+    expired: 'secondary',
+    replaced: 'secondary',
 };
+
+const roundStateVariant = (state: string): BadgeVariants['variant'] =>
+    ROUND_STATE_VARIANT[state];
 
 const sendReview = async (): Promise<void> => {
     const plan = props.plan;
@@ -472,6 +485,62 @@ const monthLabel = (value: string): string => {
     const [year, month] = value.split('-');
 
     return date.formatMonthYear(Number(month), Number(year));
+};
+
+/** The months in the picker: the ones with a plan, plus the one on screen. */
+const monthOptions = computed((): string[] => {
+    if (props.months.includes(props.month)) {
+        return props.months;
+    }
+
+    return [...props.months, props.month].sort();
+});
+
+const selectMonth = (value: unknown): void => {
+    if (!props.brand || !isString(value)) {
+        return;
+    }
+
+    visit({ brand: props.brand.id, month: value });
+};
+
+const brandProfileHref = computed((): string => {
+    if (props.brand) {
+        return `/content-plans/brands?brand=${props.brand.id}`;
+    }
+
+    return '/content-plans/brands';
+});
+
+/** Reka's select refuses an empty value, so "no pillar" travels as this word. */
+const NO_PILLAR = 'none';
+
+const pillarValue = (item: PlanItem): string => {
+    if (item.pillar) {
+        return item.pillar;
+    }
+
+    return NO_PILLAR;
+};
+
+const savePillar = (item: PlanItem, value: unknown): void => {
+    if (value === NO_PILLAR) {
+        save(item, 'pillar', '');
+
+        return;
+    }
+
+    save(item, 'pillar', value);
+};
+
+const pillarTriggerStyle = (item: PlanItem): Record<string, string> => {
+    const pillar = item.pillar ? pillarMap.value[item.pillar] : null;
+
+    if (pillar) {
+        return { backgroundColor: pillar.color };
+    }
+
+    return { backgroundColor: 'var(--muted)' };
 };
 
 const deletePlanError = ref<string | null>(null);
@@ -713,9 +782,7 @@ const importCsv = (event: Event): void => {
 <template>
     <AppLayout full-width>
         <Head :title="$t('content_plans.nav')" />
-        <div
-            class="flex min-h-full min-w-0 flex-col gap-4 px-4 pt-6 pb-10 md:px-8"
-        >
+        <div class="flex min-h-full min-w-0 flex-col gap-4 px-4 py-6">
             <header class="flex flex-wrap items-center justify-between gap-3">
                 <HeaderTitle
                     :title="$t('content_plans.nav')"
@@ -728,48 +795,41 @@ const importCsv = (event: Event): void => {
                         :current="brand?.id ?? null"
                         @select="(id) => visit({ brand: id })"
                     />
-                    <select
+                    <Select
                         v-if="brand"
-                        :value="month"
-                        class="h-9 rounded-md border border-border-strong bg-card px-3 text-sm"
-                        data-testid="plan-month"
-                        @change="
-                            visit({
-                                brand: brand.id,
-                                month: ($event.target as HTMLSelectElement)
-                                    .value,
-                            })
-                        "
+                        :model-value="month"
+                        @update:model-value="selectMonth"
                     >
-                        <option
-                            v-for="item in months.includes(month)
-                                ? months
-                                : [...months, month].sort()"
-                            :key="item"
-                            :value="item"
-                        >
-                            {{ monthLabel(item) }}
-                        </option>
-                    </select>
-                    <input
+                        <SelectTrigger data-testid="plan-month">
+                            <SelectValue>{{ monthLabel(month) }}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem
+                                v-for="item in monthOptions"
+                                :key="item"
+                                :value="item"
+                            >
+                                {{ monthLabel(item) }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Input
                         v-if="brand"
                         v-model="otherMonth"
                         type="month"
-                        class="h-9 rounded-md border border-border-strong bg-card px-2 text-sm"
+                        class="w-auto"
                         :title="$t('content_plans.month_other')"
                         @change="visit({ brand: brand.id, month: otherMonth })"
                     />
-                    <Link
-                        :href="
-                            brand
-                                ? `/content-plans/brands?brand=${brand.id}`
-                                : '/content-plans/brands'
-                        "
-                        class="inline-flex h-9 items-center rounded-md border border-border-strong px-3 text-sm"
+                    <Button
+                        as-child
+                        variant="outline"
                         data-testid="plan-brand-profile"
                     >
-                        {{ $t('content_plans.brand.nav') }}
-                    </Link>
+                        <Link :href="brandProfileHref">{{
+                            $t('content_plans.brand.nav')
+                        }}</Link>
+                    </Button>
                 </div>
             </header>
 
@@ -798,22 +858,54 @@ const importCsv = (event: Event): void => {
                 <div class="flex flex-wrap items-center gap-2">
                     <Button
                         size="sm"
-                        class="bg-violet-600 text-white hover:bg-violet-700"
+                        :loading="plan?.ai.generating"
                         :disabled="plan?.ai.generating"
                         data-testid="plan-ai"
                         @click="aiOpen = true"
                     >
-                        <IconLoader2
-                            v-if="plan?.ai.generating"
-                            class="size-4 animate-spin"
-                        />
-                        <IconSparkles v-else class="size-4" />
+                        <IconSparkles class="size-4" />
                         {{ $t('content_plans.ai.button') }}
                     </Button>
                     <template v-if="plan">
                         <Button
+                            variant="outline"
                             size="sm"
-                            class="bg-emerald-600 text-white hover:bg-emerald-700"
+                            :loading="plan.writing.running"
+                            :disabled="
+                                plan.writing.running ||
+                                plan.writing.missing === 0
+                            "
+                            :title="
+                                plan.writing.missing === 0
+                                    ? $t('content_plans.caption.month_none')
+                                    : ''
+                            "
+                            data-testid="plan-write-captions"
+                            @click="writeCaptions"
+                        >
+                            <IconPencilBolt class="size-4" />
+                            {{ $t('content_plans.caption.month_button') }}
+                            <Badge
+                                v-if="plan.writing.missing"
+                                variant="secondary"
+                                >{{ plan.writing.missing }}</Badge
+                            >
+                        </Button>
+                        <Button
+                            as-child
+                            variant="outline"
+                            size="sm"
+                            data-testid="plan-open-library"
+                        >
+                            <Link :href="imageLibrary().url">
+                                <IconPhoto class="size-4" />
+                                {{ $t('content_plans.library.nav') }}
+                            </Link>
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :loading="sendingReview"
                             :disabled="
                                 sendingReview || plan.review.sendable === 0
                             "
@@ -823,24 +915,20 @@ const importCsv = (event: Event): void => {
                             data-testid="plan-send-review"
                             @click="sendReview"
                         >
-                            <IconLoader2
-                                v-if="sendingReview"
-                                class="size-4 animate-spin"
-                            />
-                            <IconSend v-else class="size-4" />
+                            <IconSend class="size-4" />
                             {{
                                 plan.review.rounds.length
                                     ? $t('content_plans.review.button_again')
                                     : $t('content_plans.review.button')
                             }}
-                            <span
+                            <Badge
                                 v-if="plan.review.sendable"
-                                class="rounded-full bg-white/25 px-1.5 text-xs"
-                                >{{ plan.review.sendable }}</span
+                                variant="secondary"
+                                >{{ plan.review.sendable }}</Badge
                             >
                         </Button>
                         <Button
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
                             data-testid="plan-review-history"
                             @click="historyOpen = true"
@@ -855,45 +943,6 @@ const importCsv = (event: Event): void => {
                         </Button>
                         <Button
                             size="sm"
-                            class="bg-sky-600 text-white hover:bg-sky-700"
-                            :disabled="
-                                plan.writing.running ||
-                                plan.writing.missing === 0
-                            "
-                            :title="
-                                plan.writing.missing === 0
-                                    ? $t('content_plans.caption.month_none')
-                                    : ''
-                            "
-                            data-testid="plan-write-captions"
-                            @click="writeCaptions"
-                        >
-                            <IconLoader2
-                                v-if="plan.writing.running"
-                                class="size-4 animate-spin"
-                            />
-                            <IconPencilBolt v-else class="size-4" />
-                            {{ $t('content_plans.caption.month_button') }}
-                            <span
-                                v-if="plan.writing.missing"
-                                class="rounded-full bg-white/25 px-1.5 text-xs"
-                                >{{ plan.writing.missing }}</span
-                            >
-                        </Button>
-                        <Button
-                            as-child
-                            size="sm"
-                            class="bg-teal-600 text-white hover:bg-teal-700"
-                            data-testid="plan-open-library"
-                        >
-                            <Link :href="imageLibrary().url">
-                                <IconPhoto class="size-4" />
-                                {{ $t('content_plans.library.nav') }}
-                            </Link>
-                        </Button>
-                        <Button
-                            size="sm"
-                            class="bg-indigo-600 text-white hover:bg-indigo-700"
                             :disabled="plan.publish.ready === 0"
                             :title="
                                 plan.publish.ready === 0
@@ -905,10 +954,10 @@ const importCsv = (event: Event): void => {
                         >
                             <IconCalendarCheck class="size-4" />
                             {{ $t('content_plans.publish.month_button') }}
-                            <span
+                            <Badge
                                 v-if="plan.publish.ready"
-                                class="rounded-full bg-white/25 px-1.5 text-xs"
-                                >{{ plan.publish.ready }}</span
+                                variant="secondary"
+                                >{{ plan.publish.ready }}</Badge
                             >
                         </Button>
                     </template>
@@ -956,19 +1005,21 @@ const importCsv = (event: Event): void => {
                         @change="importCsv"
                     />
                     <template v-if="plan">
-                        <a
-                            :href="`/content-plans/${plan.id}/export/csv`"
-                            class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-sm"
-                        >
-                            <IconDownload class="size-4" /> CSV
-                        </a>
-                        <a
-                            :href="`/content-plans/${plan.id}/export/xlsx`"
-                            class="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-sm"
+                        <Button as-child variant="outline" size="sm">
+                            <a :href="`/content-plans/${plan.id}/export/csv`">
+                                <IconDownload class="size-4" /> CSV
+                            </a>
+                        </Button>
+                        <Button
+                            as-child
+                            variant="outline"
+                            size="sm"
                             data-testid="plan-export-xlsx"
                         >
-                            <IconDownload class="size-4" /> Excel
-                        </a>
+                            <a :href="`/content-plans/${plan.id}/export/xlsx`">
+                                <IconDownload class="size-4" /> Excel
+                            </a>
+                        </Button>
                         <Button variant="outline" size="sm" @click="addWeek">
                             <IconPlus class="size-4" />
                             {{ $t('content_plans.table.add_week') }}
@@ -987,7 +1038,7 @@ const importCsv = (event: Event): void => {
                         <Button
                             variant="outline"
                             size="sm"
-                            class="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-500/40 dark:hover:bg-red-500/10"
+                            class="text-destructive-text hover:text-destructive-text"
                             data-testid="plan-delete-month"
                             @click="deletePlan"
                         >
@@ -999,9 +1050,9 @@ const importCsv = (event: Event): void => {
                                 <IconSearch
                                     class="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground"
                                 />
-                                <input
+                                <Input
                                     v-model="filters.hook"
-                                    class="h-8 w-52 rounded-md border bg-card ps-8 pe-2 text-sm"
+                                    class="w-52 ps-8"
                                     :placeholder="
                                         $t('content_plans.view.search')
                                     "
@@ -1039,27 +1090,25 @@ const importCsv = (event: Event): void => {
                     </template>
                 </div>
 
-                <p v-if="reviewError" class="text-sm text-destructive">
-                    {{ reviewError }}
-                </p>
-                <p v-if="errors" class="text-sm text-destructive">
-                    {{ errors }}
-                </p>
+                <Alert v-if="reviewError" variant="destructive">
+                    <AlertDescription>{{ reviewError }}</AlertDescription>
+                </Alert>
+                <Alert v-if="errors" variant="destructive">
+                    <AlertDescription>{{ errors }}</AlertDescription>
+                </Alert>
 
-                <div
+                <EmptyState
                     v-if="!plan"
-                    class="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-sm text-muted-foreground"
+                    :title="
+                        $t('content_plans.empty', { month: monthLabel(month) })
+                    "
                     data-testid="plan-empty"
                 >
-                    {{
-                        $t('content_plans.empty', { month: monthLabel(month) })
-                    }}
-                    <div class="flex flex-wrap justify-center gap-2">
-                        <Button
-                            size="sm"
-                            class="bg-violet-600 text-white hover:bg-violet-700"
-                            @click="aiOpen = true"
-                        >
+                    <template #illustration>
+                        <ContentPlansEmptyIllustration />
+                    </template>
+                    <template #action>
+                        <Button size="sm" @click="aiOpen = true">
                             <IconSparkles class="size-4" />
                             {{ $t('content_plans.ai.empty_ai') }}
                         </Button>
@@ -1069,8 +1118,8 @@ const importCsv = (event: Event): void => {
                             @click="createPlan"
                             >{{ $t('content_plans.create') }}</Button
                         >
-                    </div>
-                </div>
+                    </template>
+                </EmptyState>
 
                 <template v-else>
                     <section
@@ -1137,15 +1186,19 @@ const importCsv = (event: Event): void => {
                                 v-for="pillar in brand.pillars"
                                 :key="pillar.code"
                                 type="button"
-                                class="rounded-full px-2.5 py-1 text-xs font-semibold text-slate-800"
-                                :class="{
-                                    'ring-2 ring-slate-500':
-                                        filters.pillar === pillar.code,
-                                }"
-                                :style="{ backgroundColor: pillar.color }"
+                                class="rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                                 @click="toggleFilter('pillar', pillar.code)"
                             >
-                                {{ pillar.code }} · {{ pillar.name }}
+                                <Badge
+                                    class="font-semibold text-slate-800"
+                                    :class="{
+                                        'ring-2 ring-ring':
+                                            filters.pillar === pillar.code,
+                                    }"
+                                    :style="{ backgroundColor: pillar.color }"
+                                >
+                                    {{ pillar.code }} · {{ pillar.name }}
+                                </Badge>
                             </button>
                             <span
                                 v-if="brand.pillars.length && counts.length"
@@ -1155,87 +1208,101 @@ const importCsv = (event: Event): void => {
                                 v-for="status in counts"
                                 :key="status.value"
                                 type="button"
-                                class="rounded-full px-2.5 py-1 text-xs font-medium"
-                                :class="[
-                                    STATUS_STYLE[status.value],
-                                    {
-                                        'ring-2 ring-slate-500':
-                                            filters.status === status.value,
-                                    },
-                                ]"
+                                class="rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                                 @click="toggleFilter('status', status.value)"
                             >
-                                {{ status.label }} · {{ status.count }}
+                                <Badge
+                                    class="border-transparent"
+                                    :class="[
+                                        STATUS_STYLE[status.value],
+                                        {
+                                            'ring-2 ring-ring':
+                                                filters.status === status.value,
+                                        },
+                                    ]"
+                                >
+                                    {{ status.label }} · {{ status.count }}
+                                </Badge>
                             </button>
                         </div>
                     </section>
 
-                    <div
+                    <Alert
                         v-if="plan.ai.generating"
-                        class="flex items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-100"
+                        variant="info"
                         data-testid="plan-ai-generating"
                     >
-                        <IconLoader2 class="size-4 shrink-0 animate-spin" />
-                        {{ $t('content_plans.ai.generating') }}
-                    </div>
-                    <div
+                        <IconLoader2 class="animate-spin" />
+                        <AlertDescription>{{
+                            $t('content_plans.ai.generating')
+                        }}</AlertDescription>
+                    </Alert>
+                    <Alert
                         v-else-if="plan.ai.error"
-                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        variant="destructive"
                         data-testid="plan-ai-error"
                     >
-                        {{
+                        <AlertDescription>{{
                             $t('content_plans.ai.failed', {
                                 error: plan.ai.error,
                             })
-                        }}
-                    </div>
-                    <div
+                        }}</AlertDescription>
+                    </Alert>
+                    <Alert
                         v-if="plan.writing.running"
-                        class="flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-100"
+                        variant="info"
                         data-testid="plan-writing"
                     >
-                        <IconLoader2 class="size-4 shrink-0 animate-spin" />
-                        {{ $t('content_plans.caption.month_running') }}
-                    </div>
-                    <div
+                        <IconLoader2 class="animate-spin" />
+                        <AlertDescription>{{
+                            $t('content_plans.caption.month_running')
+                        }}</AlertDescription>
+                    </Alert>
+                    <Alert
                         v-else-if="plan.writing.error || writingError"
-                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        variant="destructive"
                         data-testid="plan-writing-error"
                     >
-                        {{ writingError ?? plan.writing.error }}
-                    </div>
-                    <div
+                        <AlertDescription>{{
+                            writingError ?? plan.writing.error
+                        }}</AlertDescription>
+                    </Alert>
+                    <Alert
                         v-if="plan.publish.dry_run"
-                        class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100"
+                        variant="warning"
                         data-testid="plan-dry-run"
                     >
-                        {{ $t('content_plans.publish.dry_run') }}
-                    </div>
-                    <div
+                        <AlertDescription>{{
+                            $t('content_plans.publish.dry_run')
+                        }}</AlertDescription>
+                    </Alert>
+                    <Alert
                         v-if="scheduleError"
-                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        variant="destructive"
                         data-testid="plan-schedule-error"
                     >
-                        {{ scheduleError }}
-                    </div>
-                    <div
+                        <AlertDescription>{{ scheduleError }}</AlertDescription>
+                    </Alert>
+                    <Alert
                         v-if="deletePlanError"
-                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        variant="destructive"
                         data-testid="plan-delete-error"
                     >
-                        {{ deletePlanError }}
-                    </div>
-                    <div
+                        <AlertDescription>{{
+                            deletePlanError
+                        }}</AlertDescription>
+                    </Alert>
+                    <Alert
                         v-if="takenTimes.length"
-                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
+                        variant="destructive"
                         data-testid="plan-time-conflicts"
                     >
-                        {{
+                        <AlertDescription>{{
                             $t('content_plans.idea.conflicts', {
                                 count: String(takenTimes.length),
                             })
-                        }}
-                    </div>
+                        }}</AlertDescription>
+                    </Alert>
                     <PlanProposals
                         v-if="plan.proposals.length > 0 && !plan.ai.generating"
                         :plan-id="plan.id"
@@ -1291,13 +1358,14 @@ const importCsv = (event: Event): void => {
                                         }}</span
                                     >
                                 </button>
-                                <span
-                                    class="shrink-0 rounded-full bg-background/80 px-2 py-0.5 text-xs text-muted-foreground"
+                                <Badge
+                                    variant="outline"
+                                    class="bg-background/80"
                                     >{{
                                         $t('content_plans.card.posts', {
                                             count: String(group.items.length),
                                         })
-                                    }}</span
+                                    }}</Badge
                                 >
                                 <button
                                     type="button"
@@ -1347,12 +1415,11 @@ const importCsv = (event: Event): void => {
                                 </button>
                             </div>
                         </section>
-                        <p
+                        <EmptyState
                             v-if="plan.groups.length === 0"
-                            class="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground"
-                        >
-                            {{ $t('content_plans.table.no_rows') }}
-                        </p>
+                            :title="$t('content_plans.table.no_rows')"
+                            data-testid="plan-no-rows"
+                        />
                     </div>
 
                     <div
@@ -1601,73 +1668,75 @@ const importCsv = (event: Event): void => {
                                             class="border-b px-3 py-3 group-hover/row:bg-muted/50"
                                             @click.stop
                                         >
-                                            <select
-                                                :value="item.pillar ?? ''"
-                                                class="w-full cursor-pointer appearance-none truncate rounded-full border-0 px-2.5 py-1 text-xs font-semibold text-slate-800 ring-1 ring-black/5"
-                                                :style="{
-                                                    backgroundColor:
-                                                        item.pillar &&
-                                                        pillarMap[item.pillar]
-                                                            ? pillarMap[
-                                                                  item.pillar
-                                                              ].color
-                                                            : 'var(--muted)',
-                                                }"
-                                                @change="
-                                                    save(
-                                                        item,
-                                                        'pillar',
-                                                        (
-                                                            $event.target as HTMLSelectElement
-                                                        ).value,
-                                                    )
+                                            <Select
+                                                :model-value="pillarValue(item)"
+                                                @update:model-value="
+                                                    savePillar(item, $event)
                                                 "
                                             >
-                                                <option value="">—</option>
-                                                <option
-                                                    v-for="pillar in brand.pillars"
-                                                    :key="pillar.code"
-                                                    :value="pillar.code"
+                                                <SelectTrigger
+                                                    size="sm"
+                                                    class="w-full rounded-md text-xs font-semibold text-slate-800"
+                                                    :style="
+                                                        pillarTriggerStyle(item)
+                                                    "
                                                 >
-                                                    {{ pillar.code }} ·
-                                                    {{ pillar.name }}
-                                                </option>
-                                            </select>
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem
+                                                        :value="NO_PILLAR"
+                                                    >
+                                                        —
+                                                    </SelectItem>
+                                                    <SelectItem
+                                                        v-for="pillar in brand.pillars"
+                                                        :key="pillar.code"
+                                                        :value="pillar.code"
+                                                    >
+                                                        {{ pillar.code }} ·
+                                                        {{ pillar.name }}
+                                                    </SelectItem>
+                                                </SelectContent>
+                                            </Select>
                                         </td>
                                         <td
                                             class="border-b px-3 py-3 group-hover/row:bg-muted/50"
                                             @click.stop
                                         >
-                                            <select
-                                                :value="item.status"
-                                                class="w-full cursor-pointer appearance-none rounded-full border-0 px-2.5 py-1 text-xs font-medium"
-                                                :class="
-                                                    STATUS_STYLE[item.status]
-                                                "
-                                                @change="
-                                                    save(
-                                                        item,
-                                                        'status',
-                                                        (
-                                                            $event.target as HTMLSelectElement
-                                                        ).value,
-                                                    )
+                                            <Select
+                                                :model-value="item.status"
+                                                @update:model-value="
+                                                    save(item, 'status', $event)
                                                 "
                                             >
-                                                <option
-                                                    v-for="status in statuses"
-                                                    :key="status.value"
-                                                    :value="status.value"
-                                                    :disabled="
-                                                        statusLocked(
-                                                            item,
-                                                            status.value,
-                                                        )
+                                                <SelectTrigger
+                                                    size="sm"
+                                                    class="w-full rounded-md border-transparent text-xs font-medium"
+                                                    :class="
+                                                        STATUS_STYLE[
+                                                            item.status
+                                                        ]
                                                     "
                                                 >
-                                                    {{ status.label }}
-                                                </option>
-                                            </select>
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem
+                                                        v-for="status in statuses"
+                                                        :key="status.value"
+                                                        :value="status.value"
+                                                        :disabled="
+                                                            statusLocked(
+                                                                item,
+                                                                status.value,
+                                                            )
+                                                        "
+                                                    >
+                                                        {{ status.label }}
+                                                    </SelectItem>
+                                                </SelectContent>
+                                            </Select>
                                         </td>
                                         <td
                                             class="border-b px-3 py-3 group-hover/row:bg-muted/50"
@@ -1780,7 +1849,7 @@ const importCsv = (event: Event): void => {
             <DialogContent class="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle class="flex items-center gap-2">
-                        <IconSparkles class="size-5 text-violet-600" />
+                        <IconSparkles class="size-5 text-primary-text" />
                         {{
                             $t('content_plans.ai.title', {
                                 month: monthLabel(month),
@@ -1795,24 +1864,24 @@ const importCsv = (event: Event): void => {
                 <template v-if="aiStep === 'start'">
                     <label class="flex flex-col gap-1.5 text-sm font-medium">
                         {{ $t('content_plans.ai.guidance') }}
-                        <textarea
+                        <Textarea
                             v-model="aiGuidance"
                             rows="4"
                             maxlength="2000"
-                            class="rounded-md border bg-background p-2 text-sm font-normal"
+                            class="font-normal"
                             :placeholder="
                                 $t('content_plans.ai.guidance_placeholder')
                             "
                             data-testid="plan-ai-guidance"
                         />
                     </label>
-                    <p
+                    <Alert
                         v-if="topicsError"
-                        class="text-sm text-destructive"
+                        variant="destructive"
                         data-testid="plan-ai-topics-error"
                     >
-                        {{ topicsError }}
-                    </p>
+                        <AlertDescription>{{ topicsError }}</AlertDescription>
+                    </Alert>
                     <p class="text-xs text-muted-foreground">
                         {{ $t('content_plans.ai.model', { model: aiModel }) }}
                     </p>
@@ -1829,16 +1898,12 @@ const importCsv = (event: Event): void => {
                             {{ $t('content_plans.ai.skip_topics') }}
                         </Button>
                         <Button
-                            class="bg-violet-600 text-white hover:bg-violet-700"
+                            :loading="loadingTopics"
                             :disabled="loadingTopics || aiSending"
                             data-testid="plan-ai-suggest"
                             @click="suggestTopics"
                         >
-                            <IconLoader2
-                                v-if="loadingTopics"
-                                class="size-4 animate-spin"
-                            />
-                            <IconSparkles v-else class="size-4" />
+                            <IconSparkles class="size-4" />
                             {{
                                 loadingTopics
                                     ? $t('content_plans.ai.suggesting')
@@ -1865,17 +1930,16 @@ const importCsv = (event: Event): void => {
                                 :key="index"
                                 class="flex items-start gap-2 rounded-md border p-2"
                             >
-                                <input
+                                <Checkbox
                                     v-model="topic.on"
-                                    type="checkbox"
-                                    class="mt-1 size-4 accent-violet-600"
+                                    class="mt-1"
                                     :data-testid="`plan-ai-topic-${index}`"
                                 />
                                 <div class="flex min-w-0 flex-1 flex-col gap-1">
-                                    <input
+                                    <Input
                                         v-model="topic.title"
                                         maxlength="200"
-                                        class="w-full rounded border-0 bg-transparent px-1 text-sm font-medium focus:ring-1 focus:ring-ring focus:outline-none"
+                                        class="font-medium"
                                     />
                                     <p
                                         v-if="topic.reason"
@@ -1887,10 +1951,10 @@ const importCsv = (event: Event): void => {
                             </li>
                         </ul>
                         <form class="flex gap-2" @submit.prevent="addTopic">
-                            <input
+                            <Input
                                 v-model="newTopic"
                                 maxlength="200"
-                                class="flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
+                                class="flex-1"
                                 :placeholder="
                                     $t('content_plans.ai.topic_add_placeholder')
                                 "
@@ -1913,16 +1977,12 @@ const importCsv = (event: Event): void => {
                             {{ $t('content_plans.ai.topics_again') }}
                         </Button>
                         <Button
-                            class="bg-violet-600 text-white hover:bg-violet-700"
+                            :loading="aiSending"
                             :disabled="aiSending || chosenTopics.length === 0"
                             data-testid="plan-ai-build"
                             @click="startAi"
                         >
-                            <IconLoader2
-                                v-if="aiSending"
-                                class="size-4 animate-spin"
-                            />
-                            <IconSparkles v-else class="size-4" />
+                            <IconSparkles class="size-4" />
                             {{
                                 $t('content_plans.ai.build_table_count', {
                                     count: String(chosenTopics.length),
@@ -1960,13 +2020,9 @@ const importCsv = (event: Event): void => {
                                 round: String(round.round),
                             })
                         }}</span>
-                        <span
-                            class="rounded-full px-2 py-0.5 text-xs font-medium"
-                            :class="ROUND_STATE_STYLE[round.state]"
-                            >{{
-                                $t(`content_plans.review.state_${round.state}`)
-                            }}</span
-                        >
+                        <Badge :variant="roundStateVariant(round.state)">{{
+                            $t(`content_plans.review.state_${round.state}`)
+                        }}</Badge>
                         <span
                             v-if="round.submitted_at"
                             class="text-xs text-muted-foreground"

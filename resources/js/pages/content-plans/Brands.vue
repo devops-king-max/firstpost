@@ -2,11 +2,24 @@
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { IconBuildingStore, IconPlus, IconTrash } from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
+import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPlansEmptyIllustration.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { promptDialog } from '@/composables/useAppDialog';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { isString } from '@/lib/helpers';
 import type { PlanPillar } from '@/types/content-plan';
 
 interface BrandForm {
@@ -70,6 +83,75 @@ const save = (): void => {
     }
 };
 
+const brandSwitcherLabel = computed((): string => {
+    const current = props.brands.find((item) => item.id === props.brand?.id);
+
+    return current?.name ?? '';
+});
+
+const selectBrand = (value: unknown): void => {
+    if (isString(value)) {
+        router.get('/content-plans/brands', { brand: value });
+    }
+};
+
+const planHref = computed((): string => {
+    if (props.brand) {
+        return `/content-plans?brand=${props.brand.id}`;
+    }
+
+    return '/content-plans';
+});
+
+/** Reka's select refuses an empty value, so "no channel" travels as this word. */
+const NO_CHANNEL = 'none';
+
+const channelModel = computed({
+    get: (): string => {
+        if (form.social_account_id) {
+            return form.social_account_id;
+        }
+
+        return NO_CHANNEL;
+    },
+    set: (value: string): void => {
+        if (value === NO_CHANNEL) {
+            form.social_account_id = null;
+
+            return;
+        }
+
+        form.social_account_id = value;
+    },
+});
+
+const setSlotDay = (slot: { day: number }, value: unknown): void => {
+    slot.day = Number(value);
+};
+
+const pillarShareValue = (pillar: PlanPillar): number | string => {
+    if (pillar.share === null || pillar.share === undefined) {
+        return '';
+    }
+
+    return pillar.share;
+};
+
+/** An emptied field keeps sending '' (what v-model.number sent); the server turns it into null. */
+const setPillarShare = (pillar: PlanPillar, value: unknown): void => {
+    if (value === '') {
+        pillar.share = '' as unknown as number;
+
+        return;
+    }
+
+    pillar.share = Number(value);
+};
+
+const addSlot = (): void => {
+    form.default_schedule.push({ day: 2, time: '20:00' });
+};
+
 const addBrand = async (): Promise<void> => {
     const name = await promptDialog(trans('content_plans.brand.new_prompt'));
 
@@ -100,32 +182,31 @@ const TEXT_FIELDS = [
 <template>
     <AppLayout>
         <Head :title="$t('content_plans.brand.nav')" />
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6">
+        <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6">
             <header class="flex flex-wrap items-center justify-between gap-3">
                 <HeaderTitle
                     :title="$t('content_plans.brand.nav')"
                     :icon="IconBuildingStore"
                 />
                 <div class="flex items-center gap-2">
-                    <select
+                    <Select
                         v-if="brands.length"
-                        :value="brand?.id"
-                        class="h-9 rounded-md border bg-card px-3 text-sm"
-                        @change="
-                            router.get('/content-plans/brands', {
-                                brand: ($event.target as HTMLSelectElement)
-                                    .value,
-                            })
-                        "
+                        :model-value="brand?.id"
+                        @update:model-value="selectBrand"
                     >
-                        <option
-                            v-for="item in brands"
-                            :key="item.id"
-                            :value="item.id"
-                        >
-                            {{ item.name }}
-                        </option>
-                    </select>
+                        <SelectTrigger>
+                            <SelectValue>{{ brandSwitcherLabel }}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem
+                                v-for="item in brands"
+                                :key="item.id"
+                                :value="item.id"
+                            >
+                                {{ item.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                     <Button
                         variant="outline"
                         size="sm"
@@ -135,55 +216,47 @@ const TEXT_FIELDS = [
                         <IconPlus class="size-4" />
                         {{ $t('content_plans.brand.new') }}
                     </Button>
-                    <Link
-                        :href="
-                            brand
-                                ? `/content-plans?brand=${brand.id}`
-                                : '/content-plans'
-                        "
-                        class="text-sm underline"
-                    >
-                        {{ $t('content_plans.nav') }}
-                    </Link>
+                    <Button as-child variant="link">
+                        <Link :href="planHref">{{
+                            $t('content_plans.nav')
+                        }}</Link>
+                    </Button>
                 </div>
             </header>
 
-            <p
-                v-if="!brand"
-                class="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground"
-            >
-                {{ $t('content_plans.no_brand') }}
-            </p>
+            <EmptyState v-if="!brand" :title="$t('content_plans.no_brand')">
+                <template #illustration>
+                    <ContentPlansEmptyIllustration />
+                </template>
+            </EmptyState>
 
             <form v-else class="flex flex-col gap-4" @submit.prevent="save">
                 <label class="flex flex-col gap-1 text-sm">
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.name')
                     }}</span>
-                    <input
-                        v-model="form.name"
-                        class="h-9 rounded-md border bg-background px-3"
-                        required
-                    />
+                    <Input v-model="form.name" required />
                 </label>
 
                 <label class="flex flex-col gap-1 text-sm">
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.channel')
                     }}</span>
-                    <select
-                        v-model="form.social_account_id"
-                        class="h-9 rounded-md border bg-background px-3"
-                    >
-                        <option :value="null">—</option>
-                        <option
-                            v-for="channel in channels"
-                            :key="channel.id"
-                            :value="channel.id"
-                        >
-                            {{ channel.name }}
-                        </option>
-                    </select>
+                    <Select v-model="channelModel">
+                        <SelectTrigger class="w-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem :value="NO_CHANNEL">—</SelectItem>
+                            <SelectItem
+                                v-for="channel in channels"
+                                :key="channel.id"
+                                :value="channel.id"
+                            >
+                                {{ channel.name }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                 </label>
 
                 <label
@@ -194,11 +267,7 @@ const TEXT_FIELDS = [
                     <span class="font-emphasis">{{
                         $t(`content_plans.brand.fields.${field}`)
                     }}</span>
-                    <textarea
-                        v-model="form[field]"
-                        rows="3"
-                        class="rounded-md border bg-background p-2"
-                    />
+                    <Textarea v-model="form[field]" rows="3" />
                     <span v-if="form.errors[field]" class="text-destructive">{{
                         form.errors[field]
                     }}</span>
@@ -222,37 +291,37 @@ const TEXT_FIELDS = [
                         :key="index"
                         class="flex items-center gap-2"
                     >
-                        <input
-                            v-model="pillar.code"
-                            class="h-8 w-14 rounded border bg-background px-2"
-                        />
-                        <input
+                        <Input v-model="pillar.code" class="w-16" />
+                        <Input
                             v-model="pillar.name"
-                            class="h-8 flex-1 rounded border bg-background px-2"
+                            class="flex-1"
                             :placeholder="
                                 $t('content_plans.brand.fields.pillar_name')
                             "
                         />
-                        <input
+                        <Input
                             v-model="pillar.color"
                             type="color"
-                            class="h-8 w-10 rounded border"
+                            class="w-12 p-1"
                         />
-                        <input
-                            v-model.number="pillar.share"
+                        <Input
+                            :model-value="pillarShareValue(pillar)"
                             type="number"
                             min="0"
                             max="100"
-                            class="h-8 w-16 rounded border bg-background px-2"
+                            class="w-20"
                             placeholder="%"
+                            @update:model-value="setPillarShare(pillar, $event)"
                         />
-                        <button
+                        <Button
                             type="button"
-                            class="p-1 text-muted-foreground hover:text-destructive"
+                            variant="ghost"
+                            size="icon-sm"
+                            :aria-label="$t('content_plans.table.delete')"
                             @click="form.pillars.splice(index, 1)"
                         >
                             <IconTrash class="size-4" />
-                        </button>
+                        </Button>
                     </div>
                 </section>
 
@@ -265,12 +334,7 @@ const TEXT_FIELDS = [
                             type="button"
                             variant="outline"
                             size="sm"
-                            @click="
-                                form.default_schedule.push({
-                                    day: 2,
-                                    time: '20:00',
-                                })
-                            "
+                            @click="addSlot"
                             ><IconPlus class="size-4"
                         /></Button>
                     </div>
@@ -279,30 +343,33 @@ const TEXT_FIELDS = [
                         :key="index"
                         class="flex items-center gap-2"
                     >
-                        <select
-                            v-model.number="slot.day"
-                            class="h-8 rounded border bg-background px-2"
+                        <Select
+                            :model-value="String(slot.day)"
+                            @update:model-value="setSlotDay(slot, $event)"
                         >
-                            <option
-                                v-for="(day, value) in DAYS"
-                                :key="value"
-                                :value="value"
-                            >
-                                {{ day }}
-                            </option>
-                        </select>
-                        <input
-                            v-model="slot.time"
-                            type="time"
-                            class="h-8 rounded border bg-background px-2"
-                        />
-                        <button
+                            <SelectTrigger>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem
+                                    v-for="(day, value) in DAYS"
+                                    :key="value"
+                                    :value="String(value)"
+                                >
+                                    {{ day }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <Input v-model="slot.time" type="time" class="w-auto" />
+                        <Button
                             type="button"
-                            class="p-1 text-muted-foreground hover:text-destructive"
+                            variant="ghost"
+                            size="icon-sm"
+                            :aria-label="$t('content_plans.table.delete')"
                             @click="form.default_schedule.splice(index, 1)"
                         >
                             <IconTrash class="size-4" />
-                        </button>
+                        </Button>
                     </div>
                 </section>
 
@@ -310,19 +377,15 @@ const TEXT_FIELDS = [
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.hotline')
                     }}</span>
-                    <input
-                        v-model="form.hotline"
-                        class="h-9 rounded-md border bg-background px-3"
-                    />
+                    <Input v-model="form.hotline" />
                 </label>
                 <label class="flex flex-col gap-1 text-sm">
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.website')
                     }}</span>
-                    <input
+                    <Input
                         v-model="form.website"
                         type="url"
-                        class="h-9 rounded-md border bg-background px-3"
                         :data-testid="'brand-website'"
                     />
                     <span v-if="form.errors.website" class="text-destructive">{{
@@ -333,10 +396,9 @@ const TEXT_FIELDS = [
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.contact_email')
                     }}</span>
-                    <input
+                    <Input
                         v-model="form.contact_email"
                         type="email"
-                        class="h-9 rounded-md border bg-background px-3"
                         :data-testid="'brand-contact_email'"
                     />
                     <span
@@ -349,9 +411,8 @@ const TEXT_FIELDS = [
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.address')
                     }}</span>
-                    <input
+                    <Input
                         v-model="form.address"
-                        class="h-9 rounded-md border bg-background px-3"
                         :data-testid="'brand-address'"
                     />
                     <span v-if="form.errors.address" class="text-destructive">{{
@@ -362,28 +423,36 @@ const TEXT_FIELDS = [
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.signature_style')
                     }}</span>
-                    <select
-                        v-model="form.signature_style"
-                        class="h-9 rounded-md border bg-background px-3"
-                        data-testid="brand-signature_style"
-                    >
-                        <option value="vi">
-                            {{ $t('content_plans.brand.signature_styles.vi') }}
-                        </option>
-                        <option value="en">
-                            {{ $t('content_plans.brand.signature_styles.en') }}
-                        </option>
-                    </select>
+                    <Select v-model="form.signature_style">
+                        <SelectTrigger
+                            class="w-full"
+                            data-testid="brand-signature_style"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="vi">
+                                {{
+                                    $t(
+                                        'content_plans.brand.signature_styles.vi',
+                                    )
+                                }}
+                            </SelectItem>
+                            <SelectItem value="en">
+                                {{
+                                    $t(
+                                        'content_plans.brand.signature_styles.en',
+                                    )
+                                }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
                 </label>
                 <label class="flex flex-col gap-1 text-sm">
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.approver_email')
                     }}</span>
-                    <input
-                        v-model="form.approver_email"
-                        type="email"
-                        class="h-9 rounded-md border bg-background px-3"
-                    />
+                    <Input v-model="form.approver_email" type="email" />
                     <span
                         v-if="form.errors.approver_email"
                         class="text-destructive"
@@ -394,9 +463,8 @@ const TEXT_FIELDS = [
                     <span class="font-emphasis">{{
                         $t('content_plans.brand.fields.sheet_url')
                     }}</span>
-                    <input
+                    <Input
                         v-model="form.sheet_url"
-                        class="h-9 rounded-md border bg-background px-3"
                         placeholder="https://docs.google.com/spreadsheets/d/…/edit?gid=…"
                     />
                     <span
@@ -409,6 +477,7 @@ const TEXT_FIELDS = [
                 <div>
                     <Button
                         type="submit"
+                        :loading="form.processing"
                         :disabled="form.processing"
                         data-testid="brand-save"
                         >{{ $t('content_plans.brand.save') }}</Button

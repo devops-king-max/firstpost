@@ -15,6 +15,7 @@ import {
     STATUS_STYLE,
     strongColor,
 } from '@/components/content-plans/planStyles';
+import { Badge } from '@/components/ui/badge';
 import type { PlanItem, PlanPillar, PlanStatus } from '@/types/content-plan';
 
 const props = defineProps<{
@@ -48,9 +49,9 @@ const statusLabel = computed(
                 v-if="draggable ?? true"
                 class="-ms-1 size-4 cursor-grab text-muted-foreground opacity-0 group-hover:opacity-100"
             />
-            <span
-                class="rounded-md bg-foreground px-1.5 py-0.5 font-bold text-background"
-                >{{ item.code }}</span
+            <Badge
+                class="border-transparent bg-foreground font-bold text-background"
+                >{{ item.code }}</Badge
             >
             <span
                 v-if="item.publish_cell"
@@ -70,21 +71,21 @@ const statusLabel = computed(
             >
                 <IconPhoto class="size-3.5" /> {{ item.images.length }}
             </span>
-            <span
-                class="ms-auto rounded-full px-2 py-0.5 font-medium"
+            <Badge
+                class="ms-auto border-transparent"
                 :class="STATUS_STYLE[item.status]"
             >
                 {{ statusLabel }}
-            </span>
+            </Badge>
         </div>
 
-        <span
+        <Badge
             v-if="pillar"
-            class="self-start rounded-full px-2 py-0.5 text-[11px] font-semibold"
+            class="max-w-full self-start border-transparent font-semibold"
             :style="{ backgroundColor: pillar.color, color: accent }"
         >
             {{ pillar.code }} · {{ pillar.name }}
-        </span>
+        </Badge>
 
         <div class="flex flex-col gap-1">
             <h3 class="text-[15px] leading-snug font-semibold text-foreground">
@@ -152,7 +153,7 @@ const statusLabel = computed(
             :href="item.post_url"
             target="_blank"
             rel="noopener"
-            class="inline-flex items-center gap-1 self-start text-xs text-blue-600 hover:underline dark:text-blue-400"
+            class="inline-flex items-center gap-1 self-start text-xs text-info-text hover:underline"
             @click.stop
         >
             <IconExternalLink class="size-3.5" />
