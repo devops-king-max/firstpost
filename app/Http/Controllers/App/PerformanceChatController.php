@@ -70,6 +70,8 @@ class PerformanceChatController extends Controller
             'reply' => $reply->text,
             'charts' => $charts->execute($report, $reply->charts),
             'report_url' => $this->reportUrl($reply, $report['has_data'], $channel, $days),
+            'review_url' => $this->reviewUrl($reply, $report['has_data'], $channel, $days),
+            'follow_ups' => $reply->followUps,
         ]);
     }
 
@@ -81,5 +83,15 @@ class PerformanceChatController extends Controller
         }
 
         return route('app.insights.performance.report', array_filter(['channel' => $channel, 'days' => $days]));
+    }
+
+    /** The printable review of the same period, saved as a PDF from the browser. */
+    private function reviewUrl(AdvisorReply $reply, bool $hasData, ?string $channel, int $days): ?string
+    {
+        if (! $reply->review || ! $hasData) {
+            return null;
+        }
+
+        return route('app.insights.performance.review', array_filter(['channel' => $channel, 'days' => $days]));
     }
 }

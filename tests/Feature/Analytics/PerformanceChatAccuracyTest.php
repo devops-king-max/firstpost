@@ -140,3 +140,14 @@ test('a previous period without data never shows a made-up percentage', function
 
     expect($kpis['views']['change'])->toBeNull();
 });
+
+test('a previous period with only a few views shows no percentage', function () {
+    AnalyticsPageDailyInsight::query()->where('date', '<', now()->subDays(28)->toDateString())->update([
+        'metrics' => ['views' => 2, 'engagements' => 0, 'follows' => 0],
+    ]);
+
+    $kpis = app(BuildPerformanceDashboard::class)
+        ->execute($this->workspace, collect([$this->page]), 28, $this->user->timezone ?? config('app.timezone'))['kpis'];
+
+    expect($kpis['views']['change'])->toBeNull();
+});
