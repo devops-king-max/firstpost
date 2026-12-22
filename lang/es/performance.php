@@ -187,6 +187,7 @@ return [
         'button' => 'Asistente IA',
         'title' => 'Asistente de cifras',
         'subtitle' => 'Comentarios basados en las cifras que estás viendo',
+        'restart' => 'Reiniciar conversación',
         'close' => 'Cerrar',
         'intro' => 'Leo las cifras del canal y el periodo que estás viendo, las comento y te sugiero qué publicar a continuación. ¿Qué quieres preguntar?',
         'placeholder' => 'Pregunta sobre tus cifras...',

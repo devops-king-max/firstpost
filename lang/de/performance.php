@@ -187,6 +187,7 @@ return [
         'button' => 'KI-Assistent',
         'title' => 'Zahlen-Assistent',
         'subtitle' => 'Kommentare zu den Zahlen, die du gerade siehst',
+        'restart' => 'Unterhaltung neu starten',
         'close' => 'Schließen',
         'intro' => 'Ich lese die Zahlen des Kanals und Zeitraums, die du gerade siehst, kommentiere sie und schlage vor, was du als Nächstes posten kannst. Was möchtest du wissen?',
         'placeholder' => 'Frag nach deinen Zahlen ...',

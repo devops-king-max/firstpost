@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { useHttp } from '@inertiajs/vue3';
-import { IconFileSpreadsheet, IconSend, IconX } from '@tabler/icons-vue';
+import {
+    IconFileSpreadsheet,
+    IconRefresh,
+    IconSend,
+    IconX,
+} from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, nextTick, ref } from 'vue';
 
 import ChatChart from '@/components/analytics/performance/ChatChart.vue';
 import { Button } from '@/components/ui/button';
 import { BRAND_GRADIENT } from '@/lib/brandColors';
+import { filled } from '@/lib/helpers';
 import { extractErrorMessage } from '@/lib/httpError';
 import {
     chat as chatRoute,
@@ -91,6 +97,17 @@ const reportHref = computed((): string => {
     });
 });
 
+/** Counts restarts, so an answer to the conversation that was thrown away never lands in the new one. */
+let conversation = 0;
+
+const restart = (): void => {
+    conversation += 1;
+    http.cancel();
+    turns.value = [];
+    draft.value = '';
+    error.value = null;
+};
+
 const send = async (
     text: string,
     days: number | null = null,
@@ -120,8 +137,15 @@ const send = async (
     draft.value = '';
     void scroll();
 
+    const askedIn = conversation;
+
     try {
         const answer = await http.post(chatRoute.url());
+
+        if (askedIn !== conversation) {
+            return;
+        }
+
         turns.value.push({
             role: 'assistant',
             content: answer.reply,
@@ -130,6 +154,10 @@ const send = async (
         });
         void scrollToAnswer();
     } catch (exception) {
+        if (askedIn !== conversation) {
+            return;
+        }
+
         error.value =
             extractErrorMessage(exception) ?? trans('performance.chat.error');
         void scroll();
@@ -160,6 +188,17 @@ const send = async (
                     </p>
                 </div>
                 <div class="flex items-center gap-1">
+                    <button
+                        v-if="filled(turns)"
+                        type="button"
+                        class="rounded p-1 hover:bg-white/20"
+                        :aria-label="$t('performance.chat.restart')"
+                        :title="$t('performance.chat.restart')"
+                        data-testid="performance-chat-restart"
+                        @click="restart"
+                    >
+                        <IconRefresh class="size-4" />
+                    </button>
                     <a
                         :href="reportHref"
                         download
@@ -203,6 +242,7 @@ const send = async (
                     v-for="(turn, index) in turns"
                     :key="index"
                     data-turn
+                    data-testid="performance-chat-turn"
                     class="flex flex-col gap-2"
                     :class="
                         turn.role === 'user' ? 'items-end' : 'items-stretch'

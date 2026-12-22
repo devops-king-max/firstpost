@@ -187,6 +187,7 @@ return [
         'button' => 'Assistente de IA',
         'title' => 'Assistente de números',
         'subtitle' => 'Comentários com base nos números que você está vendo',
+        'restart' => 'Reiniciar conversa',
         'close' => 'Fechar',
         'intro' => 'Eu leio os números do canal e do período que você está vendo, comento e sugiro o que publicar a seguir. O que você quer perguntar?',
         'placeholder' => 'Pergunte sobre seus números...',

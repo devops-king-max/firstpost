@@ -187,6 +187,7 @@ return [
         'button' => 'AI assistant',
         'title' => 'Numbers assistant',
         'subtitle' => 'Comments based on the numbers you are viewing',
+        'restart' => 'Restart conversation',
         'close' => 'Close',
         'intro' => 'I read the numbers of the channel and period you are viewing, then comment and suggest what to post next. What would you like to ask?',
         'placeholder' => 'Ask about your numbers...',

@@ -187,6 +187,7 @@ return [
         'button' => 'Asystent AI',
         'title' => 'Asystent liczb',
         'subtitle' => 'Komentarze na podstawie liczb, które oglądasz',
+        'restart' => 'Zacznij rozmowę od nowa',
         'close' => 'Zamknij',
         'intro' => 'Czytam liczby kanału i okresu, które oglądasz, a potem je komentuję i podpowiadam, co publikować dalej. O co chcesz zapytać?',
         'placeholder' => 'Zapytaj o swoje liczby...',

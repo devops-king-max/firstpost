@@ -187,6 +187,7 @@ return [
         'button' => 'AI-assistent',
         'title' => 'Cijferassistent',
         'subtitle' => 'Toelichting op basis van de cijfers die je bekijkt',
+        'restart' => 'Gesprek opnieuw starten',
         'close' => 'Sluiten',
         'intro' => 'Ik lees de cijfers van het kanaal en de periode die je bekijkt, geef toelichting en stel voor wat je hierna kunt posten. Wat wil je vragen?',
         'placeholder' => 'Vraag iets over je cijfers...',

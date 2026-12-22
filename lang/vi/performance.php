@@ -187,6 +187,7 @@ return [
         'button' => 'Trợ lý AI',
         'title' => 'Trợ lý số liệu',
         'subtitle' => 'Nhận xét dựa trên số liệu đang xem',
+        'restart' => 'Bắt đầu lại cuộc trò chuyện',
         'close' => 'Đóng',
         'intro' => 'Mình đọc số liệu của kênh và khoảng thời gian bạn đang xem, rồi nhận xét và gợi ý nội dung tiếp theo. Bạn muốn hỏi gì?',
         'placeholder' => 'Hỏi về số liệu của bạn...',

@@ -187,6 +187,7 @@ return [
         'button' => 'Asisten AI',
         'title' => 'Asisten angka',
         'subtitle' => 'Komentar berdasarkan angka yang sedang kamu lihat',
+        'restart' => 'Mulai ulang percakapan',
         'close' => 'Tutup',
         'intro' => 'Aku membaca angka channel dan periode yang sedang kamu lihat, lalu memberi komentar dan saran apa yang sebaiknya diposting berikutnya. Mau tanya apa?',
         'placeholder' => 'Tanyakan tentang angkamu...',

@@ -187,6 +187,7 @@ return [
         'button' => 'AI asistanı',
         'title' => 'Rakam asistanı',
         'subtitle' => 'Görüntülediğin rakamlara dayalı yorumlar',
+        'restart' => 'Sohbeti yeniden başlat',
         'close' => 'Kapat',
         'intro' => 'Görüntülediğin kanalın ve dönemin rakamlarını okur, yorum yapar ve sırada ne paylaşacağını öneririm. Ne sormak istersin?',
         'placeholder' => 'Rakamların hakkında sor...',
