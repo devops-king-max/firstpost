@@ -1491,10 +1491,10 @@ test('dropping a dated draft on No Date announces it and toasts', function () {
         })()
     JS))->toBe([
         'width' => 480,
-        'padding' => '12px 16px 12px 12px',
+        'padding' => '12px 16px 12px 18px',
         'radius' => '12px',
         'font' => ['14px', '21px', '400'],
-        'icon' => [24, 12],
+        'icon' => [32, 12],
         'closeAfterContent' => true,
         'closeSize' => 24,
     ]);

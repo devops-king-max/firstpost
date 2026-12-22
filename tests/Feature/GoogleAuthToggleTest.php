@@ -78,7 +78,15 @@ test('google auth redirect route 404s when google auth is disabled', function ()
     $this->get(route('auth.google.redirect'))->assertNotFound();
 });
 
+test('google auth callback route 404s when google auth is disabled', function () {
+    config(['trypost.google_auth_enabled' => false]);
+
+    $this->get(route('auth.google.callback'))->assertNotFound();
+});
+
 test('google auth callback route exists', function () {
+    config(['trypost.google_auth_enabled' => true]);
+
     $response = $this->get(route('auth.google.callback'));
 
     // Should redirect to login on failure (no OAuth code), not 404

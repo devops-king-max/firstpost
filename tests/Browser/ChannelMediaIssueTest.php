@@ -246,7 +246,7 @@ test('a media ratio warning names the destination with the same message the serv
         'max' => '10.00',
     ]);
 
-    expect(trim((string) $page->script('document.querySelector("[data-testid=media-rules-warning] span")?.firstChild?.textContent')))
+    expect(trim((string) $page->script('[...(document.querySelector("[data-testid=media-rules-warning] [data-slot=alert-description]")?.childNodes ?? [])].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== "")?.textContent')))
         ->toBe($message);
     $page->assertNoJavaScriptErrors();
 });

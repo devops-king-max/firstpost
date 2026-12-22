@@ -197,7 +197,7 @@ const toggleAll = (): void => {
                     :aria-label="iconOnlyOnMobile ? label : undefined"
                     :class="[
                         'shrink-0 data-[state=open]:bg-accent',
-                        { 'max-sm:border max-sm:border-border-strong': iconOnlyOnMobile },
+                        { 'max-sm:min-w-8 max-sm:border max-sm:border-border-strong max-sm:px-1.5': iconOnlyOnMobile },
                     ]"
                     :data-testid="`${testId}-filter`"
                 >
@@ -217,6 +217,7 @@ const toggleAll = (): void => {
                     >
                     <IconChevronDown
                         class="size-4 shrink-0 text-muted-foreground"
+                        :class="{ 'max-sm:hidden': iconOnlyOnMobile }"
                     />
                 </Button>
             </slot>

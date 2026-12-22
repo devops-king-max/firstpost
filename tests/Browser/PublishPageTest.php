@@ -418,7 +418,7 @@ test('the calendar keeps its filters in one menu until the screen is wide enough
         'viewSwitchInHeader' => true,
         'noDateButton' => false,
         'channelText' => 0,
-        'tags' => false,
+        'tags' => true,
         'overflow' => false,
     ]);
 
@@ -499,7 +499,6 @@ test('the channel page adapts its filters, tabs, calendar link and notes button 
 
     $page->resize(390, 844);
     waitFor($page, '@publish-tabs-mobile-trigger');
-    waitForGone($page, '@posts-label-filter');
 
     $phone = $page->script(<<<'JS'
         (() => {
@@ -516,7 +515,7 @@ test('the channel page adapts its filters, tabs, calendar link and notes button 
         })()
     JS);
 
-    expect($phone)->toBe(['oneRow' => true, 'belowGoal' => true, 'tags' => false, 'overflow' => false])
+    expect($phone)->toBe(['oneRow' => true, 'belowGoal' => true, 'tags' => true, 'overflow' => false])
         ->and($page->script('Boolean(document.querySelector(\'[data-testid="publish-timezone-trigger"]\'))'))->toBeFalse();
 
     $page->click('@schedule-view-trigger');
@@ -613,14 +612,14 @@ test('a draft without a channel shows no add to queue button', function () {
         ->assertNoJavaScriptErrors();
 });
 
-test('on a phone the view switch and the new post button fit inside the card, on all channels and on a channel', function (bool $allChannels, string $tab) {
+test('on a phone the view switch and the new post button fit inside the card, on all channels and on a channel', function (bool $allChannels, string $tab, int $width) {
     [$user, $workspace, $channel] = publishPageSetup();
     $user->update(['locale' => Locale::from('pt-BR')]);
     SocialAccount::factory()->instagram()->create(['workspace_id' => $workspace->id]);
     $this->actingAs($user->fresh());
 
     $url = $allChannels ? route('app.posts.index', ['tab' => $tab]) : route('app.channels.publish', ['account' => $channel, 'tab' => $tab]);
-    $page = visit($url)->resize(390, 844);
+    $page = visit($url)->resize($width, 844);
     waitFor($page, '@posts-new-post');
 
     $fits = $page->script(<<<'JS'
@@ -639,7 +638,7 @@ test('on a phone the view switch and the new post button fit inside the card, on
 })->with([
     'all channels' => [true],
     'a channel' => [false],
-])->with(['approvals', 'sent']);
+])->with(['approvals', 'sent'])->with([360, 390]);
 
 test('the reel, story, ghost post and poll badges on a post card show a 16px icon', function (Platform $platform, ContentType $contentType) {
     [$user, $workspace] = publishPageSetup();

@@ -77,7 +77,7 @@ function waitForWelcomePlanButtonSpinner(mixed $page, string $testId): array
         (async () => {
             const button = document.querySelector('[data-testid="{$testId}"]');
             for (let i = 0; i < 50; i++) {
-                if (button.querySelector('[role="status"]')) return { spinner: true, disabled: button.disabled };
+                if (button.querySelector('[data-slot="button-spinner"]')) return { spinner: true, disabled: button.disabled };
                 await new Promise((resolve) => setTimeout(resolve, 50));
             }
             return { spinner: false, disabled: button.disabled };

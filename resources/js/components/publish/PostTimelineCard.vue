@@ -592,7 +592,7 @@ const onMenuSelect = (action: PostCardMenuAction): void => {
                             <Badge
                                 v-if="contentTypeKey"
                                 variant="secondary"
-                                class="ms-auto h-5 px-1.5"
+                                class="ms-auto h-5 px-1.5 [&>svg]:size-4"
                                 :data-testid="`post-content-type-${post.id}`"
                             >
                                 <component

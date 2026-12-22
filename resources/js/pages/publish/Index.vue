@@ -834,7 +834,7 @@ const submitComposition = (
                 <PublishTabs :tab="tab" :counts="counts" :href-for="listUrl" />
 
                 <div
-                    class="flex min-w-0 items-center gap-2"
+                    class="flex min-w-0 items-center gap-1 sm:gap-2"
                     data-testid="publish-filters"
                 >
                     <PostChannelFilter
@@ -863,7 +863,7 @@ const submitComposition = (
                         @update:show-slots="setShowSlots"
                     />
                     <AppHeaderActions :on-phones="!channel">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1 sm:gap-2">
                             <ScheduleViewSwitch
                                 active-view="list"
                                 :list-href="listUrl()"
