@@ -14,6 +14,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { filled } from '@/lib/helpers';
 
 const props = defineProps<{
@@ -68,19 +75,26 @@ const confirm = (): void => {
                     $t('content_plans.library.attach_choose')
                 }}</DialogDescription>
             </DialogHeader>
-            <select
-                v-model="itemId"
-                class="h-9 w-full min-w-0 rounded-md border bg-card px-2 text-sm"
-                :aria-label="$t('content_plans.library.attach_choose')"
-                data-testid="library-attach-select"
-            >
-                <option value="">
-                    {{ $t('content_plans.library.attach_choose') }}
-                </option>
-                <option v-for="post in posts" :key="post.id" :value="post.id">
-                    {{ postLabel(post) }}
-                </option>
-            </select>
+            <Select v-model="itemId">
+                <SelectTrigger
+                    class="w-full min-w-0"
+                    :aria-label="$t('content_plans.library.attach_choose')"
+                    data-testid="library-attach-select"
+                >
+                    <SelectValue
+                        :placeholder="$t('content_plans.library.attach_choose')"
+                    />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem
+                        v-for="post in posts"
+                        :key="post.id"
+                        :value="post.id"
+                    >
+                        {{ postLabel(post) }}
+                    </SelectItem>
+                </SelectContent>
+            </Select>
             <DialogFooter>
                 <Button
                     variant="outline"

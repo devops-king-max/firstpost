@@ -16,8 +16,24 @@ import {
     type LibraryImage,
     type LibraryPost,
 } from '@/components/content-plans/libraryImages';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { confirmDialog } from '@/composables/useAppDialog';
+import { isString } from '@/lib/helpers';
 
 import { destroy, move } from '@/routes/app/content-plans/images';
 
@@ -61,11 +77,11 @@ const isOver = ref(false);
 
 const cardClass = computed(() => {
     if (isOver.value) {
-        return 'border-teal-500 bg-teal-50 ring-2 ring-teal-500 dark:bg-teal-500/10';
+        return 'border-primary bg-primary/10 ring-2 ring-primary';
     }
 
     if (props.selected) {
-        return 'border-teal-500 ring-2 ring-teal-500/40';
+        return 'border-primary ring-2 ring-primary/40';
     }
 
     return '';
@@ -123,10 +139,8 @@ const toggleChoosing = (): void => {
     choosing.value = !choosing.value;
 };
 
-const attach = (event: Event): void => {
-    const itemId = (event.target as HTMLSelectElement).value;
-
-    if (itemId === '') {
+const attach = (itemId: unknown): void => {
+    if (!isString(itemId)) {
         return;
     }
 
@@ -148,7 +162,7 @@ const detach = (): void => {
 
 const remove = async (): Promise<void> => {
     const confirmed = await confirmDialog(
-        trans('content_plans.images.confirm_remove'),
+        trans('content_plans.library.confirm_delete_image'),
         'delete',
     );
 
@@ -216,36 +230,46 @@ const remove = async (): Promise<void> => {
             <span class="truncate font-medium" :title="image.name">{{
                 image.name
             }}</span>
-            <span
+            <Badge
                 v-if="image.item"
-                class="truncate rounded-full bg-teal-100 px-2 py-0.5 text-teal-800 dark:bg-teal-500/20 dark:text-teal-100"
+                variant="success"
+                class="max-w-full"
                 data-testid="library-image-post"
-                >{{ attachedTo(image.item, $t) }}</span
+                ><span class="truncate">{{
+                    attachedTo(image.item, $t)
+                }}</span></Badge
             >
-            <span
+            <Badge
                 v-else
-                class="truncate rounded-full bg-amber-100 px-2 py-0.5 text-amber-800 dark:bg-amber-500/20 dark:text-amber-100"
+                variant="warning"
+                class="max-w-full"
                 data-testid="library-image-waiting"
-                >{{ $t('content_plans.library.waiting') }}</span
+                ><span class="truncate">{{
+                    $t('content_plans.library.waiting')
+                }}</span></Badge
             >
 
-            <select
-                v-if="choosing"
-                class="h-8 w-full min-w-0 rounded-md border bg-card px-1 text-xs"
-                data-testid="library-image-select"
-                @change="attach"
-            >
-                <option value="">
-                    {{ $t('content_plans.images.attach_to') }}
-                </option>
-                <option
-                    v-for="option in options"
-                    :key="option.id"
-                    :value="option.id"
+            <Select v-if="choosing" model-value="" @update:model-value="attach">
+                <SelectTrigger
+                    size="sm"
+                    class="w-full min-w-0"
+                    :aria-label="$t('content_plans.images.attach_to')"
+                    data-testid="library-image-select"
                 >
-                    {{ option.label }}
-                </option>
-            </select>
+                    <SelectValue
+                        :placeholder="$t('content_plans.images.attach_to')"
+                    />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem
+                        v-for="option in options"
+                        :key="option.id"
+                        :value="option.id"
+                    >
+                        {{ option.label }}
+                    </SelectItem>
+                </SelectContent>
+            </Select>
 
             <span
                 v-if="image.locked"
@@ -256,42 +280,74 @@ const remove = async (): Promise<void> => {
                 {{ $t('content_plans.library.locked') }}
             </span>
 
-            <div class="mt-auto flex items-center justify-between gap-1">
-                <button
-                    type="button"
-                    class="inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-2 text-muted-foreground hover:bg-muted disabled:opacity-40"
-                    :disabled="image.locked"
-                    :title="$t('content_plans.images.attach_to')"
-                    :aria-label="$t('content_plans.images.attach_to')"
-                    data-testid="library-image-attach"
-                    @click="toggleChoosing"
-                >
-                    <IconLink class="size-4" />
-                </button>
-                <button
-                    v-if="isAttached"
-                    type="button"
-                    class="inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-2 text-muted-foreground hover:bg-muted disabled:opacity-40"
-                    :disabled="image.locked"
-                    :title="$t('content_plans.images.detach')"
-                    :aria-label="$t('content_plans.images.detach')"
-                    data-testid="library-image-detach"
-                    @click="detach"
-                >
-                    <IconLinkOff class="size-4" />
-                </button>
-                <button
-                    type="button"
-                    class="inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-2 text-red-600 hover:bg-red-50 disabled:opacity-40 dark:hover:bg-red-500/10"
-                    :disabled="image.locked"
-                    :title="$t('content_plans.images.remove')"
-                    :aria-label="$t('content_plans.images.remove')"
-                    data-testid="library-image-delete"
-                    @click="remove"
-                >
-                    <IconTrash class="size-4" />
-                </button>
-            </div>
+            <TooltipProvider :delay-duration="200">
+                <div class="mt-auto flex items-center justify-between gap-1">
+                    <Tooltip>
+                        <TooltipTrigger as-child>
+                            <span class="inline-flex">
+                                <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    :disabled="image.locked"
+                                    :aria-label="
+                                        $t('content_plans.images.attach_to')
+                                    "
+                                    data-testid="library-image-attach"
+                                    @click="toggleChoosing"
+                                >
+                                    <IconLink />
+                                </Button>
+                            </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            {{ $t('content_plans.images.attach_to') }}
+                        </TooltipContent>
+                    </Tooltip>
+                    <Tooltip v-if="isAttached">
+                        <TooltipTrigger as-child>
+                            <span class="inline-flex">
+                                <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    :disabled="image.locked"
+                                    :aria-label="
+                                        $t('content_plans.images.detach')
+                                    "
+                                    data-testid="library-image-detach"
+                                    @click="detach"
+                                >
+                                    <IconLinkOff />
+                                </Button>
+                            </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            {{ $t('content_plans.images.detach') }}
+                        </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                        <TooltipTrigger as-child>
+                            <span class="inline-flex">
+                                <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    class="text-destructive-text hover:text-destructive-text"
+                                    :disabled="image.locked"
+                                    :aria-label="
+                                        $t('content_plans.library.delete_image')
+                                    "
+                                    data-testid="library-image-delete"
+                                    @click="remove"
+                                >
+                                    <IconTrash />
+                                </Button>
+                            </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            {{ $t('content_plans.library.delete_image') }}
+                        </TooltipContent>
+                    </Tooltip>
+                </div>
+            </TooltipProvider>
         </div>
     </li>
 </template>

@@ -314,6 +314,7 @@ return [
     'content_plans.library.select_group' => 17,
     'content_plans.library.clear_selection' => 13,
     'content_plans.library.delete_selected' => 11,
+    'content_plans.library.delete_image' => 22,
     'content_plans.library.selected' => 20,
     'content_plans.library.rematch' => 18,
     'content_plans.library.start' => 24,
