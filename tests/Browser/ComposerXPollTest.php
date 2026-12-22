@@ -950,7 +950,7 @@ test('every toolbar button names itself in a tooltip and the ai-generated hint o
 
     foreach ([
         "composer-{$id}-media-source" => __('posts.edit.add_media'),
-        "composer-{$id}-emoji" => __('posts.edit.emoji_picker.search'),
+        "composer-{$id}-emoji" => __('create.templates.editor.emoji'),
         "composer-{$id}-signature" => __('posts.edit.signatures'),
     ] as $button => $label) {
         $trigger = $button === "composer-{$id}-media-source" ? "@{$button}-menu" : "@{$button}";
