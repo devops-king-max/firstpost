@@ -35,19 +35,16 @@ const confirm = (): void => {
 
 <template>
     <AlertDialog :open="open" @update:open="onOpenChange">
-        <AlertDialogContent
-            class="gap-0 px-0 pt-6 pb-0 sm:max-w-[512px]"
-            :data-testid="testId"
-        >
-            <AlertDialogHeader class="gap-3 px-6 pb-4 text-left">
-                <AlertDialogTitle class="font-sans text-base font-medium">
+        <AlertDialogContent :data-testid="testId">
+            <AlertDialogHeader>
+                <AlertDialogTitle>
                     {{ title }}
                 </AlertDialogTitle>
-                <AlertDialogDescription class="text-sm text-foreground">
+                <AlertDialogDescription class="text-foreground">
                     {{ description }}
                 </AlertDialogDescription>
             </AlertDialogHeader>
-            <AlertDialogFooter class="mx-2 mb-2">
+            <AlertDialogFooter>
                 <AlertDialogCancel :data-testid="cancelTestId">
                     {{ $t('common.cancel') }}
                 </AlertDialogCancel>

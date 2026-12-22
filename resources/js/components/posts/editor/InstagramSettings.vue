@@ -988,7 +988,7 @@ onUnmounted(() => {
             </Popover>
             <p
                 v-if="trialHint && collaborators.length === 0"
-                class="text-[13px] text-muted-foreground"
+                class="text-xs text-muted-foreground"
                 data-testid="instagram-trial-reel-hint"
             >
                 {{ $t(trialHint) }}

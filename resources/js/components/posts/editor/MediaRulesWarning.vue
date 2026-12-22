@@ -2,6 +2,7 @@
 import { IconAlertTriangle, IconExternalLink } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
     getMediaValidationWarning,
     mediaWarningParams,
@@ -28,14 +29,14 @@ const warning = computed(() => {
 </script>
 
 <template>
-    <p
+    <Alert
         v-if="warning"
+        variant="warning"
         role="status"
-        class="flex items-start gap-2 rounded-md bg-warning/15 px-3 py-1.5 text-sm"
         data-testid="media-rules-warning"
     >
-        <IconAlertTriangle class="mt-0.5 size-4 shrink-0 text-warning" />
-        <span>
+        <IconAlertTriangle />
+        <AlertDescription>
             {{
                 $t(
                     `posts.form.warnings.${warning.key}`,
@@ -51,6 +52,6 @@ const warning = computed(() => {
                 {{ $t('posts.edit.compliance.media_limits_docs') }}
                 <IconExternalLink class="size-3" />
             </a>
-        </span>
-    </p>
+        </AlertDescription>
+    </Alert>
 </template>

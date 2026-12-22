@@ -3,6 +3,7 @@ import { IconAlertTriangle } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import MediaRulesWarning from '@/components/posts/editor/MediaRulesWarning.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getMediaValidationWarning } from '@/composables/useMedia';
 import { getInstagramImageAspectIssues } from '@/lib/instagramImageAspect';
 import type { MediaItem } from '@/types/media';
@@ -67,15 +68,15 @@ const hasRulesWarning = computed(() => {
         class="space-y-2"
         data-testid="channel-media-warnings"
     >
-        <div
+        <Alert
             v-for="issue in aspectIssues"
             :key="issue.index"
+            variant="warning"
             role="status"
-            class="flex items-start gap-2 rounded-md bg-warning/15 px-3 py-1.5 text-sm"
             :data-testid="`instagram-image-aspect-issue-${issue.index}`"
         >
-            <IconAlertTriangle class="mt-0.5 size-4 shrink-0 text-warning" />
-            <div class="min-w-0 flex-1">
+            <IconAlertTriangle />
+            <AlertDescription class="min-w-0">
                 {{
                     $t('posts.composer.instagram_image_aspect_issue', {
                         image: String(issue.index + 1),
@@ -94,8 +95,8 @@ const hasRulesWarning = computed(() => {
                 >
                     {{ $t('posts.composer.adjust_image') }}
                 </button>
-            </div>
-        </div>
+            </AlertDescription>
+        </Alert>
         <MediaRulesWarning
             v-if="hasRulesWarning"
             :content-type="contentType"

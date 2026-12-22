@@ -905,6 +905,7 @@ watch(tagging, (isTagging) => {
                     type="button"
                     data-testid="media-editor-apply"
                     :disabled="applying || changedIndexes.length === 0"
+                    :loading="applying"
                     @click="apply"
                 >
                     {{

@@ -279,12 +279,9 @@ const create = async () => {
                         type="submit"
                         class="shrink-0"
                         :disabled="createHttp.processing"
+                        :loading="createHttp.processing"
                         data-testid="pinterest-board-create"
                     >
-                        <IconLoader2
-                            v-if="createHttp.processing"
-                            class="size-4 animate-spin"
-                        />
                         {{ $t('posts.form.pinterest.create_board') }}
                     </Button>
                 </div>
