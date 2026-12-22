@@ -8,7 +8,7 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * A one-sheet .xlsx of text cells for Excel and Google Sheets, with optional formatting: column widths, a frozen
+ * A one-sheet .xlsx of text and number cells for Excel and Google Sheets, with optional formatting: column widths, a frozen
  * header, an autofilter, merged cells and a style per row or per cell.
  *
  * A style is a small array: `bold`, `size` (points), `color` and `fill` (hex like `#0F766E`), `wrap`, `border`,
@@ -17,7 +17,7 @@ use ZipArchive;
 class SimpleXlsx
 {
     /**
-     * @param  list<list<string>>  $rows
+     * @param  list<list<string|int|float|null>>  $rows  a number is stored as a number, so Excel can add it up
      * @param  array{
      *     widths?: list<float|int>,
      *     freezeRows?: int,
@@ -55,7 +55,7 @@ class SimpleXlsx
     }
 
     /**
-     * @param  list<list<string>>  $rows
+     * @param  list<list<string|int|float|null>>  $rows  a number is stored as a number, so Excel can add it up
      * @param  array<string, mixed>  $layout
      */
     private static function sheet(array $rows, array $layout, SimpleXlsxStyles $styles): string
@@ -86,6 +86,12 @@ class SimpleXlsx
 
                 if ($value === '') {
                     $xml .= '<c r="'.$reference.'"'.$styleAttribute.'/>';
+
+                    continue;
+                }
+
+                if (is_int($row[$c]) || is_float($row[$c])) {
+                    $xml .= '<c r="'.$reference.'"'.$styleAttribute.'><v>'.$value.'</v></c>';
 
                     continue;
                 }

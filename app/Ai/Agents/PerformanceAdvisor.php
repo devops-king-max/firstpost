@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Ai\Agents;
 
+use App\Enums\Analytics\AdvisorChart;
 use App\Enums\User\Locale;
+use App\Support\Analytics\AdvisorReply;
 use Laravel\Ai\Attributes\MaxTokens;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Promptable;
@@ -24,6 +26,9 @@ class PerformanceAdvisor implements Agent
     {
         return view('prompts.performance.advisor', [
             'context' => $this->context,
+            'charts' => AdvisorChart::cases(),
+            'suggestion' => __('performance.chat.suggestion', locale: $this->locale->value),
+            'maxCharts' => AdvisorReply::MAX_CHARTS,
             'language' => $this->locale->promptLanguage(),
         ])->render();
     }

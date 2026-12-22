@@ -193,12 +193,18 @@ return [
         'send' => 'Kirim',
         'thinking' => 'Membaca angka...',
         'error' => 'Belum bisa menjawab sekarang. Coba lagi dalam beberapa menit.',
+        'report' => [
+            'title' => 'Laporan performa',
+            'download' => 'Unduh laporan Excel',
+        ],
+        'suggestion' => 'Saran',
         'suggestions' => [
             'summary' => 'Komentar singkat untuk periode ini',
             'last_week' => 'Tinjau minggu lalu',
             'next_week' => 'Apa yang sebaiknya kuposting minggu depan, dan di hari apa?',
             'weak' => 'Apa yang paling lemah dan apa yang harus kulakukan?',
             'formats' => 'Format postingan mana yang paling berhasil?',
+            'report' => 'Kirimkan laporan periode ini',
         ],
     ],
 ];

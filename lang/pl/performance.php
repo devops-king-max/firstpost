@@ -193,12 +193,18 @@ return [
         'send' => 'Wyślij',
         'thinking' => 'Czytam liczby...',
         'error' => 'Nie mogę teraz odpowiedzieć. Spróbuj ponownie za kilka minut.',
+        'report' => [
+            'title' => 'Raport wyników',
+            'download' => 'Pobierz raport Excel',
+        ],
+        'suggestion' => 'Sugestia',
         'suggestions' => [
             'summary' => 'Krótkie komentarze do tego okresu',
             'last_week' => 'Podsumuj ostatni tydzień',
             'next_week' => 'Co publikować w przyszłym tygodniu i w który dzień?',
             'weak' => 'Co wypada najsłabiej i co z tym zrobić?',
             'formats' => 'Który format postów działa najlepiej?',
+            'report' => 'Wyślij mi raport z tego okresu',
         ],
     ],
 ];

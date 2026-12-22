@@ -1,23 +1,45 @@
 <script setup lang="ts">
 import { useHttp } from '@inertiajs/vue3';
-import { IconSend, IconX } from '@tabler/icons-vue';
+import { IconFileSpreadsheet, IconSend, IconX } from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
+import ChatChart from '@/components/analytics/performance/ChatChart.vue';
 import { Button } from '@/components/ui/button';
 import { BRAND_GRADIENT } from '@/lib/brandColors';
 import { extractErrorMessage } from '@/lib/httpError';
-import { chat as chatRoute } from '@/routes/app/insights/performance';
+import {
+    chat as chatRoute,
+    report as reportRoute,
+} from '@/routes/app/insights/performance';
+import type {
+    PerformanceChatChart,
+    PerformanceChatReply,
+} from '@/types/performance';
 
 const props = defineProps<{ channel: string | null; days: number }>();
 
-type Turn = { role: 'user' | 'assistant'; content: string };
+type Message = { role: 'user' | 'assistant'; content: string };
+type Turn = Message & {
+    charts: PerformanceChatChart[];
+    reportUrl: string | null;
+};
 
 const open = ref(false);
 
 const toggleChat = (): void => {
     open.value = !open.value;
 };
+
+/** The open chat sits above the "connect an AI" card, which shares this corner and would hide the input. */
+const layer = computed((): string => {
+    if (open.value) {
+        return 'z-41';
+    }
+
+    return 'z-40';
+});
+
 const turns = ref<Turn[]>([]);
 const draft = ref('');
 const error = ref<string | null>(null);
@@ -26,11 +48,11 @@ const list = ref<HTMLElement | null>(null);
 const http = useHttp<
     {
         message: string;
-        history: Turn[];
+        history: Message[];
         channel: string | null;
         days: number;
     },
-    { reply: string }
+    PerformanceChatReply
 >({ message: '', history: [], channel: null, days: 28 });
 
 /** `days` pins the period a suggestion reads; without it the chat reads the period on screen. */
@@ -42,12 +64,32 @@ const suggestions: { key: string; days: number | null }[] = [
     { key: 'performance.chat.suggestions.next_week', days: null },
     { key: 'performance.chat.suggestions.weak', days: null },
     { key: 'performance.chat.suggestions.formats', days: null },
+    { key: 'performance.chat.suggestions.report', days: null },
 ];
 
 const scroll = async (): Promise<void> => {
     await nextTick();
     list.value?.scrollTo({ top: list.value.scrollHeight, behavior: 'smooth' });
 };
+
+/** An answer with charts is taller than the panel, so it opens at its text, not at its end. */
+const scrollToAnswer = async (): Promise<void> => {
+    await nextTick();
+    list.value
+        ?.querySelector('[data-turn]:last-of-type')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+/** The report of the period on screen, whatever the chat talks about. */
+const reportHref = computed((): string => {
+    if (props.channel === null) {
+        return reportRoute.url({ query: { days: props.days } });
+    }
+
+    return reportRoute.url({
+        query: { channel: props.channel, days: props.days },
+    });
+});
 
 const send = async (
     text: string,
@@ -61,33 +103,48 @@ const send = async (
 
     error.value = null;
     http.message = message;
-    http.history = turns.value.slice(-10);
+    http.history = turns.value
+        .slice(-10)
+        .map(({ role, content }) => ({ role, content }));
     http.channel = props.channel;
     http.days = props.days;
     if (days !== null) {
         http.days = days;
     }
-    turns.value.push({ role: 'user', content: message });
+    turns.value.push({
+        role: 'user',
+        content: message,
+        charts: [],
+        reportUrl: null,
+    });
     draft.value = '';
     void scroll();
 
     try {
-        const { reply } = await http.post(chatRoute.url());
-        turns.value.push({ role: 'assistant', content: reply });
+        const answer = await http.post(chatRoute.url());
+        turns.value.push({
+            role: 'assistant',
+            content: answer.reply,
+            charts: answer.charts,
+            reportUrl: answer.report_url,
+        });
+        void scrollToAnswer();
     } catch (exception) {
         error.value =
             extractErrorMessage(exception) ?? trans('performance.chat.error');
+        void scroll();
     }
-
-    void scroll();
 };
 </script>
 
 <template>
-    <div class="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3">
+    <div
+        class="fixed right-4 bottom-4 flex flex-col items-end gap-3"
+        :class="layer"
+    >
         <section
             v-if="open"
-            class="flex h-[32rem] max-h-[80vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border-strong bg-card shadow-xl"
+            class="flex h-[36rem] max-h-[80vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border-strong bg-card shadow-xl"
             data-testid="performance-chat"
         >
             <header
@@ -102,14 +159,26 @@ const send = async (
                         {{ $t('performance.chat.subtitle') }}
                     </p>
                 </div>
-                <button
-                    type="button"
-                    class="rounded p-1 hover:bg-white/20"
-                    :aria-label="$t('performance.chat.close')"
-                    @click="open = false"
-                >
-                    <IconX class="size-4" />
-                </button>
+                <div class="flex items-center gap-1">
+                    <a
+                        :href="reportHref"
+                        download
+                        class="rounded p-1 hover:bg-white/20"
+                        :aria-label="$t('performance.chat.report.download')"
+                        :title="$t('performance.chat.report.download')"
+                        data-testid="performance-chat-report"
+                    >
+                        <IconFileSpreadsheet class="size-4" />
+                    </a>
+                    <button
+                        type="button"
+                        class="rounded p-1 hover:bg-white/20"
+                        :aria-label="$t('performance.chat.close')"
+                        @click="toggleChat"
+                    >
+                        <IconX class="size-4" />
+                    </button>
+                </div>
             </header>
 
             <div
@@ -133,14 +202,42 @@ const send = async (
                 <div
                     v-for="(turn, index) in turns"
                     :key="index"
-                    class="max-w-[90%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap"
+                    data-turn
+                    class="flex flex-col gap-2"
                     :class="
-                        turn.role === 'user'
-                            ? 'self-end bg-primary-subtle'
-                            : 'self-start bg-muted'
+                        turn.role === 'user' ? 'items-end' : 'items-stretch'
                     "
                 >
-                    {{ turn.content }}
+                    <p
+                        class="max-w-[90%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap"
+                        :class="
+                            turn.role === 'user'
+                                ? 'bg-primary-subtle'
+                                : 'self-start bg-muted'
+                        "
+                    >
+                        {{ turn.content }}
+                    </p>
+                    <ChatChart
+                        v-for="chart in turn.charts"
+                        :key="chart.type"
+                        :chart="chart"
+                    />
+                    <Button
+                        v-if="turn.reportUrl"
+                        variant="outline"
+                        class="self-start"
+                        as-child
+                    >
+                        <a
+                            :href="turn.reportUrl"
+                            download
+                            data-testid="performance-chat-report-file"
+                        >
+                            <IconFileSpreadsheet aria-hidden="true" />
+                            {{ $t('performance.chat.report.download') }}
+                        </a>
+                    </Button>
                 </div>
                 <p
                     v-if="http.processing"

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Analytics\Performance;
 
-use App\Enums\SocialAccount\Platform;
 use App\Models\SocialAccount;
 use App\Models\Workspace;
 
@@ -17,42 +16,30 @@ use App\Models\Workspace;
 class BuildPerformanceAdvisorContext
 {
     public function __construct(
-        private readonly BuildPerformanceDashboard $dashboard,
-        private readonly BuildChannelScorecards $scorecards,
+        private readonly ReadPerformanceReport $reports,
         private readonly BuildPerformanceInsights $insights,
-        private readonly BuildFunnelClicks $funnelClicks,
-        private readonly BuildLinkSources $linkSources,
     ) {}
 
     public function execute(Workspace $workspace, ?string $channelId, int $days, string $timezone): string
     {
-        $channels = $workspace->socialAccounts()
-            ->where('platform', Platform::Facebook)
-            ->orderBy('display_name')
-            ->get();
+        return $this->fromReport($this->reports->execute($workspace, $channelId, $days, $timezone));
+    }
 
-        $channel = $channels->firstWhere('id', $channelId);
-        $selected = $channel === null ? $channels : collect([$channel]);
+    /** @param  array<string, mixed>  $report  What ReadPerformanceReport returns. */
+    public function fromReport(array $report): string
+    {
+        ['pages' => $selected, 'dashboard' => $data, 'cards' => $cards, 'days' => $days, 'sources' => $sources] = $report;
 
         if ($selected->isEmpty()) {
             return 'No Facebook Page is connected.';
         }
 
-        $data = $this->dashboard->execute($workspace, $selected, $days, $timezone);
-        $kpis = $data['kpis'] ?? null;
-
-        if (! is_array($kpis) || ! ($kpis['has_data'] ?? false)) {
+        if (! $report['has_data']) {
             return 'There is no data yet for this period. The Page has not been synced.';
         }
 
-        $cards = $this->scorecards->execute($workspace, $channels, $days, $timezone);
-        $summary = $this->scorecards->summary(
-            collect($cards)->when($channel !== null, fn ($cards) => $cards->where('id', $channel->id))->values()->all(),
-            $workspace,
-            $days,
-        );
-        $clicks = $this->funnelClicks->execute($workspace, $selected, $days, $timezone);
-        $sources = $this->linkSources->execute($workspace, $selected->pluck('id'), $days, $timezone);
+        $kpis = $data['kpis'];
+        $clicks = $report['clicks'];
 
         $lines = [];
         $lines[] = sprintf(
@@ -117,8 +104,8 @@ class BuildPerformanceAdvisorContext
                 $lines[] = sprintf(
                     '- %s: %.1f views, %.1f engagements',
                     __('performance.charts.weekdays_long.'.$day['weekday']),
-                    $day['views'] / $day['days'],
-                    $day['engagements'] / $day['days'],
+                    $day['views'],
+                    $day['engagements'],
                 );
             }
         }
@@ -128,7 +115,7 @@ class BuildPerformanceAdvisorContext
             $lines[] = 'Content formats (posts, average engagements per post, engagement rate %):';
 
             foreach ($data['formats'] as $format) {
-                $lines[] = sprintf('- %s: %d posts, %s per post, rate %s%%', $this->formatName($format['type']), $format['posts'], $format['avg_engagements'], $format['engagement_rate'] ?? 'n/a');
+                $lines[] = sprintf('- %s: %d posts, %s per post, rate %s%%', BuildPerformanceCharts::formatName($format['type']), $format['posts'], $format['avg_engagements'], $format['engagement_rate'] ?? 'n/a');
             }
         }
 
@@ -157,7 +144,7 @@ class BuildPerformanceAdvisorContext
             }
         }
 
-        $findings = $this->insights->execute($data, $cards, $summary, $timezone);
+        $findings = $this->insights->execute($data, $cards, $report['summary'], $report['timezone']);
 
         if ($findings !== []) {
             $lines[] = '';
@@ -190,14 +177,6 @@ class BuildPerformanceAdvisorContext
         );
     }
 
-    private function formatName(string $type): string
-    {
-        $key = 'performance.formats.'.$type;
-        $label = __($key);
-
-        return $label === $key ? $type : $label;
-    }
-
     /** @param  array{key: string, params: array<string, mixed>}  $finding */
     private function finding(array $finding): string
     {
@@ -208,7 +187,7 @@ class BuildPerformanceAdvisorContext
         }
 
         if (isset($params['type'])) {
-            $params['format'] = $this->formatName((string) $params['type']);
+            $params['format'] = BuildPerformanceCharts::formatName((string) $params['type']);
         }
 
         if (isset($params['metric'])) {

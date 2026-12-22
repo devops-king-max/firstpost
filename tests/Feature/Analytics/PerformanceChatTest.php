@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Ai\Agents\PerformanceAdvisor;
+use App\Enums\Analytics\AdvisorChart;
 use App\Models\AnalyticsPageDailyInsight;
 use App\Models\SocialAccount;
 use App\Models\User;
@@ -60,4 +61,101 @@ test('the chatbot needs a message and a known range', function () {
 
 test('guests cannot use the chatbot', function () {
     $this->postJson(route('app.insights.performance.chat'), ['message' => 'hi'])->assertUnauthorized();
+});
+
+/** Two days with numbers this period and one in the period before. */
+$seedInsights = function (object $test): void {
+    foreach ([2 => 300, 3 => 100, 32 => 200] as $daysAgo => $views) {
+        AnalyticsPageDailyInsight::query()->create([
+            'workspace_id' => $test->workspace->id,
+            'social_account_id' => $test->page->id,
+            'date' => now()->subDays($daysAgo)->toDateString(),
+            'metrics' => ['views' => $views, 'engagements' => 20, 'follows' => 2],
+            'collected_at' => now(),
+        ]);
+    }
+};
+
+test('an answer brings the charts the model picked, with the real numbers and no tags in the text', function () use ($seedInsights) {
+    $seedInsights($this);
+    PerformanceAdvisor::fake(["Lượt xem tăng gấp đôi.\n[[charts: overview, made_up, trend, weekdays]]"]);
+
+    $response = $this->actingAs($this->user)
+        ->postJson(route('app.insights.performance.chat'), ['message' => 'Nhận xét nhanh', 'days' => 28])
+        ->assertOk()
+        ->assertJsonPath('reply', 'Lượt xem tăng gấp đôi.')
+        ->assertJsonPath('report_url', null)
+        ->assertJsonCount(2, 'charts')
+        ->assertJsonPath('charts.0.type', 'overview')
+        ->assertJsonPath('charts.1.type', 'trend')
+        ->assertJsonCount(28, 'charts.1.rows');
+
+    expect($response->json('charts.0.rows.0'))->toEqual([
+        'label' => __('performance.kpi.views', locale: $this->user->locale->value), 'value' => 400, 'previous' => 200, 'change' => 100,
+    ]);
+});
+
+test('every chart the model may pick can be built', function (AdvisorChart $chart) use ($seedInsights) {
+    $seedInsights($this);
+    PerformanceAdvisor::fake(["ok\n[[charts: {$chart->value}]]"]);
+
+    $this->actingAs($this->user)
+        ->postJson(route('app.insights.performance.chat'), ['message' => 'Nhận xét nhanh'])
+        ->assertOk();
+
+    PerformanceAdvisor::assertPrompted(fn (AgentPrompt $prompt): bool => str_contains($prompt->agent->instructions(), "- {$chart->value}: "));
+})->with(AdvisorChart::cases());
+
+test('without data an answer has no chart and no report', function () {
+    PerformanceAdvisor::fake(["Chưa có số liệu.\n[[charts: overview]]\n[[report]]"]);
+
+    $this->actingAs($this->user)
+        ->postJson(route('app.insights.performance.chat'), ['message' => 'Gửi báo cáo'])
+        ->assertOk()
+        ->assertExactJson(['reply' => 'Chưa có số liệu.', 'charts' => [], 'report_url' => null]);
+});
+
+test('a report the user asks for downloads as Excel with the numbers of that period', function () use ($seedInsights) {
+    $seedInsights($this);
+    PerformanceAdvisor::fake(["Báo cáo đính kèm.\n[[report]]"]);
+
+    $url = $this->actingAs($this->user)
+        ->postJson(route('app.insights.performance.chat'), ['message' => 'Gửi báo cáo', 'channel' => $this->page->id, 'days' => 7])
+        ->assertOk()
+        ->json('report_url');
+
+    expect($url)->toBe(route('app.insights.performance.report', ['channel' => $this->page->id, 'days' => 7]));
+
+    $file = tempnam(sys_get_temp_dir(), 'report');
+    file_put_contents($file, $this->get($url)->assertOk()->streamedContent());
+    $zip = new ZipArchive;
+    $zip->open($file);
+    $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+    $zip->close();
+    unlink($file);
+
+    expect(simplexml_load_string($sheet))->not->toBeFalse()
+        ->and($sheet)->toContain('Luxe Hotel')->toContain('<v>400</v>');
+});
+
+test('the report never holds another workspace', function () {
+    $other = SocialAccount::factory()->facebook()->create(['display_name' => 'Other Hotel']);
+
+    $content = $this->actingAs($this->user)
+        ->get(route('app.insights.performance.report', ['channel' => $other->id]))
+        ->assertOk()
+        ->streamedContent();
+    $file = tempnam(sys_get_temp_dir(), 'report');
+    file_put_contents($file, $content);
+    $zip = new ZipArchive;
+    $zip->open($file);
+    $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+    $zip->close();
+    unlink($file);
+
+    expect($sheet)->toContain('Luxe Hotel')->not->toContain('Other Hotel');
+});
+
+test('guests cannot download the report', function () {
+    $this->get(route('app.insights.performance.report'))->assertRedirect(route('login'));
 });

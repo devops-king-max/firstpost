@@ -184,3 +184,25 @@ export type WeeklyRecap = {
     new_contacts: number | null;
     series: { date: string; viewers: number | null }[];
 };
+
+export type PerformanceChatChartRow = {
+    label: string;
+    value: number | null;
+    previous?: number | null;
+    change?: number | null;
+};
+
+/** A chart under a chatbot answer, with numbers and labels from the server. */
+export type PerformanceChatChart = {
+    type: string;
+    kind: 'compare' | 'line' | 'bars';
+    title: string;
+    unit: string | null;
+    rows: PerformanceChatChartRow[];
+};
+
+export type PerformanceChatReply = {
+    reply: string;
+    charts: PerformanceChatChart[];
+    report_url: string | null;
+};

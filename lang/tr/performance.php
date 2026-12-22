@@ -193,12 +193,18 @@ return [
         'send' => 'Gönder',
         'thinking' => 'Rakamlar okunuyor...',
         'error' => 'Şu anda yanıt verilemiyor. Lütfen birkaç dakika sonra tekrar dene.',
+        'report' => [
+            'title' => 'Performans raporu',
+            'download' => 'Excel raporunu indir',
+        ],
+        'suggestion' => 'Öneri',
         'suggestions' => [
             'summary' => 'Bu dönem hakkında kısa yorumlar',
             'last_week' => 'Geçen haftaya bir bakış',
             'next_week' => 'Gelecek hafta ne paylaşmalıyım, hangi gün?',
             'weak' => 'En zayıf nokta ne ve ne yapmalıyım?',
             'formats' => 'Hangi gönderi biçimi en iyi sonuç veriyor?',
+            'report' => 'Bana bu dönemin raporunu gönder',
         ],
     ],
 ];

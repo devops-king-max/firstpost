@@ -193,12 +193,18 @@ return [
         'send' => 'Versturen',
         'thinking' => 'Cijfers lezen...',
         'error' => 'Er kan nu geen antwoord komen. Probeer het over een paar minuten opnieuw.',
+        'report' => [
+            'title' => 'Prestatierapport',
+            'download' => 'Excel-rapport downloaden',
+        ],
+        'suggestion' => 'Suggestie',
         'suggestions' => [
             'summary' => 'Korte toelichting op deze periode',
             'last_week' => 'Terugblik op de afgelopen week',
             'next_week' => 'Wat moet ik volgende week posten, en op welke dag?',
             'weak' => 'Wat is het zwakst en wat moet ik doen?',
             'formats' => 'Welk berichtformaat werkt het best?',
+            'report' => 'Stuur me een rapport van deze periode',
         ],
     ],
 ];

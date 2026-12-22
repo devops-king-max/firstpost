@@ -193,12 +193,18 @@ return [
         'send' => 'Envoyer',
         'thinking' => 'Lecture des chiffres...',
         'error' => 'Impossible de répondre pour le moment. Réessayez dans quelques minutes.',
+        'report' => [
+            'title' => 'Rapport de performance',
+            'download' => 'Télécharger le rapport Excel',
+        ],
+        'suggestion' => 'Suggestion',
         'suggestions' => [
             'summary' => 'Commentaires rapides sur cette période',
             'last_week' => 'Bilan de la semaine dernière',
             'next_week' => 'Que publier la semaine prochaine, et quel jour ?',
             'weak' => 'Quel est le point le plus faible et que faire ?',
             'formats' => 'Quel format de publication fonctionne le mieux ?',
+            'report' => 'Envoie-moi un rapport sur cette période',
         ],
     ],
 ];

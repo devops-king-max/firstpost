@@ -193,12 +193,18 @@ return [
         'send' => '发送',
         'thinking' => '正在读取数据...',
         'error' => '暂时无法回答。请几分钟后再试。',
+        'report' => [
+            'title' => '效果报告',
+            'download' => '下载 Excel 报告',
+        ],
+        'suggestion' => '建议',
         'suggestions' => [
             'summary' => '快速点评这一时间段',
             'last_week' => '回顾上一周',
             'next_week' => '下周该发什么，在哪天发？',
             'weak' => '哪里最弱，该怎么做？',
             'formats' => '哪种帖子形式效果最好？',
+            'report' => '把这段时间的报告发给我',
         ],
     ],
 ];

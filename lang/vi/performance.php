@@ -193,12 +193,18 @@ return [
         'send' => 'Gửi',
         'thinking' => 'Đang đọc số liệu...',
         'error' => 'Không trả lời được lúc này. Bạn thử lại sau ít phút nhé.',
+        'report' => [
+            'title' => 'Báo cáo hiệu suất',
+            'download' => 'Tải báo cáo Excel',
+        ],
+        'suggestion' => 'Gợi ý',
         'suggestions' => [
             'summary' => 'Nhận xét nhanh về kỳ này',
             'last_week' => 'Nhìn lại 1 tuần qua',
             'next_week' => 'Tuần tới nên đăng gì, vào ngày nào?',
             'weak' => 'Điểm nào đang yếu nhất và nên làm gì?',
             'formats' => 'Dạng bài nào đang hiệu quả nhất?',
+            'report' => 'Gửi mình báo cáo kỳ này',
         ],
     ],
 ];

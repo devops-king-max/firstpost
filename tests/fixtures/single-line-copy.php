@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 return [
     'performance.top_posts.all_types' => 15,
+    'performance.chat.report.download' => 28,
     'posts.status.draft' => 9,
     'posts.status.pending_approval' => 13,
     'posts.status.scheduled' => 16,

@@ -35,8 +35,10 @@ use App\Http\Controllers\App\MediaAltTextController;
 use App\Http\Controllers\App\MediaFileController;
 use App\Http\Controllers\App\MediaImportController;
 use App\Http\Controllers\App\MediaUploadController;
+use App\Http\Controllers\App\MemberAccountController;
 use App\Http\Controllers\App\PerformanceChatController;
 use App\Http\Controllers\App\PerformanceController;
+use App\Http\Controllers\App\PerformanceReportController;
 use App\Http\Controllers\App\PinterestBoardController;
 use App\Http\Controllers\App\PostAiAssistantController;
 use App\Http\Controllers\App\PostApprovalController;
@@ -67,7 +69,6 @@ use App\Http\Controllers\App\WebhookController;
 use App\Http\Controllers\App\WelcomeController;
 use App\Http\Controllers\App\WorkspaceController;
 use App\Http\Controllers\App\WorkspaceCreationCheckController;
-use App\Http\Controllers\App\MemberAccountController;
 use App\Http\Controllers\App\WorkspaceInviteController;
 use App\Http\Controllers\App\WorkspaceLabelController;
 use App\Http\Controllers\App\WorkspaceSignatureController;
@@ -256,6 +257,9 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('insights/performance/chat', PerformanceChatController::class)
         ->middleware('throttle:12,1')
         ->name('app.insights.performance.chat');
+    Route::get('insights/performance/report', [PerformanceReportController::class, 'show'])
+        ->middleware('throttle:12,1')
+        ->name('app.insights.performance.report');
     Route::post('insights/performance/sync', [PerformanceController::class, 'sync'])
         ->middleware('throttle:6,1')
         ->name('app.insights.performance.sync');

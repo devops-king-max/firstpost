@@ -76,6 +76,23 @@ test('the context agrees with the dashboard the user is looking at', function ()
     }
 });
 
+test('the weekday averages match the chart next to the answer', function () {
+    AnalyticsPageDailyInsight::query()->create([
+        'workspace_id' => $this->workspace->id,
+        'social_account_id' => $this->page->id,
+        'date' => now()->subDays(9)->toDateString(),
+        'metrics' => ['views' => 200, 'engagements' => 20, 'follows' => 0],
+        'collected_at' => now(),
+    ]);
+    $weekday = __('performance.charts.weekdays_long.'.now()->subDays(2)->dayOfWeekIso);
+
+    $context = app(BuildPerformanceAdvisorContext::class)
+        ->execute($this->workspace, null, 28, $this->user->timezone ?? config('app.timezone'));
+
+    // The same weekday twice: 400 and 200 views, 40 and 20 engagements.
+    expect($context)->toContain("- {$weekday}: 300.0 views, 30.0 engagements");
+});
+
 test('the figures reach the model and a missing figure is never invented', function () {
     PerformanceAdvisor::fake(['ok']);
 
