@@ -7,11 +7,11 @@ import {
     AlertDialog,
     AlertDialogContent,
     AlertDialogDescription,
+    AlertDialogFooter,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Separator } from '@/components/ui/separator';
 import { useUserStorage } from '@/composables/useBrowserStorage';
 import date from '@/date';
 
@@ -80,7 +80,7 @@ defineExpose({ confirm });
             class="gap-4 px-0 pt-6 pb-4 sm:max-w-[480px]"
             data-testid="calendar-custom-time-dialog"
         >
-            <AlertDialogTitle class="px-6 text-base leading-5 font-[550]">
+            <AlertDialogTitle class="px-6 text-base leading-5 font-emphasis">
                 {{ $t('calendar.reschedule.custom_time.title') }}
             </AlertDialogTitle>
             <AlertDialogDescription
@@ -95,7 +95,7 @@ defineExpose({ confirm });
                     >
                         <template #from>
                             <strong
-                                class="font-[650]"
+                                class="font-strong"
                                 data-testid="calendar-custom-time-from"
                                 >{{ fromTime }}
                                 <i data-testid="calendar-custom-time-from-zone"
@@ -105,7 +105,7 @@ defineExpose({ confirm });
                         </template>
                         <template #to>
                             <strong
-                                class="font-[650]"
+                                class="font-strong"
                                 data-testid="calendar-custom-time-to"
                                 >{{ toTime }} <i>({{ zone }})</i></strong
                             >
@@ -114,9 +114,8 @@ defineExpose({ confirm });
                 </p>
                 <p>{{ $t('calendar.reschedule.custom_time.unqueued') }}</p>
             </AlertDialogDescription>
-            <Separator class="max-sm:mt-auto" />
-            <div
-                class="flex items-center justify-end gap-2 px-6 max-sm:flex-wrap"
+            <AlertDialogFooter
+                class="mx-2 -mb-2"
                 data-testid="calendar-custom-time-footer"
             >
                 <label
@@ -140,7 +139,7 @@ defineExpose({ confirm });
                 <Button data-testid="calendar-custom-time-confirm" @click="accept">
                     {{ $t('calendar.reschedule.custom_time.confirm') }}
                 </Button>
-            </div>
+            </AlertDialogFooter>
         </AlertDialogContent>
     </AlertDialog>
 </template>

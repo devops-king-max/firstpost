@@ -155,6 +155,25 @@ const compose = (column: number, hour: number): void => {
     emit('compose', hourSlots.value[column][hour].start.utc().format());
 };
 
+/** The add button's name, with its day and hour ("New post on Dec 21, 9:00 AM"), resolved with the template's `$t`. */
+const addPostLabel = (
+    translate: (key: string, replacements?: Record<string, string>) => string,
+    column: number,
+    hour: number,
+): string =>
+    translate('calendar.new_post_on', {
+        date: date.formatMonthDayTimeInTimezone(
+            hourSlots.value[column][hour].start.utc().format(),
+            props.timezone,
+        ),
+    });
+
+/** What the hour's "+N" button reveals: the chips past the visible ones, plus the one it replaces. */
+const hiddenCount = (
+    column: { byHour: Map<number, CalendarItem[]> },
+    hour: number,
+): number => (column.byHour.get(hour)?.length ?? 0) - MAX_CHIPS + 1;
+
 /** Hours holding at least one post or slot in any visible day; the rest shrink so the busy times show at once. */
 const busyHours = computed(() => {
     const hours = new Set<number>();
@@ -308,15 +327,16 @@ watch(
                                     MAX_CHIPS
                             "
                             type="button"
-                            class="flex h-7 w-full shrink-0 items-center rounded-lg px-1.5 text-xs font-medium text-muted-foreground transition-control hover:bg-secondary hover:text-foreground"
+                            class="flex h-7 w-full shrink-0 items-center rounded-md px-1.5 text-xs font-medium text-muted-foreground transition-control hover:bg-secondary hover:text-foreground"
+                            :aria-label="
+                                $t('calendar.more', {
+                                    count: String(hiddenCount(column, hour)),
+                                })
+                            "
                             :data-testid="`calendar-more-${column.key}-${hourLabel(hour)}`"
                             @click="expandHour(column.key, hour)"
                         >
-                            +{{
-                                (column.byHour.get(hour)?.length ?? 0) -
-                                MAX_CHIPS +
-                                1
-                            }}
+                            +{{ hiddenCount(column, hour) }}
                         </button>
                     </div>
 
@@ -328,8 +348,8 @@ watch(
                             !draggingPostId
                         "
                         type="button"
-                        :aria-label="$t('calendar.new_post')"
-                        class="flex size-7 shrink-0 items-center justify-center rounded-lg border border-dashed border-border-strong text-muted-foreground opacity-0 transition-opacity duration-100 ease-in-out group-hover:opacity-100 hover:bg-accent hover:text-accent-foreground focus-visible:opacity-100 max-md:hidden [@media(hover:none)]:opacity-100"
+                        :aria-label="addPostLabel($t, index, hour)"
+                        class="flex size-7 shrink-0 items-center justify-center rounded-md border border-border-strong bg-card text-muted-foreground opacity-0 transition-opacity duration-100 ease-in-out group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 max-md:hidden [@media(hover:none)]:opacity-100"
                         :data-testid="`calendar-add-${column.key}-${hourLabel(hour)}`"
                         @click="compose(index, hour)"
                     >

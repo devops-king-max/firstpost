@@ -10,11 +10,10 @@ return [
     'days' => '3 hari',
     'week' => 'Minggu',
     'month' => 'Bulan',
-    'new_post' => 'Postingan baru',
+    'new_post_on' => 'Postingan baru pada :date',
     'no_content' => 'Tidak ada konten',
     'more' => '+:count lainnya',
     'less' => 'Tampilkan lebih sedikit',
-    'empty_day' => 'Belum ada rencana untuk tanggal ini.',
     'post_status' => [
         'draft' => 'Draf',
         'pending_approval' => 'Menunggu persetujuan',
@@ -39,7 +38,6 @@ return [
         'description' => 'Draf yang belum punya tanggal jadwal.',
         'close' => 'Tutup',
         'empty' => 'Tidak ada draf tanpa tanggal.',
-        'draft' => 'Draf',
         'no_channel' => 'Tanpa channel',
     ],
     'reschedule' => [

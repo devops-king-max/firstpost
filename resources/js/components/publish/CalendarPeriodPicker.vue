@@ -9,6 +9,10 @@ import {
 } from '@tabler/icons-vue';
 import { computed, ref, useTemplateRef } from 'vue';
 
+import {
+    segmentedGroupClass,
+    segmentedItemClass,
+} from '@/components/publish/segmentedControl';
 import ResponsivePopover from '@/components/ResponsivePopover.vue';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -49,6 +53,8 @@ const selectedDate = computed(() => parseDate(props.selectedDayKey));
 const close = (): void => {
     open.value = false;
 };
+
+const isSelectedView = (option: CalendarView): boolean => props.view === option;
 
 const changeView = (view: CalendarView): void => {
     emit('changeView', view);
@@ -107,7 +113,8 @@ defineExpose({ missingTitleWidth });
             {{ $t('calendar.title') }}
         </p>
         <div
-            class="flex rounded-md border border-border-strong bg-card p-[3px]"
+            class="flex"
+            :class="segmentedGroupClass"
             role="group"
             :aria-label="$t('calendar.title')"
         >
@@ -115,13 +122,9 @@ defineExpose({ missingTitleWidth });
                 v-for="option in views"
                 :key="option"
                 type="button"
-                :aria-pressed="view === option"
-                class="h-9 flex-1 rounded-sm text-sm font-medium transition-control"
-                :class="
-                    view === option
-                        ? 'bg-primary text-primary-text dark:bg-primary-selected'
-                        : 'text-muted-foreground hover:bg-accent'
-                "
+                :aria-pressed="isSelectedView(option)"
+                class="flex-1"
+                :class="segmentedItemClass(isSelectedView(option), 'h-9')"
                 :data-testid="`calendar-view-${option}`"
                 @click="changeView(option)"
             >

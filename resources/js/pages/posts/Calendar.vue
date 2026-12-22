@@ -4,7 +4,6 @@ import {
     IconCheck,
     IconLayoutSidebarRightCollapse,
     IconLayoutSidebarRightExpand,
-    IconPlus,
 } from '@tabler/icons-vue';
 import {
     useEventListener,
@@ -34,6 +33,7 @@ import CalendarMonthGrid from '@/components/publish/CalendarMonthGrid.vue';
 import CalendarPeriodPicker from '@/components/publish/CalendarPeriodPicker.vue';
 import CalendarTimeGrid from '@/components/publish/CalendarTimeGrid.vue';
 import CalendarUndatedPanel from '@/components/publish/CalendarUndatedPanel.vue';
+import NewPostButton from '@/components/publish/NewPostButton.vue';
 import PublishFilterMenu from '@/components/publish/PublishFilterMenu.vue';
 import PublishHeader from '@/components/publish/PublishHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -423,9 +423,6 @@ const slotChannels = computed<Record<string, PublishSocialAccount>>(() =>
 const composerAccounts = (): string[] =>
     props.channel ? [props.channel.id] : [];
 
-const newPost = (): void =>
-    openPostComposer({ socialAccountIds: composerAccounts() });
-
 const composeAt = (utcIso: string): void =>
     openPostComposer({
         date: date.formatUtcForDateTimeLocalInput(utcIso),
@@ -589,19 +586,10 @@ const goToDay = (key: string): void => {
 
         <template #header-actions>
             <div class="flex items-center gap-2">
-                <Button
-                    v-if="canCreatePost"
-                    variant="outline"
-                    class="max-sm:w-8 max-sm:px-0"
-                    :aria-label="$t('calendar.new_post')"
-                    data-testid="calendar-new-post"
-                    @click="newPost"
-                >
-                    <IconPlus class="size-4" />
-                    <span class="max-sm:sr-only">{{
-                        $t('calendar.new_post')
-                    }}</span>
-                </Button>
+                <NewPostButton
+                    :social-account-ids="composerAccounts()"
+                    test-id="calendar-new-post"
+                />
             </div>
         </template>
 

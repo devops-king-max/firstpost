@@ -10,11 +10,10 @@ return [
     'days' => '3 ngày',
     'week' => 'Tuần',
     'month' => 'Tháng',
-    'new_post' => 'Bài đăng mới',
+    'new_post_on' => 'Bài đăng mới vào :date',
     'no_content' => 'Không có nội dung',
     'more' => '+:count bài nữa',
     'less' => 'Thu gọn',
-    'empty_day' => 'Chưa có gì được lên lịch cho ngày này.',
     'post_status' => [
         'draft' => 'Bản nháp',
         'pending_approval' => 'Chờ phê duyệt',
@@ -39,7 +38,6 @@ return [
         'description' => 'Bản nháp chưa có ngày lên lịch.',
         'close' => 'Đóng',
         'empty' => 'Không có bản nháp nào chưa có ngày.',
-        'draft' => 'Bản nháp',
         'no_channel' => 'Không có kênh',
     ],
     'reschedule' => [

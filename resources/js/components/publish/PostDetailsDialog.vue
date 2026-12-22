@@ -548,7 +548,7 @@ const siblingMoment = (sibling: PostCard): string | null => {
                             >
                         </p>
                         <div
-                            class="flex shrink-0 items-center gap-1 max-sm:ms-auto"
+                            class="flex flex-wrap items-center justify-end gap-1 max-sm:ms-auto"
                             :data-testid="`post-details-actions-${currentKey}`"
                         >
                             <Button

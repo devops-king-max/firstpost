@@ -8,8 +8,9 @@ import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 const props = withDefaults(
     defineProps<{
         socialAccountIds?: string[];
+        testId?: string;
     }>(),
-    { socialAccountIds: () => [] },
+    { socialAccountIds: () => [], testId: 'posts-new-post' },
 );
 
 const { canCreatePost } = useWorkspaceAbilities();
@@ -24,7 +25,7 @@ const newPost = (): void =>
         variant="outline"
         class="max-sm:w-8 max-sm:px-0"
         :aria-label="$t('posts.publish.new_post')"
-        data-testid="posts-new-post"
+        :data-testid="testId"
         @click="newPost"
     >
         <IconPlus class="size-4" />
