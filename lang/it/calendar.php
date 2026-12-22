@@ -10,11 +10,10 @@ return [
     'days' => '3 giorni',
     'week' => 'Settimana',
     'month' => 'Mese',
-    'new_post' => 'Nuovo post',
+    'new_post_on' => 'Nuovo post il :date',
     'no_content' => 'Nessun contenuto',
     'more' => '+:count in più',
     'less' => 'Mostra meno',
-    'empty_day' => 'Niente in programma per questo giorno.',
     'post_status' => [
         'draft' => 'Bozza',
         'pending_approval' => 'In attesa di approvazione',
@@ -39,7 +38,6 @@ return [
         'description' => 'Bozze senza una data programmata.',
         'close' => 'Chiudi',
         'empty' => 'Nessuna bozza senza data.',
-        'draft' => 'Bozza',
         'no_channel' => 'Nessun canale',
     ],
     'reschedule' => [

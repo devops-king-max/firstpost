@@ -10,6 +10,10 @@ import {
 } from '@tabler/icons-vue';
 import { type Component, computed } from 'vue';
 
+import {
+    segmentedGroupClass,
+    segmentedItemClass,
+} from '@/components/publish/segmentedControl';
 import TourStep from '@/components/tours/TourStep.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -135,13 +139,8 @@ const ariaCurrent = (key: string): 'page' | undefined => {
 
 const isActive = (key: string): boolean => props.activeView === key;
 
-const viewLinkClass = (key: string): string => {
-    if (isActive(key)) {
-        return 'bg-primary text-primary-text dark:bg-primary-selected';
-    }
-
-    return 'text-muted-foreground hover:bg-accent';
-};
+const viewLinkClass = (key: string): string =>
+    segmentedItemClass(isActive(key), 'h-6');
 </script>
 
 <template>
@@ -181,7 +180,8 @@ const viewLinkClass = (key: string): string => {
     >
         <TooltipProvider :delay-duration="0">
             <nav
-                class="inline-flex h-8 items-center gap-1 rounded-md border border-border-strong bg-card p-[3px]"
+                class="inline-flex h-8"
+                :class="segmentedGroupClass"
                 :aria-label="$t('posts.view_switcher')"
             >
                 <Tooltip
@@ -195,7 +195,6 @@ const viewLinkClass = (key: string): string => {
                             :aria-current="ariaCurrent(view.key)"
                             :data-testid="`schedule-view-${view.key}`"
                             @click="pickView(view.key)"
-                            class="inline-flex h-6 items-center justify-center gap-1 rounded-sm border border-transparent px-2 text-sm font-medium transition-control"
                             :class="viewLinkClass(view.key)"
                         >
                             <component :is="view.icon" class="size-4" />

@@ -27,6 +27,7 @@ import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import PostNotesPanel from '@/components/posts/editor/PostNotesPanel.vue';
 import PostScheduleModeBadge from '@/components/posts/PostScheduleModeBadge.vue';
 import AddToQueueButton from '@/components/publish/AddToQueueButton.vue';
+import CountBadge from '@/components/publish/CountBadge.vue';
 import PostApprovalActions from '@/components/publish/PostApprovalActions.vue';
 import PostCardLabels from '@/components/publish/PostCardLabels.vue';
 import PostCardMenu from '@/components/publish/PostCardMenu.vue';
@@ -591,7 +592,7 @@ const onMenuSelect = (action: PostCardMenuAction): void => {
                             <Badge
                                 v-if="contentTypeKey"
                                 variant="secondary"
-                                class="ms-auto h-6 gap-1.5 px-2 [&>svg]:size-4"
+                                class="ms-auto h-5 px-1.5"
                                 :data-testid="`post-content-type-${post.id}`"
                             >
                                 <component
@@ -781,12 +782,13 @@ const onMenuSelect = (action: PostCardMenuAction): void => {
                                             :data-testid="`post-notes-outline-icon-${post.id}`"
                                         />
                                         {{ $t('notes.title') }}
-                                        <span
+                                        <CountBadge
                                             v-if="noteCount > 0"
-                                            class="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-selected px-1 text-[10px] leading-none font-medium text-primary-text tabular-nums"
+                                            :count="noteCount"
+                                            :max="99"
+                                            selected
                                             :data-testid="`post-notes-count-${post.id}`"
-                                            >{{ noteCount > 99 ? '99+' : noteCount }}</span
-                                        >
+                                        />
                                     </Button>
                                 </CollapsibleTrigger>
                             </TooltipTrigger>

@@ -8,6 +8,7 @@ import {
     calendarTargetKey,
     useCalendarDragContext,
 } from '@/composables/calendar/useCalendarDrag';
+import date from '@/date';
 import dayjs from '@/dayjs';
 import { DRAFT_DAY_CLOCK, type CalendarDropTarget } from '@/lib/calendarDrop';
 import {
@@ -95,14 +96,23 @@ const dayTargets = computed<Record<string, CalendarDropTarget>>(() =>
 const itemsFor = (day: dayjs.Dayjs): CalendarItem[] =>
     itemsByDay.value[dayKey(day)] ?? [];
 
-const composeOn = (day: dayjs.Dayjs): void =>
-    emit(
-        'compose',
-        dayjs
-            .tz(`${dayKey(day)}T${DRAFT_DAY_CLOCK}`, props.timezone)
-            .utc()
-            .format(),
-    );
+/** The instant a day's add button composes at: the draft clock of that day in the display zone. */
+const dayInstant = (day: dayjs.Dayjs): string =>
+    dayjs
+        .tz(`${dayKey(day)}T${DRAFT_DAY_CLOCK}`, props.timezone)
+        .utc()
+        .format();
+
+const composeOn = (day: dayjs.Dayjs): void => emit('compose', dayInstant(day));
+
+/** The add button's name, with its day ("New post on Monday, December 21"), resolved with the template's `$t`. */
+const addPostLabel = (
+    translate: (key: string, replacements?: Record<string, string>) => string,
+    day: dayjs.Dayjs,
+): string =>
+    translate('calendar.new_post_on', {
+        date: date.formatWeekdayMonthDay(dayInstant(day), props.timezone),
+    });
 
 const toggleDay = (key: string): void => {
     expandedDays.value = expandedDays.value.includes(key)
@@ -185,7 +195,7 @@ const visibleMonthItems = (day: dayjs.Dayjs): CalendarItem[] =>
                                 !draggingPostId
                             "
                             type="button"
-                            :aria-label="$t('calendar.new_post')"
+                            :aria-label="addPostLabel($t, day)"
                             class="flex size-6 items-center justify-center rounded-md border border-border-strong bg-card text-muted-foreground opacity-0 transition-opacity duration-100 ease-in-out group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 max-md:hidden [@media(hover:none)]:opacity-100"
                             :data-testid="`calendar-add-${dayKey(day)}`"
                             @click="composeOn(day)"

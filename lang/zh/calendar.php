@@ -10,11 +10,10 @@ return [
     'days' => '3天',
     'week' => '周',
     'month' => '月',
-    'new_post' => '新建帖子',
+    'new_post_on' => '在 :date 新建帖子',
     'no_content' => '无内容',
     'more' => '还有 :count 项',
     'less' => '收起',
-    'empty_day' => '这一天没有安排。',
     'post_status' => [
         'draft' => '草稿',
         'pending_approval' => '待审批',
@@ -39,7 +38,6 @@ return [
         'description' => '没有排期日期的草稿。',
         'close' => '关闭',
         'empty' => '没有无日期草稿。',
-        'draft' => '草稿',
         'no_channel' => '无频道',
     ],
     'reschedule' => [

@@ -10,11 +10,10 @@ return [
     'days' => '3 days',
     'week' => 'Week',
     'month' => 'Month',
-    'new_post' => 'New Post',
+    'new_post_on' => 'New post on :date',
     'no_content' => 'No content',
     'more' => '+:count more',
     'less' => 'Show less',
-    'empty_day' => 'Nothing planned for this day.',
     'post_status' => [
         'draft' => 'Draft',
         'pending_approval' => 'Pending approval',
@@ -39,7 +38,6 @@ return [
         'description' => 'Drafts without a scheduled date.',
         'close' => 'Close',
         'empty' => 'No undated drafts.',
-        'draft' => 'Draft',
         'no_channel' => 'No channel',
     ],
     'reschedule' => [

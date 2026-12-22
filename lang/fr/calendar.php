@@ -10,11 +10,10 @@ return [
     'days' => '3 jours',
     'week' => 'Semaine',
     'month' => 'Mois',
-    'new_post' => 'Nouvelle publication',
+    'new_post_on' => 'Nouvelle publication le :date',
     'no_content' => 'Aucun contenu',
     'more' => '+:count de plus',
     'less' => 'Voir moins',
-    'empty_day' => 'Rien de prévu ce jour-là.',
     'post_status' => [
         'draft' => 'Brouillon',
         'pending_approval' => 'En attente d\'approbation',
@@ -39,7 +38,6 @@ return [
         'description' => 'Brouillons sans date de publication.',
         'close' => 'Fermer',
         'empty' => 'Aucun brouillon sans date.',
-        'draft' => 'Brouillon',
         'no_channel' => 'Aucun canal',
     ],
     'reschedule' => [

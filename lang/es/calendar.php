@@ -10,11 +10,10 @@ return [
     'days' => '3 días',
     'week' => 'Semana',
     'month' => 'Mes',
-    'new_post' => 'Nuevo post',
+    'new_post_on' => 'Nuevo post el :date',
     'no_content' => 'Sin contenido',
     'more' => '+:count más',
     'less' => 'Ver menos',
-    'empty_day' => 'Nada planeado para este día.',
     'post_status' => [
         'draft' => 'Borrador',
         'pending_approval' => 'Pendiente de aprobación',
@@ -39,7 +38,6 @@ return [
         'description' => 'Borradores sin fecha programada.',
         'close' => 'Cerrar',
         'empty' => 'No hay borradores sin fecha.',
-        'draft' => 'Borrador',
         'no_channel' => 'Sin canal',
     ],
     'reschedule' => [

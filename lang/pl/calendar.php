@@ -10,11 +10,10 @@ return [
     'days' => '3 dni',
     'week' => 'Tydzień',
     'month' => 'Miesiąc',
-    'new_post' => 'Nowy post',
+    'new_post_on' => 'Nowy post na :date',
     'no_content' => 'Brak treści',
     'more' => '+:count więcej',
     'less' => 'Pokaż mniej',
-    'empty_day' => 'Nic nie zaplanowano na ten dzień.',
     'post_status' => [
         'draft' => 'Szkic',
         'pending_approval' => 'Oczekuje na zatwierdzenie',
@@ -39,7 +38,6 @@ return [
         'description' => 'Szkice bez zaplanowanej daty.',
         'close' => 'Zamknij',
         'empty' => 'Brak szkiców bez daty.',
-        'draft' => 'Szkic',
         'no_channel' => 'Brak kanału',
     ],
     'reschedule' => [

@@ -10,11 +10,10 @@ return [
     'days' => '3 gün',
     'week' => 'Hafta',
     'month' => 'Ay',
-    'new_post' => 'Yeni Gönderi',
+    'new_post_on' => ':date için yeni gönderi',
     'no_content' => 'İçerik yok',
     'more' => '+:count daha',
     'less' => 'Daha az göster',
-    'empty_day' => 'Bu gün için planlanmış bir şey yok.',
     'post_status' => [
         'draft' => 'Taslak',
         'pending_approval' => 'Onay bekliyor',
@@ -39,7 +38,6 @@ return [
         'description' => 'Planlanmış tarihi olmayan taslaklar.',
         'close' => 'Kapat',
         'empty' => 'Tarihsiz taslak yok.',
-        'draft' => 'Taslak',
         'no_channel' => 'Kanal yok',
     ],
     'reschedule' => [

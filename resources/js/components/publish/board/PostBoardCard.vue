@@ -172,12 +172,12 @@ const hasMenu = computed((): boolean => {
 
 <template>
     <article
-        class="relative flex flex-col gap-2 rounded-lg border border-border-strong bg-card p-3 transition-control [contain-intrinsic-size:auto_160px] [content-visibility:auto] hover:bg-secondary"
+        class="relative flex flex-col gap-2 rounded-xl border border-border-strong bg-card p-3 transition-control [contain-intrinsic-size:auto_160px] [content-visibility:auto] hover:bg-secondary"
         :data-testid="`board-card-${post.id}`"
     >
         <button
             type="button"
-            class="absolute inset-0 rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            class="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             :aria-label="openLabel($t)"
             :data-testid="`board-card-open-${post.id}`"
             @click="openDetails"

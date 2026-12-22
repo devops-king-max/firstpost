@@ -10,11 +10,10 @@ return [
     'days' => '3 Tage',
     'week' => 'Woche',
     'month' => 'Monat',
-    'new_post' => 'Neuer Beitrag',
+    'new_post_on' => 'Neuer Beitrag am :date',
     'no_content' => 'Kein Inhalt',
     'more' => '+:count weitere',
     'less' => 'Weniger anzeigen',
-    'empty_day' => 'Für diesen Tag ist nichts geplant.',
     'post_status' => [
         'draft' => 'Entwurf',
         'pending_approval' => 'Wartet auf Freigabe',
@@ -39,7 +38,6 @@ return [
         'description' => 'Entwürfe ohne geplantes Datum.',
         'close' => 'Schließen',
         'empty' => 'Keine Entwürfe ohne Datum.',
-        'draft' => 'Entwurf',
         'no_channel' => 'Kein Kanal',
     ],
     'reschedule' => [

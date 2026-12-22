@@ -10,11 +10,10 @@ return [
     'days' => '3 أيام',
     'week' => 'أسبوع',
     'month' => 'شهر',
-    'new_post' => 'منشور جديد',
+    'new_post_on' => 'منشور جديد في :date',
     'no_content' => 'لا يوجد محتوى',
     'more' => '+:count المزيد',
     'less' => 'عرض أقل',
-    'empty_day' => 'لا شيء مخطط لهذا اليوم.',
     'post_status' => [
         'draft' => 'مسودة',
         'pending_approval' => 'بانتظار الموافقة',
@@ -39,7 +38,6 @@ return [
         'description' => 'مسودات بدون تاريخ مجدول.',
         'close' => 'إغلاق',
         'empty' => 'لا توجد مسودات بلا تاريخ.',
-        'draft' => 'مسودة',
         'no_channel' => 'بلا قناة',
     ],
     'reschedule' => [

@@ -10,11 +10,10 @@ return [
     'days' => '3 dagen',
     'week' => 'Week',
     'month' => 'Maand',
-    'new_post' => 'Nieuwe post',
+    'new_post_on' => 'Nieuwe post op :date',
     'no_content' => 'Geen inhoud',
     'more' => '+:count meer',
     'less' => 'Minder tonen',
-    'empty_day' => 'Niets gepland voor deze dag.',
     'post_status' => [
         'draft' => 'Concept',
         'pending_approval' => 'Wacht op goedkeuring',
@@ -39,7 +38,6 @@ return [
         'description' => 'Concepten zonder geplande datum.',
         'close' => 'Sluiten',
         'empty' => 'Geen concepten zonder datum.',
-        'draft' => 'Concept',
         'no_channel' => 'Geen kanaal',
     ],
     'reschedule' => [

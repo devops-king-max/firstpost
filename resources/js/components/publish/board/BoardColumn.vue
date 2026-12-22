@@ -5,8 +5,9 @@ import { computed } from 'vue';
 import ChannelAvatar from '@/components/ChannelAvatar.vue';
 import LabelBadge from '@/components/labels/LabelBadge.vue';
 import PostBoardCard from '@/components/publish/board/PostBoardCard.vue';
+import CountBadge from '@/components/publish/CountBadge.vue';
+import { Skeleton } from '@/components/ui/skeleton';
 import { blank, filled } from '@/lib/helpers';
-import { formatNumberCompact } from '@/lib/utils';
 import type { BoardColumnMeta, BoardGroup } from '@/types/board';
 import { channelName } from '@/types/channel';
 import type { ScrollPostCards } from '@/types/publish';
@@ -109,13 +110,12 @@ const columnName = (translate: (key: string) => string): string => {
             >
                 {{ columnName($t) }}
             </h2>
-            <span
+            <CountBadge
                 v-if="cards"
-                class="inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-secondary px-1 text-xs leading-[18px] font-medium text-muted-foreground"
+                :count="count"
                 :title="countTitle"
                 :data-testid="`board-column-count-${column.key}`"
-                >{{ formatNumberCompact(count) }}</span
-            >
+            />
         </header>
 
         <div
@@ -124,10 +124,10 @@ const columnName = (translate: (key: string) => string): string => {
             aria-hidden="true"
             :data-testid="`board-column-skeleton-${column.key}`"
         >
-            <div
+            <Skeleton
                 v-for="index in 3"
                 :key="index"
-                class="h-32 animate-pulse rounded-lg bg-secondary"
+                class="h-32 rounded-lg bg-secondary"
             />
         </div>
         <div
@@ -141,6 +141,21 @@ const columnName = (translate: (key: string) => string): string => {
                 only-next
                 preserve-url
             >
+                <template #next="{ loading }">
+                    <div
+                        v-if="loading"
+                        class="pt-2"
+                        :data-testid="`board-column-loading-${column.key}`"
+                    >
+                        <span class="sr-only" role="status">{{
+                            $t('common.loading_more')
+                        }}</span>
+                        <Skeleton
+                            class="h-32 rounded-lg bg-secondary"
+                            aria-hidden="true"
+                        />
+                    </div>
+                </template>
                 <div class="flex flex-col gap-2">
                     <PostBoardCard
                         v-for="post in posts"

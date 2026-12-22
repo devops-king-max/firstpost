@@ -10,11 +10,10 @@ return [
     'days' => '3日',
     'week' => '週',
     'month' => '月',
-    'new_post' => '新規投稿',
+    'new_post_on' => ':date に新規投稿',
     'no_content' => 'コンテンツなし',
     'more' => '他 :count 件',
     'less' => '閉じる',
-    'empty_day' => 'この日の予定はありません。',
     'post_status' => [
         'draft' => '下書き',
         'pending_approval' => '承認待ち',
@@ -39,7 +38,6 @@ return [
         'description' => '予約日が設定されていない下書きです。',
         'close' => '閉じる',
         'empty' => '日付なしの下書きはありません。',
-        'draft' => '下書き',
         'no_channel' => 'チャンネルなし',
     ],
     'reschedule' => [

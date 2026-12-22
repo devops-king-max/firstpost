@@ -10,11 +10,10 @@ return [
     'days' => '3일',
     'week' => '주',
     'month' => '월',
-    'new_post' => '새 게시물',
+    'new_post_on' => ':date에 새 게시물',
     'no_content' => '내용 없음',
     'more' => '+:count개 더보기',
     'less' => '접기',
-    'empty_day' => '이 날 예정된 게시물이 없습니다.',
     'post_status' => [
         'draft' => '초안',
         'pending_approval' => '승인 대기 중',
@@ -39,7 +38,6 @@ return [
         'description' => '예약 날짜가 없는 임시 저장 게시물입니다.',
         'close' => '닫기',
         'empty' => '날짜 없는 임시 저장 게시물이 없습니다.',
-        'draft' => '임시 저장',
         'no_channel' => '채널 없음',
     ],
     'reschedule' => [

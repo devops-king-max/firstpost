@@ -3,8 +3,8 @@ import { Link } from '@inertiajs/vue3';
 import { IconCheck, IconChevronDown } from '@tabler/icons-vue';
 import { ref } from 'vue';
 
+import CountBadge from '@/components/publish/CountBadge.vue';
 import ResponsivePopover from '@/components/ResponsivePopover.vue';
-import { formatNumberCompact } from '@/lib/utils';
 import type { PublishCounts, PublishTab } from '@/types/publish';
 
 defineProps<{
@@ -40,10 +40,7 @@ const closeSelect = (): void => {
                     data-testid="publish-tabs-mobile-trigger"
                 >
                     {{ $t(`posts.publish.tabs.${tab}`) }}
-                    <span
-                        class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-secondary px-1.5 text-xs font-medium text-foreground"
-                        >{{ formatNumberCompact(counts[tab]) }}</span
-                    >
+                    <CountBadge :count="counts[tab]" />
                     <IconChevronDown class="size-4 text-muted-foreground" />
                 </button>
             </template>
@@ -61,10 +58,7 @@ const closeSelect = (): void => {
                     @click="closeSelect"
                 >
                     {{ $t(`posts.publish.tabs.${key}`) }}
-                    <span
-                        class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-secondary px-1.5 text-xs font-medium text-foreground"
-                        >{{ formatNumberCompact(counts[key]) }}</span
-                    >
+                    <CountBadge :count="counts[key]" />
                     <IconCheck
                         v-if="tab === key"
                         class="ms-auto size-4 text-foreground"
@@ -93,11 +87,11 @@ const closeSelect = (): void => {
                 "
             >
                 {{ $t(`posts.publish.tabs.${key}`) }}
-                <span
-                    class="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-secondary px-1 text-xs font-medium text-foreground group-aria-[current=page]:bg-primary-selected group-aria-[current=page]:text-primary-text"
+                <CountBadge
+                    :count="counts[key]"
+                    class="group-aria-[current=page]:bg-primary-selected group-aria-[current=page]:text-primary-text"
                     :data-testid="`publish-tab-count-${key}`"
-                    >{{ formatNumberCompact(counts[key]) }}</span
-                >
+                />
             </Link>
         </nav>
     </div>
