@@ -377,7 +377,6 @@ const start = async (): Promise<void> => {
             }}</span>
             <Button
                 size="sm"
-                class="bg-teal-600 text-white hover:bg-teal-700"
                 :disabled="!canStart"
                 data-testid="library-start"
                 @click="start"

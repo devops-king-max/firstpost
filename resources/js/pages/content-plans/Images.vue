@@ -8,7 +8,7 @@ import {
     IconTrash,
 } from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, type Ref } from 'vue';
 
 import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPlansEmptyIllustration.vue';
 import LibraryAttachDialog from '@/components/content-plans/LibraryAttachDialog.vue';
@@ -35,6 +35,13 @@ import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import SettingsSearch from '@/components/settings/SettingsSearch.vue';
 import { Button } from '@/components/ui/button';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { TableLoadMore } from '@/components/ui/table';
 import { confirmDialog } from '@/composables/useAppDialog';
 import debounce from '@/debounce';
@@ -73,6 +80,34 @@ const query = ref(props.filters.q);
 const brand = ref(props.filters.brand);
 const month = ref(props.filters.month);
 const status = ref(props.filters.status);
+
+/** Reka's select refuses an empty item value, so "no filter" travels as this token. */
+const ALL = '__all__';
+
+/** Binds a filter that is '' when off to a select that cannot hold ''. */
+const filterModel = (source: Ref<string>) =>
+    computed<string>({
+        get: () => {
+            if (source.value === '') {
+                return ALL;
+            }
+
+            return source.value;
+        },
+        set: (value) => {
+            if (value === ALL) {
+                source.value = '';
+
+                return;
+            }
+
+            source.value = value;
+        },
+    });
+
+const brandModel = filterModel(brand);
+const monthModel = filterModel(month);
+const statusModel = filterModel(status);
 const draggingId = ref<string | null>(null);
 const lightboxId = ref<string | null>(null);
 
@@ -131,6 +166,39 @@ const groupToggleLabel = (group: LibraryGroup, $t: Translate): string => {
     }
 
     return $t('content_plans.library.select_group');
+};
+
+/** The select shows the picked option's label, or the filter's own name while it is off. */
+const brandLabel = ($t: Translate): string => {
+    if (brand.value === '') {
+        return $t('content_plans.library.filter_brand');
+    }
+
+    if (brand.value === BRAND_NONE) {
+        return $t('content_plans.library.unsorted');
+    }
+
+    return props.brands.find((b) => b.id === brand.value)?.name ?? '';
+};
+
+const monthFilterLabel = ($t: Translate): string => {
+    if (month.value === '') {
+        return $t('content_plans.library.filter_month');
+    }
+
+    return monthLabel(month.value);
+};
+
+const statusFilterLabel = ($t: Translate): string => {
+    if (status.value === STATUS_ATTACHED) {
+        return $t('content_plans.library.filter_attached');
+    }
+
+    if (status.value === STATUS_WAITING) {
+        return $t('content_plans.library.waiting');
+    }
+
+    return $t('content_plans.library.filter_status');
 };
 
 const toggleImage = (id: string): void => {
@@ -377,13 +445,16 @@ const matchAgain = (): void => {
                         <IconRefresh class="size-4" />
                         {{ $t('content_plans.library.rematch') }}
                     </Button>
-                    <Link
-                        :href="plans().url"
-                        class="inline-flex h-9 items-center rounded-md border border-border-strong px-3 text-sm"
+                    <Button
+                        as-child
+                        variant="outline"
+                        size="sm"
                         data-testid="library-back"
                     >
-                        {{ $t('content_plans.nav') }}
-                    </Link>
+                        <Link :href="plans().url">
+                            {{ $t('content_plans.nav') }}
+                        </Link>
+                    </Button>
                 </div>
             </header>
 
@@ -396,7 +467,7 @@ const matchAgain = (): void => {
 
             <div
                 v-if="hasSelection"
-                class="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-card/95 px-4 py-2 shadow-sm backdrop-blur dark:border-teal-500/30"
+                class="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-card/95 px-4 py-2 shadow-sm backdrop-blur"
                 data-testid="library-selection"
             >
                 <span class="text-sm font-medium">{{
@@ -466,64 +537,80 @@ const matchAgain = (): void => {
                     :placeholder="$t('content_plans.library.search')"
                     class="w-full sm:w-72"
                 />
-                <select
-                    v-model="brand"
-                    class="h-8 min-w-0 rounded-md border bg-card px-2 text-sm"
-                    :aria-label="$t('content_plans.library.filter_brand')"
-                    data-testid="library-filter-brand"
-                >
-                    <option value="">
-                        {{ $t('content_plans.library.filter_brand') }}
-                    </option>
-                    <option :value="BRAND_NONE">
-                        {{ $t('content_plans.library.unsorted') }}
-                    </option>
-                    <option
-                        v-for="option in brands"
-                        :key="option.id"
-                        :value="option.id"
+                <Select v-model="brandModel">
+                    <SelectTrigger
+                        class="min-w-0"
+                        :aria-label="$t('content_plans.library.filter_brand')"
+                        data-testid="library-filter-brand"
                     >
-                        {{ option.name }}
-                    </option>
-                </select>
-                <select
-                    v-model="month"
-                    class="h-8 min-w-0 rounded-md border bg-card px-2 text-sm"
-                    :aria-label="$t('content_plans.library.filter_month')"
-                    data-testid="library-filter-month"
-                >
-                    <option value="">
-                        {{ $t('content_plans.library.filter_month') }}
-                    </option>
-                    <option v-for="value in months" :key="value" :value="value">
-                        {{ monthLabel(value) }}
-                    </option>
-                </select>
-                <select
-                    v-model="status"
-                    class="h-8 min-w-0 rounded-md border bg-card px-2 text-sm"
-                    :aria-label="$t('content_plans.library.filter_status')"
-                    data-testid="library-filter-status"
-                >
-                    <option value="">
-                        {{ $t('content_plans.library.filter_status') }}
-                    </option>
-                    <option :value="STATUS_ATTACHED">
-                        {{ $t('content_plans.library.filter_attached') }}
-                    </option>
-                    <option :value="STATUS_WAITING">
-                        {{ $t('content_plans.library.waiting') }}
-                    </option>
-                </select>
-                <button
+                        <SelectValue>{{ brandLabel($t) }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">
+                            {{ $t('content_plans.library.filter_brand') }}
+                        </SelectItem>
+                        <SelectItem :value="BRAND_NONE">
+                            {{ $t('content_plans.library.unsorted') }}
+                        </SelectItem>
+                        <SelectItem
+                            v-for="option in brands"
+                            :key="option.id"
+                            :value="option.id"
+                        >
+                            {{ option.name }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select v-model="monthModel">
+                    <SelectTrigger
+                        class="min-w-0"
+                        :aria-label="$t('content_plans.library.filter_month')"
+                        data-testid="library-filter-month"
+                    >
+                        <SelectValue>{{ monthFilterLabel($t) }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">
+                            {{ $t('content_plans.library.filter_month') }}
+                        </SelectItem>
+                        <SelectItem
+                            v-for="value in months"
+                            :key="value"
+                            :value="value"
+                        >
+                            {{ monthLabel(value) }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select v-model="statusModel">
+                    <SelectTrigger
+                        class="min-w-0"
+                        :aria-label="$t('content_plans.library.filter_status')"
+                        data-testid="library-filter-status"
+                    >
+                        <SelectValue>{{ statusFilterLabel($t) }}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="ALL">
+                            {{ $t('content_plans.library.filter_status') }}
+                        </SelectItem>
+                        <SelectItem :value="STATUS_ATTACHED">
+                            {{ $t('content_plans.library.filter_attached') }}
+                        </SelectItem>
+                        <SelectItem :value="STATUS_WAITING">
+                            {{ $t('content_plans.library.waiting') }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <Button
                     v-if="hasFilters"
-                    type="button"
-                    class="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
+                    variant="link"
+                    size="sm"
                     data-testid="library-filters-clear"
                     @click="clearFilters"
                 >
                     {{ $t('content_plans.library.clear_filters') }}
-                </button>
+                </Button>
             </div>
 
             <EmptyState
@@ -571,15 +658,15 @@ const matchAgain = (): void => {
                                     >({{ group.images.length }})</span
                                 >
                             </h2>
-                            <button
+                            <Button
                                 v-if="hasSelectable(group)"
-                                type="button"
-                                class="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
+                                variant="link"
+                                size="sm"
                                 :data-testid="`library-group-toggle-${group.key}`"
                                 @click="toggleGroup(group)"
                             >
                                 {{ groupToggleLabel(group, $t) }}
-                            </button>
+                            </Button>
                         </div>
                         <ul
                             class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
