@@ -100,7 +100,7 @@ class BuildChannelScorecards
                 'last_post_at' => $dates->max()?->toIso8601String(),
                 'has_data' => $current->isNotEmpty(),
                 'changes' => collect(self::TARGET_KEYS)->mapWithKeys(fn (string $key): array => [
-                    $key => $this->change($values[$key], $previousValues[$key]),
+                    $key => $this->comparableChange($values[$key], $previousValues[$key], $previousValues['views']),
                 ])->all(),
                 'progress' => $progress,
                 'score' => $score,
@@ -194,6 +194,16 @@ class BuildChannelScorecards
     private function sum(Collection $rows, string $key): float
     {
         return (float) $rows->sum(fn (AnalyticsPageDailyInsight $row): float => $row->metric($key) ?? 0);
+    }
+
+    /** No percentage against a previous period with too few views to mean anything. */
+    private function comparableChange(float $value, float $previous, float $previousViews): ?float
+    {
+        if ($previousViews < BuildPerformanceDashboard::MIN_BASELINE_VIEWS) {
+            return null;
+        }
+
+        return $this->change($value, $previous);
     }
 
     private function change(float $value, float $previous): ?float

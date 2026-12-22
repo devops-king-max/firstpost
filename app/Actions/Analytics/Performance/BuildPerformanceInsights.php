@@ -168,4 +168,24 @@ class BuildPerformanceInsights
             }
         }
     }
+
+    /** @param  array{key: string, params: array<string, mixed>}  $finding */
+    public function sentence(array $finding): string
+    {
+        $params = $finding['params'];
+
+        if (isset($params['weekday'])) {
+            $params['day'] = __('performance.charts.weekdays_long.'.$params['weekday']);
+        }
+
+        if (isset($params['type'])) {
+            $params['format'] = BuildPerformanceCharts::formatName((string) $params['type']);
+        }
+
+        if (isset($params['metric'])) {
+            $params['goal'] = __('performance.goals.metrics.'.$params['metric']);
+        }
+
+        return __('performance.insights.'.$finding['key'], $params);
+    }
 }

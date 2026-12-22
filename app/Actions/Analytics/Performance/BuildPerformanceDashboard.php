@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\DB;
  */
 class BuildPerformanceDashboard
 {
+    /** Below this many views, the previous period is too thin for a percentage to mean anything. */
+    public const int MIN_BASELINE_VIEWS = 30;
+
     public const array RANGES = [7, 28, 90];
 
     /** Metrics summed over the period. */
@@ -221,10 +224,11 @@ class BuildPerformanceDashboard
     {
         $now = $this->totals($current);
         $before = $this->totals($previous);
+        $thinBaseline = $before['views'] !== null && $before['views'] < self::MIN_BASELINE_VIEWS;
         $metric = fn (?float $value, ?float $old): array => [
             'value' => $value,
             'previous' => $old,
-            'change' => $this->change($value, $old),
+            'change' => $thinBaseline ? null : $this->change($value, $old),
         ];
 
         $viewers = $this->viewers($current, $days, $end);
