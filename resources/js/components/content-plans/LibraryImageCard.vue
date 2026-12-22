@@ -34,7 +34,6 @@ import {
 } from '@/components/ui/tooltip';
 import { confirmDialog } from '@/composables/useAppDialog';
 import { isString } from '@/lib/helpers';
-
 import { destroy, move } from '@/routes/app/content-plans/images';
 
 const props = defineProps<{

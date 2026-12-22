@@ -47,7 +47,6 @@ import { confirmDialog } from '@/composables/useAppDialog';
 import debounce from '@/debounce';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { filled } from '@/lib/helpers';
-
 import { index as plans } from '@/routes/app/content-plans';
 import {
     destroyMany,
