@@ -65,6 +65,13 @@ function calendarDragDay(): CarbonImmutable
     return now('UTC')->startOfWeek()->addWeek()->addDays(2)->startOfDay();
 }
 
+/** The hour grid, three days from the given one. */
+function calendarDragHoursUrl(CarbonImmutable $day, array $query = []): string
+{
+    return route('app.calendar', ['view' => 'days', 'day' => $day->format('Y-m-d'), ...$query]);
+}
+
+/** The week, a row per channel. */
 function calendarDragWeekUrl(CarbonImmutable $day, array $query = []): string
 {
     return route('app.calendar', ['view' => 'week', 'week' => $day->format('Y-m-d'), ...$query]);
@@ -171,7 +178,7 @@ test('dragging a custom post onto an hour moves it to that hour', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-12");
     waitFor($page, "@calendar-slot-{$key}-12 @calendar-post-{$post->id}");
@@ -193,7 +200,7 @@ test('dragging onto a slot of its channel takes the slot\'s exact time in the qu
     $slotKey = calendarDragSlotKey($channel, $slotAt);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-posting-slot-{$slotKey}");
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-posting-slot-{$slotKey}");
@@ -217,7 +224,7 @@ test('a member who needs approval cannot drop a post on a posting time, as on th
     $slotKey = calendarDragSlotKey($channel, $day->setTime(15, 25));
     $this->actingAs($member);
 
-    $page = visit(calendarDragWeekUrl($day, ['slots' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['slots' => 1]));
     waitFor($page, "@calendar-posting-slot-{$slotKey}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragHoldRequests($page);
@@ -238,7 +245,7 @@ test('a custom post dropped on a free slot of its channel goes back into the que
     $slotKey = calendarDragSlotKey($channel, $slotAt);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-posting-slot-{$slotKey}");
     waitForState($page, "@post-schedule-mode-{$post->id}", "element.dataset.mode === 'custom'");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
@@ -264,7 +271,7 @@ test('dragging a queued post off its slot asks first; cancel leaves it', functio
     $post = calendarDragPost($channel, $queuedAt, mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
     waitFor($page, '@calendar-custom-time-dialog');
@@ -305,7 +312,7 @@ test('dragging a queued post off its slot asks first; cancel leaves it', functio
         'padding' => '24px 0px 16px',
         'gap' => '16px',
         'radius' => '10px',
-        'title' => ['16px', '20px', '550'],
+        'title' => ['16px', '20px', '500'],
         'strong' => ['650', 'italic'],
         'buttons' => [32, 32],
         'cancelFirst' => true,
@@ -329,7 +336,7 @@ test('confirming makes the queued post custom', function () {
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
     waitFor($page, '@calendar-custom-time-confirm');
@@ -353,7 +360,7 @@ test('ticking the box and confirming stores the choice and the next drop skips t
     $second = calendarDragPost($channel, $day->addDay()->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$first->id}");
     calendarDragOnto($page, "@calendar-post-{$first->id}", "@calendar-slot-{$key}-11");
     waitFor($page, '@calendar-custom-time-skip');
@@ -385,7 +392,7 @@ test('another user\'s choice to skip the dialog on this browser does not skip it
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     setBrowserStorageItem($page, $other, 'calendar.skipCustomTimeConfirm', true);
     $page->refresh();
@@ -404,7 +411,7 @@ test('ticking the box and cancelling stores nothing', function () {
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
     waitFor($page, '@calendar-custom-time-skip');
@@ -425,7 +432,7 @@ test('dropping a queued post on a free slot of its channel moves it there in the
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-posting-slot-{$slotKey}");
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-posting-slot-{$slotKey}");
@@ -537,7 +544,7 @@ test('drafts move and stay drafts; the No Date panel takes and gives them', func
     $draft = calendarDragPost($channel, null, PostStatus::Draft);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-undated-{$draft->id}");
     calendarDragOnto($page, "@calendar-undated-{$draft->id}", "@calendar-slot-{$key}-11");
     waitFor($page, "@calendar-slot-{$key}-11 @calendar-post-{$draft->id}");
@@ -594,7 +601,7 @@ test('a queued post dropped on No Date becomes a draft without a date and frees 
     $post = calendarDragPost($channel, $at, mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-post-{$post->id}");
     waitFor($page, '@calendar-undated-empty');
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
@@ -623,7 +630,7 @@ test('published posts are not draggable', function () {
     $movable = calendarDragPost($channel, $day->setTime(12, 0));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$movable->id}");
     waitForState($page, "@calendar-post-{$movable->id}", "element.dataset.calendarDraggable === 'true'");
 
@@ -646,7 +653,7 @@ test('a recurring post can be dragged and stays recurring', function () {
     ]);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     waitFor($page, "@calendar-post-recurring-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$day->format('Y-m-d')}-10");
@@ -670,7 +677,7 @@ test('the drop uses the display zone', function () {
     $post = calendarDragPost($channel, $tokyoDay->setTime(8, 30)->utc());
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($tokyoDay, ['tz' => 'Asia/Tokyo']));
+    $page = visit(calendarDragHoursUrl($tokyoDay, ['tz' => 'Asia/Tokyo']));
     waitFor($page, "@calendar-slot-{$key}-08 @calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-10");
     waitFor($page, "@calendar-slot-{$key}-10 @calendar-post-{$post->id}");
@@ -689,7 +696,7 @@ test('a post published meanwhile goes back and the reason is shown', function ()
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $post->forceFill(['status' => PostStatus::Published, 'published_at' => $at])->save();
@@ -716,7 +723,7 @@ test('a time that passed meanwhile is refused with the reason', function () {
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $this->travelTo($day->addDays(2));
@@ -739,7 +746,7 @@ test('two drops in a row both land', function () {
     $second = calendarDragPost($channel, $day->setTime(11, 0));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$first->id}");
     calendarDragAssertLive($page, "@calendar-post-{$second->id}");
     calendarDragWatchAnnouncer($page);
@@ -779,7 +786,7 @@ test('a move by a member who needs approval says it was sent for approval', func
     $post = calendarDragPost($channel, $day->setTime(10, 0), attributes: ['user_id' => $member->id]);
     $this->actingAs($member);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -808,7 +815,7 @@ test('a move answered while another is in flight is settled from the server, not
     $second = calendarDragPost($channel, $day->setTime(11, 0), attributes: ['user_id' => $member->id]);
     $this->actingAs($member);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$first->id}");
     calendarDragAssertLive($page, "@calendar-post-{$second->id}");
     calendarDragHoldResponses($page);
@@ -845,7 +852,7 @@ test('a drag that ends on its own cell sends nothing', function () {
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-10");
@@ -869,7 +876,7 @@ test('a post in the repeated hour of a daylight saving change dropped on its own
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($fallBack, ['tz' => 'America/New_York']));
+    $page = visit(calendarDragHoursUrl($fallBack, ['tz' => 'America/New_York']));
     waitFor($page, "@calendar-slot-{$key}-01 @calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-01");
@@ -886,7 +893,7 @@ test('the custom time dialog footer fits a phone', function () {
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$day->format('Y-m-d')}-11");
     waitFor($page, '@calendar-custom-time-dialog');
@@ -920,7 +927,7 @@ test('a mouse drag starts only after 4px', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-post-{$post->id}\"]').scrollIntoView({ block: 'center' })");
@@ -951,7 +958,7 @@ test('a touch press held 250ms drags the card', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day))->on()->iPadPro()->resize(1024, 1366);
+    $page = visit(calendarDragHoursUrl($day))->on()->iPadPro()->resize(1024, 1366);
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-slot-{$key}-12\"]').scrollIntoView({ block: 'center' })");
@@ -989,7 +996,7 @@ test('a sideways touch drag moves the post and does not swipe to another period'
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day))->on()->iPadPro()->resize(1024, 1366);
+    $page = visit(calendarDragHoursUrl($day))->on()->iPadPro()->resize(1024, 1366);
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $week = $page->script('location.search');
@@ -1036,7 +1043,7 @@ test('a touch swipe before 250ms scrolls and does not drag', function () {
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day))->on()->iPadPro()->resize(1024, 1366);
+    $page = visit(calendarDragHoursUrl($day))->on()->iPadPro()->resize(1024, 1366);
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-post-{$post->id}\"]').scrollIntoView({ block: 'center' })");
@@ -1070,7 +1077,7 @@ test('a tap still opens the post', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day))->on()->iPadPro()->resize(1024, 1366);
+    $page = visit(calendarDragHoursUrl($day))->on()->iPadPro()->resize(1024, 1366);
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->page()->locator("[data-testid=\"calendar-post-{$post->id}\"]")->tap();
@@ -1096,7 +1103,7 @@ test('mid-drag the preview, placeholder, hovered cell and hovered slot show the 
     $slotKey = calendarDragSlotKey($channel, $day->setTime(15, 25));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-posting-slot-{$slotKey}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-slot-{$key}-13\"]').scrollIntoView({ block: 'center' })");
@@ -1141,7 +1148,7 @@ test('the grid auto-scrolls near its bottom edge', function () {
     $post = calendarDragPost($channel, $day->setTime(1, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day))->resize(1280, 500);
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-time-grid\"]').scrollTop = 0");
@@ -1167,7 +1174,7 @@ test('Esc cancels a drag', function () {
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-slot-{$key}-12\"]').scrollIntoView({ block: 'center' })");
@@ -1204,7 +1211,7 @@ test('the release after Esc does not open the post it started from', function ()
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-slot-{$key}-12\"]').scrollIntoView({ block: 'center' })");
@@ -1239,7 +1246,7 @@ test('a drag ends when the window loses focus or the mouse button is already up'
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-slot-{$key}-12\"]').scrollIntoView({ block: 'center' })");
@@ -1311,7 +1318,7 @@ test('a drop in the week view announces the target once and then the move once',
     $post = calendarDragPost($channel, $from);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -1356,7 +1363,7 @@ test('a drag released outside every target returns the card and announces it onc
     $post = calendarDragPost($channel, $from);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -1386,7 +1393,7 @@ test('Esc announces that the card went back, once', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -1413,7 +1420,7 @@ test('the No Date panel highlights for a scheduled post, takes it and announces 
     $post = calendarDragPost($channel, $from);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-post-{$post->id}");
     waitFor($page, '@calendar-undated-empty');
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
@@ -1446,7 +1453,7 @@ test('dropping a dated draft on No Date announces it and toasts', function () {
     $draft = calendarDragPost($channel, $from, PostStatus::Draft);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-post-{$draft->id}");
     waitFor($page, '@calendar-undated-empty');
     calendarDragAssertLive($page, "@calendar-post-{$draft->id}");
@@ -1510,7 +1517,7 @@ test('a draft from the No Date panel announces where it is over, then its channe
     $draft = calendarDragPost($channel, null, PostStatus::Draft);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-undated-{$draft->id}");
     calendarDragAssertLive($page, "@calendar-undated-{$draft->id}");
     calendarDragWatchAnnouncer($page);
@@ -1534,7 +1541,7 @@ test('every draggable card describes how to drag it', function () {
     $draft = calendarDragPost($channel, null, PostStatus::Draft);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-post-{$post->id}");
     waitFor($page, "@calendar-undated-{$draft->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
@@ -1559,7 +1566,7 @@ test('a moved post toasts its new time', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-12");
@@ -1593,7 +1600,7 @@ test('a queued post that leaves the queue says its slot is free again', function
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-12");
@@ -1614,7 +1621,7 @@ test('toasts and announcements write dates in the order of the user\'s language'
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -1639,7 +1646,7 @@ test('toasts and announcements follow the user\'s 24-hour clock', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -1776,7 +1783,7 @@ test('a queued post dropped on another channel\'s slot at the same time asks fir
     $otherSlotKey = calendarDragSlotKey($other, $day->addDay()->setTime(9, 25));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-posting-slot-{$otherSlotKey}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-posting-slot-{$otherSlotKey}");
@@ -1801,7 +1808,7 @@ test('a move the server cannot take goes back with the generic error', function 
     $post = calendarDragPost($channel, $day->setTime(10, 0));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
     $post->delete();
@@ -1824,7 +1831,7 @@ test('a move lost to the network goes back with the generic error', function () 
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragBreakNetwork($page);
 
@@ -1845,7 +1852,7 @@ test('the click that ends a real mouse drag does not open the post', function ()
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
 
     calendarDragRealMouseRoundTrip($page, "@calendar-post-{$post->id}");
@@ -1868,7 +1875,7 @@ test('the click that ends a real mouse drag does not follow the draft link', fun
     $draft = calendarDragPost($channel, null, PostStatus::Draft);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     calendarDragAssertLive($page, "@calendar-undated-{$draft->id}");
 
     calendarDragRealMouseRoundTrip($page, "@calendar-undated-{$draft->id}");
@@ -1876,7 +1883,7 @@ test('the click that ends a real mouse drag does not follow the draft link', fun
     waitFor($page, "@calendar-slot-{$key}-11 @calendar-post-{$draft->id}");
     waitForGone($page, '@calendar-grid[aria-busy]');
 
-    $page->assertPathIs(route('app.calendar', ['view' => 'week'], absolute: false))
+    $page->assertPathIs(route('app.calendar', ['view' => 'days'], absolute: false))
         ->assertNoJavaScriptErrors();
 });
 
@@ -1888,7 +1895,7 @@ test('Esc on the custom time dialog sends the card back and the next confirm sti
     $post = calendarDragPost($channel, $queuedAt, mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
@@ -1925,7 +1932,7 @@ test('the custom time dialog, the toast and the announcement use the display zon
     $post = calendarDragPost($channel, $queuedAt, mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['tz' => 'Asia/Tokyo']));
+    $page = visit(calendarDragHoursUrl($day, ['tz' => 'Asia/Tokyo']));
     waitFor($page, "@calendar-slot-{$key}-18 @calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -1955,7 +1962,7 @@ test('the custom time dialog follows the user\'s 24-hour clock', function () {
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['tz' => 'Asia/Tokyo']));
+    $page = visit(calendarDragHoursUrl($day, ['tz' => 'Asia/Tokyo']));
     waitFor($page, "@calendar-slot-{$key}-18 @calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-20");
@@ -2086,7 +2093,7 @@ test('the card a member who needs approval moved is no longer draggable', functi
     $post = calendarDragPost($channel, $day->setTime(10, 0), attributes: ['user_id' => $member->id]);
     $this->actingAs($member);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
     waitFor($page, '@calendar-reschedule-approval-toast');
@@ -2106,7 +2113,7 @@ test('a pointercancel, a hidden tab or a period change ends a drag without sendi
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     $page->script("document.querySelector('[data-testid=\"calendar-slot-{$key}-12\"]').scrollIntoView({ block: 'center' })");
 
@@ -2137,7 +2144,7 @@ test('a pointercancel, a hidden tab or a period change ends a drag without sendi
         ->and(calendarDragCellOf($page, $post))->toBe("calendar-slot-{$key}-10")
         ->and($post->refresh()->scheduled_at->equalTo($at))->toBeTrue();
 
-    $nextKey = $day->addWeek()->format('Y-m-d');
+    $nextKey = $day->addDays(3)->format('Y-m-d');
     $dragging = calendarGesture($page, <<<JS
         await down(center('@calendar-post-{$post->id}'));
         await move(center('@calendar-slot-{$key}-12'));
@@ -2169,7 +2176,7 @@ test('the card sits in its new cell while the move is on its way and stays there
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragHoldRequests($page);
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-12");
@@ -2194,7 +2201,7 @@ test('a card whose move is on its way cannot be dragged again until it lands', f
     $post = calendarDragPost($channel, $day->setTime(10, 0));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragHoldRequests($page);
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-12");
@@ -2337,7 +2344,7 @@ test('the hour skipped by the start of daylight saving is not a drop target', fu
     $post = calendarDragPost($channel, $sunday->setTime(10, 0)->utc());
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($sunday));
+    $page = visit(calendarDragHoursUrl($sunday));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
 
     $keys = $page->script("[...document.querySelectorAll('[data-testid^=\"calendar-slot-{$key}-\"]')].map((cell) => cell.dataset.calendarDrop ?? null)");
@@ -2357,7 +2364,7 @@ test('the hour skipped by the start of daylight saving is not highlighted and of
     $post = calendarDragPost($channel, $sunday->setTime(10, 0)->utc());
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($sunday));
+    $page = visit(calendarDragHoursUrl($sunday));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
 
     $cells = $page->script(<<<JS
@@ -2398,7 +2405,7 @@ test('the grid auto-scrolls near its top edge', function () {
     $post = calendarDragPost($channel, $day->setTime(22, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day))->resize(1280, 500);
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
 
@@ -2461,7 +2468,7 @@ test('the context menu does not open during a drag', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
 
     $prevented = calendarGesture($page, <<<JS
@@ -2495,7 +2502,7 @@ test('a move cancelled by going Back sends nothing more and announces the return
     $post = calendarDragPost($channel, $at);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day->subWeek()));
+    $page = visit(calendarDragHoursUrl($day->subDays(3)));
     $page->click('@calendar-next');
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -2505,7 +2512,7 @@ test('a move cancelled by going Back sends nothing more and announces the return
 
     $page->script('history.back()');
     waitForCondition($page, "window.__announcements.includes('".__('calendar.reschedule.announce.returned')."')");
-    waitForCondition($page, "new URLSearchParams(location.search).get('week') === '{$day->subWeek()->format('Y-m-d')}'");
+    waitForCondition($page, "new URLSearchParams(location.search).get('day') === '{$day->subDays(3)->format('Y-m-d')}'");
     waitForGone($page, "@calendar-post-{$post->id}");
 
     expect(array_count_values(calendarDragAnnouncements($page))[__('calendar.reschedule.announce.returned')])->toBe(1)
@@ -2515,15 +2522,15 @@ test('a move cancelled by going Back sends nothing more and announces the return
         ->assertNoJavaScriptErrors();
 });
 
-test('a move still saving when the week changes does not bring the old week back', function () {
+test('a move still saving when the days change does not bring the old days back', function () {
     [$user, $channel] = calendarDragSetup();
     $day = calendarDragDay();
     $key = $day->format('Y-m-d');
-    $nextWeek = $day->addWeek()->startOfWeek()->format('Y-m-d');
+    $nextDay = $day->addDays(3)->format('Y-m-d');
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragHoldResponses($page);
@@ -2531,14 +2538,14 @@ test('a move still saving when the week changes does not bring the old week back
     waitForCondition($page, 'window.__heldResponses.length === 1');
 
     $page->click('@calendar-next');
-    waitFor($page, "@calendar-column-{$nextWeek}");
+    waitFor($page, "@calendar-column-{$nextDay}");
     $page->script('window.__releaseHeldResponses()');
     waitFor($page, '@calendar-reschedule-success-toast');
     waitForGone($page, '@calendar-grid[aria-busy]');
 
     expect($post->refresh()->scheduled_at->equalTo($day->setTime(12, 0)))->toBeTrue();
-    $page->assertScript("new URLSearchParams(location.search).get('week')", $nextWeek)
-        ->assertPresent("@calendar-column-{$nextWeek}")
+    $page->assertScript("new URLSearchParams(location.search).get('day')", $nextDay)
+        ->assertPresent("@calendar-column-{$nextDay}")
         ->assertMissing("@calendar-column-{$key}")
         ->assertNoJavaScriptErrors();
 });
@@ -2553,7 +2560,7 @@ test('a move by a member who needs approval says so even when the status filter 
     $post = calendarDragPost($channel, $day->setTime(10, 0), attributes: ['user_id' => $member->id]);
     $this->actingAs($member);
 
-    $page = visit(calendarDragWeekUrl($day, ['status' => 'scheduled']));
+    $page = visit(calendarDragHoursUrl($day, ['status' => 'scheduled']));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
@@ -2575,7 +2582,7 @@ test('the custom time dialog writes the dates in the order of the user\'s langua
     $post = calendarDragPost($channel, $queuedAt, mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
     waitFor($page, '@calendar-custom-time-dialog');
@@ -2595,7 +2602,7 @@ test('a queued post dropped on its channel\'s slot past the queue window asks fi
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-posting-slot-{$slotKey}");
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-posting-slot-{$slotKey}");
@@ -2619,7 +2626,7 @@ test('the custom time dialog shows the year of a date in another year', function
     $post = calendarDragPost($channel, $queuedAt, mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
     waitFor($page, '@calendar-custom-time-dialog');
@@ -2635,7 +2642,7 @@ test('a post that comes due while it is being dragged goes back without a reques
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -2675,7 +2682,7 @@ test('an older move answered after a newer one keeps both cards where they were 
     $second = calendarDragPost($channel, $day->setTime(11, 0));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$first->id}");
     calendarDragAssertLive($page, "@calendar-post-{$second->id}");
     calendarDragHoldRequests($page);
@@ -2732,7 +2739,7 @@ test('a move into a free slot updates the posting slots shown, even when the URL
     $post = calendarDragPost($channel, $queuedAt, mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     $page->assertScript("new URLSearchParams(location.search).has('slots')", false);
     waitFor($page, '@calendar-posting-slot-'.calendarDragSlotKey($channel, $slotAt));
     waitFor($page, "@calendar-post-{$post->id}");
@@ -2755,7 +2762,7 @@ test('a post that leaves the week while it moves goes back instead of claiming i
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -2805,7 +2812,7 @@ test('an older move refused by the server and answered after a newer one still s
     $second = calendarDragPost($channel, $day->setTime(11, 0));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     calendarDragAssertLive($page, "@calendar-post-{$first->id}");
     calendarDragAssertLive($page, "@calendar-post-{$second->id}");
     calendarDragHoldRequests($page);
@@ -2833,7 +2840,7 @@ test('a move answered after the view changed is not announced as done without kn
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
@@ -2870,7 +2877,7 @@ test('a move answered after the view changed is still confirmed when the new vie
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragHoldRequests($page);
@@ -2898,7 +2905,7 @@ test('a custom time confirmed after its time has passed sends nothing and return
     $post = calendarDragPost($channel, $day->setTime(9, 25), mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day));
+    $page = visit(calendarDragHoursUrl($day));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragWatchAnnouncer($page);
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
@@ -2944,7 +2951,7 @@ test('a custom time confirmed while it is still ahead keeps the time the dialog 
     $post = calendarDragPost($channel, $at, mode: ScheduleMode::Queue);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($now->startOfDay()));
+    $page = visit(calendarDragHoursUrl($now->startOfDay()));
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-{$now->format('H')}");
@@ -2984,7 +2991,7 @@ test('a move that does not touch No Date leaves the open No Date list as it is',
     $draft = calendarDragPost($channel, null, PostStatus::Draft);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-undated-{$draft->id}");
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
@@ -3017,7 +3024,7 @@ test('a draft already in No Date is not highlighted as a drop on the panel, is r
     $draft = calendarDragPost($channel, null, PostStatus::Draft);
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-undated-{$draft->id}");
     calendarDragAssertLive($page, "@calendar-undated-{$draft->id}");
     calendarDragWatchAnnouncer($page);
@@ -3053,7 +3060,7 @@ test('a member who needs approval takes a post off the schedule into No Date wit
     $post = calendarDragPost($channel, $day->setTime(10, 0), attributes: ['user_id' => $member->id]);
     $this->actingAs($member);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]));
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]));
     waitFor($page, "@calendar-post-{$post->id}");
     waitFor($page, '@calendar-undated-empty');
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
@@ -3075,7 +3082,7 @@ test('a touch press held on a post drags it into No Date', function () {
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day, ['undated' => 1]))->on()->iPadPro()->resize(1366, 1024);
+    $page = visit(calendarDragHoursUrl($day, ['undated' => 1]))->on()->iPadPro()->resize(1366, 1024);
     waitFor($page, "@calendar-post-{$post->id}");
     waitFor($page, '@calendar-undated-empty');
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
@@ -3107,7 +3114,7 @@ test('the reload that settles a move answered after a view change never brings b
     $post = calendarDragPost($channel, $day->setTime(10, 30));
     $this->actingAs($user);
 
-    $page = visit(calendarDragWeekUrl($day))->resize(1600, 900);
+    $page = visit(calendarDragHoursUrl($day))->resize(1600, 900);
     waitFor($page, "@calendar-post-{$post->id}");
     calendarDragAssertLive($page, "@calendar-post-{$post->id}");
     calendarDragHoldRequests($page);
@@ -3155,4 +3162,76 @@ test('the reload that settles a move answered after a view change never brings b
     $page->assertScript("new URLSearchParams(location.search).get('status')", 'drafts')
         ->assertNoJavaScriptErrors();
     expect($post->refresh()->scheduled_at->equalTo($day->setTime(12, 0)))->toBeTrue();
+});
+
+test('dragging a post to another day of its row in the week keeps the clock time', function () {
+    [$user, $channel] = calendarDragSetup();
+    $day = calendarDragDay();
+    $from = $day->setTime(14, 35);
+    $to = $from->addDay();
+    $post = calendarDragPost($channel, $from);
+    $this->actingAs($user);
+
+    $page = visit(calendarDragWeekUrl($day));
+    waitFor($page, "@calendar-post-{$post->id}");
+    calendarDragAssertLive($page, "@calendar-post-{$post->id}");
+    calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-cell-{$channel->id}-{$to->format('Y-m-d')}");
+    waitFor($page, "@calendar-cell-{$channel->id}-{$to->format('Y-m-d')} @calendar-post-{$post->id}");
+    waitForGone($page, '@calendar-grid[aria-busy]');
+
+    expect($post->refresh()->scheduled_at->equalTo($to))->toBeTrue();
+    $page->assertNoJavaScriptErrors();
+});
+
+test('the week refuses a post on the row or the posting time of another channel', function () {
+    [$user, $channel] = calendarDragSetup();
+    $other = SocialAccount::factory()->x()->create([
+        'workspace_id' => $channel->workspace_id,
+        'timezone' => 'UTC',
+        'posting_schedule' => PostingSchedule::empty()->withTime(calendarDragDay()->addDay()->dayOfWeek, '11:00'),
+    ]);
+    $day = calendarDragDay();
+    $from = $day->setTime(14, 35);
+    $post = calendarDragPost($channel, $from);
+    $this->actingAs($user);
+
+    $page = visit(calendarDragWeekUrl($day));
+    waitFor($page, "@calendar-post-{$post->id}");
+    calendarDragAssertLive($page, "@calendar-post-{$post->id}");
+    $cell = "@calendar-cell-{$other->id}-{$day->addDay()->format('Y-m-d')}";
+    $slot = '@calendar-posting-slot-'.calendarDragSlotKey($other, $day->addDay()->setTime(11, 0));
+    waitFor($page, $slot);
+
+    expect(calendarGesture($page, <<<JS
+        await down(center('@calendar-post-{$post->id}'));
+        await move(center('{$cell}'));
+        const overCell = query('{$cell}').dataset.dropOver ?? null;
+        await move(center('{$slot}'));
+        const overSlot = query('{$slot}').dataset.dropOver ?? null;
+        const dragging = state().dragging;
+        await up(center('{$slot}'));
+
+        return { overCell, overSlot, dragging };
+    JS))->toBe(['overCell' => null, 'overSlot' => null, 'dragging' => true]);
+
+    letPageRun($page, 300);
+    expect($post->refresh()->scheduled_at->equalTo($from))->toBeTrue();
+    $page->assertNoJavaScriptErrors();
+});
+
+test('an empty day of a row in the week opens the composer for that channel and day', function () {
+    [$user, $channel] = calendarDragSetup();
+    $other = SocialAccount::factory()->x()->create(['workspace_id' => $channel->workspace_id, 'timezone' => 'UTC']);
+    $day = calendarDragDay();
+    $this->actingAs($user);
+
+    $page = visit(calendarDragWeekUrl($day));
+    waitFor($page, "@calendar-add-{$other->id}-{$day->format('Y-m-d')}");
+    $page->click("@calendar-add-{$other->id}-{$day->format('Y-m-d')}");
+    waitForOpen($page, '@post-composer-dialog');
+
+    $page->assertVisible("@composer-account-{$other->id}")
+        ->assertMissing("@composer-account-{$channel->id}")
+        ->assertMissing("@calendar-add-{$other->id}-{$day->subWeeks(2)->format('Y-m-d')}")
+        ->assertNoJavaScriptErrors();
 });

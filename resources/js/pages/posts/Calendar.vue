@@ -429,6 +429,12 @@ const composeAt = (utcIso: string): void =>
         socialAccountIds: composerAccounts(),
     });
 
+const composeForChannel = (utcIso: string, channelId: string): void =>
+    openPostComposer({
+        date: date.formatUtcForDateTimeLocalInput(utcIso),
+        socialAccountIds: [channelId],
+    });
+
 const expandedDays = ref<string[]>([]);
 
 const mobileTitle = computed(() => {
@@ -720,6 +726,7 @@ const goToDay = (key: string): void => {
                         :timezone="timezone"
                         :now="now"
                         :can-create-post="canCreatePost"
+                        @compose="composeForChannel"
                     />
 
                     <CalendarTimeGrid

@@ -112,6 +112,8 @@ export const calendarTargetKey = (target: CalendarDropTarget): string => {
             return `hour-${target.at}`;
         case 'day':
             return `day-${target.dayKey}`;
+        case 'lane':
+            return `lane-${target.channelId}-${target.dayKey}`;
         case 'slot':
             return `slot-${target.channelId}-${target.at}`;
         default:

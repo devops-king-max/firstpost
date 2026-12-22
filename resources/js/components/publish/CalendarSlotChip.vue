@@ -19,6 +19,8 @@ const props = defineProps<{
     timezone: string;
     canCreatePost: boolean;
     compact?: boolean;
+    /** On a channel's own row, where only that channel's posts may land. */
+    inLane?: boolean;
 }>();
 
 const time = computed(() =>
@@ -37,6 +39,7 @@ const dropTarget = computed(
         at: props.postingSlot.at,
         channelId: props.postingSlot.channel_id,
         queueable: props.postingSlot.queueable,
+        inLane: props.inLane,
     }),
 );
 

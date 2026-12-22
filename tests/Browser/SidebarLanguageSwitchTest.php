@@ -40,13 +40,13 @@ test('switching language in the sidebar translates the page in place', function 
     openSidebarSubmenu($page, '@sidebar-language-trigger', '@sidebar-language-search');
     $page->click('@sidebar-language-option-ja');
 
-    $japanese = __('sidebar.groups.posts', [], 'ja');
+    $japanese = __('sidebar.calendar', [], 'ja');
 
     waitForCondition($page, "document.body.innerText.includes('{$japanese}')");
 
     $page->assertNoJavaScriptErrors();
     $page->assertSee($japanese)
-        ->assertDontSee(__('sidebar.groups.posts', [], 'en'))
+        ->assertDontSee(__('sidebar.calendar', [], 'en'))
         ->assertScript('window.__notReloaded === true', true)
         ->assertNoJavaScriptErrors();
 

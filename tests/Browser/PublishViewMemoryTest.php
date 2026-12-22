@@ -28,35 +28,30 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
-test('the publish menu link opens the list until another view is picked', function () {
-    $publishLink = route('app.posts.index', absolute: false);
+test('the calendar menu link opens the week, whatever view was picked', function () {
+    $calendarPath = route('app.calendar', ['view' => 'week'], absolute: false);
 
-    $page = visit(route('app.insights'))->resize(1280, 900);
-    waitFor($page, "[data-testid=\"nav-{$publishLink}\"]");
-
-    $page->click("@nav-{$publishLink}");
-    waitForPath($page, route('app.posts.index', absolute: false));
-
-    $page->assertNoJavaScriptErrors();
-});
-
-test('the publish menu link reopens the board picked in the view switch', function () {
     $page = visit(route('app.posts.index'))->resize(1280, 900);
     waitFor($page, '@schedule-view-board');
-
     $page->click('@schedule-view-board');
     waitFor($page, '@board-column-draft');
-
     expect(browserStorageItem($page, $this->user, 'publish.view'))->toBe('board');
 
     $page->click("@nav-{$this->insightsPath}");
     waitForPath($page, route('app.insights', absolute: false));
 
-    $boardPath = route('app.posts.board', absolute: false);
-    $page->click("@nav-{$boardPath}");
-    waitForPath($page, route('app.posts.board', absolute: false));
-    waitFor($page, '@board-column-draft');
+    waitFor($page, "[data-testid=\"nav-{$calendarPath}\"]");
+    $page->click("@nav-{$calendarPath}");
+    waitForPath($page, $calendarPath);
+    waitFor($page, '@calendar-channel-week');
+    $page->assertNoJavaScriptErrors();
+});
 
+test('a channel publish link opens the list until another view is picked', function () {
+    $page = visit(route('app.insights'))->resize(1280, 900);
+    waitFor($page, "@sidebar-channel-{$this->channel->id}");
+    $page->click("@sidebar-channel-{$this->channel->id}");
+    waitForPath($page, route('app.channels.publish', $this->channel, absolute: false));
     $page->assertNoJavaScriptErrors();
 });
 
@@ -92,8 +87,8 @@ test('landing on the calendar through a redirect keeps the view the user picked'
 
     expect(browserStorageItem($page, $this->user, 'publish.view'))->toBe('board');
 
-    $boardPath = route('app.posts.board', absolute: false);
-    waitFor($page, "[data-testid=\"nav-{$boardPath}\"]");
+    $page->click("@sidebar-channel-{$this->channel->id}");
+    waitForPath($page, route('app.channels.board', $this->channel, absolute: false));
     $page->assertNoJavaScriptErrors();
 });
 
@@ -141,14 +136,15 @@ test('going back to the list keeps the board as the view the user picked', funct
 
     expect(browserStorageItem($page, $this->user, 'publish.view'))->toBe('board');
 
-    $boardPath = route('app.posts.board', absolute: false);
-    waitFor($page, "[data-testid=\"nav-{$boardPath}\"]");
+    $page->click("@sidebar-channel-{$this->channel->id}");
+    waitForPath($page, route('app.channels.board', $this->channel, absolute: false));
     $page->assertNoJavaScriptErrors();
 });
 
 test('the view the user picked follows them to another workspace', function () {
     $second = Workspace::factory()->create(['user_id' => $this->user->id, 'account_id' => $this->user->account_id]);
     $second->members()->attach($this->user->id, membershipPivot('admin'));
+    $channel = SocialAccount::factory()->create(['workspace_id' => $second->id, 'platform' => Platform::LinkedIn]);
 
     $page = visit(route('app.posts.index'))->resize(1280, 900);
     waitFor($page, '@schedule-view-board');
@@ -164,10 +160,12 @@ test('the view the user picked follows them to another workspace', function () {
     waitForDatabase($page, fn () => $this->user->fresh()->current_workspace_id === $second->id);
     waitForPath($page, route('app.calendar', absolute: false));
 
-    $boardPath = route('app.posts.board', absolute: false);
-    waitFor($page, "[data-testid=\"nav-{$boardPath}\"]");
-    $page->click("@nav-{$boardPath}");
-    waitForPath($page, $boardPath);
+    // Every request of a test shares one user object, which still holds the first workspace.
+    $this->actingAs($this->user->fresh());
+    $page->refresh();
+    waitFor($page, "@sidebar-channel-{$channel->id}");
+    $page->click("@sidebar-channel-{$channel->id}");
+    waitForPath($page, route('app.channels.board', $channel, absolute: false));
     waitFor($page, '@board-column-draft');
 
     $page->assertNoJavaScriptErrors();

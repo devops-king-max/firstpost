@@ -23,6 +23,6 @@ test('the app renders in the user locale right after logging in', function () {
 
     waitForCondition($page, "location.pathname !== '/login'");
 
-    $page->assertSee(__('sidebar.groups.posts', [], 'ja'))
-        ->assertDontSee(__('sidebar.groups.posts', [], 'en'));
+    $page->assertSee(__('sidebar.calendar', [], 'ja'))
+        ->assertDontSee(__('sidebar.calendar', [], 'en'));
 });

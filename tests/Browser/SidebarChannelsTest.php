@@ -205,7 +205,7 @@ test('the sidebar cannot be collapsed', function () {
     $page->assertNoJavaScriptErrors();
 });
 
-test('an expanded channel shows its scheduled count on the Publish item', function () {
+test('an expanded channel shows its scheduled count on its Publish item', function () {
     $user = sidebarChannelsUser('admin');
     $channel = SocialAccount::factory()->threads()->create(['workspace_id' => $user->current_workspace_id]);
     $empty = SocialAccount::factory()->linkedin()->create(['workspace_id' => $user->current_workspace_id]);
@@ -224,8 +224,7 @@ test('an expanded channel shows its scheduled count on the Publish item', functi
     $page->click("@sidebar-channel-{$channel->id}-toggle");
     waitFor($page, "@sidebar-channel-{$channel->id}-publish-count");
 
-    $page->assertSeeIn('@sidebar-publish-count', '3')
-        ->assertSeeIn("@sidebar-channel-{$channel->id}-publish-count", '3')
+    $page->assertSeeIn("@sidebar-channel-{$channel->id}-publish-count", '3')
         ->click("@sidebar-channel-{$empty->id}-toggle");
     waitFor($page, "@sidebar-channel-{$empty->id}-publish");
 

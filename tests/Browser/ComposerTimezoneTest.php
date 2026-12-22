@@ -304,7 +304,7 @@ test('a calendar hour opens the composer at the same moment, shown in the channe
     $day = now('America/Sao_Paulo')->addDays(2)->format('Y-m-d');
     $this->actingAs($user);
 
-    $page = visit(route('app.channels.calendar', ['account' => $warsaw->id, 'view' => 'week', 'week' => $day, 'tz' => 'America/Sao_Paulo']));
+    $page = visit(route('app.channels.calendar', ['account' => $warsaw->id, 'view' => 'days', 'day' => $day, 'tz' => 'America/Sao_Paulo']));
     waitFor($page, "@calendar-add-{$day}-10");
     $page->click("@calendar-add-{$day}-10");
     waitFor($page, "@composer-caption-{$warsaw->id}");

@@ -226,8 +226,8 @@ test('the time format offers two clocks, keeps its value after a language change
     $page->assertSeeIn('@preferences-time-format-value', $label)->assertNoJavaScriptErrors();
     expect($user->fresh()->time_format)->toBe(TimeFormat::TwelveHour);
 
-    $page = visit(route('app.calendar', ['view' => 'week']));
-    waitFor($page, '@calendar-slot-'.now()->startOfWeek()->format('Y-m-d').'-14');
+    $page = visit(route('app.calendar', ['view' => 'days']));
+    waitFor($page, '@calendar-slot-'.now($user->fresh()->timezone)->format('Y-m-d').'-14');
 
     $page->assertScript("document.body.innerText.includes('2 PM')", true)
         ->assertNoJavaScriptErrors();

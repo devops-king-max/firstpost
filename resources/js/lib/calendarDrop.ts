@@ -5,7 +5,14 @@ import type { PostCard } from '@/types/publish';
 export type CalendarDropTarget =
     | { kind: 'hour'; at: string }
     | { kind: 'day'; dayKey: string }
-    | { kind: 'slot'; at: string; channelId: string; queueable: boolean }
+    | { kind: 'lane'; dayKey: string; channelId: string }
+    | {
+          kind: 'slot';
+          at: string;
+          channelId: string;
+          queueable: boolean;
+          inLane?: boolean;
+      }
     | { kind: 'undated' };
 
 /**
@@ -148,6 +155,42 @@ const isInHourOf = (
     return hourOf(post.scheduled_at) === hourOf(at);
 };
 
+/**
+ * A row of the channel week belongs to one channel and a drag never changes a post's channel, so the row's days
+ * and posting times refuse the posts of the others.
+ */
+const isInAnotherLane = (
+    post: PostCard,
+    target: CalendarDropTarget,
+): boolean => {
+    if (target.kind === 'lane') {
+        return target.channelId !== post.social_account_id;
+    }
+
+    if (target.kind === 'slot' && target.inLane) {
+        return target.channelId !== post.social_account_id;
+    }
+
+    return false;
+};
+
+const instantOn = (
+    post: PostCard,
+    target: Exclude<CalendarDropTarget, { kind: 'undated' }>,
+    timezone: string,
+    now: dayjs.Dayjs,
+): dayjs.Dayjs | undefined => {
+    if (target.kind === 'day' || target.kind === 'lane') {
+        return instantOnDay(post, target.dayKey, timezone, now);
+    }
+
+    if (target.kind === 'hour') {
+        return instantInHour(target.at, now);
+    }
+
+    return dayjs.utc(target.at);
+};
+
 export const dropInstant = (
     post: PostCard,
     target: CalendarDropTarget,
@@ -158,16 +201,15 @@ export const dropInstant = (
         return post.scheduled_at !== null ? null : undefined;
     }
 
+    if (isInAnotherLane(post, target)) {
+        return undefined;
+    }
+
     if (target.kind === 'hour' && isInHourOf(post, target.at, timezone)) {
         return undefined;
     }
 
-    const instant =
-        target.kind === 'day'
-            ? instantOnDay(post, target.dayKey, timezone, now)
-            : target.kind === 'hour'
-              ? instantInHour(target.at, now)
-              : dayjs.utc(target.at);
+    const instant = instantOn(post, target, timezone, now);
 
     if (
         !instant ||

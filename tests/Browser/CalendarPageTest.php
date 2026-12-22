@@ -71,7 +71,7 @@ function calendarChipSlot(mixed $page, Post $post): ?string
     return $page->script("document.querySelector('[data-testid=\"calendar-post-{$post->id}\"]')?.closest('[data-testid^=\"calendar-slot-\"]')?.dataset.testid ?? null");
 }
 
-test('the week grid places posts in their hour row, stacked as compact rows when they share it', function () {
+test('the hour grid places posts in their hour row, stacked as compact rows when they share it', function () {
     [$user, $linkedin, $x] = calendarPageSetup();
     $weekStart = now('UTC')->startOfWeek()->addWeek();
     $day = $weekStart->copy()->addDays(2);
@@ -83,7 +83,7 @@ test('the week grid places posts in their hour row, stacked as compact rows when
 
     $this->actingAs($user);
 
-    $page = visit(route('app.calendar', ['view' => 'week', 'week' => $weekStart->format('Y-m-d')]));
+    $page = visit(route('app.calendar', ['view' => 'days', 'day' => $dayKey]));
     waitFor($page, "@calendar-post-{$first->id}");
 
     expect(calendarChipSlot($page, $first))->toBe("calendar-slot-{$dayKey}-14")
@@ -110,23 +110,23 @@ test('the week grid places posts in their hour row, stacked as compact rows when
     expect($layout)->toBe([
         'stacked' => true,
         'sameWidth' => true,
-        'hourOffset' => 14 * 106,
+        'hourOffset' => 13 * 30 + 106,
         'inSlot' => true,
     ]);
 
     $page->assertNoJavaScriptErrors();
 });
 
-test('the week grid has no now line and scrolls to the current hour', function () {
+test('the hour grid has no now line and scrolls to the current hour when it is empty', function () {
     [$user] = calendarPageSetup();
     $this->actingAs($user);
 
-    $page = visit(route('app.calendar', ['view' => 'week']));
+    $page = visit(route('app.calendar', ['view' => 'days']));
     waitFor($page, '@calendar-time-grid');
 
     $page->assertMissing('@calendar-now-line')
         ->assertScript(
-            '(() => { const grid = document.querySelector(\'[data-testid="calendar-time-grid"]\'); return grid.scrollTop === Math.min('.(now('UTC')->hour * 106).', grid.scrollHeight - grid.clientHeight); })()',
+            '(() => { const grid = document.querySelector(\'[data-testid="calendar-time-grid"]\'); return grid.scrollTop === Math.min('.(now('UTC')->hour * 30).', grid.scrollHeight - grid.clientHeight); })()',
             true,
         )
         ->assertNoJavaScriptErrors();
@@ -143,8 +143,8 @@ test('the calendar honours the channels filter and the display time zone', funct
     $this->actingAs($user);
 
     $page = visit(route('app.calendar', [
-        'view' => 'week',
-        'week' => $weekStart->format('Y-m-d'),
+        'view' => 'days',
+        'day' => $day->format('Y-m-d'),
         'channels' => [$x->id],
         'tz' => 'Asia/Tokyo',
     ]))->resize(1600, 900);
@@ -163,7 +163,7 @@ test('the calendar honours the channels filter and the display time zone', funct
     $page->assertNoJavaScriptErrors();
 });
 
-test('an overflowing week hour expands in place', function () {
+test('an overflowing hour expands in place', function () {
     [$user, $linkedin, $x] = calendarPageSetup();
     $weekStart = now('UTC')->startOfWeek()->addWeek();
     $day = $weekStart->copy()->addDays(2);
@@ -173,7 +173,7 @@ test('an overflowing week hour expands in place', function () {
 
     $this->actingAs($user);
 
-    $page = visit(route('app.calendar', ['view' => 'week', 'week' => $weekStart->format('Y-m-d')]));
+    $page = visit(route('app.calendar', ['view' => 'days', 'day' => $dayKey]));
     waitFor($page, "@calendar-more-{$dayKey}-11");
 
     $page->assertSeeIn("@calendar-more-{$dayKey}-11", '+2')
@@ -184,7 +184,7 @@ test('an overflowing week hour expands in place', function () {
     $page->assertVisible("@calendar-post-{$posts[2]->id}")
         ->assertVisible("@calendar-post-{$posts[3]->id}")
         ->assertMissing("@calendar-more-{$dayKey}-11")
-        ->assertScript('location.pathname', route('app.calendar', ['view' => 'week'], absolute: false))
+        ->assertScript('location.pathname', route('app.calendar', ['view' => 'days'], absolute: false))
         ->assertNoJavaScriptErrors();
 });
 
@@ -326,11 +326,8 @@ test('show posting times renders empty slots in the week and month views', funct
 
     $page->hover("@calendar-posting-slot-{$slotKey}");
     $page->assertSeeIn("@calendar-posting-slot-{$slotKey}", __('posts.publish.add_post_in_slot'));
-    expect($page->script("document.querySelector('[data-testid=\"calendar-add-{$day->format('Y-m-d')}-15\"]').getBoundingClientRect().height"))
-        ->toBe($page->script("document.querySelector('[data-testid=\"calendar-posting-slot-{$slotKey}\"]').getBoundingClientRect().height"));
-
-    expect($page->script("document.querySelector('[data-testid=\"calendar-posting-slot-{$slotKey}\"]').closest('[data-testid^=\"calendar-slot-\"]').dataset.testid"))
-        ->toBe("calendar-slot-{$day->format('Y-m-d')}-15");
+    expect($page->script("document.querySelector('[data-testid=\"calendar-posting-slot-{$slotKey}\"]').closest('[data-testid^=\"calendar-cell-\"]').dataset.testid"))
+        ->toBe("calendar-cell-{$linkedin->id}-{$day->format('Y-m-d')}");
 
     $page->script(<<<'JS'
         (() => {
@@ -357,7 +354,7 @@ test('show posting times renders empty slots in the week and month views', funct
         ->assertScript("window.__partialData.every((only) => !only.split(',').includes('slots'))", true);
 
     $page->refresh();
-    waitFor($page, "@calendar-slot-{$day->format('Y-m-d')}-15");
+    waitFor($page, "@calendar-cell-{$linkedin->id}-{$day->format('Y-m-d')}");
     $page->assertMissing("@calendar-posting-slot-{$slotKey}");
 
     $month = visit(route('app.calendar', ['view' => 'month', 'month' => $day->format('Y-m-d')]));
@@ -665,7 +662,7 @@ test('a details action reloads the calendar and the details show the new status'
         ->assertNoJavaScriptErrors();
 });
 
-test('on a phone the week shows its seven days in columns with their posts', function () {
+test('on a phone the week shows its seven days in columns with a row per channel', function () {
     [$user, $linkedin, $x] = calendarPageSetup();
     $weekStart = now('UTC')->startOfWeek()->addWeek();
     $first = calendarPagePost($linkedin, $weekStart->copy()->addDays(2)->setTime(9, 0));
@@ -674,14 +671,14 @@ test('on a phone the week shows its seven days in columns with their posts', fun
     $this->actingAs($user);
 
     $page = visit(route('app.calendar', ['view' => 'week', 'week' => $weekStart->format('Y-m-d')]))->resize(390, 844);
-    waitFor($page, '@calendar-time-grid');
+    waitFor($page, '@calendar-channel-week');
 
     expect($page->script('document.querySelectorAll(\'[data-testid^="calendar-column-"]\').length'))->toBe(7);
     expect($page->script('[...document.querySelectorAll(\'[data-testid^="calendar-add-"]\')].every((button) => button.getBoundingClientRect().width === 0)'))->toBeTrue();
 
     $page->assertPresent("@calendar-post-{$first->id}")
         ->assertPresent("@calendar-post-{$second->id}")
-        ->assertScript("(() => { const box = document.querySelector('[data-testid=\"calendar-post-{$first->id}\"]').getBoundingClientRect(); return box.height === 28 && box.width >= box.height; })()", true)
+        ->assertScript("(() => { const box = document.querySelector('[data-testid=\"calendar-post-{$first->id}\"]').getBoundingClientRect(); const cell = document.querySelector('[data-testid=\"calendar-cell-{$linkedin->id}-{$weekStart->copy()->addDays(2)->format('Y-m-d')}\"]').getBoundingClientRect(); return box.height > 0 && box.left >= cell.left && box.right <= cell.right; })()", true)
         ->assertScript('document.documentElement.scrollWidth <= window.innerWidth', true)
         ->assertNoJavaScriptErrors();
 });
@@ -781,18 +778,18 @@ test('on a phone, tapping a post in the month opens its details directly', funct
         ->assertNoJavaScriptErrors();
 });
 
-test('in Portuguese the week columns show one-word weekday names', function () {
+test('in Portuguese the week columns show short weekday names', function () {
     [$user] = calendarPageSetup();
     $user->update(['locale' => Locale::PortugueseBrazil]);
     $this->actingAs($user);
 
     $page = visit(route('app.calendar', ['view' => 'week']))->resize(1280, 900);
-    waitFor($page, '@calendar-time-grid');
+    waitFor($page, '@calendar-channel-week');
 
     $names = $page->script('[...document.querySelectorAll(\'[data-testid^="calendar-column-"] span:first-child\')].map((el) => el.textContent.trim().toLowerCase())');
 
     expect($names)->toHaveCount(7)
-        ->and(collect($names)->sort()->values()->all())->toBe(['domingo', 'quarta', 'quinta', 'segunda', 'sexta', 'sábado', 'terça']);
+        ->and(collect($names)->sort()->values()->all())->toBe(['dom', 'qua', 'qui', 'seg', 'sex', 'sáb', 'ter']);
 
     $page->assertNoJavaScriptErrors();
 });
@@ -844,7 +841,7 @@ test('the previous period arrow starts on the same line as the calendar', functi
     $this->actingAs($user);
 
     $page = visit(route('app.calendar', ['view' => 'week']))->resize(1440, 900);
-    waitFor($page, '@calendar-time-grid');
+    waitFor($page, '@calendar-channel-week');
 
     expect($page->script("Math.round(document.querySelector('[data-testid=\"calendar-previous\"]').getBoundingClientRect().left)"))
         ->toBe($page->script("Math.round(document.querySelector('[data-testid=\"calendar-grid\"]').getBoundingClientRect().left)"));

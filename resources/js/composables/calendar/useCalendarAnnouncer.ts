@@ -8,6 +8,9 @@ import dayjs from '@/dayjs';
 import type { CalendarDropTarget } from '@/lib/calendarDrop';
 import type { PostCard } from '@/types/publish';
 
+/** Drops on a whole day, which keep the post's clock time. */
+const DAY_TARGETS: CalendarDropTarget['kind'][] = ['day', 'lane'];
+
 export const useCalendarAnnouncer = (
     timezone: Readonly<Ref<string>>,
 ): {
@@ -48,7 +51,7 @@ export const useCalendarAnnouncer = (
     ): string =>
         describeAt(
             at,
-            target.kind === 'day' &&
+            DAY_TARGETS.includes(target.kind) &&
                 previousAt !== null &&
                 clockOf(previousAt) === clockOf(at),
         );
@@ -58,6 +61,7 @@ export const useCalendarAnnouncer = (
             case 'undated':
                 return trans('calendar.no_date');
             case 'day':
+            case 'lane':
                 return describeAt(
                     date.wallClockToUtc(`${target.dayKey}T00:00`, timezone.value),
                     true,
