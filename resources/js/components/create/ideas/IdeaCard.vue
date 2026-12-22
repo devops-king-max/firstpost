@@ -4,6 +4,8 @@ import { computed, inject, ref } from 'vue';
 
 import IdeaCardMenu from '@/components/create/ideas/IdeaCardMenu.vue';
 import LabelBadge from '@/components/labels/LabelBadge.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge, approvalBadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { isImage, isVideo } from '@/lib/mediaType';
@@ -31,12 +33,6 @@ const actions = inject(ideaCardActionsKey)!;
 const approval = inject(ideaApprovalKey, null);
 
 const menuOpen = ref(false);
-
-const APPROVAL_BADGE: Record<string, string> = {
-    pending: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-    approved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-    rejected: 'bg-red-500/15 text-red-700 dark:text-red-300',
-};
 
 const canSendForApproval = computed(
     () =>
@@ -145,14 +141,14 @@ const onClick = (): void => {
             />
         </div>
 
-        <span
+        <Badge
             v-if="card.approval_status"
-            class="self-start rounded-full px-2 py-0.5 text-xs font-emphasis"
-            :class="APPROVAL_BADGE[card.approval_status]"
+            :variant="approvalBadgeVariant(card.approval_status)"
+            class="self-start"
             :data-testid="`idea-card-approval-${card.id}`"
         >
             {{ $t(`create.ideas.approval.status.${card.approval_status}`) }}
-        </span>
+        </Badge>
 
         <span
             v-if="card.approval_edited && card.approval_status"
@@ -162,20 +158,21 @@ const onClick = (): void => {
             ✎ {{ $t('create.ideas.approval.edited') }}
         </span>
 
-        <div
+        <Alert
             v-if="card.approval_feedback && card.approval_status"
-            class="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-xs leading-5"
+            variant="warning"
+            class="px-2.5 py-2 text-xs"
             :data-testid="`idea-card-approval-feedback-${card.id}`"
         >
-            <p class="font-emphasis text-foreground">
-                {{ $t('create.ideas.approval.feedback_label') }}
-            </p>
-            <p
-                class="line-clamp-4 break-words whitespace-pre-line text-muted-foreground"
+            <AlertTitle class="text-xs">{{
+                $t('create.ideas.approval.feedback_label')
+            }}</AlertTitle>
+            <AlertDescription
+                class="line-clamp-4 text-xs break-words whitespace-pre-line"
             >
                 {{ card.approval_feedback }}
-            </p>
-        </div>
+            </AlertDescription>
+        </Alert>
 
         <ul
             v-if="card.posts?.length"

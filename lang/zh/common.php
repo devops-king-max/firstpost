@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => '日期选择器',
         'select' => '选择日期',
+        'hour_placeholder' => '时',
+        'minute_placeholder' => '分',
     ],
 
     'date_range_picker' => [

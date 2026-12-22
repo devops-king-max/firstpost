@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'Bộ chọn ngày',
         'select' => 'Chọn ngày',
+        'hour_placeholder' => 'Giờ',
+        'minute_placeholder' => 'Phút',
     ],
 
     'date_range_picker' => [

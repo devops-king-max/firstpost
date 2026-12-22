@@ -31,10 +31,8 @@ const label = computed((): string => {
     <span
         class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold"
         :class="{
-            'bg-[#F3F9DD] text-[#01A36C] dark:bg-lime-950 dark:text-lime-300':
-                tone === 'up',
-            'bg-[#FDEAF4] text-[#DF0689] dark:bg-pink-950 dark:text-pink-300':
-                tone === 'down',
+            'bg-success-subtle text-success-text': tone === 'up',
+            'bg-critical-subtle text-destructive-text': tone === 'down',
             'text-muted-foreground': tone === 'flat',
         }"
         data-testid="metric-delta"

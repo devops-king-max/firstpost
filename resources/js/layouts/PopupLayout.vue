@@ -11,7 +11,7 @@ defineProps<Props>();
 <template>
     <Head :title="title" />
 
-    <div class="min-h-screen bg-background p-6">
+    <div class="min-h-dvh bg-background p-6">
         <slot />
     </div>
 </template>

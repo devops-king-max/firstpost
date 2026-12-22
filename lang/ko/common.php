@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => '날짜 선택기',
         'select' => '날짜 선택',
+        'hour_placeholder' => '시',
+        'minute_placeholder' => '분',
     ],
 
     'date_range_picker' => [

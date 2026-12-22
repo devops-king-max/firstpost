@@ -13,6 +13,7 @@ import {
     watch,
 } from 'vue';
 
+import AnalyticsEmptyBox from '@/components/analytics/AnalyticsEmptyBox.vue';
 import date from '@/date';
 import { BRAND, readableOn } from '@/lib/brandColors';
 import { filled } from '@/lib/helpers';
@@ -132,7 +133,7 @@ const typeLabel = (translate: (key: string) => string, type: string): string =>
 
 const chipClass = (type: string | null): string => {
     if (isTypeActive(type)) {
-        return 'border-[#05C9C2] bg-[#E8F7F6] text-[#0B6F72] dark:bg-white/10 dark:text-teal-200';
+        return 'border-primary bg-primary-subtle text-primary-text';
     }
 
     return 'border-border text-muted-foreground hover:bg-muted';
@@ -208,12 +209,9 @@ const excerpt = (text: string | null): string =>
 
 <template>
     <div data-testid="top-posts">
-        <p
-            v-if="posts.length === 0"
-            class="rounded-lg border border-dashed border-border-strong p-6 text-center text-sm text-muted-foreground"
-        >
+        <AnalyticsEmptyBox v-if="posts.length === 0">
             {{ $t('performance.top_posts.empty') }}
-        </p>
+        </AnalyticsEmptyBox>
         <template v-else>
             <div
                 v-if="hasSeveralTypes"
@@ -250,7 +248,7 @@ const excerpt = (text: string | null): string =>
                 <table class="w-full min-w-[760px] text-sm">
                     <thead class="sticky top-0 z-10 bg-card">
                         <tr
-                            class="border-b-2 border-[#05C9C2]/40 text-left text-xs font-semibold text-[#0B6F72] dark:text-teal-200"
+                            class="border-b-2 border-primary/40 text-left text-xs font-semibold text-primary-text"
                         >
                             <th class="py-2 pr-3 font-medium">
                                 {{ $t('performance.top_posts.post') }}
@@ -370,7 +368,7 @@ const excerpt = (text: string | null): string =>
                         <tr
                             v-for="(post, index) in visiblePosts"
                             :key="post.id"
-                            class="border-b border-border transition-colors last:border-0 hover:bg-[#E8F7F6]/60 dark:hover:bg-white/5"
+                            class="border-b border-border transition-colors last:border-0 hover:bg-primary-subtle"
                             data-testid="top-post-row"
                         >
                             <td class="py-2.5 pr-3">
@@ -459,7 +457,7 @@ const excerpt = (text: string | null): string =>
                                 {{ formatFullNumber(post.clicks) }}
                             </td>
                             <td
-                                class="px-2 py-2.5 text-right font-bold text-[#DF0689] tabular-nums"
+                                class="px-2 py-2.5 text-right font-bold text-primary-text tabular-nums"
                             >
                                 {{ formatFullNumber(post.engagements) }}
                             </td>

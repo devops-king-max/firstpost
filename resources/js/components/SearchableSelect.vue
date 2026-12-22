@@ -45,8 +45,8 @@ const select = (option: TOption) => {
                 role="combobox"
                 :aria-expanded="open"
                 :disabled="disabled"
-                class="w-full justify-between font-normal"
-                :class="invalid ? 'border-rose-500' : ''"
+                :aria-invalid="invalid"
+                class="w-full justify-between font-normal aria-invalid:border-destructive"
             >
                 <span v-if="selected" class="flex min-w-0 items-center gap-2 text-foreground">
                     <slot name="option" :option="selected" :compact="true">{{ selected.label }}</slot>

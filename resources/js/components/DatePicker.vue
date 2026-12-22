@@ -213,9 +213,14 @@ const displayText = computed(() => {
                         @update:model-value="onTimeChange"
                     >
                         <SelectTrigger class="w-[96px]">
-                            <SelectValue placeholder="HH">{{
-                                date.formatHourOption(selectedHour)
-                            }}</SelectValue>
+                            <SelectValue
+                                :placeholder="
+                                    $t('common.date_picker.hour_placeholder')
+                                "
+                                >{{
+                                    date.formatHourOption(selectedHour)
+                                }}</SelectValue
+                            >
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem v-for="h in hours" :key="h" :value="h">
@@ -229,7 +234,11 @@ const displayText = computed(() => {
                         @update:model-value="onTimeChange"
                     >
                         <SelectTrigger class="w-[80px]">
-                            <SelectValue placeholder="MM" />
+                            <SelectValue
+                                :placeholder="
+                                    $t('common.date_picker.minute_placeholder')
+                                "
+                            />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem

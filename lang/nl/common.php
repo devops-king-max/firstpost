@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'Datumperkiezer',
         'select' => 'Datum selecteren',
+        'hour_placeholder' => 'UU',
+        'minute_placeholder' => 'MM',
     ],
 
     'date_range_picker' => [

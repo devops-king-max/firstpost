@@ -48,6 +48,8 @@ return [
     'date_picker' => [
         'label' => 'Выбор даты',
         'select' => 'Выберите дату',
+        'hour_placeholder' => 'ЧЧ',
+        'minute_placeholder' => 'ММ',
     ],
 
     'date_range_picker' => [

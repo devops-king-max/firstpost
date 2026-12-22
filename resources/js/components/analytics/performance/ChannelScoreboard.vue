@@ -61,8 +61,7 @@ const scoreColor = (score: number | null): string => {
                     :key="card.id"
                     class="cursor-pointer border-b border-border-strong/60 transition last:border-0 hover:bg-muted/50"
                     :class="{
-                        'bg-[#E8F7F6] dark:bg-teal-950/40':
-                            selected === card.id,
+                        'bg-primary-subtle': selected === card.id,
                     }"
                     :data-testid="`scoreboard-${card.id}`"
                     @click="$emit('select', card.id)"
