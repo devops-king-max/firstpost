@@ -10,6 +10,9 @@ declare(strict_types=1);
 */
 
 return [
+    'approvals.approve_selected' => 31,
+    'approvals.nav' => 13,
+    'approvals.select_all' => 17,
     'performance.top_posts.all_types' => 15,
     'performance.chat.report.download' => 28,
     'posts.status.draft' => 9,

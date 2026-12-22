@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Idée',
         'post' => 'Publication',
+        'plan' => 'Plan de contenu',
     ],
     'title_placeholder' => 'Titre',
     'feedback_placeholder' => "Commentaire ou retour pour l'équipe (obligatoire en cas de renvoi)",
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Retour du responsable',
     'planned_for' => 'Prévu le :time',
     'planned_passed' => 'L’heure prévue est passée. Si vous approuvez, la publication prend le prochain créneau libre des horaires de la chaîne.',
+    'approve_selected' => 'Approuver la sélection (:count)',
+    'select_all' => 'Tout sélectionner',
+    'select' => 'Sélectionner cet élément',
+    'bulk_failed' => 'Non approuvés : :count. La raison est indiquée sur chaque élément.',
+    'plan_time_passed' => 'L\'heure prévue est passée. Si vous approuvez, la publication reste en brouillon jusqu\'à ce que l\'équipe fixe une nouvelle heure.',
 ];

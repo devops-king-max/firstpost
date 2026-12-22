@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware\App;
 
 use App\Actions\AccessToken\HasConnectedMcpClient;
+use App\Actions\Approval\ListPendingApprovals;
 use App\Actions\Changelog\BuildChangelogProps;
 use App\Enums\Auth\SocialAuthProvider;
 use App\Enums\Media\Source as MediaSource;
@@ -67,6 +68,7 @@ class HandleInertiaRequests extends Middleware
             'channels' => fn (): array => $user?->currentWorkspace
                 ? SidebarChannelResource::collection($user->currentWorkspace)
                 : [],
+            'pendingApprovals' => fn (): ?int => $this->pendingApprovals($user),
             'referralSources' => fn (): ?array => $this->showsReferralSources($user, $account, $isSelfHosted)
                     ? array_map(fn (ReferralSource $source): string => $source->value, ReferralSource::cases())
                     : null,
@@ -187,5 +189,19 @@ class HandleInertiaRequests extends Middleware
             fn (): bool => blank($user->getRawOriginal('referral_source'))
                 && $user->created_at?->lte(now()->subHour()) === true,
         );
+    }
+
+    /**
+     * How much waits for the user's approval, for the menu; null for someone who approves nothing here.
+     */
+    private function pendingApprovals(?User $user): ?int
+    {
+        $workspace = $user?->currentWorkspace;
+
+        if ($workspace === null || ! ListPendingApprovals::isReviewer($workspace, $user)) {
+            return null;
+        }
+
+        return ListPendingApprovals::countFor($workspace, $user);
     }
 }

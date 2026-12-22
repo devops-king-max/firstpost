@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'アイデア',
         'post' => '投稿',
+        'plan' => 'コンテンツプラン',
     ],
     'title_placeholder' => 'タイトル',
     'feedback_placeholder' => 'チームへのコメントやフィードバック（差し戻す場合は必須）',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => '承認者のフィードバック',
     'planned_for' => '予定: :time',
     'planned_passed' => '予定日時を過ぎています。承認すると、チャンネルの次の空き枠に入ります。',
+    'approve_selected' => '選択した項目を承認 (:count)',
+    'select_all' => 'すべて選択',
+    'select' => 'この項目を選択',
+    'bulk_failed' => ':count件を承認できませんでした。理由は各項目に表示されています。',
+    'plan_time_passed' => '予定時刻を過ぎています。承認すると、チームが新しい時刻を設定するまで下書きのままになります。',
 ];

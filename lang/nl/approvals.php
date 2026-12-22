@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Idee',
         'post' => 'Bericht',
+        'plan' => 'Contentplan',
     ],
     'title_placeholder' => 'Titel',
     'feedback_placeholder' => 'Opmerking of feedback voor het team (verplicht bij terugsturen)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Feedback van de leidinggevende',
     'planned_for' => 'Gepland voor :time',
     'planned_passed' => 'Het geplande tijdstip is voorbij. Als je goedkeurt, gaat het bericht naar het volgende vrije tijdslot van het kanaal.',
+    'approve_selected' => 'Selectie goedkeuren (:count)',
+    'select_all' => 'Alles selecteren',
+    'select' => 'Dit item selecteren',
+    'bulk_failed' => 'Niet goedgekeurd: :count. De reden staat bij elk item.',
+    'plan_time_passed' => 'De geplande tijd is voorbij. Als je goedkeurt, blijft het bericht een concept tot het team een nieuwe tijd kiest.',
 ];

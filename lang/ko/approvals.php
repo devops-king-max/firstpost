@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => '아이디어',
         'post' => '게시물',
+        'plan' => '콘텐츠 계획',
     ],
     'title_placeholder' => '제목',
     'feedback_placeholder' => '팀에 남길 의견이나 피드백 (반려할 때 필수)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => '책임자 피드백',
     'planned_for' => '예정: :time',
     'planned_passed' => '예정 시간이 지났습니다. 승인하면 채널의 다음 빈 슬롯에 들어갑니다.',
+    'approve_selected' => '선택 항목 승인 (:count)',
+    'select_all' => '모두 선택',
+    'select' => '이 항목 선택',
+    'bulk_failed' => ':count개 항목을 승인하지 못했습니다. 이유는 각 항목에 표시됩니다.',
+    'plan_time_passed' => '예정 시간이 지났습니다. 승인하면 팀이 새 시간을 정할 때까지 초안으로 남습니다.',
 ];

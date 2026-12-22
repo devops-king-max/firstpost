@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Fikir',
         'post' => 'Gönderi',
+        'plan' => 'İçerik planı',
     ],
     'title_placeholder' => 'Başlık',
     'feedback_placeholder' => 'Ekip için yorum veya geri bildirim (geri gönderirken zorunlu)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Yönetici geri bildirimi',
     'planned_for' => 'Planlanan: :time',
     'planned_passed' => 'Planlanan zaman geçti. Onaylarsanız gönderi kanalın bir sonraki boş zaman dilimine alınır.',
+    'approve_selected' => 'Seçilenleri onayla (:count)',
+    'select_all' => 'Tümünü seç',
+    'select' => 'Bu öğeyi seç',
+    'bulk_failed' => ':count öğe onaylanamadı. Nedeni her öğenin üzerinde yazıyor.',
+    'plan_time_passed' => 'Planlanan saat geçti. Onaylarsan gönderi, ekip yeni bir saat belirleyene kadar taslak olarak kalır.',
 ];

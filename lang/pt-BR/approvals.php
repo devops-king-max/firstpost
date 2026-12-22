@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Ideia',
         'post' => 'Post',
+        'plan' => 'Plano de conteúdo',
     ],
     'title_placeholder' => 'Título',
     'feedback_placeholder' => 'Comentário ou feedback para a equipe (obrigatório ao devolver)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Feedback do gestor',
     'planned_for' => 'Previsto para :time',
     'planned_passed' => 'O horário previsto já passou. Se você aprovar, a publicação vai para o próximo horário livre do canal.',
+    'approve_selected' => 'Aprovar seleção (:count)',
+    'select_all' => 'Selecionar tudo',
+    'select' => 'Selecionar este item',
+    'bulk_failed' => 'Não aprovados: :count. O motivo aparece em cada item.',
+    'plan_time_passed' => 'O horário previsto já passou. Se você aprovar, o post fica como rascunho até a equipe definir outro horário.',
 ];

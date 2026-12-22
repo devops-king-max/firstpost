@@ -28,6 +28,8 @@ class ContentPlanReviewController extends Controller
             'state' => $review->state(),
             'pillars' => collect($brand->pillars ?? [])->keyBy('code'),
             'results' => $review->results ?? [],
+            'remaining' => $review->unansweredCount(),
+            'nothingDecided' => (bool) session('nothingDecided', false),
             'submitUrl' => $review->submitUrl(),
             'expires' => $review->expires_at->setTimezone($brand->tz())->format('d/m/Y'),
         ]);
@@ -43,8 +45,8 @@ class ContentPlanReviewController extends Controller
             'answers.*.feedback' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        SubmitContentPlanReview::execute($review, $validated['answers'] ?? []);
+        $decided = SubmitContentPlanReview::execute($review, $validated['answers'] ?? []);
 
-        return redirect()->to($review->url());
+        return redirect()->to($review->url())->with('nothingDecided', $decided === 0);
     }
 }

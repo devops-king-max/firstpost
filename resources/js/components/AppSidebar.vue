@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     IconCalendarEvent,
     IconChartBar,
+    IconChecks,
     IconFileText,
     IconLayoutGrid,
     IconPlus,
@@ -45,7 +46,9 @@ import { useHasUnfinishedPost } from '@/composables/useComposerAutosave';
 import { useConnectChannelDialog } from '@/composables/useConnectChannelDialog';
 import { openPostComposer } from '@/composables/useGlobalPostComposer';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
+import { isNumber } from '@/lib/helpers';
 import { calendar as allChannelsCalendar, insights } from '@/routes/app';
+import { index as approvals } from '@/routes/app/approvals';
 import { performance as insightsPerformance } from '@/routes/app/insights';
 import { index as repurposes } from '@/routes/app/repurposes';
 import type { NavItem } from '@/types';
@@ -66,6 +69,27 @@ const openInviteMemberDialog = (): void => {
 
 const { isMobile, state: sidebarState } = useSidebar();
 
+/** Only for someone who approves here; the number shows while something waits. */
+const approvalNavItems = computed<NavItem[]>(() => {
+    const pending = page.props.pendingApprovals;
+
+    if (!isNumber(pending)) {
+        return [];
+    }
+
+    const item: NavItem = {
+        title: trans('approvals.nav'),
+        href: approvals.url(),
+        icon: IconChecks,
+    };
+
+    if (pending === 0) {
+        return [item];
+    }
+
+    return [{ ...item, count: pending, countTestId: 'nav-approvals-count' }];
+});
+
 const mainNavItems = computed<NavItem[]>(() => [
     {
         title: trans('content_plans.nav'),
@@ -73,6 +97,7 @@ const mainNavItems = computed<NavItem[]>(() => [
         icon: IconTable,
         activePattern: '/content-plans',
     },
+    ...approvalNavItems.value,
     {
         title: trans('sidebar.calendar'),
         href: allChannelsCalendar.url({ view: 'week' }),

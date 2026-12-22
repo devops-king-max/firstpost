@@ -23,6 +23,7 @@ return [
     'kind' => [
         'idea' => 'Idee',
         'post' => 'Beitrag',
+        'plan' => 'Content-Plan',
     ],
     'title_placeholder' => 'Titel',
     'feedback_placeholder' => 'Kommentar oder Feedback fürs Team (Pflicht beim Zurückschicken)',
@@ -32,4 +33,9 @@ return [
     'feedback_label' => 'Feedback vom Chef',
     'planned_for' => 'Geplant für :time',
     'planned_passed' => 'Die geplante Zeit ist vorbei. Wenn du freigibst, kommt der Beitrag in den nächsten freien Slot der Posting-Zeiten des Kanals.',
+    'approve_selected' => 'Auswahl freigeben (:count)',
+    'select_all' => 'Alle auswählen',
+    'select' => 'Diesen Eintrag auswählen',
+    'bulk_failed' => 'Nicht freigegeben: :count. Der Grund steht beim jeweiligen Eintrag.',
+    'plan_time_passed' => 'Die geplante Zeit ist vorbei. Nach der Freigabe bleibt der Beitrag ein Entwurf, bis das Team eine neue Zeit festlegt.',
 ];
