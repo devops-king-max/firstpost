@@ -13,7 +13,6 @@ import {
     IconCirclePlus,
     IconEye,
     IconLayoutGrid,
-    IconLoader2,
     IconPencil,
     IconPin,
     IconPlus,
@@ -75,6 +74,7 @@ import XPollField from '@/components/posts/editor/XPollField.vue';
 import PlatformPreview from '@/components/posts/previews/PlatformPreview.vue';
 import PreviewPanelTitle from '@/components/posts/previews/PreviewPanelTitle.vue';
 import PublishEmptyIllustration from '@/components/publish/PublishEmptyIllustration.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -1736,6 +1736,28 @@ const insertAssistantText = (text: string): void => {
     mobileView.value = 'edit';
 };
 
+/** One look for the three header toggles (templates, assistant, preview). */
+const SIDE_PANEL_TOGGLE_ACTIVE =
+    'bg-primary-subtle text-primary-text hover:bg-primary-subtle hover:text-primary-text';
+const SIDE_PANEL_TOGGLE_IDLE = 'text-muted-foreground';
+
+const sidePanelToggleClass = (active: boolean, extra: string): string => {
+    if (active) {
+        return `${SIDE_PANEL_TOGGLE_ACTIVE} ${extra}`;
+    }
+
+    return `${SIDE_PANEL_TOGGLE_IDLE} ${extra}`;
+};
+
+/** Same selected look as the schedule view switch (posts/ScheduleViewSwitch.vue). */
+const viewSwitchClass = (selected: boolean): string => {
+    if (selected) {
+        return 'bg-primary text-primary-text dark:bg-primary-selected';
+    }
+
+    return 'text-muted-foreground hover:bg-accent';
+};
+
 const showSidePanel = (panel: ComposerSidePanel): void => {
     sidePanel.value = panel;
     if (isDesktop.value) return;
@@ -2388,11 +2410,11 @@ const onDialogOpenChange = (value: boolean): void => {
                         variant="ghost"
                         :aria-pressed="activePanel === 'templates'"
                         data-testid="composer-templates-toggle"
-                        class="max-lg:w-8 max-lg:px-0"
                         :class="
-                            activePanel === 'templates'
-                                ? 'bg-primary-subtle text-primary-text hover:bg-primary-subtle hover:text-primary-text'
-                                : 'text-muted-foreground'
+                            sidePanelToggleClass(
+                                activePanel === 'templates',
+                                'max-lg:w-8 max-lg:px-0',
+                            )
                         "
                         @click="showSidePanel('templates')"
                         ><IconTemplate class="size-4" /><span class="max-lg:sr-only">{{
@@ -2404,11 +2426,11 @@ const onDialogOpenChange = (value: boolean): void => {
                         variant="ghost"
                         :aria-pressed="activePanel === 'assistant'"
                         data-testid="composer-ai-assistant"
-                        class="max-lg:w-8 max-lg:px-0"
                         :class="
-                            activePanel === 'assistant'
-                                ? 'bg-primary-subtle text-primary-text hover:bg-primary-subtle hover:text-primary-text'
-                                : 'text-muted-foreground'
+                            sidePanelToggleClass(
+                                activePanel === 'assistant',
+                                'max-lg:w-8 max-lg:px-0',
+                            )
                         "
                         @click="showSidePanel('assistant')"
                         ><IconWand class="size-4" /><span class="max-lg:sr-only">{{
@@ -2420,14 +2442,14 @@ const onDialogOpenChange = (value: boolean): void => {
                         variant="ghost"
                         :aria-pressed="sidePanel === 'preview'"
                         data-testid="composer-preview-toggle"
-                        class="max-lg:hidden"
                         :class="
-                            sidePanel === 'preview'
-                                ? 'bg-primary-subtle text-primary-text hover:bg-primary-subtle hover:text-primary-text'
-                                : 'text-muted-foreground'
+                            sidePanelToggleClass(
+                                sidePanel === 'preview',
+                                'max-lg:hidden',
+                            )
                         "
                         @click="showSidePanel('preview')"
-                        ><IconEye class="size-4" /><span class="max-lg:sr-only">{{
+                        ><IconEye class="size-4" /><span>{{
                             $t('posts.edit.tabs.preview')
                         }}</span></Button
                     >
@@ -2454,7 +2476,7 @@ const onDialogOpenChange = (value: boolean): void => {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        :aria-label="$t('posts.edit.cancel')"
+                        :aria-label="$t('common.close')"
                         data-testid="composer-close"
                         @click="close"
                         ><IconX class="size-4"
@@ -2480,11 +2502,7 @@ const onDialogOpenChange = (value: boolean): void => {
                             :aria-pressed="mobileView === view"
                             :data-testid="`composer-view-${view}`"
                             class="inline-flex h-full min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium transition-control outline-none focus-visible:outline-2 focus-visible:outline-ring"
-                            :class="
-                                mobileView === view
-                                    ? 'bg-primary-selected text-primary-text'
-                                    : 'text-foreground hover:bg-accent'
-                            "
+                            :class="viewSwitchClass(mobileView === view)"
                             @click="showMobileView(view)"
                         >
                             <IconPencil
@@ -2505,29 +2523,38 @@ const onDialogOpenChange = (value: boolean): void => {
                     :class="mobileView === 'preview' ? 'max-lg:hidden' : ''"
                     data-testid="composer-editor-column"
                 >
-                    <p
+                    <Alert
                         v-if="Object.keys(errors).length"
+                        variant="destructive"
                         data-testid="composer-errors"
-                        class="mx-auto w-full max-w-[744px] rounded-lg border border-destructive bg-destructive/10 p-3 text-sm text-destructive"
+                        class="mx-auto max-w-[744px]"
                     >
-                        {{ Object.values(errors)[0] }}
-                    </p>
-                    <div
+                        <IconAlertTriangle />
+                        <AlertDescription>{{
+                            Object.values(errors)[0]
+                        }}</AlertDescription>
+                    </Alert>
+                    <Alert
                         v-if="liveFailed"
-                        role="alert"
+                        variant="destructive"
                         data-testid="composer-live-data-failed"
-                        class="mx-auto flex w-full max-w-[744px] items-center justify-between gap-3 rounded-lg border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                        class="mx-auto max-w-[744px]"
                     >
-                        <p>{{ $t('posts.composer.load_failed') }}</p>
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid="composer-live-data-retry"
-                            @click="retryLiveLoad"
-                            >{{ $t('posts.composer.retry') }}</Button
+                        <IconAlertTriangle />
+                        <AlertDescription
+                            class="flex items-center justify-between gap-3"
                         >
-                    </div>
+                            <p>{{ $t('posts.composer.load_failed') }}</p>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                data-testid="composer-live-data-retry"
+                                @click="retryLiveLoad"
+                                >{{ $t('posts.composer.retry') }}</Button
+                            >
+                        </AlertDescription>
+                    </Alert>
                     <div
                         class="relative mx-auto flex h-12 w-full max-w-[744px] shrink-0 items-center gap-2"
                     >
@@ -2784,34 +2811,32 @@ const onDialogOpenChange = (value: boolean): void => {
                                     />
                                 </template>
                                 <template #warnings>
-                                    <div
+                                    <Alert
                                         v-if="metaRequirement(group.anchor)"
+                                        variant="warning"
                                         role="status"
-                                        class="flex items-center gap-2 rounded-md bg-warning/15 px-3 py-1.5 text-sm"
                                         :data-testid="`composer-meta-warning-${group.anchor.id}`"
                                     >
-                                        <IconAlertTriangle
-                                            class="size-4 shrink-0 text-warning"
-                                        />
-                                        {{ $t(metaRequirement(group.anchor)!) }}
-                                    </div>
-                                    <div
+                                        <IconAlertTriangle />
+                                        <AlertDescription>{{
+                                            $t(metaRequirement(group.anchor)!)
+                                        }}</AlertDescription>
+                                    </Alert>
+                                    <Alert
                                         v-if="setMediaWarning(group.anchor)"
+                                        variant="warning"
                                         role="status"
-                                        class="flex items-center gap-2 rounded-md bg-warning/15 px-3 py-1.5 text-sm"
                                         :data-testid="`composer-media-warning-${group.anchor.id}`"
                                     >
-                                        <IconAlertTriangle
-                                            class="size-4 shrink-0 text-warning"
-                                        />
-                                        {{
+                                        <IconAlertTriangle />
+                                        <AlertDescription>{{
                                             $t(
                                                 `posts.form.warnings.${setMediaWarning(group.anchor)!.key}`,
                                                 setMediaWarning(group.anchor)!.params,
                                             )
-                                        }}
-                                    </div>
-                                    <div
+                                        }}</AlertDescription>
+                                    </Alert>
+                                    <Alert
                                         v-if="
                                             destinationIssues(group.anchor).some(
                                                 (issue) =>
@@ -2819,25 +2844,23 @@ const onDialogOpenChange = (value: boolean): void => {
                                                     'posts.form.warnings.text_only',
                                             )
                                         "
+                                        variant="warning"
                                         role="status"
-                                        class="flex items-center gap-2 rounded-md bg-warning/15 px-3 py-1.5 text-sm"
                                         :data-testid="`composer-text-only-warning-${group.anchor.id}`"
                                     >
-                                        <IconAlertTriangle
-                                            class="size-4 shrink-0 text-warning"
-                                        />
-                                        {{ $t('posts.form.warnings.text_only') }}
-                                    </div>
-                                    <div
+                                        <IconAlertTriangle />
+                                        <AlertDescription>{{
+                                            $t('posts.form.warnings.text_only')
+                                        }}</AlertDescription>
+                                    </Alert>
+                                    <Alert
                                         v-if="(groupHashtagsRemaining(group) ?? 0) < 0"
+                                        variant="warning"
                                         role="status"
-                                        class="flex items-center gap-2 rounded-md bg-warning/15 px-3 py-1.5 text-sm"
                                         :data-testid="`composer-hashtag-warning-${group.anchor.id}`"
                                     >
-                                        <IconAlertTriangle
-                                            class="size-4 text-warning"
-                                        />
-                                        {{
+                                        <IconAlertTriangle />
+                                        <AlertDescription>{{
                                             $t(
                                                 'posts.form.hashtags_exceed_platform',
                                                 {
@@ -2851,8 +2874,8 @@ const onDialogOpenChange = (value: boolean): void => {
                                                     ),
                                                 },
                                             )
-                                        }}
-                                    </div>
+                                        }}</AlertDescription>
+                                    </Alert>
                                     <ChannelMediaWarnings
                                         :platform="group.platform"
                                         :content-type="
@@ -3216,7 +3239,7 @@ const onDialogOpenChange = (value: boolean): void => {
                                         >
                                             <p
                                                 v-if="group.accounts.length > 1"
-                                                class="truncate text-[13px] font-medium text-muted-foreground"
+                                                class="truncate text-xs font-medium text-muted-foreground"
                                             >
                                                 {{
                                                     account.display_label ||
@@ -3350,7 +3373,7 @@ const onDialogOpenChange = (value: boolean): void => {
                                     class="space-y-3"
                                 >
                                     <h4
-                                        class="flex items-center gap-2.5 text-[15px] leading-5 text-muted-foreground"
+                                        class="flex items-center gap-2.5 text-sm leading-5 text-muted-foreground"
                                         data-testid="composer-preview-label"
                                     >
                                         <PlatformLogo
@@ -3533,11 +3556,9 @@ const onDialogOpenChange = (value: boolean): void => {
                                         :aria-disabled="
                                             hasBlockingIssues ? 'true' : undefined
                                         "
+                                        :loading="submitting || cropUploading"
                                         @click="submitSelectedSchedule"
-                                        ><IconLoader2
-                                            v-if="submitting || cropUploading"
-                                            class="size-4 animate-spin"
-                                        />{{
+                                        >{{
                                             requiresApproval
                                                 ? $t('posts.composer.request_approval')
                                                 : isQueueMode && !postId

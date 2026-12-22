@@ -5,6 +5,7 @@ import { ref } from 'vue';
 import MediaSourceMenu from '@/components/posts/composer/MediaSourceMenu.vue';
 import EmojiPicker from '@/components/posts/EmojiPicker.vue';
 import SignaturePicker from '@/components/signatures/SignaturePicker.vue';
+import { Button } from '@/components/ui/button';
 import {
     Popover,
     PopoverContent,
@@ -108,15 +109,16 @@ const selectEmoji = (emoji: string): void => {
                 </Tooltip>
                 <Tooltip v-else>
                     <TooltipTrigger as-child>
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="icon"
                             :data-testid="`${testIdPrefix}-poll`"
                             :aria-label="$t('posts.form.x.poll.add')"
-                            class="flex size-8 items-center justify-center rounded-lg text-foreground transition-control hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                             @click="addPoll"
                         >
                             <IconListDetails class="size-4" />
-                        </button>
+                        </Button>
                     </TooltipTrigger>
                     <TooltipContent :data-testid="`${testIdPrefix}-poll-tooltip`">
                         {{ $t('posts.form.x.poll.add') }}
@@ -129,14 +131,17 @@ const selectEmoji = (emoji: string): void => {
                     <span class="inline-flex">
                         <Popover v-model:open="emojiOpen">
                             <PopoverTrigger as-child>
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="icon"
                                     :data-testid="`${testIdPrefix}-emoji`"
-                                    :aria-label="$t('posts.edit.emoji_picker.search')"
-                                    class="flex size-8 items-center justify-center rounded-lg text-foreground transition-control hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+                                    :aria-label="
+                                        $t('create.templates.editor.emoji')
+                                    "
                                 >
                                     <IconMoodSmile class="size-4" />
-                                </button>
+                                </Button>
                             </PopoverTrigger>
                             <PopoverContent class="w-auto p-0" align="start">
                                 <EmojiPicker @select="selectEmoji" />
@@ -145,7 +150,7 @@ const selectEmoji = (emoji: string): void => {
                     </span>
                 </TooltipTrigger>
                 <TooltipContent :data-testid="`${testIdPrefix}-emoji-tooltip`">
-                    {{ $t('posts.edit.emoji_picker.search') }}
+                    {{ $t('create.templates.editor.emoji') }}
                 </TooltipContent>
             </Tooltip>
             <Tooltip>
@@ -153,14 +158,15 @@ const selectEmoji = (emoji: string): void => {
                     <span class="inline-flex">
                         <Popover v-model:open="signaturesOpen">
                             <PopoverTrigger as-child>
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="icon"
                                     :data-testid="`${testIdPrefix}-signature`"
                                     :aria-label="$t('posts.edit.signatures')"
-                                    class="flex size-8 items-center justify-center rounded-lg text-foreground transition-control hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                                 >
                                     <IconSignature class="size-4" />
-                                </button>
+                                </Button>
                             </PopoverTrigger>
                             <PopoverContent class="w-auto p-0" align="start">
                                 <SignaturePicker

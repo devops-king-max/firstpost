@@ -5,6 +5,7 @@ import { trans } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { extractErrorMessage } from '@/lib/httpError';
 import type { MediaEdit } from '@/lib/mediaEditor';
 import { altText as generateAltTextRoute } from '@/routes/app/posts/ai';
@@ -54,12 +55,11 @@ const generate = async (): Promise<void> => {
                 {{ $t('posts.composer.media_editor.alt_hint') }}
             </p>
         </div>
-        <textarea
+        <Textarea
             id="media-editor-alt-text"
             v-model="edit.altText"
             data-testid="media-editor-alt-text"
-            rows="5"
-            class="w-full rounded-lg border border-border bg-background p-3 text-sm"
+            class="min-h-32"
             :placeholder="$t('posts.composer.media_editor.alt_placeholder')"
         />
         <Button
@@ -68,7 +68,7 @@ const generate = async (): Promise<void> => {
             variant="outline"
             class="w-full"
             data-testid="media-editor-alt-generate"
-            :disabled="generating"
+            :loading="generating"
             @click="generate"
         >
             <IconSparkles class="size-4" />

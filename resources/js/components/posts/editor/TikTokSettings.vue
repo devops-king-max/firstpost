@@ -7,6 +7,7 @@ import { toast } from 'vue-sonner';
 import InputError from '@/components/InputError.vue';
 import SettingsRow from '@/components/posts/editor/SettingsRow.vue';
 import SettingsSection from '@/components/posts/editor/SettingsSection.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Select,
@@ -261,30 +262,27 @@ watch(
             <p class="text-xs text-muted-foreground">
                 {{ $t('posts.form.tiktok.privacy_hint') }}
             </p>
-            <p
-                v-if="brandContentToggle"
-                class="flex items-start gap-2 rounded-md bg-warning/15 px-3 py-1.5 text-sm"
-            >
-                <IconAlertTriangle
-                    class="mt-0.5 size-4 shrink-0 text-warning"
-                />
-                {{ $t('posts.form.tiktok.privacy.private_disabled_branded') }}
-            </p>
+            <Alert v-if="brandContentToggle" variant="warning">
+                <IconAlertTriangle />
+                <AlertDescription>{{
+                    $t('posts.form.tiktok.privacy.private_disabled_branded')
+                }}</AlertDescription>
+            </Alert>
         </SettingsRow>
 
-        <p
+        <Alert
             v-if="isVideoPost && exceedsMaxDuration"
+            variant="destructive"
             role="status"
-            class="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-1.5 text-sm text-destructive-text"
         >
-            <IconAlertTriangle class="mt-0.5 size-4 shrink-0" />
-            {{
+            <IconAlertTriangle />
+            <AlertDescription>{{
                 $t('posts.form.tiktok.max_duration_exceeded', {
                     duration: String(videoDurationSec ?? 0),
                     max: String(maxDurationSec ?? 0),
                 })
-            }}
-        </p>
+            }}</AlertDescription>
+        </Alert>
 
         <SettingsRow v-if="isPhotoPost">
             <div class="space-y-1">
@@ -377,22 +375,21 @@ watch(
                     </p>
                 </div>
 
-                <div
+                <Alert
                     v-if="hasAnyBrandToggle"
-                    class="ml-6 flex items-start gap-2 rounded-md bg-warning/15 px-3 py-1.5 text-sm"
+                    variant="warning"
+                    class="ms-6 w-auto"
                 >
-                    <IconAlertTriangle
-                        class="mt-0.5 size-4 shrink-0 text-warning"
-                    />
-                    <div>
-                        <p class="font-medium">{{ $t(promotionalTitleKey) }}</p>
+                    <IconAlertTriangle />
+                    <AlertTitle class="line-clamp-none">{{ $t(promotionalTitleKey) }}</AlertTitle>
+                    <AlertDescription>
                         <p class="text-xs">
                             {{
                                 $t('posts.form.tiktok.promotional_description')
                             }}
                         </p>
-                    </div>
-                </div>
+                    </AlertDescription>
+                </Alert>
 
                 <p
                     v-else-if="discloseOpen"

@@ -2,6 +2,7 @@
 import { IconAlertTriangle } from '@tabler/icons-vue';
 
 import PlatformLogo from '@/components/PlatformLogo.vue';
+import { Badge } from '@/components/ui/badge';
 
 defineProps<{
     platform: string;
@@ -25,14 +26,14 @@ const emit = defineEmits<{ open: [] }>();
         <span class="min-w-0 flex-1 truncate text-sm text-muted-foreground">{{
             text
         }}</span>
-        <span
+        <Badge
             v-if="issueCount > 0"
+            variant="warning"
             :data-testid="`composer-issues-${anchorId}`"
-            class="flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
             :aria-label="issueLabel"
         >
-            <IconAlertTriangle class="size-3.5" />
+            <IconAlertTriangle />
             {{ issueCount }}
-        </span>
+        </Badge>
     </button>
 </template>

@@ -14,6 +14,7 @@ import SettingsSection from '@/components/posts/editor/SettingsSection.vue';
 import SearchableSelect from '@/components/SearchableSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { useMetaErrors } from '@/composables/useMetaErrors';
 
 interface SocialAccount {
@@ -301,17 +302,13 @@ const updateEmbed = (index: number, patch: Partial<EmbedDraft>) =>
                         updateEmbed(index, { title: String($event) })
                     "
                 />
-                <textarea
-                    :value="embed.description"
+                <Textarea
+                    :model-value="embed.description"
                     :disabled="disabled"
                     :placeholder="$t('posts.form.discord.embed_description')"
-                    rows="2"
-                    class="w-full rounded-md border border-input bg-card px-2 py-1 text-sm transition-[color,box-shadow] outline-none placeholder:text-subtle-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
-                    @input="
-                        updateEmbed(index, {
-                            description: ($event.target as HTMLTextAreaElement)
-                                .value,
-                        })
+                    class="min-h-14"
+                    @update:model-value="
+                        updateEmbed(index, { description: String($event) })
                     "
                 />
                 <Input

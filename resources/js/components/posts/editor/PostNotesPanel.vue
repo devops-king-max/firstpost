@@ -482,15 +482,12 @@ onMounted(focusLinkedNote);
                         size="icon-xs"
                         class="me-0.5 rounded-full disabled:bg-transparent disabled:text-muted-foreground disabled:opacity-100"
                         :disabled="!canSend"
+                        :loading="sendHttp.processing"
                         :aria-label="$t('notes.send')"
                         data-testid="note-send"
                         @click="sendNote"
                     >
-                        <IconLoader2
-                            v-if="sendHttp.processing"
-                            class="size-3.5 animate-spin"
-                        />
-                        <IconArrowUp v-else class="size-3.5" />
+                        <IconArrowUp class="size-3.5" />
                     </InputGroupButton>
                 </InputGroupAddon>
             </InputGroup>

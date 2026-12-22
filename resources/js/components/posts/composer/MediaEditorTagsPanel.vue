@@ -8,6 +8,7 @@ import {
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { instagramProfileUrl } from '@/lib/instagram';
 import {
     isValidInstagramUsername,
@@ -48,7 +49,7 @@ const clearInvalid = (): void => {
     invalid.value = false;
 };
 
-const input = ref<HTMLInputElement | null>(null);
+const input = ref<InstanceType<typeof Input> | null>(null);
 
 const atLimit = computed(() => edit.value.userTags.length >= USER_TAGS_MAX);
 
@@ -57,7 +58,7 @@ watch(pendingPoint, async (point) => {
     invalid.value = false;
     if (point) {
         await nextTick();
-        input.value?.focus();
+        (input.value?.$el as HTMLInputElement | undefined)?.focus();
     }
 });
 
@@ -113,16 +114,15 @@ const movingUsername = computed(() =>
                 data-testid="media-editor-tag-form"
                 @submit.prevent="saveTag"
             >
-                <div
-                    class="flex items-center gap-2 rounded-lg border border-border bg-background px-3"
-                    :class="invalid ? 'border-destructive' : ''"
-                >
-                    <IconAt class="size-4 shrink-0 text-muted-foreground" />
-                    <input
+                <div class="relative">
+                    <IconAt
+                        class="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <Input
                         ref="input"
                         v-model="username"
                         data-testid="media-editor-tag-username"
-                        class="h-9 w-full bg-transparent text-sm outline-none"
+                        class="ps-8"
                         autocomplete="off"
                         :placeholder="
                             $t('posts.composer.media_editor.tags_placeholder')
