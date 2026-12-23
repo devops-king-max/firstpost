@@ -22,6 +22,7 @@ export interface UserStorage extends ChannelColumns {
     'insights.performanceColumns': PerformanceMetric[];
     'composer.instagramCollaboratorsNoticeSeen': boolean;
     'emoji.recents': string[];
+    'guideVideo.seen': boolean;
     tours: Partial<Record<TourName, TourProgress>>;
 }
 

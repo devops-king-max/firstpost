@@ -128,6 +128,7 @@ export interface SharedData {
     changelogEntries?: ScrollChangelogEntries;
     mediaUploadLimits?: MediaUploadLimits | null;
     toursEnabled?: boolean;
+    guideVideo?: { url: string; for_new_user: boolean } | null;
     [key: string]: unknown;
 }
 

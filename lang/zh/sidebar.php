@@ -51,6 +51,7 @@ return [
         'status' => '应用状态',
         'chat' => '在线客服',
         'changelog' => '新功能',
+        'guide_video' => '视频指南',
         'referral' => '赚取 30% 推荐奖励',
         'discord' => 'Discord 社区',
         'community' => '社区',

@@ -112,6 +112,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Video guide
+    |--------------------------------------------------------------------------
+    |
+    | The video that shows how to use the app. It opens by itself, once per
+    | browser, for a user who signed up in the last `new_user_days` days, and
+    | anyone can open it from the Help menu. Without a URL there is no video.
+    | The host must answer range requests, or Safari does not play it.
+    |
+    */
+
+    'guide_video' => [
+        'url' => env('GUIDE_VIDEO_URL'),
+        'new_user_days' => 7,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Legal pages
     |--------------------------------------------------------------------------
     |

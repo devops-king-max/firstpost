@@ -51,6 +51,7 @@ return [
         'status' => 'ऐप स्टेटस',
         'chat' => 'चैट सपोर्ट',
         'changelog' => 'नया क्या है',
+        'guide_video' => 'वीडियो गाइड',
         'referral' => 'रेफ़रल पर 30% कमाएँ',
         'discord' => 'Discord कम्युनिटी',
         'community' => 'कम्युनिटी',

@@ -51,6 +51,7 @@ return [
         'status' => 'Status aplikacji',
         'chat' => 'Wsparcie na czacie',
         'changelog' => 'Nowości',
+        'guide_video' => 'Przewodnik wideo',
         'referral' => 'Zarabiaj 30% z poleceń',
         'discord' => 'Społeczność Discord',
         'community' => 'Społeczność',

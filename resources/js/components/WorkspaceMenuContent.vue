@@ -6,14 +6,15 @@ import {
     IconBulb,
     IconCheck,
     IconCoin,
+    IconDeviceDesktop,
     IconHelpCircle,
+    IconLanguage,
     IconLayoutGrid,
     IconLifebuoy,
-    IconMessageChatbot,
-    IconDeviceDesktop,
-    IconLanguage,
     IconLogout,
+    IconMessageChatbot,
     IconMoon,
+    IconPlayerPlay,
     IconPlus,
     IconSettings,
     IconSparkles,
@@ -39,7 +40,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useChangelogDialog } from '@/composables/useChangelogDialog';
 import { clearAllComposerAutosaves } from '@/composables/useComposerAutosave';
+import { useGuideVideo } from '@/composables/useGuideVideo';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
+import { filled } from '@/lib/helpers';
 import { openSupportChat } from '@/lib/supportChat';
 import { cn } from '@/lib/utils';
 import posthog from '@/posthog';
@@ -75,9 +78,7 @@ const page = usePage();
 const { canManageBilling, canManageTeam, canManageWorkspace } =
     useWorkspaceAbilities();
 const selfHosted = computed(() => Boolean(page.props.selfHosted));
-const showBilling = computed(
-    () => canManageBilling.value && !selfHosted.value,
-);
+const showBilling = computed(() => canManageBilling.value && !selfHosted.value);
 const showChannels = computed(() => canManageWorkspace.value);
 const planName = computed(() =>
     showBilling.value ? (page.props.auth.plan?.name ?? null) : null,
@@ -118,8 +119,7 @@ const themes = [
 const currentTheme = ref<Theme>(props.user.theme);
 const currentThemeOption = computed(
     () =>
-        themes.find((theme) => theme.value === currentTheme.value) ??
-        themes[2],
+        themes.find((theme) => theme.value === currentTheme.value) ?? themes[2],
 );
 
 const switchTheme = (theme: Theme): void => {
@@ -161,6 +161,8 @@ const handleLogout = (): void => {
 };
 
 const showChatSupport = computed(() => page.props.selfHosted === false);
+const showGuideVideo = computed(() => filled(page.props.guideVideo));
+const { open: openGuideVideo } = useGuideVideo();
 const showChangelog = computed(() => Boolean(page.props.changelog));
 const { openList: openChangelog } = useChangelogDialog();
 
@@ -264,7 +266,9 @@ const supportLinks = [
                     class="size-4 shrink-0 rounded-sm"
                     fallback-class="text-[8px] bg-primary-subtle text-primary-text font-bold"
                 />
-                <span class="min-w-0 truncate">{{ currentWorkspace?.name }}</span>
+                <span class="min-w-0 truncate">{{
+                    currentWorkspace?.name
+                }}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
                 <DropdownMenuSubContent class="w-64">
@@ -368,7 +372,9 @@ const supportLinks = [
                 }}
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
-                <DropdownMenuSubContent class="w-[306px] max-w-[calc(100vw-2rem)] p-3">
+                <DropdownMenuSubContent
+                    class="w-[306px] max-w-[calc(100vw-2rem)] p-3"
+                >
                     <LanguagePicker
                         :languages="languages"
                         :selected="currentLanguageCode"
@@ -443,6 +449,14 @@ const supportLinks = [
                         </a>
                     </DropdownMenuItem>
                     <DropdownMenuItem
+                        v-if="showGuideVideo"
+                        data-testid="sidebar-support-guide-video"
+                        @click="openGuideVideo"
+                    >
+                        <IconPlayerPlay />
+                        {{ $t('sidebar.support.guide_video') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
                         v-if="showChatSupport"
                         data-testid="sidebar-support-chat"
                         @click="openSupportChat"
@@ -514,7 +528,6 @@ const supportLinks = [
             </DropdownMenuPortal>
         </DropdownMenuSub>
     </DropdownMenuGroup>
-
 
     <DropdownMenuSeparator />
 

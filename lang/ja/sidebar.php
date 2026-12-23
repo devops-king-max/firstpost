@@ -51,6 +51,7 @@ return [
         'status' => 'アプリのステータス',
         'chat' => 'チャットサポート',
         'changelog' => '新機能',
+        'guide_video' => '動画ガイド',
         'referral' => '30% の紹介報酬を獲得',
         'discord' => 'Discord コミュニティ',
         'community' => 'コミュニティ',

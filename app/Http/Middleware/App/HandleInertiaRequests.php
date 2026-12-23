@@ -73,6 +73,7 @@ class HandleInertiaRequests extends Middleware
                     ? array_map(fn (ReferralSource $source): string => $source->value, ReferralSource::cases())
                     : null,
             'mcpPrompt' => fn (): ?array => $this->mcpPrompt($user),
+            'guideVideo' => fn (): ?array => $this->guideVideo($user),
             'usage' => fn (): ?array => $account && ! $isSelfHosted ? $account->usage() : null,
             'features' => fn (): ?array => $account && ! $isSelfHosted ? $account->featureLimits() : null,
             ...($user ? BuildChangelogProps::execute($user) : []),
@@ -175,6 +176,29 @@ class HandleInertiaRequests extends Middleware
         }
 
         return ['mcp_url' => route('mcp.trypost')];
+    }
+
+    /**
+     * The video that shows how to use the app, and whether it opens by itself
+     * because the user is new; null for a guest or without a video. That it was
+     * watched or skipped is kept in the browser.
+     *
+     * @return array{url: string, for_new_user: bool}|null
+     */
+    private function guideVideo(?User $user): ?array
+    {
+        $url = config('trypost.guide_video.url');
+
+        if (blank($user) || blank($url)) {
+            return null;
+        }
+
+        $newSince = now()->subDays((int) config('trypost.guide_video.new_user_days'));
+
+        return [
+            'url' => $url,
+            'for_new_user' => $user->created_at?->gte($newSince) === true,
+        ];
     }
 
     private function showsReferralSources(?User $user, ?Account $account, bool $isSelfHosted): bool
