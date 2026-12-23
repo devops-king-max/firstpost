@@ -51,6 +51,7 @@ return [
         'status' => 'Trạng thái ứng dụng',
         'chat' => 'Hỗ trợ trò chuyện',
         'changelog' => 'Có gì mới',
+        'guide_video' => 'Video hướng dẫn',
         'referral' => 'Nhận 30% từ giới thiệu',
         'discord' => 'Cộng đồng Discord',
         'community' => 'Cộng đồng',

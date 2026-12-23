@@ -51,6 +51,7 @@ return [
         'status' => 'Status aplikasi',
         'chat' => 'Dukungan chat',
         'changelog' => 'Yang Baru',
+        'guide_video' => 'Video panduan',
         'referral' => 'Dapatkan komisi 30%',
         'discord' => 'Komunitas Discord',
         'community' => 'Komunitas',

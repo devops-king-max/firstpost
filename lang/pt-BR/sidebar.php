@@ -51,6 +51,7 @@ return [
         'status' => 'Status do app',
         'chat' => 'Suporte via chat',
         'changelog' => 'Novidades',
+        'guide_video' => 'Guia em vídeo',
         'referral' => 'Ganhe 30% de indicação',
         'discord' => 'Comunidade Discord',
         'community' => 'Comunidade',

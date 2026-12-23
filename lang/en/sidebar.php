@@ -51,6 +51,7 @@ return [
         'status' => 'App status',
         'chat' => 'Chat support',
         'changelog' => 'What\'s New',
+        'guide_video' => 'Video guide',
         'referral' => 'Earn 30% referral',
         'discord' => 'Discord community',
         'community' => 'Community',

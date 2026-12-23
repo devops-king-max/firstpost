@@ -51,6 +51,7 @@ return [
         'status' => 'État de l\'app',
         'chat' => 'Support par chat',
         'changelog' => 'Nouveautés',
+        'guide_video' => 'Guide vidéo',
         'referral' => 'Gagnez 30 % de parrainage',
         'discord' => 'Communauté Discord',
         'community' => 'Communauté',

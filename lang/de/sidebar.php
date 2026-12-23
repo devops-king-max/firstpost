@@ -51,6 +51,7 @@ return [
         'status' => 'App-Status',
         'chat' => 'Chat-Support',
         'changelog' => 'Neuigkeiten',
+        'guide_video' => 'Videoanleitung',
         'referral' => '30% Provision verdienen',
         'discord' => 'Discord-Community',
         'community' => 'Community',

@@ -51,6 +51,7 @@ return [
         'status' => 'App-status',
         'chat' => 'Chatsupport',
         'changelog' => 'Wat is er nieuw',
+        'guide_video' => 'Videogids',
         'referral' => 'Verdien 30% referral',
         'discord' => 'Discord-community',
         'community' => 'Community',

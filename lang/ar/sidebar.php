@@ -51,6 +51,7 @@ return [
         'status' => 'حالة التطبيق',
         'chat' => 'الدعم عبر الدردشة',
         'changelog' => 'ما الجديد',
+        'guide_video' => 'فيديو تعليمي',
         'referral' => 'اربح عمولة إحالة 30%',
         'discord' => 'مجتمع Discord',
         'community' => 'المجتمع',
