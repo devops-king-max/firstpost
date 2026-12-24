@@ -61,7 +61,7 @@ test('choosing a new password clears the requirement and opens the app', functio
             'password' => 'My-own-password-42',
             'password_confirmation' => 'My-own-password-42',
         ])
-        ->assertRedirect(route('app.calendar'));
+        ->assertRedirect(route('app.home'));
 
     $this->member->refresh();
 
@@ -71,6 +71,7 @@ test('choosing a new password clears the requirement and opens the app', functio
     $this->actingAs($this->member)
         ->get(route('app.calendar'))
         ->assertOk();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('the password handed over cannot be kept', function () {
@@ -89,11 +90,12 @@ test('a user without the requirement never sees the change page', function () {
 
     $this->actingAs($this->member)
         ->get(route('password.change'))
-        ->assertRedirect(route('app.calendar'));
+        ->assertRedirect(route('app.home'));
 
     $this->actingAs($this->member)
         ->get(route('app.calendar'))
         ->assertOk();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('choosing a new password ends the other sessions of the user', function () {
@@ -110,7 +112,8 @@ test('choosing a new password ends the other sessions of the user', function () 
             'password' => 'My-own-password-42',
             'password_confirmation' => 'My-own-password-42',
         ])
-        ->assertRedirect(route('app.calendar'));
+        ->assertRedirect(route('app.home'));
 
     expect(DB::table('sessions')->where('id', 'other-session')->exists())->toBeFalse();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });

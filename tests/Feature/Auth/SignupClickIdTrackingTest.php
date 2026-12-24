@@ -150,9 +150,10 @@ test('existing google user login consumes the click id session so it does not le
         ->andReturn($socialiteUser);
 
     $this->get(route('auth.google.callback'))
-        ->assertRedirect(route('app.calendar'));
+        ->assertRedirect(route('app.home'));
 
     expect(session()->get('attribution_parameters'))->toBeNull();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('existing github user login consumes the click id session so it does not leak to a later signup', function () {
@@ -179,9 +180,10 @@ test('existing github user login consumes the click id session so it does not le
         ->andReturn($socialiteUser);
 
     $this->get(route('auth.github.callback'))
-        ->assertRedirect(route('app.calendar'));
+        ->assertRedirect(route('app.home'));
 
     expect(session()->get('attribution_parameters'))->toBeNull();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('an empty query string value is treated the same as an absent one, not stored as an empty string', function () {

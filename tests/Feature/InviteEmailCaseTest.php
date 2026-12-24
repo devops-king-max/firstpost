@@ -75,10 +75,11 @@ test('a user whose stored email differs in case accepts the invite', function ()
 
     $this->actingAs($user)
         ->post(route('app.invites.accept', $invite))
-        ->assertRedirect(route('app.calendar'));
+        ->assertRedirect(route('app.home'));
 
     expect($user->fresh()->account_id)->toBe($this->account->id)
         ->and($invite->fresh()->accepted_at)->not->toBeNull();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('a user whose stored email differs in case declines the invite', function () {
