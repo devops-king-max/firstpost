@@ -146,10 +146,11 @@ test('switch workspace changes current workspace', function () {
 
     $response = $this->actingAs($this->user)->post(route('app.workspaces.switch', $otherWorkspace));
 
-    $response->assertRedirect(route('app.calendar'));
+    $response->assertRedirect(route('app.home'));
 
     $this->user->refresh();
     expect($this->user->current_workspace_id)->toBe($otherWorkspace->id);
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('switch workspace returns 403 for workspace user does not belong to', function () {

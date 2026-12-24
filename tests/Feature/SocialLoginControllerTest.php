@@ -47,8 +47,9 @@ test('google callback logs in existing user by email', function () {
 
     $response = $this->get(route('auth.google.callback'));
 
-    $response->assertRedirect(route('app.calendar'));
+    $response->assertRedirect(route('app.home'));
     $this->assertAuthenticatedAs($user);
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('an existing user signing in with google or github returns to the page that asked for the login', function (string $driver, string $callback, bool $deepLink) {
@@ -65,9 +66,13 @@ test('an existing user signing in with google or github returns to the page that
 
     $this->withSession($deepLink ? ['url.intended' => $intended] : [])
         ->get(route($callback))
-        ->assertRedirect($deepLink ? $intended : route('app.calendar'));
+        ->assertRedirect($deepLink ? $intended : route('app.home'));
 
     $this->assertAuthenticatedAs($user);
+
+    if (! $deepLink) {
+        $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
+    }
 })->with([
     'google' => ['google-auth', 'auth.google.callback'],
     'github' => ['github', 'auth.github.callback'],
@@ -497,8 +502,9 @@ test('google login for an existing user is never blocked by the self-hosted gate
 
     $response = $this->get(route('auth.google.callback'));
 
-    $response->assertRedirect(route('app.calendar'));
+    $response->assertRedirect(route('app.home'));
     $this->assertAuthenticatedAs($user);
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('github registration in self-hosted mode without an invite param sends the stranger back to login', function () {
@@ -579,8 +585,9 @@ test('github login for an existing user is never blocked by the self-hosted gate
 
     $response = $this->get(route('auth.github.callback'));
 
-    $response->assertRedirect(route('app.calendar'));
+    $response->assertRedirect(route('app.home'));
     $this->assertAuthenticatedAs($user);
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('google callback marks unverified existing user as verified', function () {

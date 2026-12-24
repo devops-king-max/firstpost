@@ -128,7 +128,7 @@ class WorkspaceController extends Controller
 
         $user->switchWorkspace($workspace);
 
-        return redirect()->route('app.calendar');
+        return redirect()->route('app.home');
     }
 
     public function settings(Request $request): Response

@@ -28,7 +28,7 @@ class SettleAfterInvite
         $user->refresh();
 
         if (AttachInviteWorkspaces::currentWorkspaceBelongsToAccount($user)) {
-            return redirect()->route('app.calendar');
+            return redirect()->route('app.home');
         }
 
         $hasSameAccountWorkspace = $user->workspaces()
@@ -80,7 +80,7 @@ class SettleAfterInvite
         if ($fallback) {
             $user->update(['current_workspace_id' => $fallback->id]);
 
-            return redirect()->route('app.calendar');
+            return redirect()->route('app.home');
         }
 
         return redirect()->route('app.workspaces.create');
