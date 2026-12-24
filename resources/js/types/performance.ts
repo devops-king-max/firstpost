@@ -67,6 +67,10 @@ export type PerformanceTopPost = {
     engagements: number | null;
     engagement_rate: number | null;
     labels: PerformancePostLabel[];
+    /** The post's Page has a brand and the post is not in a content plan yet. */
+    can_refresh: boolean;
+    /** The content plan holding the idea made from this post. */
+    refresh_url: string | null;
 };
 
 export type PerformanceDashboard = {

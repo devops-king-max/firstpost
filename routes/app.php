@@ -66,6 +66,7 @@ use App\Http\Controllers\App\Settings\PasswordController;
 use App\Http\Controllers\App\Settings\PreferencesController;
 use App\Http\Controllers\App\Settings\ProfileController;
 use App\Http\Controllers\App\Settings\SessionController;
+use App\Http\Controllers\App\TopPostRefreshController;
 use App\Http\Controllers\App\TourController;
 use App\Http\Controllers\App\UnsplashController;
 use App\Http\Controllers\App\WebhookController;
@@ -285,6 +286,10 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('insights/performance/sync', [PerformanceController::class, 'sync'])
         ->middleware('throttle:6,1')
         ->name('app.insights.performance.sync');
+    Route::post('insights/performance/top-posts/{publication}/refresh', [TopPostRefreshController::class, 'store'])
+        ->whereUuid('publication')
+        ->middleware('throttle:30,1')
+        ->name('app.insights.performance.top-posts.refresh');
     Route::get('insights/publications/{publication}/details', [InsightsController::class, 'publication'])
         ->whereUuid('publication')
         ->name('app.insights.publications.details');

@@ -29,6 +29,9 @@ return [
     'overview.pages.columns.until' => 20,
     'overview.pages.columns.engagement' => 13,
     'performance.top_posts.all_types' => 15,
+    'post_refresh.button' => 26,
+    'post_refresh.added' => 23,
+    'post_refresh.open_plan' => 17,
     'performance.chat.report.download' => 28,
     'posts.status.draft' => 9,
     'posts.status.pending_approval' => 13,
@@ -353,4 +356,5 @@ return [
     'content_plans.image_reminder.dismiss' => 10,
     'content_plans.overview.eyebrow' => 29,
     'content_plans.table.columns.code' => 2,
+    'posting_times.use' => 15,
 ];
