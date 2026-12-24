@@ -23,7 +23,7 @@ class RequiredPasswordChangeController extends Controller
     public function show(Request $request): Response|RedirectResponse
     {
         if (! $request->user()->must_change_password) {
-            return redirect()->route('app.calendar');
+            return redirect()->route('app.home');
         }
 
         return Inertia::render('auth/ChangePassword', [
@@ -44,7 +44,7 @@ class RequiredPasswordChangeController extends Controller
         // Whoever saw the temporary password must lose access.
         LogoutOtherSessions::execute($request->user(), $request->session()->getId());
 
-        return redirect()->intended(route('app.calendar'))
+        return redirect()->intended(route('app.home'))
             ->with('flash.success', __('settings.flash.password_updated'));
     }
 }

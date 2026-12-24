@@ -28,9 +28,10 @@ test('does not send verification notification if email is verified', function ()
 
     $this->actingAs($user)
         ->post(route('verification.send'))
-        ->assertRedirect(route('app.calendar', absolute: false));
+        ->assertRedirect(route('app.home', absolute: false));
 
     Notification::assertNothingSent();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('resending from the profile confirms with a toast instead of a line in the form', function () {

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\Approval\ListPendingApprovals;
 use App\Enums\Analytics\ExportFormat;
 use App\Http\Controllers\App\ApiKeyController;
 use App\Http\Controllers\App\ApprovalController;
@@ -36,6 +37,7 @@ use App\Http\Controllers\App\MediaFileController;
 use App\Http\Controllers\App\MediaImportController;
 use App\Http\Controllers\App\MediaUploadController;
 use App\Http\Controllers\App\MemberAccountController;
+use App\Http\Controllers\App\OverviewController;
 use App\Http\Controllers\App\PerformanceChatController;
 use App\Http\Controllers\App\PerformanceController;
 use App\Http\Controllers\App\PerformanceReportController;
@@ -65,6 +67,7 @@ use App\Http\Controllers\App\Settings\PasswordController;
 use App\Http\Controllers\App\Settings\PreferencesController;
 use App\Http\Controllers\App\Settings\ProfileController;
 use App\Http\Controllers\App\Settings\SessionController;
+use App\Http\Controllers\App\TopPostRefreshController;
 use App\Http\Controllers\App\TourController;
 use App\Http\Controllers\App\UnsplashController;
 use App\Http\Controllers\App\WebhookController;
@@ -94,11 +97,20 @@ use App\Http\Controllers\FaviconController;
 use App\Http\Middleware\App\EnsureAccountReady;
 use App\Http\Middleware\App\EnsureHasWorkspace;
 use App\Support\TemplateLibrary;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
 
-    Route::get('/', function () {
+    Route::get('/', function (Request $request) {
+        $user = $request->user();
+        // sign-in and workspace switching pass through here, so their message has to reach the page after it
+        $request->session()->reflash();
+
+        if ($user->currentWorkspace !== null && ListPendingApprovals::isReviewer($user->currentWorkspace, $user)) {
+            return redirect()->route('app.overview');
+        }
+
         return redirect()->route('app.calendar');
     })->name('app.home');
 
@@ -268,6 +280,10 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('insights/performance/sync', [PerformanceController::class, 'sync'])
         ->middleware('throttle:6,1')
         ->name('app.insights.performance.sync');
+    Route::post('insights/performance/top-posts/{publication}/refresh', [TopPostRefreshController::class, 'store'])
+        ->whereUuid('publication')
+        ->middleware('throttle:30,1')
+        ->name('app.insights.performance.top-posts.refresh');
     Route::get('insights/publications/{publication}/details', [InsightsController::class, 'publication'])
         ->whereUuid('publication')
         ->name('app.insights.publications.details');
@@ -437,6 +453,8 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('content-plans/occasions', [PlanOccasionController::class, 'store'])->name('app.content-plans.occasions.store');
     Route::put('content-plans/occasions/{occasion}', [PlanOccasionController::class, 'update'])->whereUuid('occasion')->name('app.content-plans.occasions.update');
     Route::delete('content-plans/occasions/{occasion}', [PlanOccasionController::class, 'destroy'])->whereUuid('occasion')->name('app.content-plans.occasions.destroy');
+
+    Route::get('overview', [OverviewController::class, 'index'])->name('app.overview');
 
     Route::get('approvals', [ApprovalController::class, 'index'])->name('app.approvals.index');
     Route::post('approvals/ideas/{idea}/{decision}', [ApprovalController::class, 'decideIdea'])->whereUuid('idea')->whereIn('decision', ['approve', 'reject'])->name('app.approvals.ideas.decide');

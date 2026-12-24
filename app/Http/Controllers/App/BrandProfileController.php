@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App;
 
+use App\Actions\ContentPlan\Module\ScoreBrandSchedule;
 use App\Enums\SocialAccount\Platform;
 use App\Exceptions\ContentPlan\InvalidContentPlanException;
 use App\Http\Controllers\Controller;
@@ -23,7 +24,7 @@ use Inertia\Response;
  */
 class BrandProfileController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, ScoreBrandSchedule $scoreBrandSchedule): Response
     {
         $workspace = $this->workspace($request);
         $brands = BrandProfile::query()->where('workspace_id', $workspace->id)->orderBy('name')->get();
@@ -37,6 +38,13 @@ class BrandProfileController extends Controller
             ]),
             'channels' => SocialAccount::query()->where('workspace_id', $workspace->id)->where('platform', Platform::Facebook)
                 ->get()->map(fn (SocialAccount $account): array => ['id' => $account->id, 'name' => (string) $account->accountDisplayName()])->values(),
+            'scheduleScores' => Inertia::defer(function () use ($brand, $scoreBrandSchedule): array {
+                if ($brand === null) {
+                    return [];
+                }
+
+                return $scoreBrandSchedule->execute($brand);
+            }),
         ]);
     }
 

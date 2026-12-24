@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Deferred, Head, Link, router, useForm } from '@inertiajs/vue3';
 import { IconBuildingStore, IconPlus, IconTrash } from '@tabler/icons-vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPlansEmptyIllustration.vue';
+import ScheduleTimeScore from '@/components/content-plans/ScheduleTimeScore.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import HeaderTitle from '@/components/HeaderTitle.vue';
 import { Button } from '@/components/ui/button';
@@ -16,11 +17,13 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { promptDialog } from '@/composables/useAppDialog';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { isString } from '@/lib/helpers';
+import { filled, isString } from '@/lib/helpers';
 import type { PlanPillar } from '@/types/content-plan';
+import type { ScheduleScore, ScheduleTime } from '@/types/posting-times';
 
 interface BrandForm {
     id: string;
@@ -48,6 +51,7 @@ const props = defineProps<{
     brands: { id: string; name: string }[];
     brand: BrandForm | null;
     channels: { id: string; name: string }[];
+    scheduleScores?: ScheduleScore[];
 }>();
 
 const DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -146,6 +150,73 @@ const setPillarShare = (pillar: PlanPillar, value: unknown): void => {
     }
 
     pillar.share = Number(value);
+};
+
+const isSameHour = (first: ScheduleTime, second: ScheduleTime): boolean => {
+    if (first.day !== second.day) {
+        return false;
+    }
+
+    return first.time.slice(0, 2) === second.time.slice(0, 2);
+};
+
+/**
+ * The saved score of a form row, as a list of none or one so the template decides nothing.
+ * None once the row or the channel is edited; no suggestion for an hour the form already has.
+ */
+const scoresOf = (slot: ScheduleTime): ScheduleScore[] => {
+    const scores = props.scheduleScores;
+
+    if (!filled(scores)) {
+        return [];
+    }
+
+    if (form.social_account_id !== props.brand?.social_account_id) {
+        return [];
+    }
+
+    const score = scores.find(
+        (item) => item.day === slot.day && item.time === slot.time,
+    );
+
+    if (!filled(score)) {
+        return [];
+    }
+
+    if (score.state === 'no_channel') {
+        return [];
+    }
+
+    const suggestion = score.suggestion;
+
+    if (!filled(suggestion)) {
+        return [score];
+    }
+
+    if (form.default_schedule.some((row) => isSameHour(row, suggestion))) {
+        return [{ ...score, suggestion: null }];
+    }
+
+    return [score];
+};
+
+/** Said once for the whole schedule: without a Page no row has a score. */
+const needsPage = computed((): boolean => {
+    const scores = props.scheduleScores;
+
+    if (!filled(scores)) {
+        return false;
+    }
+
+    return scores.some((score) => score.state === 'no_channel');
+});
+
+const applySuggestion = (
+    slot: ScheduleTime,
+    suggestion: ScheduleTime,
+): void => {
+    slot.day = suggestion.day;
+    slot.time = suggestion.time;
 };
 
 const addSlot = (): void => {
@@ -338,10 +409,20 @@ const TEXT_FIELDS = [
                             ><IconPlus class="size-4"
                         /></Button>
                     </div>
+                    <p class="text-muted-foreground">
+                        {{ $t('posting_times.notice') }}
+                    </p>
+                    <p
+                        v-if="needsPage"
+                        class="text-muted-foreground"
+                        data-testid="schedule-needs-page"
+                    >
+                        {{ $t('posting_times.no_channel') }}
+                    </p>
                     <div
                         v-for="(slot, index) in form.default_schedule"
                         :key="index"
-                        class="flex items-center gap-2"
+                        class="flex flex-wrap items-center gap-2"
                     >
                         <Select
                             :model-value="String(slot.day)"
@@ -370,6 +451,20 @@ const TEXT_FIELDS = [
                         >
                             <IconTrash class="size-4" />
                         </Button>
+                        <Deferred data="scheduleScores">
+                            <template #fallback>
+                                <Skeleton
+                                    class="h-4 w-56"
+                                    data-testid="schedule-score-skeleton"
+                                />
+                            </template>
+                            <ScheduleTimeScore
+                                v-for="score in scoresOf(slot)"
+                                :key="score.time"
+                                :score="score"
+                                @apply="applySuggestion(slot, $event)"
+                            />
+                        </Deferred>
                     </div>
                 </section>
 

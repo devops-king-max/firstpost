@@ -142,7 +142,7 @@ test('accept invite adds user to account and workspaces', function () {
 
     $response = $this->actingAs($user)->post(route('app.invites.accept', $invite));
 
-    $response->assertRedirect(route('app.calendar'));
+    $response->assertRedirect(route('app.home'));
 
     // User should be added to the account
     $user->refresh();
@@ -158,6 +158,7 @@ test('accept invite adds user to account and workspaces', function () {
     // Invite should be marked as accepted
     $invite->refresh();
     expect($invite->accepted_at)->not->toBeNull();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('accept invite joins every workspace listed on a multi-workspace invite', function () {
@@ -177,11 +178,12 @@ test('accept invite joins every workspace listed on a multi-workspace invite', f
 
     $this->actingAs($user)
         ->post(route('app.invites.accept', $invite))
-        ->assertRedirect(route('app.calendar'));
+        ->assertRedirect(route('app.home'));
 
     expect($this->workspace->members()->where('user_id', $user->id)->exists())->toBeTrue()
         ->and($second->members()->where('user_id', $user->id)->exists())->toBeTrue()
         ->and($invite->fresh()->accepted_at)->not->toBeNull();
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('show invite lists every workspace on a multi-workspace invite', function () {
@@ -218,12 +220,13 @@ test('accept invite assigns the exact access from the invite', function (string 
 
     $this->actingAs($user)
         ->post(route('app.invites.accept', $invite))
-        ->assertRedirect(route('app.calendar'));
+        ->assertRedirect(route('app.home'));
 
     $pivot = $this->workspace->members()->where('user_id', $user->id)->first()->pivot;
 
     expect(['is_admin' => (bool) $pivot->is_admin, 'requires_approval' => (bool) $pivot->requires_approval])
         ->toBe(membershipPivot($access));
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 })->with(['admin', 'member', 'approval']);
 
 test('accept invite fails for wrong email', function () {
@@ -264,7 +267,7 @@ test('accept invite handles already member of account', function () {
 
     $response = $this->actingAs($user)->post(route('app.invites.accept', $invite));
 
-    $response->assertRedirect(route('app.calendar'));
+    $response->assertRedirect(route('app.home'));
     $response->assertSessionHas('flash.bannerStyle', 'info');
 
     // Invite should be marked as accepted
@@ -274,6 +277,7 @@ test('accept invite handles already member of account', function () {
     // Still attach missing workspace memberships for users already on the account.
     expect($this->workspace->members()->where('user_id', $user->id)->exists())->toBeTrue();
     expect($user->fresh()->current_workspace_id)->toBe($this->workspace->id);
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('accept invite rejects invites whose workspaces were deleted', function () {
@@ -356,9 +360,10 @@ test('accepting an already accepted invite does not claim the workspace was dele
 
     $response = $this->actingAs($user)->post(route('app.invites.accept', $invite));
 
-    $response->assertRedirect(route('app.calendar'));
+    $response->assertRedirect(route('app.home'));
     $response->assertSessionHas('flash.banner', __('settings.members.flash.already_member'));
     $response->assertSessionHas('flash.bannerStyle', 'info');
+    $this->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
 test('invite redirect deletes a stranded non-owner', function () {

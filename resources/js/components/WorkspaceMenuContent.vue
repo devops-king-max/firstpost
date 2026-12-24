@@ -420,6 +420,14 @@ const supportLinks = [
     <DropdownMenuSeparator />
 
     <DropdownMenuGroup>
+        <DropdownMenuItem
+            v-if="showGuideVideo"
+            data-testid="sidebar-guide-video"
+            @click="openGuideVideo"
+        >
+            <IconPlayerPlay />
+            {{ $t('sidebar.support.guide_video') }}
+        </DropdownMenuItem>
         <DropdownMenuSub>
             <DropdownMenuSubTrigger data-testid="sidebar-support-trigger">
                 <IconHelpCircle />
@@ -447,14 +455,6 @@ const supportLinks = [
                             <component :is="link.icon" />
                             {{ $t(link.label) }}
                         </a>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        v-if="showGuideVideo"
-                        data-testid="sidebar-support-guide-video"
-                        @click="openGuideVideo"
-                    >
-                        <IconPlayerPlay />
-                        {{ $t('sidebar.support.guide_video') }}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         v-if="showChatSupport"

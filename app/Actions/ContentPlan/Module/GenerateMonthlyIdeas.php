@@ -7,8 +7,10 @@ namespace App\Actions\ContentPlan\Module;
 use App\Actions\ContentPlan\Occasion\ListMonthOccasions;
 use App\Ai\Agents\MonthlyContentPlanner;
 use App\Enums\ContentPlan\ItemStatus;
+use App\Models\BrandProfile;
 use App\Models\ContentPlan;
 use App\Models\ContentPlanItem;
+use App\Models\ContentPlanWeek;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -95,17 +97,9 @@ class GenerateMonthlyIdeas
             'month_start' => $start->format('d/m/Y'),
             'month_end' => $start->endOfMonth()->format('d/m/Y'),
             'timezone' => $timezone,
-            'profile' => [
-                'Description' => $brand->description,
-                'Services and products' => $brand->services,
-                'Audience' => $brand->audience,
-                'Tone of voice' => $brand->tone,
-                'Never say or do' => $brand->taboos,
-                'Hotline' => $brand->hotline,
-                'Hashtags' => $brand->hashtags,
-            ],
+            'profile' => self::profile($brand),
             'pillars' => $brand->pillars ?? [],
-            'slots' => $slots->map(fn (CarbonImmutable $slot): string => self::DAY_NAMES[$slot->dayOfWeek].' '.$slot->format('d/m/Y H:i').' ('.$slot->format('Y-m-d H:i').')')->all(),
+            'slots' => $slots->map(fn (CarbonImmutable $slot): string => self::slotLabel($slot))->all(),
             'count' => $count,
             'recent' => self::recentTitles($plan),
             'occasions' => ListMonthOccasions::execute($brand, $start, 'vi')->all(),
@@ -118,6 +112,30 @@ class GenerateMonthlyIdeas
         );
 
         return self::parse((string) $response);
+    }
+
+    /**
+     * The brand profile fields an AI prompt receives.
+     *
+     * @return array<string, string|null>
+     */
+    public static function profile(BrandProfile $brand): array
+    {
+        return [
+            'Description' => $brand->description,
+            'Services and products' => $brand->services,
+            'Audience' => $brand->audience,
+            'Tone of voice' => $brand->tone,
+            'Never say or do' => $brand->taboos,
+            'Hotline' => $brand->hotline,
+            'Hashtags' => $brand->hashtags,
+        ];
+    }
+
+    /** A publishing time as the prompts name it: weekday, local date and time, then the same for the JSON answer. */
+    public static function slotLabel(CarbonImmutable $slot): string
+    {
+        return self::DAY_NAMES[$slot->dayOfWeek].' '.$slot->format('d/m/Y H:i').' ('.$slot->format('Y-m-d H:i').')';
     }
 
     /**
@@ -221,14 +239,16 @@ class GenerateMonthlyIdeas
      *
      * @param  list<array{theme: string, posts: list<array<string, mixed>>}>  $weeks
      * @param  Collection<int, CarbonImmutable>  $slots
+     * @param  array<string, mixed>  $extra  columns every stored post gets besides what the AI answered
+     * @param  ContentPlanWeek|null  $into  the week the posts join, after its own; without it each week of the answer is a new one
      */
-    private static function store(ContentPlan $plan, array $weeks, CarbonImmutable $start, CarbonImmutable $end, string $timezone, Collection $slots): int
+    public static function store(ContentPlan $plan, array $weeks, CarbonImmutable $start, CarbonImmutable $end, string $timezone, Collection $slots, array $extra = [], ?ContentPlanWeek $into = null): int
     {
         $weeks = self::oneBySlot($plan, $weeks, $start, $end, $timezone, $slots);
         $pillars = collect($plan->brand->pillars ?? [])->pluck('code')->all();
         $text = fn (mixed $value, int $limit = 2000): ?string => filled(is_string($value) ? trim($value) : null) ? Str::limit(trim((string) $value), $limit, '') : null;
 
-        return DB::transaction(function () use ($plan, $weeks, $pillars, $text): int {
+        return DB::transaction(function () use ($plan, $weeks, $pillars, $text, $extra, $into): int {
             $weekPosition = (int) $plan->weeks()->max('position');
             $added = 0;
 
@@ -242,16 +262,22 @@ class GenerateMonthlyIdeas
                     continue;
                 }
 
-                $dated = $posts->pluck('publish_at')->filter();
-                $range = $dated->isEmpty() ? '' : '  ·  '.$dated->first()->format('d').'–'.$dated->last()->format('d/m');
-                $label = 'TUẦN '.(++$weekPosition).$range.(filled($week['theme']) ? '  ·  '.Str::upper($week['theme']) : '').'  — Nháp AI';
+                $planWeek = $into;
 
-                $planWeek = $plan->weeks()->create(['label' => Str::limit($label, 500, ''), 'position' => $weekPosition]);
+                if ($planWeek === null) {
+                    $dated = $posts->pluck('publish_at')->filter();
+                    $range = $dated->isEmpty() ? '' : '  ·  '.$dated->first()->format('d').'–'.$dated->last()->format('d/m');
+                    $label = 'TUẦN '.(++$weekPosition).$range.(filled($week['theme']) ? '  ·  '.Str::upper($week['theme']) : '').'  — Nháp AI';
+
+                    $planWeek = $plan->weeks()->create(['label' => Str::limit($label, 500, ''), 'position' => $weekPosition]);
+                }
+
+                $lastPosition = (int) $planWeek->items()->max('position');
 
                 foreach ($posts as $position => $post) {
                     $plan->items()->create([
                         'content_plan_week_id' => $planWeek->id,
-                        'position' => $position + 1,
+                        'position' => $lastPosition + $position + 1,
                         'code' => $plan->nextCode(),
                         'status' => ItemStatus::AiDraft,
                         'publish_at' => $post['publish_at']?->utc(),
@@ -263,6 +289,7 @@ class GenerateMonthlyIdeas
                         'cta' => $text($post['cta'] ?? null, 500),
                         'why_now' => $text($post['why_now'] ?? null),
                         'notes' => $text($post['notes'] ?? null),
+                        ...$extra,
                     ]);
                     $added++;
                 }

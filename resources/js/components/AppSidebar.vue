@@ -5,6 +5,7 @@ import {
     IconChartBar,
     IconChecks,
     IconFileText,
+    IconLayoutDashboard,
     IconLayoutGrid,
     IconPlus,
     IconRepeat,
@@ -47,7 +48,11 @@ import { useConnectChannelDialog } from '@/composables/useConnectChannelDialog';
 import { openPostComposer } from '@/composables/useGlobalPostComposer';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import { isNumber } from '@/lib/helpers';
-import { calendar as allChannelsCalendar, insights } from '@/routes/app';
+import {
+    calendar as allChannelsCalendar,
+    insights,
+    overview,
+} from '@/routes/app';
 import { index as approvals } from '@/routes/app/approvals';
 import { performance as insightsPerformance } from '@/routes/app/insights';
 import { index as repurposes } from '@/routes/app/repurposes';
@@ -91,6 +96,11 @@ const approvalNavItems = computed<NavItem[]>(() => {
 });
 
 const mainNavItems = computed<NavItem[]>(() => [
+    {
+        title: trans('overview.nav'),
+        href: overview.url(),
+        icon: IconLayoutDashboard,
+    },
     {
         title: trans('content_plans.nav'),
         href: '/content-plans',
