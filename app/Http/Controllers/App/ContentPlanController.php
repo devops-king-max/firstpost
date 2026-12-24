@@ -4,23 +4,24 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\App;
 
-use App\Actions\ContentPlan\Module\DeleteContentPlan;
 use App\Actions\ContentPlan\Module\AcceptContentPlanDrafts;
 use App\Actions\ContentPlan\Module\Caption\SaveContentPlanCaption;
 use App\Actions\ContentPlan\Module\Caption\WriteContentPlanCaption;
 use App\Actions\ContentPlan\Module\ContentPlanOrder;
+use App\Actions\ContentPlan\Module\DeleteContentPlan;
 use App\Actions\ContentPlan\Module\ExportContentPlan;
 use App\Actions\ContentPlan\Module\GenerateMonthlyIdeas;
 use App\Actions\ContentPlan\Module\Image\StoreContentPlanImages;
-use App\Actions\ContentPlan\Module\Publish\PostForContentPlanItem;
 use App\Actions\ContentPlan\Module\ImportContentPlan;
 use App\Actions\ContentPlan\Module\PlanImageReminder;
+use App\Actions\ContentPlan\Module\Publish\PostForContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\PublishContentPlanItem;
 use App\Actions\ContentPlan\Module\Publish\ScheduleContentPlanItem;
 use App\Actions\ContentPlan\Module\ReplaceContentPlanIdea;
 use App\Actions\ContentPlan\Module\Review\ReviseContentPlanItem;
 use App\Actions\ContentPlan\Module\Review\SendContentPlanReview;
 use App\Actions\ContentPlan\Module\SuggestMonthlyTopics;
+use App\Actions\ContentPlan\Occasion\ListMonthOccasions;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Exceptions\ContentPlan\InvalidContentPlanException;
 use App\Http\Controllers\Controller;
@@ -81,11 +82,26 @@ class ContentPlanController extends Controller
             ],
             'months' => $months,
             'month' => $month,
+            'occasions' => $this->occasions($brand, $month),
             'plan' => $plan === null ? null : $this->planProps($plan),
             'imageReminder' => PlanImageReminder::execute($workspace, CarbonImmutable::now()),
             'aiModel' => $this->aiModelLabel(),
             'statuses' => collect(ItemStatus::cases())->map(fn (ItemStatus $status): array => ['value' => $status->value, 'label' => $status->label()])->values(),
         ]);
+    }
+
+    /**
+     * @return list<array{name: string, date: string, note: string|null}>
+     */
+    private function occasions(?BrandProfile $brand, string $month): array
+    {
+        if ($brand === null) {
+            return [];
+        }
+
+        return ListMonthOccasions::execute($brand, CarbonImmutable::parse("{$month}-01"))
+            ->map(fn (array $occasion): array => [...$occasion, 'date' => $occasion['date']->toDateString()])
+            ->all();
     }
 
     public function store(Request $request): RedirectResponse
