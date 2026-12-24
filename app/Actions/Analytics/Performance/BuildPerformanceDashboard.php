@@ -6,7 +6,11 @@ namespace App\Actions\Analytics\Performance;
 
 use App\Actions\Analytics\QueryLatestPublicationSnapshots;
 use App\Actions\Analytics\ResolveAnalyticsAccountKey;
+use App\Actions\ContentPlan\Module\RefreshTopPost;
 use App\Models\AnalyticsPageDailyInsight;
+use App\Models\BrandProfile;
+use App\Models\ContentPlanItem;
+use App\Models\Post;
 use App\Models\SocialAccount;
 use App\Models\Workspace;
 use Carbon\CarbonImmutable;
@@ -390,6 +394,7 @@ class BuildPerformanceDashboard
             ->select([
                 'publication.id', 'publication.account_display_name', 'publication.post_id', 'publication.excerpt', 'publication.permalink',
                 'publication.provider_published_at', 'publication.preview_metadata', 'publication.content_type',
+                'publication.social_account_id',
                 'metric.impressions_count', 'metric.reach_count', 'metric.reactions_count',
                 'metric.comments_count', 'metric.shares_count', 'metric.engagement_count', 'metric.metrics',
             ])
@@ -404,10 +409,25 @@ class BuildPerformanceDashboard
             ->get(['post_workspace_label.post_id', 'workspace_labels.name', 'workspace_labels.color', 'workspace_labels.pillar_code'])
             ->groupBy('post_id');
 
-        return $rows->map(function (object $row) use ($pillars, $timezone): array {
+        $brandedAccounts = BrandProfile::query()
+            ->where('workspace_id', $workspace->id)
+            ->whereIn('social_account_id', $rows->pluck('social_account_id')->filter()->all())
+            ->pluck('social_account_id')
+            ->flip();
+
+        $refreshed = ContentPlanItem::query()
+            ->with('plan')
+            ->whereIn('source_publication_id', $rows->pluck('id')->all())
+            ->get()
+            ->keyBy('source_publication_id');
+
+        $contents = Post::query()->whereIn('id', $rows->pluck('post_id')->filter()->all())->pluck('content', 'id');
+
+        return $rows->map(function (object $row) use ($pillars, $timezone, $brandedAccounts, $refreshed, $contents): array {
             $clicks = data_get(json_decode((string) $row->metrics, true), 'clicks.value');
             $impressions = $row->impressions_count === null ? null : (int) $row->impressions_count;
             $engagements = $row->engagement_count === null ? null : (int) $row->engagement_count;
+            $refresh = $refreshed->get($row->id);
 
             return [
                 'id' => $row->id,
@@ -431,6 +451,10 @@ class BuildPerformanceDashboard
                     'color' => $label->color,
                     'code' => $label->pillar_code,
                 ])->values()->all(),
+                'can_refresh' => $refresh === null
+                    && $brandedAccounts->has($row->social_account_id)
+                    && filled(RefreshTopPost::sourceText($contents->get($row->post_id), $row->excerpt)),
+                'refresh_url' => transform($refresh, fn (ContentPlanItem $item): string => RefreshTopPost::planUrl($item)),
             ];
         })->all();
     }
