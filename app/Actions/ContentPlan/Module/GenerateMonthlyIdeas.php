@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\ContentPlan\Module;
 
+use App\Actions\ContentPlan\Occasion\ListMonthOccasions;
 use App\Ai\Agents\MonthlyContentPlanner;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Models\ContentPlan;
@@ -107,6 +108,7 @@ class GenerateMonthlyIdeas
             'slots' => $slots->map(fn (CarbonImmutable $slot): string => self::DAY_NAMES[$slot->dayOfWeek].' '.$slot->format('d/m/Y H:i').' ('.$slot->format('Y-m-d H:i').')')->all(),
             'count' => $count,
             'recent' => self::recentTitles($plan),
+            'occasions' => ListMonthOccasions::execute($brand, $start, 'vi')->all(),
             'guidance' => $guidance,
         ]))->prompt(
             'Plan the posts of this month now.',

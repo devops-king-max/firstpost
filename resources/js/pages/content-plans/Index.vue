@@ -29,6 +29,7 @@ import ContentPlansEmptyIllustration from '@/components/content-plans/ContentPla
 import PlanCard from '@/components/content-plans/PlanCard.vue';
 import PlanImageReminder from '@/components/content-plans/PlanImageReminder.vue';
 import PlanItemSheet from '@/components/content-plans/PlanItemSheet.vue';
+import PlanOccasionStrip from '@/components/content-plans/PlanOccasionStrip.vue';
 import PlanProposals from '@/components/content-plans/PlanProposals.vue';
 import { STATUS_STYLE } from '@/components/content-plans/planStyles';
 import EmptyState from '@/components/EmptyState.vue';
@@ -66,7 +67,10 @@ import date from '@/date';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { statusLocked } from '@/lib/contentPlanStatus';
 import { filled, isString } from '@/lib/helpers';
-import { destroy as destroyPlan } from '@/routes/app/content-plans';
+import {
+    destroy as destroyPlan,
+    occasions as occasionsIndex,
+} from '@/routes/app/content-plans';
 import { index as imageLibrary } from '@/routes/app/content-plans/images';
 import type {
     PlanBrand,
@@ -75,12 +79,14 @@ import type {
     PlanProps,
     PlanStatus,
 } from '@/types/content-plan';
+import type { MonthOccasion } from '@/types/plan-occasion';
 
 const props = defineProps<{
     brands: { id: string; name: string }[];
     brand: PlanBrand | null;
     months: string[];
     month: string;
+    occasions: MonthOccasion[];
     plan: PlanProps | null;
     imageReminder: PlanImageReminderProps | null;
     statuses: PlanStatus[];
@@ -830,6 +836,15 @@ const importCsv = (event: Event): void => {
                             $t('content_plans.brand.nav')
                         }}</Link>
                     </Button>
+                    <Button
+                        as-child
+                        variant="outline"
+                        data-testid="plan-manage-occasions"
+                    >
+                        <Link :href="occasionsIndex().url">{{
+                            $t('occasions.nav')
+                        }}</Link>
+                    </Button>
                 </div>
             </header>
 
@@ -855,6 +870,7 @@ const importCsv = (event: Event): void => {
                     v-if="imageReminder"
                     :reminder="imageReminder"
                 />
+                <PlanOccasionStrip :occasions="occasions" />
                 <div class="flex flex-wrap items-center gap-2">
                     <Button
                         size="sm"

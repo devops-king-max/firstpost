@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\ContentPlan\Module;
 
+use App\Actions\ContentPlan\Occasion\ListMonthOccasions;
 use App\Ai\Agents\MonthlyTopicSuggester;
 use App\Models\BrandProfile;
 use App\Models\ContentPlan;
@@ -47,6 +48,7 @@ class SuggestMonthlyTopics
                 ->whereNotNull('hook')->latest('publish_at')->limit(30)->pluck('hook')
                 ->map(fn (string $hook): string => Str::limit(Str::squish($hook), 160))->all(),
             'guidance' => $guidance,
+            'occasions' => ListMonthOccasions::execute($brand, $start, 'vi')->all(),
         ]))->prompt('Propose the topics of this month now.', provider: $provider, model: $model, timeout: 120);
 
         return self::parse((string) $response);

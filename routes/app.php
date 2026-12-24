@@ -41,6 +41,7 @@ use App\Http\Controllers\App\PerformanceController;
 use App\Http\Controllers\App\PerformanceReportController;
 use App\Http\Controllers\App\PerformanceReviewController;
 use App\Http\Controllers\App\PinterestBoardController;
+use App\Http\Controllers\App\PlanOccasionController;
 use App\Http\Controllers\App\PostAiAssistantController;
 use App\Http\Controllers\App\PostApprovalController;
 use App\Http\Controllers\App\PostController;
@@ -432,6 +433,10 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::get('content-plans/brands', [BrandProfileController::class, 'index'])->name('app.content-plans.brands');
     Route::post('content-plans/brands', [BrandProfileController::class, 'store'])->name('app.content-plans.brands.store');
     Route::put('content-plans/brands/{brand}', [BrandProfileController::class, 'update'])->whereUuid('brand')->name('app.content-plans.brands.update');
+    Route::get('content-plans/occasions', [PlanOccasionController::class, 'index'])->name('app.content-plans.occasions');
+    Route::post('content-plans/occasions', [PlanOccasionController::class, 'store'])->name('app.content-plans.occasions.store');
+    Route::put('content-plans/occasions/{occasion}', [PlanOccasionController::class, 'update'])->whereUuid('occasion')->name('app.content-plans.occasions.update');
+    Route::delete('content-plans/occasions/{occasion}', [PlanOccasionController::class, 'destroy'])->whereUuid('occasion')->name('app.content-plans.occasions.destroy');
 
     Route::get('approvals', [ApprovalController::class, 'index'])->name('app.approvals.index');
     Route::post('approvals/ideas/{idea}/{decision}', [ApprovalController::class, 'decideIdea'])->whereUuid('idea')->whereIn('decision', ['approve', 'reject'])->name('app.approvals.ideas.decide');

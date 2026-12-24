@@ -30,6 +30,7 @@ use App\Models\MediaSourceConnection;
 use App\Models\NotificationPreference;
 use App\Models\Offer;
 use App\Models\Plan;
+use App\Models\PlanOccasion;
 use App\Models\Post;
 use App\Models\PostNote;
 use App\Models\PostNoteReaction;
@@ -151,6 +152,7 @@ class AppServiceProvider extends ServiceProvider
             'contentPlanImage' => ContentPlanImage::class,
             'contentPlanSource' => ContentPlanSource::class,
             'contentPlanWeek' => ContentPlanWeek::class,
+            'planOccasion' => PlanOccasion::class,
             'idea' => Idea::class,
             'ideaStage' => IdeaStage::class,
             'invite' => Invite::class,
