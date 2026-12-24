@@ -62,7 +62,7 @@ test('watching the video guide swaps its buttons for close', function () {
     $page->assertNoJavaScriptErrors();
 });
 
-test('a user who signed up long ago opens the video guide from the Help menu only', function () {
+test('a user who signed up long ago opens the video guide from the workspace menu only', function () {
     $this->actingAs(guideVideoUser(['created_at' => now()->subMonth()]));
 
     $page = visit(route('app.calendar'))->resize(1280, 900);
@@ -71,10 +71,8 @@ test('a user who signed up long ago opens the video guide from the Help menu onl
     $page->assertMissing('@guide-video-dialog');
 
     $page->click('@sidebar-workspace-menu');
-    waitFor($page, '@sidebar-support-trigger');
-    $page->hover('@sidebar-support-trigger');
-    waitFor($page, '@sidebar-support-guide-video');
-    $page->click('@sidebar-support-guide-video');
+    waitFor($page, '@sidebar-guide-video');
+    $page->click('@sidebar-guide-video');
     waitForOpen($page, '@guide-video-dialog');
 
     $page->assertNoJavaScriptErrors();
