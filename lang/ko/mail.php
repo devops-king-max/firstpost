@@ -23,6 +23,7 @@ return [
         'reason_error' => '인증 오류가 발생했습니다',
         'reconnect_cta' => '계정을 다시 연결하면 예약과 발행을 계속할 수 있습니다.',
         'button' => '계정 다시 연결',
+        'ask_admin' => '예약 게시물이 계속 발행되려면 워크스페이스 관리자가 :account을(를) 다시 연결해야 합니다.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => '플랫폼이 인증 요구사항을 변경함',
         'reconnect_cta' => '게시물 예약 및 게시를 계속하려면 이 계정들을 재연결해 주세요.',
         'button' => '계정 재연결',
+        'ask_admin' => '예약 게시물이 계속 발행되려면 워크스페이스 관리자가 :account을(를) 다시 연결해야 합니다.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => '승인되면 각 채널 게시 일정의 다음 빈 시간에 대기열에 추가됩니다.',
         'approve' => '승인',
         'reject' => '수정 요청',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: 오늘 처리할 일',
+        'title' => '아침 요약',
+        'preview' => ':workspace에서 오늘 처리할 일입니다.',
+        'heading' => '오늘 한눈에 보기',
+        'intro' => ':workspace에서 오늘 확인이 필요한 일입니다.',
+        'approvals' => [
+            'title' => '승인 대기 중',
+            'body' => '{1} :count건이 결정을 기다리고 있습니다.|[0,*] 결정을 기다리는 항목: :count건.',
+            'button' => '승인 열기',
+        ],
+        'fix_title' => '해결 필요',
+        'disconnected' => '{1} :channels 연결이 끊어졌습니다.|[0,*] 연결이 끊어진 채널(:count개): :channels.',
+        'ask_admin' => '워크스페이스 관리자에게 다시 연결해 달라고 요청하세요.',
+        'failed' => '{1} 게시물 :count건이 발행에 실패했습니다.|[0,*] 발행에 실패한 게시물: :count건.',
+        'missing_images' => '{1} 곧 발행될 예정 게시물 :count건에 이미지가 없습니다.|[0,*] 곧 발행될 이미지 없는 예정 게시물: :count건.',
+        'fix_button' => '개요 열기',
+        'today' => [
+            'title' => '오늘 발행',
+            'posts' => '{1} 게시물 :count건: :times|[0,*] 게시물 :count건: :times',
+            'button' => '캘린더 열기',
+        ],
+        'running_out' => [
+            'title' => '예약 게시물이 곧 끝납니다',
+            'until' => ':date까지 예약되어 있습니다.',
+            'nothing' => '예약된 게시물이 없습니다.',
+            'button' => '게시물 더 예약하기',
+        ],
     ],
 ];

@@ -186,6 +186,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             NotificationType::AccountDisconnected, NotificationType::PostAtRisk => $preference->account_disconnected ?? true,
             NotificationType::PostNoteAdded => $preference->post_note_added ?? true,
             NotificationType::Collaboration => $preference->collaboration ?? true,
+            NotificationType::DailyDigest => $preference->daily_digest ?? true,
         };
     }
 

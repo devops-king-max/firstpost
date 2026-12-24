@@ -18,24 +18,30 @@
       </table>
     @endforeach
 
-    <p class="m-0 mt-6 leading-6">
-      @{{ __('mail.workspace_connections_disconnected.reasons_title') }}
-    </p>
+    @if($canReconnect)
+      <p class="m-0 mt-6 leading-6">
+        @{{ __('mail.workspace_connections_disconnected.reasons_title') }}
+      </p>
 
-    <x-list>
-      <li>@{{ __('mail.workspace_connections_disconnected.reason_expired') }}</li>
-      <li>@{{ __('mail.workspace_connections_disconnected.reason_revoked') }}</li>
-      <li>@{{ __('mail.workspace_connections_disconnected.reason_changed') }}</li>
-    </x-list>
+      <x-list>
+        <li>@{{ __('mail.workspace_connections_disconnected.reason_expired') }}</li>
+        <li>@{{ __('mail.workspace_connections_disconnected.reason_revoked') }}</li>
+        <li>@{{ __('mail.workspace_connections_disconnected.reason_changed') }}</li>
+      </x-list>
 
-    <p class="m-0 mt-4 leading-6">
-      @{{ __('mail.workspace_connections_disconnected.reconnect_cta') }}
-    </p>
+      <p class="m-0 mt-4 leading-6">
+        @{{ __('mail.workspace_connections_disconnected.reconnect_cta') }}
+      </p>
 
-    <x-spacer height="24px" />
+      <x-spacer height="24px" />
 
-    <x-button href="@{{ $url }}">
-      @{{ __('mail.workspace_connections_disconnected.button') }}
-    </x-button>
+      <x-button href="@{{ $url }}">
+        @{{ __('mail.workspace_connections_disconnected.button') }}
+      </x-button>
+    @else
+      <p class="m-0 mt-6 leading-6">
+        @{{ __('mail.workspace_connections_disconnected.ask_admin', ['account' => $accountNames]) }}
+      </p>
+    @endif
   </x-message>
 </x-main>

@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Recevoir un e-mail quand un membre de l\'équipe vous mentionne dans une note ou ajoute une note à une publication que vous avez créée ou commentée',
         'collaboration' => 'Collaboration',
         'collaboration_description' => 'Recevez des e-mails sur les demandes d\'approbation et les publications approuvées ou refusées',
+        'daily_digest' => 'Résumé du matin',
+        'daily_digest_description' => 'Pour les approbateurs : chaque matin à 7 h, un e-mail avec ce qui vous attend',
         'save_failed' => 'Impossible d’enregistrer les préférences de notification. Veuillez réessayer.',
     ],
 

@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Es gab einen Authentifizierungsfehler',
         'reconnect_cta' => 'Verbinde dein Konto neu, um weiter zu planen und zu veröffentlichen.',
         'button' => 'Konto neu verbinden',
+        'ask_admin' => 'Ein Workspace-Admin muss :account neu verbinden, damit geplante Beiträge weiter erscheinen.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'Die Plattform hat ihre Authentifizierungsanforderungen geändert',
         'reconnect_cta' => 'Bitte verbinde diese Konten erneut, um weiterhin Beiträge zu planen und zu veröffentlichen.',
         'button' => 'Konten erneut verbinden',
+        'ask_admin' => 'Ein Workspace-Admin muss :account neu verbinden, damit geplante Beiträge weiter erscheinen.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Nach der Freigabe wird der Beitrag im nächsten freien Slot des Posting-Plans jedes Kanals eingereiht.',
         'approve' => 'Freigeben',
         'reject' => 'Änderungen anfragen',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: Was heute ansteht',
+        'title' => 'Deine Morgenübersicht',
+        'preview' => 'Was heute in :workspace ansteht.',
+        'heading' => 'Dein Tag auf einen Blick',
+        'intro' => 'Das steht heute in :workspace an.',
+        'approvals' => [
+            'title' => 'Wartet auf deine Freigabe',
+            'body' => '{1} :count Eintrag wartet auf deine Entscheidung.|[0,*] Einträge, die auf deine Entscheidung warten: :count.',
+            'button' => 'Freigaben öffnen',
+        ],
+        'fix_title' => 'Muss behoben werden',
+        'disconnected' => '{1} :channels hat die Verbindung verloren.|[0,*] Kanäle ohne Verbindung (:count): :channels.',
+        'ask_admin' => 'Bitte einen Workspace-Admin, den Kanal neu zu verbinden.',
+        'failed' => '{1} :count Beitrag konnte nicht veröffentlicht werden.|[0,*] Nicht veröffentlichte Beiträge: :count.',
+        'missing_images' => '{1} :count geplanter Beitrag, der bald erscheint, hat noch kein Bild.|[0,*] Bald erscheinende geplante Beiträge ohne Bild: :count.',
+        'fix_button' => 'Übersicht öffnen',
+        'today' => [
+            'title' => 'Geht heute raus',
+            'posts' => '{1} :count Beitrag: :times|[0,*] :count Beiträge: :times',
+            'button' => 'Kalender öffnen',
+        ],
+        'running_out' => [
+            'title' => 'Bald keine geplanten Beiträge mehr',
+            'until' => 'Geplant bis :date.',
+            'nothing' => 'Nichts mehr geplant.',
+            'button' => 'Mehr Beiträge planen',
+        ],
     ],
 ];

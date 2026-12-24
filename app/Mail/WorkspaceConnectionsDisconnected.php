@@ -21,10 +21,16 @@ class WorkspaceConnectionsDisconnected extends Mailable implements ShouldQueue
     /**
      * @param  Collection<int, SocialAccount>  $disconnectedAccounts
      */
+    /** False for a recipient who cannot reconnect. A default, so payloads queued before it existed still send. */
+    public bool $canReconnect = true;
+
     public function __construct(
         public Workspace $workspace,
-        public Collection $disconnectedAccounts
-    ) {}
+        public Collection $disconnectedAccounts,
+        bool $canReconnect = true,
+    ) {
+        $this->canReconnect = $canReconnect;
+    }
 
     public function envelope(): Envelope
     {
@@ -53,7 +59,8 @@ class WorkspaceConnectionsDisconnected extends Mailable implements ShouldQueue
                 ]),
                 'workspaceName' => $workspaceName,
                 'disconnectedAccounts' => $this->disconnectedAccounts,
-                'url' => route('app.workspace.channels'),
+                'accountNames' => $this->disconnectedAccounts->map(fn (SocialAccount $account): string => (string) $account->accountDisplayName())->implode(', '),
+                'url' => route('app.workspace-links.show', [$this->workspace->id, 'channels']),
             ],
         );
     }

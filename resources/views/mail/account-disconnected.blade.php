@@ -90,6 +90,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                     </td>
                   </tr>
                 </table>
+                @if($canReconnect)
                 <p style="margin: 16px 0 0; line-height: 24px">
                   {{ __('mail.account_disconnected.reasons_title') }}
                 </p>
@@ -109,6 +110,11 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                     <!--[if mso]><i hidden style="mso-font-width: 150%">&emsp;&#8203;</i><![endif]-->
                   </a>
                 </div>
+                @else
+                <p style="margin: 24px 0 0; line-height: 24px">
+                  {{ __('mail.account_disconnected.ask_admin', ['account' => $accountName]) }}
+                </p>
+                @endif
               </td>
             </tr>
             <tr>

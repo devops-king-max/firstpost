@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Hubo un error de autenticación',
         'reconnect_cta' => 'Reconecta tu cuenta para seguir programando y publicando.',
         'button' => 'Reconectar cuenta',
+        'ask_admin' => 'Un admin del workspace debe volver a conectar :account para que las publicaciones programadas sigan saliendo.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'La plataforma cambió sus requisitos de autenticación',
         'reconnect_cta' => 'Reconecta estas cuentas para seguir programando y publicando posts.',
         'button' => 'Reconectar cuentas',
+        'ask_admin' => 'Un admin del workspace debe volver a conectar :account para que las publicaciones programadas sigan saliendo.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Una vez aprobada, entra en la cola en el próximo horario libre de cada canal.',
         'approve' => 'Aprobar',
         'reject' => 'Pedir cambios',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: lo que te espera hoy',
+        'title' => 'Tu resumen matutino',
+        'preview' => 'Lo que te espera hoy en :workspace.',
+        'heading' => 'Tu día de un vistazo',
+        'intro' => 'Esto es lo que te espera hoy en :workspace.',
+        'approvals' => [
+            'title' => 'Esperando tu aprobación',
+            'body' => '{1} :count elemento espera tu decisión.|[0,*] Elementos que esperan tu decisión: :count.',
+            'button' => 'Abrir aprobaciones',
+        ],
+        'fix_title' => 'Por resolver',
+        'disconnected' => '{1} :channels perdió la conexión.|[0,*] Canales sin conexión (:count): :channels.',
+        'ask_admin' => 'Pide a un admin del workspace que lo vuelva a conectar.',
+        'failed' => '{1} :count publicación no se pudo publicar.|[0,*] Publicaciones que fallaron: :count.',
+        'missing_images' => '{1} :count publicación planificada que sale pronto no tiene imagen.|[0,*] Publicaciones planificadas que salen pronto sin imagen: :count.',
+        'fix_button' => 'Abrir resumen',
+        'today' => [
+            'title' => 'Sale hoy',
+            'posts' => '{1} :count publicación: :times|[0,*] :count publicaciones: :times',
+            'button' => 'Abrir calendario',
+        ],
+        'running_out' => [
+            'title' => 'Se acaban las publicaciones programadas',
+            'until' => 'Programado hasta el :date.',
+            'nothing' => 'No queda nada programado.',
+            'button' => 'Programar más',
+        ],
     ],
 ];

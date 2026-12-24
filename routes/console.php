@@ -23,6 +23,7 @@ use App\Console\Commands\RefreshExpiringTokens;
 use App\Console\Commands\Repurpose\PollRepurposes;
 use App\Console\Commands\ResolveTikTokVideoIds;
 use App\Console\Commands\RssFeed\PollRssFeeds;
+use App\Console\Commands\SendDailyDigests;
 use App\Console\Commands\SyncPostHogLifecycleStages;
 use App\Enums\SocialAccount\Platform;
 use App\Jobs\Analytics\FinalizeAccountDailySnapshots;
@@ -88,3 +89,4 @@ Schedule::job(new FinalizeAccountDailySnapshots(daysAgo: 1))
 Schedule::command(SyncContentPlansCommand::class)->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command(RemindContentPlanMonthCommand::class)->monthlyOn(1, '08:00')->timezone('Asia/Ho_Chi_Minh')->withoutOverlapping()->onOneServer();
 Schedule::command(PublishDueContentPlanItemsCommand::class)->everyMinute()->withoutOverlapping()->onOneServer();
+Schedule::command(SendDailyDigests::class)->everyFifteenMinutes()->withoutOverlapping()->onOneServer();

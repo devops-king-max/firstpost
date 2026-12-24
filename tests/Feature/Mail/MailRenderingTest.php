@@ -8,6 +8,7 @@ use App\Enums\SocialAccount\Platform;
 use App\Enums\User\Locale;
 use App\Enums\User\TimeFormat;
 use App\Mail\ContentPlanIdeaReady;
+use App\Mail\DailyDigest;
 use App\Mail\PostApprovalRequested;
 use App\Mail\PostApproved;
 use App\Mail\PostNoteAdded;
@@ -45,6 +46,7 @@ test('the shared email layout keeps the action and the appropriate footer', func
         'accountName' => 'Paulo',
         'account' => SocialAccount::factory()->make(['platform' => Platform::YouTube, 'display_name' => 'Paulo']),
         'isAdmin' => false,
+        'canReconnect' => true,
         'requiresApproval' => true,
     ])->render();
 
@@ -249,6 +251,63 @@ test('the disconnected-connections digest renders every account and reason', fun
         $mailable->assertSeeInHtml($account->accountDisplayName());
         $mailable->assertSeeInHtml(asset('images/accounts/'.$account->platform->network().'.png'));
     }
+});
+
+test('the daily digest renders every section in the recipient language, zone and clock', function (Locale $locale) {
+    $recipient = User::factory()->create(['timezone' => 'Asia/Ho_Chi_Minh', 'time_format' => TimeFormat::TwentyFourHour, 'locale' => $locale]);
+    $workspace = Workspace::factory()->create(['name' => 'Launch Team']);
+    $day = CarbonImmutable::now('Asia/Ho_Chi_Minh')->addMonthNoOverflow()->startOfMonth()->addDays(14);
+
+    $mailable = (new DailyDigest(
+        workspace: $workspace,
+        recipient: $recipient,
+        approvals: ['count' => 3],
+        disconnected: ['count' => 1, 'names' => ['Cold Page'], 'canAct' => false],
+        failedCount: 2,
+        missingImagesCount: 4,
+        today: [['platform' => Platform::Facebook, 'name' => 'Tea Page', 'times' => [$day->setTime(9, 15)->utc()]]],
+        runningOut: [
+            ['platform' => Platform::Facebook, 'name' => 'Soon Page', 'date' => $day->addDays(2)->toDateString()],
+            ['platform' => Platform::Facebook, 'name' => 'Empty Page', 'date' => null],
+        ],
+    ))->locale($locale->value);
+
+    $mailable->assertHasSubject(__('mail.daily_digest.subject', ['workspace' => 'Launch Team'], $locale->value));
+    $mailable->assertSeeInHtml(trans_choice('mail.daily_digest.approvals.body', 3, ['count' => 3], $locale->value));
+    $mailable->assertSeeInHtml(trans_choice('mail.daily_digest.failed', 2, ['count' => 2], $locale->value));
+    $mailable->assertSeeInHtml(trans_choice('mail.daily_digest.missing_images', 4, ['count' => 4], $locale->value));
+    $mailable->assertSeeInHtml(__('mail.daily_digest.ask_admin', [], $locale->value));
+    $mailable->assertSeeInHtml('Cold Page');
+    $mailable->assertSeeInHtml('Tea Page');
+    $mailable->assertSeeInHtml('09:15');
+    $mailable->assertSeeInHtml('Soon Page');
+    $mailable->assertSeeInHtml(__('mail.daily_digest.running_out.nothing', [], $locale->value));
+    $mailable->assertSeeInHtml($day->addDays(2)->locale($locale->value)->isoFormat('LL'));
+    $mailable->assertSeeInHtml(route('app.workspace-links.show', [$workspace, 'approvals']));
+    $mailable->assertSeeInHtml(route('app.workspace-links.show', [$workspace, 'overview']));
+    $mailable->assertSeeInHtml(route('app.workspace-links.show', [$workspace, 'calendar']));
+})->with([Locale::English, Locale::Vietnamese, Locale::Arabic]);
+
+test('the daily digest leaves empty sections out', function () {
+    $recipient = User::factory()->create();
+    $workspace = Workspace::factory()->create();
+    $mailable = new DailyDigest(
+        workspace: $workspace,
+        recipient: $recipient,
+        approvals: ['count' => 1],
+        disconnected: null,
+        failedCount: 0,
+        missingImagesCount: 0,
+        today: [],
+        runningOut: [],
+    );
+
+    $mailable->assertSeeInHtml(__('mail.daily_digest.approvals.title'));
+    $mailable->assertDontSeeInHtml(__('mail.daily_digest.fix_title'));
+    $mailable->assertDontSeeInHtml(__('mail.daily_digest.today.title'));
+    $mailable->assertDontSeeInHtml(__('mail.daily_digest.running_out.title'));
+    $mailable->assertDontSeeInHtml(route('app.workspace-links.show', [$workspace, 'overview']));
+    $mailable->assertDontSeeInHtml(route('app.workspace-links.show', [$workspace, 'calendar']));
 });
 
 function sentNotificationHtml(User $user, BaseNotification $notification): string

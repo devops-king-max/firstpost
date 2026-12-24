@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Ontvang een e-mail wanneer een teamlid je noemt in een notitie of een notitie toevoegt aan een bericht dat je hebt gemaakt of becommentarieerd',
         'collaboration' => 'Samenwerking',
         'collaboration_description' => 'Ontvang e-mails over goedkeuringsverzoeken en goedgekeurde of afgewezen berichten',
+        'daily_digest' => 'Ochtendoverzicht',
+        'daily_digest_description' => 'Voor goedkeurders: elke ochtend om 7:00 een e-mail met wat vandaag op je wacht',
         'save_failed' => 'De meldingsvoorkeuren konden niet worden opgeslagen. Probeer het opnieuw.',
     ],
 

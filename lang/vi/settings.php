@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Nhận email khi một thành viên thêm ghi chú vào bài đăng',
         'collaboration' => 'Cộng tác',
         'collaboration_description' => 'Nhận email về yêu cầu phê duyệt và các bài đăng được duyệt hoặc bị từ chối',
+        'daily_digest' => 'Bản tin sáng',
+        'daily_digest_description' => 'Dành cho người duyệt: mỗi sáng lúc 7:00, một email về những việc cần bạn hôm nay',
         'save_failed' => 'Không thể lưu tùy chọn thông báo của bạn. Vui lòng thử lại.',
     ],
 

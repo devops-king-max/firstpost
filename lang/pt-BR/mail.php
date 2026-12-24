@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Ocorreu um erro de autenticação',
         'reconnect_cta' => 'Reconecte sua conta para continuar agendando e publicando.',
         'button' => 'Reconectar conta',
+        'ask_admin' => 'Um admin do workspace precisa reconectar :account para que os posts agendados continuem saindo.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'A plataforma mudou os requisitos de autenticação',
         'reconnect_cta' => 'Por favor, reconecte essas contas para continuar agendando e publicando posts.',
         'button' => 'Reconectar Contas',
+        'ask_admin' => 'Um admin do workspace precisa reconectar :account para que os posts agendados continuem saindo.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Depois de aprovada, entra na fila no próximo horário livre da programação de cada canal.',
         'approve' => 'Aprovar',
         'reject' => 'Pedir ajustes',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: o que espera por você hoje',
+        'title' => 'Seu resumo da manhã',
+        'preview' => 'O que espera por você hoje em :workspace.',
+        'heading' => 'Seu dia em resumo',
+        'intro' => 'Veja o que espera por você hoje em :workspace.',
+        'approvals' => [
+            'title' => 'Aguardando sua aprovação',
+            'body' => '{1} :count item aguarda sua decisão.|[0,*] Itens aguardando sua decisão: :count.',
+            'button' => 'Abrir aprovações',
+        ],
+        'fix_title' => 'Precisa de correção',
+        'disconnected' => '{1} :channels perdeu a conexão.|[0,*] Canais desconectados (:count): :channels.',
+        'ask_admin' => 'Peça a um admin do workspace para reconectar.',
+        'failed' => '{1} :count publicação falhou.|[0,*] Publicações que falharam: :count.',
+        'missing_images' => '{1} :count post planejado que sai em breve está sem imagem.|[0,*] Posts planejados que saem em breve sem imagem: :count.',
+        'fix_button' => 'Abrir visão geral',
+        'today' => [
+            'title' => 'Sai hoje',
+            'posts' => '{1} :count post: :times|[0,*] :count posts: :times',
+            'button' => 'Abrir calendário',
+        ],
+        'running_out' => [
+            'title' => 'Os posts agendados estão acabando',
+            'until' => 'Agendado até :date.',
+            'nothing' => 'Nada mais agendado.',
+            'button' => 'Agendar mais posts',
+        ],
     ],
 ];

@@ -16,24 +16,30 @@
       </tr>
     </table>
 
-    <p class="m-0 mt-4 leading-6">
-      @{{ __('mail.account_disconnected.reasons_title') }}
-    </p>
+    @if($canReconnect)
+      <p class="m-0 mt-4 leading-6">
+        @{{ __('mail.account_disconnected.reasons_title') }}
+      </p>
 
-    <x-list>
-      <li>@{{ __('mail.account_disconnected.reason_expired') }}</li>
-      <li>@{{ __('mail.account_disconnected.reason_revoked') }}</li>
-      <li>@{{ __('mail.account_disconnected.reason_error') }}</li>
-    </x-list>
+      <x-list>
+        <li>@{{ __('mail.account_disconnected.reason_expired') }}</li>
+        <li>@{{ __('mail.account_disconnected.reason_revoked') }}</li>
+        <li>@{{ __('mail.account_disconnected.reason_error') }}</li>
+      </x-list>
 
-    <p class="m-0 mt-4 leading-6">
-      @{{ __('mail.account_disconnected.reconnect_cta') }}
-    </p>
+      <p class="m-0 mt-4 leading-6">
+        @{{ __('mail.account_disconnected.reconnect_cta') }}
+      </p>
 
-    <x-spacer height="24px" />
+      <x-spacer height="24px" />
 
-    <x-button href="@{{ $url }}">
-      @{{ __('mail.account_disconnected.button') }}
-    </x-button>
+      <x-button href="@{{ $url }}">
+        @{{ __('mail.account_disconnected.button') }}
+      </x-button>
+    @else
+      <p class="m-0 mt-6 leading-6">
+        @{{ __('mail.account_disconnected.ask_admin', ['account' => $accountName]) }}
+      </p>
+    @endif
   </x-message>
 </x-main>

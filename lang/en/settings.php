@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Receive an email when a teammate mentions you in a note, or adds one to a post you created or commented on',
         'collaboration' => 'Collaboration',
         'collaboration_description' => 'Get emails about approval requests and approved or rejected posts',
+        'daily_digest' => 'Morning digest',
+        'daily_digest_description' => 'For approvers: one email each morning at 7:00 with what needs you today',
         'save_failed' => 'Could not save your notification preferences. Please try again.',
     ],
 

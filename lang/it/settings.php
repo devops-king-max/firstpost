@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Ricevi un\'email quando un membro del team ti menziona in una nota o aggiunge una nota a un post che hai creato o commentato',
         'collaboration' => 'Collaborazione',
         'collaboration_description' => 'Ricevi email sulle richieste di approvazione e sui post approvati o rifiutati',
+        'daily_digest' => 'Riepilogo del mattino',
+        'daily_digest_description' => 'Per chi approva: ogni mattina alle 7:00 un\'email con ciò che ti aspetta oggi',
         'save_failed' => 'Impossibile salvare le preferenze di notifica. Riprova.',
     ],
 

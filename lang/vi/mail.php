@@ -21,6 +21,7 @@ return [
         'reason_error' => 'Đã có lỗi xác thực',
         'reconnect_cta' => 'Vui lòng kết nối lại tài khoản để tiếp tục lên lịch và đăng bài.',
         'button' => 'Kết nối lại tài khoản',
+        'ask_admin' => 'Quản trị viên không gian làm việc cần kết nối lại :account để các bài đã lên lịch tiếp tục được đăng.',
     ],
     'email_verification' => [
         'subject' => 'Xác minh địa chỉ email của bạn',
@@ -144,6 +145,7 @@ return [
         'reason_changed' => 'Nền tảng đã thay đổi yêu cầu xác thực',
         'reconnect_cta' => 'Vui lòng kết nối lại các tài khoản này để tiếp tục lên lịch và đăng bài.',
         'button' => 'Kết nối lại tài khoản',
+        'ask_admin' => 'Quản trị viên không gian làm việc cần kết nối lại :account để các bài đã lên lịch tiếp tục được đăng.',
     ],
     'workspace_invite' => [
         'subject' => 'Bạn được mời tham gia :workspace',
@@ -181,5 +183,35 @@ return [
         'schedule_note' => 'Sau khi duyệt, bài được xếp vào khung giờ trống kế tiếp trong lịch đăng của từng kênh.',
         'approve' => 'Duyệt',
         'reject' => 'Góp ý / yêu cầu sửa',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: việc cần bạn hôm nay',
+        'title' => 'Bản tin sáng',
+        'preview' => 'Những việc cần bạn hôm nay trong :workspace.',
+        'heading' => 'Hôm nay của bạn',
+        'intro' => 'Đây là những việc cần bạn hôm nay trong :workspace.',
+        'approvals' => [
+            'title' => 'Đang chờ bạn duyệt',
+            'body' => '{1} Có :count mục đang chờ bạn quyết định.|[0,*] Có :count mục đang chờ bạn quyết định.',
+            'button' => 'Mở phần Phê duyệt',
+        ],
+        'fix_title' => 'Cần xử lý',
+        'disconnected' => '{1} :channels đã mất kết nối.|[0,*] Có :count kênh mất kết nối: :channels.',
+        'ask_admin' => 'Quản trị viên không gian làm việc cần kết nối lại kênh.',
+        'failed' => '{1} Có :count bài đăng không đăng được.|[0,*] Có :count bài đăng không đăng được.',
+        'missing_images' => '{1} Có :count bài sắp đăng trong kế hoạch còn thiếu ảnh.|[0,*] Có :count bài sắp đăng trong kế hoạch còn thiếu ảnh.',
+        'fix_button' => 'Mở Tổng quan',
+        'today' => [
+            'title' => 'Đăng hôm nay',
+            'posts' => '{1} :count bài: :times|[0,*] :count bài: :times',
+            'button' => 'Mở Lịch',
+        ],
+        'running_out' => [
+            'title' => 'Sắp hết bài đã lên lịch',
+            'until' => 'Chỉ còn lịch đến :date.',
+            'nothing' => 'Không còn bài nào được lên lịch.',
+            'button' => 'Lên lịch thêm bài',
+        ],
     ],
 ];
