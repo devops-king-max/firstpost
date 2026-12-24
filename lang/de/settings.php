@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Erhalte eine E-Mail, wenn dich ein Teammitglied in einer Notiz erwähnt oder eine Notiz zu einem Beitrag hinzufügt, den du erstellt oder kommentiert hast',
         'collaboration' => 'Zusammenarbeit',
         'collaboration_description' => 'Erhalte E-Mails zu Freigabeanfragen und freigegebenen oder abgelehnten Beiträgen',
+        'daily_digest' => 'Morgenübersicht',
+        'daily_digest_description' => 'Für Freigebende: jeden Morgen um 7:00 eine E-Mail mit allem, was heute ansteht',
         'save_failed' => 'Die Benachrichtigungseinstellungen konnten nicht gespeichert werden. Bitte versuche es erneut.',
     ],
 

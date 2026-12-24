@@ -59,7 +59,7 @@ class VerifyWorkspaceConnections implements ShouldQueue
         }
 
         if ($disconnectedAccounts->isNotEmpty()) {
-            $this->notifyOwner($disconnectedAccounts);
+            $this->notifyRecipients($disconnectedAccounts);
         }
     }
 
@@ -104,7 +104,7 @@ class VerifyWorkspaceConnections implements ShouldQueue
 
             if ($account->status === Status::TokenExpired) {
                 // Second failure — escalate to Disconnected (no individual notification,
-                // the batch notification from notifyOwner() handles it)
+                // the batch notification from notifyRecipients() handles it)
                 $account->update([
                     'status' => Status::Disconnected,
                     'error_message' => $e->getMessage(),
@@ -112,7 +112,7 @@ class VerifyWorkspaceConnections implements ShouldQueue
                 ]);
             } else {
                 // First failure — mark as TokenExpired (softer state).
-                // Suppress per-account notification; the batch notifyOwner()
+                // Suppress per-account notification; the batch notifyRecipients()
                 // sends a single summary email for all failures at the end.
                 $account->markAsTokenExpired($e->getMessage(), notify: false);
             }
@@ -133,18 +133,14 @@ class VerifyWorkspaceConnections implements ShouldQueue
     /**
      * @param  Collection<int, SocialAccount>  $disconnectedAccounts
      */
-    private function notifyOwner(Collection $disconnectedAccounts): void
+    private function notifyRecipients(Collection $disconnectedAccounts): void
     {
-        $owner = $this->workspace->owner;
-
-        if (! $owner) {
-            return;
+        foreach (SocialAccount::disconnectionRecipients($this->workspace) as $recipient) {
+            SendNotification::dispatch(
+                user: $recipient,
+                type: Type::AccountDisconnected,
+                mailable: new WorkspaceConnectionsDisconnected($this->workspace, $disconnectedAccounts, $recipient->can('manageAccounts', $this->workspace)),
+            );
         }
-
-        SendNotification::dispatch(
-            user: $owner,
-            type: Type::AccountDisconnected,
-            mailable: new WorkspaceConnectionsDisconnected($this->workspace, $disconnectedAccounts),
-        );
     }
 }

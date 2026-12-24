@@ -23,6 +23,7 @@ return [
         'reason_error' => '認証エラーが発生した',
         'reconnect_cta' => 'アカウントを再接続すると、投稿の予約と公開を続けられます。',
         'button' => 'アカウントを再接続',
+        'ask_admin' => '予約投稿の公開を続けるには、ワークスペースの管理者が :account を再接続する必要があります。',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'プラットフォームが認証要件を変更した',
         'reconnect_cta' => '投稿のスケジュールと公開を続けるには、これらのアカウントを再接続してください。',
         'button' => 'アカウントを再接続',
+        'ask_admin' => '予約投稿の公開を続けるには、ワークスペースの管理者が :account を再接続する必要があります。',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => '承認されると、各チャンネルの投稿スケジュールの次の空き枠でキューに追加されます。',
         'approve' => '承認',
         'reject' => '修正を依頼',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace：今日の対応事項',
+        'title' => '朝のまとめ',
+        'preview' => ':workspace で今日対応が必要なことです。',
+        'heading' => '今日のまとめ',
+        'intro' => ':workspace で今日あなたの対応が必要なことです。',
+        'approvals' => [
+            'title' => '承認待ち',
+            'body' => '{1} :count 件があなたの判断を待っています。|[0,*] あなたの判断を待っているもの：:count 件。',
+            'button' => '承認を開く',
+        ],
+        'fix_title' => '対応が必要',
+        'disconnected' => '{1} :channels の接続が切れました。|[0,*] 接続が切れたチャンネル（:count 件）：:channels。',
+        'ask_admin' => 'ワークスペースの管理者に再接続を依頼してください。',
+        'failed' => '{1} :count 件の投稿が公開に失敗しました。|[0,*] 公開に失敗した投稿：:count 件。',
+        'missing_images' => '{1} まもなく公開する予定の投稿 :count 件に画像がありません。|[0,*] まもなく公開する画像なしの予定投稿：:count 件。',
+        'fix_button' => '概要を開く',
+        'today' => [
+            'title' => '今日の公開予定',
+            'posts' => '{1} :count 件：:times|[0,*] :count 件：:times',
+            'button' => 'カレンダーを開く',
+        ],
+        'running_out' => [
+            'title' => '予約投稿が残りわずか',
+            'until' => ':date まで予約があります。',
+            'nothing' => '予約中の投稿はありません。',
+            'button' => '投稿を予約する',
+        ],
     ],
 ];

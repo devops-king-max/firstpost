@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Er was een authenticatiefout',
         'reconnect_cta' => 'Verbind je account opnieuw om te blijven inplannen en publiceren.',
         'button' => 'Account opnieuw verbinden',
+        'ask_admin' => 'Een workspace-admin moet :account opnieuw verbinden, zodat geplande posts blijven verschijnen.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'Het platform heeft zijn authenticatievereisten gewijzigd',
         'reconnect_cta' => 'Koppel deze accounts opnieuw om posts te blijven plannen en publiceren.',
         'button' => 'Accounts opnieuw koppelen',
+        'ask_admin' => 'Een workspace-admin moet :account opnieuw verbinden, zodat geplande posts blijven verschijnen.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Na goedkeuring komt het in de wachtrij op het eerste vrije moment van het publicatieschema van elk kanaal.',
         'approve' => 'Goedkeuren',
         'reject' => 'Aanpassingen vragen',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: dit wacht vandaag op je',
+        'title' => 'Je ochtendoverzicht',
+        'preview' => 'Dit wacht vandaag op je in :workspace.',
+        'heading' => 'Je dag in één oogopslag',
+        'intro' => 'Dit wacht vandaag op je in :workspace.',
+        'approvals' => [
+            'title' => 'Wacht op je goedkeuring',
+            'body' => '{1} :count item wacht op je beslissing.|[0,*] Items die op je beslissing wachten: :count.',
+            'button' => 'Goedkeuringen openen',
+        ],
+        'fix_title' => 'Moet worden opgelost',
+        'disconnected' => '{1} :channels is de verbinding kwijt.|[0,*] Kanalen zonder verbinding (:count): :channels.',
+        'ask_admin' => 'Vraag een workspace-admin om opnieuw te verbinden.',
+        'failed' => '{1} :count post is niet gepubliceerd.|[0,*] Mislukte posts: :count.',
+        'missing_images' => '{1} :count geplande post die binnenkort verschijnt, heeft geen afbeelding.|[0,*] Geplande posts die binnenkort verschijnen zonder afbeelding: :count.',
+        'fix_button' => 'Overzicht openen',
+        'today' => [
+            'title' => 'Gaat vandaag live',
+            'posts' => '{1} :count post: :times|[0,*] :count posts: :times',
+            'button' => 'Kalender openen',
+        ],
+        'running_out' => [
+            'title' => 'Geplande posts raken op',
+            'until' => 'Gepland tot :date.',
+            'nothing' => 'Niets meer gepland.',
+            'button' => 'Meer posts inplannen',
+        ],
     ],
 ];

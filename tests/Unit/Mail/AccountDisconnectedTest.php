@@ -39,7 +39,7 @@ test('account disconnected mail has correct content', function () {
     expect($content->with['platformName'])->toBe('LinkedIn');
     expect($content->with['accountName'])->toBe('John Doe');
     expect($content->with['workspaceName'])->toBe('Test Team');
-    expect($content->with['url'])->toBe(route('app.workspace.channels'));
+    expect($content->with['url'])->toBe(route('app.workspace-links.show', [$workspace->id, 'channels']));
 });
 
 test('account disconnected mail uses username when display name is null', function () {

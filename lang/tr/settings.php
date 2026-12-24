@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Bir ekip üyesi bir notta senden bahsettiğinde veya oluşturduğun ya da not yazdığın bir gönderiye not eklediğinde e-posta al',
         'collaboration' => 'İş birliği',
         'collaboration_description' => 'Onay istekleri ile onaylanan veya reddedilen gönderiler hakkında e-posta alın',
+        'daily_digest' => 'Sabah özeti',
+        'daily_digest_description' => 'Onaylayanlar için: her sabah 7:00\'de bugün sizi bekleyenleri içeren bir e-posta',
         'save_failed' => 'Bildirim tercihleri kaydedilemedi. Lütfen tekrar deneyin.',
     ],
 

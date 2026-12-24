@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'チームメンバーがメモであなたをメンションしたとき、またはあなたが作成・メモした投稿にメモを追加したときにメールを受け取ります',
         'collaboration' => 'コラボレーション',
         'collaboration_description' => '承認リクエストや、承認・却下された投稿についてメールを受け取る',
+        'daily_digest' => '朝のまとめ',
+        'daily_digest_description' => '承認者向け：毎朝7:00に、今日の対応事項を1通のメールでお届けします',
         'save_failed' => '通知設定を保存できませんでした。もう一度お試しください。',
     ],
 

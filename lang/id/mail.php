@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Terjadi kesalahan autentikasi',
         'reconnect_cta' => 'Hubungkan kembali akunmu agar bisa terus menjadwalkan dan menerbitkan postingan.',
         'button' => 'Hubungkan kembali akun',
+        'ask_admin' => 'Admin workspace perlu menghubungkan kembali :account agar postingan terjadwal tetap terbit.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'Platform mengubah ketentuan autentikasinya',
         'reconnect_cta' => 'Hubungkan kembali akun-akun ini agar bisa terus menjadwalkan dan menerbitkan postingan.',
         'button' => 'Hubungkan kembali akun',
+        'ask_admin' => 'Admin workspace perlu menghubungkan kembali :account agar postingan terjadwal tetap terbit.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Setelah disetujui, ide masuk antrean di slot kosong berikutnya pada jadwal posting tiap channel.',
         'approve' => 'Setujui',
         'reject' => 'Minta perubahan',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: yang menunggu Anda hari ini',
+        'title' => 'Ringkasan pagi Anda',
+        'preview' => 'Yang menunggu Anda hari ini di :workspace.',
+        'heading' => 'Hari Anda sekilas',
+        'intro' => 'Inilah yang menunggu Anda hari ini di :workspace.',
+        'approvals' => [
+            'title' => 'Menunggu persetujuan Anda',
+            'body' => '{1} :count item menunggu keputusan Anda.|[0,*] Item yang menunggu keputusan Anda: :count.',
+            'button' => 'Buka persetujuan',
+        ],
+        'fix_title' => 'Perlu diperbaiki',
+        'disconnected' => '{1} :channels terputus.|[0,*] Saluran yang terputus (:count): :channels.',
+        'ask_admin' => 'Minta admin workspace menghubungkannya lagi.',
+        'failed' => '{1} :count postingan gagal terbit.|[0,*] Postingan yang gagal terbit: :count.',
+        'missing_images' => '{1} :count postingan terencana yang segera terbit belum punya gambar.|[0,*] Postingan terencana tanpa gambar yang segera terbit: :count.',
+        'fix_button' => 'Buka ringkasan',
+        'today' => [
+            'title' => 'Terbit hari ini',
+            'posts' => '{1} :count postingan: :times|[0,*] :count postingan: :times',
+            'button' => 'Buka kalender',
+        ],
+        'running_out' => [
+            'title' => 'Postingan terjadwal hampir habis',
+            'until' => 'Terjadwal sampai :date.',
+            'nothing' => 'Tidak ada lagi yang terjadwal.',
+            'button' => 'Jadwalkan lagi',
+        ],
     ],
 ];

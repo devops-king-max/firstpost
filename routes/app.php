@@ -76,6 +76,7 @@ use App\Http\Controllers\App\WorkspaceController;
 use App\Http\Controllers\App\WorkspaceCreationCheckController;
 use App\Http\Controllers\App\WorkspaceInviteController;
 use App\Http\Controllers\App\WorkspaceLabelController;
+use App\Http\Controllers\App\WorkspaceLinkController;
 use App\Http\Controllers\App\WorkspaceSignatureController;
 use App\Http\Controllers\Auth\BlueskyController;
 use App\Http\Controllers\Auth\DiscordController;
@@ -171,6 +172,12 @@ Route::middleware(['auth'])->group(function () {
 
         Route::delete('channels/{account}', [SocialController::class, 'disconnect'])->name('app.channels.disconnect');
     });
+
+    // The link in an email: switches to the workspace it is about, so it runs without the current-workspace gate.
+    Route::get('workspaces/{workspace}/open/{destination}', [WorkspaceLinkController::class, 'show'])
+        ->whereUuid('workspace')
+        ->whereIn('destination', ['approvals', 'overview', 'calendar', 'channels'])
+        ->name('app.workspace-links.show');
 
     // OAuth callbacks and the confirmation page resolve their workspace from the
     // pending connection stored when the flow started. They run without the

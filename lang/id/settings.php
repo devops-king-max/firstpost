@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Terima email saat anggota tim menyebut kamu di catatan, atau menambahkan catatan ke postingan yang kamu buat atau komentari',
         'collaboration' => 'Kolaborasi',
         'collaboration_description' => 'Terima email tentang permintaan persetujuan serta postingan yang disetujui atau ditolak',
+        'daily_digest' => 'Ringkasan pagi',
+        'daily_digest_description' => 'Untuk pemberi persetujuan: tiap pagi pukul 7:00, satu email berisi yang menunggu Anda',
         'save_failed' => 'Preferensi notifikasi kamu gagal disimpan. Coba lagi.',
     ],
 

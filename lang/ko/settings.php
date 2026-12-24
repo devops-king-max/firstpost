@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => '팀원이 메모에서 회원님을 언급하거나 회원님이 만들었거나 메모를 남긴 게시물에 메모를 추가하면 이메일을 받습니다',
         'collaboration' => '협업',
         'collaboration_description' => '승인 요청과 승인 또는 거절된 게시물에 대한 이메일 받기',
+        'daily_digest' => '아침 요약',
+        'daily_digest_description' => '승인자용: 매일 아침 7:00에 오늘 처리할 일을 담은 이메일 한 통',
         'save_failed' => '알림 설정을 저장하지 못했습니다. 다시 시도해 주세요.',
     ],
 

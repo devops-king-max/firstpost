@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Actions\Analytics\DispatchAccountAnalytics;
 use App\Actions\Analytics\MoveAnalyticsIdentity;
+use App\Actions\Approval\ListReviewers;
 use App\Actions\SocialAccount\ApplyChannelDefaults;
 use App\Casts\EncryptedToken;
 use App\Casts\PostingScheduleCast;
@@ -34,6 +35,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -567,6 +569,20 @@ class SocialAccount extends Model
         }
     }
 
+    /**
+     * Who hears that a channel of the workspace lost its connection: the owner and the approvers, each once.
+     *
+     * @return Collection<int, User>
+     */
+    public static function disconnectionRecipients(Workspace $workspace): Collection
+    {
+        return collect([$workspace->owner])
+            ->filter()
+            ->concat(ListReviewers::execute($workspace))
+            ->unique('id')
+            ->values();
+    }
+
     public function markAsTokenExpired(string $errorMessage, bool $notify = true): void
     {
         $lock = Cache::lock("social_account_status:{$this->id}", 10);
@@ -585,12 +601,14 @@ class SocialAccount extends Model
                 'disconnected_at' => $this->disconnected_at ?? now(),
             ]);
 
-            if ($notify && $wasUsable && $this->workspace->owner) {
-                SendNotification::dispatch(
-                    user: $this->workspace->owner,
-                    type: Type::AccountDisconnected,
-                    mailable: new AccountDisconnected($this),
-                );
+            if ($notify && $wasUsable) {
+                foreach (self::disconnectionRecipients($this->workspace) as $recipient) {
+                    SendNotification::dispatch(
+                        user: $recipient,
+                        type: Type::AccountDisconnected,
+                        mailable: new AccountDisconnected($this, $recipient->can('manageAccounts', $this->workspace)),
+                    );
+                }
             }
         } finally {
             $lock->release();

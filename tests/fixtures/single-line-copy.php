@@ -10,6 +10,7 @@ declare(strict_types=1);
 */
 
 return [
+    'settings.notifications.daily_digest' => 21,
     'approvals.approve_selected' => 31,
     'approvals.nav' => 13,
     'approvals.select_all' => 17,

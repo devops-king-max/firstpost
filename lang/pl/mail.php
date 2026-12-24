@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Wystąpił błąd uwierzytelniania',
         'reconnect_cta' => 'Połącz konto ponownie, aby dalej planować i publikować posty.',
         'button' => 'Połącz konto ponownie',
+        'ask_admin' => 'Admin workspace\'u musi ponownie połączyć :account, aby zaplanowane posty nadal się ukazywały.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'Platforma zmieniła swoje wymagania dotyczące uwierzytelniania',
         'reconnect_cta' => 'Połącz te konta ponownie, aby kontynuować planowanie i publikowanie postów.',
         'button' => 'Połącz konta ponownie',
+        'ask_admin' => 'Admin workspace\'u musi ponownie połączyć :account, aby zaplanowane posty nadal się ukazywały.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Po zatwierdzeniu trafi do kolejki w najbliższym wolnym terminie z harmonogramu publikacji każdego kanału.',
         'approve' => 'Zatwierdź',
         'reject' => 'Poproś o zmiany',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: co dziś na Ciebie czeka',
+        'title' => 'Poranne podsumowanie',
+        'preview' => 'Co dziś czeka na Ciebie w :workspace.',
+        'heading' => 'Twój dzień w skrócie',
+        'intro' => 'Oto co dziś czeka na Ciebie w :workspace.',
+        'approvals' => [
+            'title' => 'Czeka na Twoje zatwierdzenie',
+            'body' => '{1} :count pozycja czeka na Twoją decyzję.|[0,*] Pozycje czekające na Twoją decyzję: :count.',
+            'button' => 'Otwórz zatwierdzenia',
+        ],
+        'fix_title' => 'Do naprawienia',
+        'disconnected' => '{1} Utracono połączenie z kanałem :channels.|[0,*] Kanały bez połączenia (:count): :channels.',
+        'ask_admin' => 'Poproś admina workspace\'u o ponowne połączenie.',
+        'failed' => '{1} :count post nie został opublikowany.|[0,*] Nieopublikowane posty: :count.',
+        'missing_images' => '{1} :count zaplanowany post, który wkrótce wyjdzie, nie ma obrazu.|[0,*] Zaplanowane posty wychodzące wkrótce bez obrazu: :count.',
+        'fix_button' => 'Otwórz przegląd',
+        'today' => [
+            'title' => 'Publikacje na dziś',
+            'posts' => '{1} :count post: :times|[0,*] Posty (:count): :times',
+            'button' => 'Otwórz kalendarz',
+        ],
+        'running_out' => [
+            'title' => 'Kończą się zaplanowane posty',
+            'until' => 'Zaplanowane do :date.',
+            'nothing' => 'Nic już nie jest zaplanowane.',
+            'button' => 'Zaplanuj więcej postów',
+        ],
     ],
 ];

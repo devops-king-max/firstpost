@@ -1,0 +1,99 @@
+<x-main>
+  <x-message authenticated="true">
+    <x-heading>
+      @{{ __('mail.daily_digest.heading') }}
+    </x-heading>
+
+    <p class="m-0 leading-6">
+      @{{ __('mail.daily_digest.intro', ['workspace' => $workspaceName]) }}
+    </p>
+
+    @if($approvals)
+      <p class="m-0 mt-8 text-base font-semibold text-foreground">
+        @{{ __('mail.daily_digest.approvals.title') }}
+      </p>
+      <p class="m-0 mt-2 mb-4 leading-6">
+        @{{ trans_choice('mail.daily_digest.approvals.body', $approvals['count'], ['count' => $approvals['count']]) }}
+      </p>
+      <x-button href="@{{ $approvalsUrl }}">
+        @{{ __('mail.daily_digest.approvals.button') }}
+      </x-button>
+    @endif
+
+    @if($hasThingsToFix)
+      <p class="m-0 mt-8 text-base font-semibold text-foreground">
+        @{{ __('mail.daily_digest.fix_title') }}
+      </p>
+      @if($disconnected)
+        <p class="m-0 mt-2 leading-6">
+          @{{ trans_choice('mail.daily_digest.disconnected', $disconnected['count'], ['count' => $disconnected['count'], 'channels' => implode(', ', $disconnected['names'])]) }}
+          @if(! $disconnected['canAct'])
+            @{{ __('mail.daily_digest.ask_admin') }}
+          @endif
+        </p>
+      @endif
+      @if($failedCount > 0)
+        <p class="m-0 mt-2 leading-6">
+          @{{ trans_choice('mail.daily_digest.failed', $failedCount, ['count' => $failedCount]) }}
+        </p>
+      @endif
+      @if($missingImagesCount > 0)
+        <p class="m-0 mt-2 leading-6">
+          @{{ trans_choice('mail.daily_digest.missing_images', $missingImagesCount, ['count' => $missingImagesCount]) }}
+        </p>
+      @endif
+      <x-spacer height="16px" />
+      <x-button href="@{{ $overviewUrl }}">
+        @{{ __('mail.daily_digest.fix_button') }}
+      </x-button>
+    @endif
+
+    @if(count($todayChannels) > 0)
+      <p class="m-0 mt-8 text-base font-semibold text-foreground">
+        @{{ __('mail.daily_digest.today.title') }}
+      </p>
+      @foreach($todayChannels as $channel)
+        <table role="presentation" class="w-full mt-4">
+          <tr>
+            <td class="rounded-xl border border-solid border-border p-5 sm:p-4">
+              <x-channel-identity platform="$channel['platform']" account-name="$channel['name']" />
+              <p class="m-0 mt-2 leading-6 text-sm">
+                @{{ trans_choice('mail.daily_digest.today.posts', count($channel['times']), ['count' => count($channel['times']), 'times' => implode(', ', $channel['times'])]) }}
+              </p>
+            </td>
+          </tr>
+        </table>
+      @endforeach
+      <x-spacer height="16px" />
+      <x-button href="@{{ $calendarUrl }}">
+        @{{ __('mail.daily_digest.today.button') }}
+      </x-button>
+    @endif
+
+    @if(count($runningOutChannels) > 0)
+      <p class="m-0 mt-8 text-base font-semibold text-foreground">
+        @{{ __('mail.daily_digest.running_out.title') }}
+      </p>
+      @foreach($runningOutChannels as $channel)
+        <table role="presentation" class="w-full mt-4">
+          <tr>
+            <td class="rounded-xl border border-solid border-border p-5 sm:p-4">
+              <x-channel-identity platform="$channel['platform']" account-name="$channel['name']" />
+              <p class="m-0 mt-2 leading-6 text-sm">
+                @if($channel['date'])
+                  @{{ __('mail.daily_digest.running_out.until', ['date' => $channel['date']]) }}
+                @else
+                  @{{ __('mail.daily_digest.running_out.nothing') }}
+                @endif
+              </p>
+            </td>
+          </tr>
+        </table>
+      @endforeach
+      <x-spacer height="16px" />
+      <x-button href="@{{ $calendarUrl }}">
+        @{{ __('mail.daily_digest.running_out.button') }}
+      </x-button>
+    @endif
+  </x-message>
+</x-main>

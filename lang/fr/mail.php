@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Une erreur d’authentification est survenue',
         'reconnect_cta' => 'Reconnectez votre compte pour continuer à planifier et publier.',
         'button' => 'Reconnecter le compte',
+        'ask_admin' => 'Un admin du workspace doit reconnecter :account pour que les publications programmées continuent de paraître.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'La plateforme a modifié ses exigences d\'authentification',
         'reconnect_cta' => 'Veuillez reconnecter ces comptes pour continuer à programmer et publier vos publications.',
         'button' => 'Reconnecter les comptes',
+        'ask_admin' => 'Un admin du workspace doit reconnecter :account pour que les publications programmées continuent de paraître.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Une fois approuvée, elle est placée au prochain créneau libre du planning de chaque canal.',
         'approve' => 'Approuver',
         'reject' => 'Demander des modifications',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace : ce qui vous attend aujourd\'hui',
+        'title' => 'Votre résumé du matin',
+        'preview' => 'Ce qui vous attend aujourd\'hui dans :workspace.',
+        'heading' => 'Votre journée en un coup d\'œil',
+        'intro' => 'Voici ce qui vous attend aujourd\'hui dans :workspace.',
+        'approvals' => [
+            'title' => 'En attente de votre approbation',
+            'body' => '{1} :count élément attend votre décision.|[0,*] Éléments en attente de votre décision : :count.',
+            'button' => 'Ouvrir les approbations',
+        ],
+        'fix_title' => 'À corriger',
+        'disconnected' => '{1} :channels a perdu sa connexion.|[0,*] Canaux déconnectés (:count) : :channels.',
+        'ask_admin' => 'Demandez à un admin du workspace de le reconnecter.',
+        'failed' => '{1} :count publication n\'a pas pu être publiée.|[0,*] Publications en échec : :count.',
+        'missing_images' => '{1} :count publication prévue bientôt n\'a pas d\'image.|[0,*] Publications prévues bientôt sans image : :count.',
+        'fix_button' => 'Ouvrir la vue d\'ensemble',
+        'today' => [
+            'title' => 'Publié aujourd\'hui',
+            'posts' => '{1} :count publication : :times|[0,*] :count publications : :times',
+            'button' => 'Ouvrir le calendrier',
+        ],
+        'running_out' => [
+            'title' => 'Bientôt à court de publications',
+            'until' => 'Programmé jusqu\'au :date.',
+            'nothing' => 'Plus rien de programmé.',
+            'button' => 'Programmer des publications',
+        ],
     ],
 ];

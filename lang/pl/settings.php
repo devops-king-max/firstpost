@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Otrzymuj e-mail, gdy członek zespołu wspomni o Tobie w notatce lub doda notatkę do posta, który utworzono lub skomentowano z Twojego konta',
         'collaboration' => 'Współpraca',
         'collaboration_description' => 'Otrzymuj e-maile o prośbach o zatwierdzenie oraz zatwierdzonych lub odrzuconych postach',
+        'daily_digest' => 'Poranne podsumowanie',
+        'daily_digest_description' => 'Dla zatwierdzających: codziennie o 7:00 e-mail z tym, co dziś na Ciebie czeka',
         'save_failed' => 'Nie udało się zapisać preferencji powiadomień. Spróbuj ponownie.',
     ],
 

@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Bir kimlik doğrulama hatası oluştu',
         'reconnect_cta' => 'Planlamaya ve paylaşmaya devam etmek için hesabını yeniden bağla.',
         'button' => 'Hesabı yeniden bağla',
+        'ask_admin' => 'Zamanlanmış gönderilerin yayınlanmaya devam etmesi için bir workspace yöneticisinin :account hesabını yeniden bağlaması gerekiyor.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'Platform kimlik doğrulama gereksinimlerini değiştirdi',
         'reconnect_cta' => 'Gönderi zamanlamaya ve yayınlamaya devam etmek için lütfen bu hesapları yeniden bağlayın.',
         'button' => 'Hesapları Yeniden Bağla',
+        'ask_admin' => 'Zamanlanmış gönderilerin yayınlanmaya devam etmesi için bir workspace yöneticisinin :account hesabını yeniden bağlaması gerekiyor.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Onaylandığında her kanalın paylaşım takvimindeki bir sonraki boş saate kuyruğa alınır.',
         'approve' => 'Onayla',
         'reject' => 'Değişiklik iste',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: bugün sizi bekleyenler',
+        'title' => 'Sabah özetiniz',
+        'preview' => ':workspace çalışma alanında bugün sizi bekleyenler.',
+        'heading' => 'Gününüze kısa bakış',
+        'intro' => ':workspace çalışma alanında bugün sizi bekleyenler şunlar.',
+        'approvals' => [
+            'title' => 'Onayınızı bekliyor',
+            'body' => '{1} :count öğe kararınızı bekliyor.|[0,*] Kararınızı bekleyen öğe sayısı: :count.',
+            'button' => 'Onayları aç',
+        ],
+        'fix_title' => 'Düzeltilmesi gerekenler',
+        'disconnected' => '{1} :channels bağlantısını kaybetti.|[0,*] Bağlantısı kopan kanallar (:count): :channels.',
+        'ask_admin' => 'Workspace yöneticisinden yeniden bağlamasını iste.',
+        'failed' => '{1} :count gönderi yayınlanamadı.|[0,*] Yayınlanamayan gönderi sayısı: :count.',
+        'missing_images' => '{1} Yakında yayınlanacak :count planlı gönderinin görseli yok.|[0,*] Yakında yayınlanacak görselsiz planlı gönderi sayısı: :count.',
+        'fix_button' => 'Genel bakışı aç',
+        'today' => [
+            'title' => 'Bugün yayınlanacaklar',
+            'posts' => '{1} :count gönderi: :times|[0,*] :count gönderi: :times',
+            'button' => 'Takvimi aç',
+        ],
+        'running_out' => [
+            'title' => 'Zamanlanmış gönderiler bitiyor',
+            'until' => ':date tarihine kadar zamanlandı.',
+            'nothing' => 'Zamanlanmış gönderi kalmadı.',
+            'button' => 'Yeni gönderi planla',
+        ],
     ],
 ];

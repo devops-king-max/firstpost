@@ -23,6 +23,7 @@ return [
         'reason_error' => 'There was an authentication error',
         'reconnect_cta' => 'Please reconnect your account to continue scheduling and publishing posts.',
         'button' => 'Reconnect Account',
+        'ask_admin' => 'A workspace admin needs to reconnect :account so scheduled posts keep going out.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'The platform changed their authentication requirements',
         'reconnect_cta' => 'Please reconnect these accounts to continue scheduling and publishing posts.',
         'button' => 'Reconnect accounts',
+        'ask_admin' => 'A workspace admin needs to reconnect :account so scheduled posts keep going out.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Once approved, it is queued at the next free slot of each channel\'s posting schedule.',
         'approve' => 'Approve',
         'reject' => 'Request changes',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: what needs you today',
+        'title' => 'Your morning digest',
+        'preview' => 'What needs you today in :workspace.',
+        'heading' => 'Your day at a glance',
+        'intro' => 'Here is what needs you today in :workspace.',
+        'approvals' => [
+            'title' => 'Waiting for your approval',
+            'body' => '{1} :count item is waiting for your decision.|[0,*] :count items are waiting for your decision.',
+            'button' => 'Open approvals',
+        ],
+        'fix_title' => 'Needs fixing',
+        'disconnected' => '{1} :channels lost its connection.|[0,*] :count channels lost their connection: :channels.',
+        'ask_admin' => 'Ask a workspace admin to reconnect.',
+        'failed' => '{1} :count post failed to publish.|[0,*] :count posts failed to publish.',
+        'missing_images' => '{1} :count planned post going out soon has no image.|[0,*] :count planned posts going out soon have no image.',
+        'fix_button' => 'Open overview',
+        'today' => [
+            'title' => 'Going out today',
+            'posts' => '{1} :count post: :times|[0,*] :count posts: :times',
+            'button' => 'Open calendar',
+        ],
+        'running_out' => [
+            'title' => 'Running out of scheduled posts',
+            'until' => 'Scheduled until :date.',
+            'nothing' => 'Nothing scheduled.',
+            'button' => 'Plan more posts',
+        ],
     ],
 ];

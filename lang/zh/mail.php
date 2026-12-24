@@ -23,6 +23,7 @@ return [
         'reason_error' => '出现了认证错误',
         'reconnect_cta' => '请重新连接账号，以继续排期和发布内容。',
         'button' => '重新连接账号',
+        'ask_admin' => '需要工作区管理员重新连接 :account，排期内容才能继续发布。',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => '该平台更改了其身份验证要求',
         'reconnect_cta' => '请重新连接这些账号，以继续安排和发布帖子。',
         'button' => '重新连接账号',
+        'ask_admin' => '需要工作区管理员重新连接 :account，排期内容才能继续发布。',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => '通过后，会加入每个频道发布时间表的下一个空闲时段。',
         'approve' => '通过',
         'reject' => '要求修改',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace：今天需要您处理的事项',
+        'title' => '您的早间简报',
+        'preview' => ':workspace 中今天需要您处理的事项。',
+        'heading' => '今日一览',
+        'intro' => '以下是 :workspace 中今天需要您处理的事项。',
+        'approvals' => [
+            'title' => '等待您审批',
+            'body' => '{1} 有 :count 项等待您决定。|[0,*] 等待您决定的项目：:count 项。',
+            'button' => '打开审批',
+        ],
+        'fix_title' => '需要处理',
+        'disconnected' => '{1} :channels 已断开连接。|[0,*] 断开连接的频道（:count 个）：:channels。',
+        'ask_admin' => '请工作区管理员重新连接。',
+        'failed' => '{1} 有 :count 条内容发布失败。|[0,*] 发布失败的内容：:count 条。',
+        'missing_images' => '{1} 有 :count 条即将发布的计划内容还没有图片。|[0,*] 即将发布但没有图片的计划内容：:count 条。',
+        'fix_button' => '打开总览',
+        'today' => [
+            'title' => '今天发布',
+            'posts' => '{1} :count 条：:times|[0,*] :count 条：:times',
+            'button' => '打开日历',
+        ],
+        'running_out' => [
+            'title' => '排期内容即将用完',
+            'until' => '已排期至 :date。',
+            'nothing' => '已没有排期内容。',
+            'button' => '继续排期',
+        ],
     ],
 ];

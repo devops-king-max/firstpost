@@ -23,6 +23,7 @@ return [
         'reason_error' => 'Si è verificato un errore di autenticazione',
         'reconnect_cta' => 'Ricollega il tuo account per continuare a pianificare e pubblicare.',
         'button' => 'Ricollega account',
+        'ask_admin' => 'Un admin del workspace deve ricollegare :account perché i post programmati continuino a uscire.',
     ],
 
     'email_verification' => [
@@ -157,6 +158,7 @@ return [
         'reason_changed' => 'La piattaforma ha modificato i propri requisiti di autenticazione',
         'reconnect_cta' => 'Ricollega questi account per continuare a programmare e pubblicare i post.',
         'button' => 'Ricollega account',
+        'ask_admin' => 'Un admin del workspace deve ricollegare :account perché i post programmati continuino a uscire.',
     ],
 
     'workspace_invite' => [
@@ -192,5 +194,35 @@ return [
         'schedule_note' => 'Una volta approvata, viene messa in coda nel primo slot libero del calendario di pubblicazione di ogni canale.',
         'approve' => 'Approva',
         'reject' => 'Chiedi modifiche',
+    ],
+
+    'daily_digest' => [
+        'subject' => ':workspace: cosa ti aspetta oggi',
+        'title' => 'Il tuo riepilogo del mattino',
+        'preview' => 'Cosa ti aspetta oggi in :workspace.',
+        'heading' => 'La tua giornata in breve',
+        'intro' => 'Ecco cosa ti aspetta oggi in :workspace.',
+        'approvals' => [
+            'title' => 'In attesa della tua approvazione',
+            'body' => '{1} :count elemento attende la tua decisione.|[0,*] Elementi in attesa della tua decisione: :count.',
+            'button' => 'Apri approvazioni',
+        ],
+        'fix_title' => 'Da sistemare',
+        'disconnected' => '{1} :channels ha perso la connessione.|[0,*] Canali scollegati (:count): :channels.',
+        'ask_admin' => 'Chiedi a un admin del workspace di ricollegarlo.',
+        'failed' => '{1} :count post non è stato pubblicato.|[0,*] Post non pubblicati: :count.',
+        'missing_images' => '{1} :count post pianificato in uscita a breve è senza immagine.|[0,*] Post pianificati in uscita a breve senza immagine: :count.',
+        'fix_button' => 'Apri panoramica',
+        'today' => [
+            'title' => 'In uscita oggi',
+            'posts' => '{1} :count post: :times|[0,*] :count post: :times',
+            'button' => 'Apri calendario',
+        ],
+        'running_out' => [
+            'title' => 'Post programmati in esaurimento',
+            'until' => 'Programmato fino al :date.',
+            'nothing' => 'Non c\'è più nulla in programma.',
+            'button' => 'Programma altri post',
+        ],
     ],
 ];
