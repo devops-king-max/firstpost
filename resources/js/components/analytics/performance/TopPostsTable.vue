@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { Link, router, useHttp } from '@inertiajs/vue3';
 import {
     IconArrowDown,
     IconArrowUp,
     IconExternalLink,
 } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import {
     computed,
     nextTick,
@@ -12,12 +14,15 @@ import {
     ref,
     watch,
 } from 'vue';
+import { toast } from 'vue-sonner';
 
 import AnalyticsEmptyBox from '@/components/analytics/AnalyticsEmptyBox.vue';
+import { Button } from '@/components/ui/button';
 import date from '@/date';
 import { BRAND, readableOn } from '@/lib/brandColors';
 import { filled } from '@/lib/helpers';
 import { formatFullNumber } from '@/lib/utils';
+import { refresh } from '@/routes/app/insights/performance/top-posts';
 import type { PerformanceTopPost } from '@/types/performance';
 
 /** The top three get the brand's medals: pink, teal, banana green. */
@@ -155,6 +160,90 @@ const showsThumbnail = (post: PerformanceTopPost): boolean => {
 
 const markBroken = (id: string): void => {
     broken.value = [...broken.value, id];
+};
+
+type Refreshed = { publish_at: string; timezone: string; plan_url: string };
+
+const http = useHttp<Record<string, never>, Refreshed>({});
+
+/** The row being rewritten; the others wait, since one request runs at a time. */
+const refreshingId = ref<string | null>(null);
+
+/** Plan links of the rows rewritten since the page loaded. */
+const addedPlanUrls = ref<Record<string, string>>({});
+
+const planUrl = (post: PerformanceTopPost): string => {
+    if (filled(addedPlanUrls.value[post.id])) {
+        return addedPlanUrls.value[post.id];
+    }
+
+    if (filled(post.refresh_url)) {
+        return post.refresh_url;
+    }
+
+    return '';
+};
+
+const isInPlan = (post: PerformanceTopPost): boolean => filled(planUrl(post));
+
+const isRefreshing = (post: PerformanceTopPost): boolean => {
+    return refreshingId.value === post.id;
+};
+
+const isWaiting = (): boolean => filled(refreshingId.value);
+
+const rememberPlan = (id: string, url: string): void => {
+    addedPlanUrls.value = { ...addedPlanUrls.value, [id]: url };
+};
+
+const showAdded = (id: string, added: Refreshed): void => {
+    rememberPlan(id, added.plan_url);
+    toast.success(
+        trans('post_refresh.added_toast', {
+            time: date.formatDateTimeInTimezone(
+                added.publish_at,
+                added.timezone,
+            ),
+        }),
+        {
+            action: {
+                label: trans('post_refresh.open_plan'),
+                onClick: () => router.visit(added.plan_url),
+            },
+        },
+    );
+};
+
+const showRefusal = (id: string, errors: Record<string, string>): void => {
+    if (filled(errors.plan_url)) {
+        rememberPlan(id, errors.plan_url);
+    }
+
+    toast.error(errors.publication);
+};
+
+const refreshPost = async (post: PerformanceTopPost): Promise<void> => {
+    if (isWaiting()) {
+        return;
+    }
+
+    refreshingId.value = post.id;
+
+    try {
+        const added = await http.post(refresh.url(post.id), {
+            onError: (errors) =>
+                showRefusal(post.id, errors as Record<string, string>),
+        });
+
+        // a refused request resolves with nothing; its message is shown by onError
+        if (filled(added)) {
+            showAdded(post.id, added);
+        }
+    } catch {
+        toast.error(trans('post_refresh.errors.failed'));
+    } finally {
+        refreshingId.value = null;
+    }
 };
 
 const box = ref<HTMLElement | null>(null);
@@ -422,6 +511,26 @@ const excerpt = (text: string | null): string =>
                                                 />
                                             </a>
                                         </p>
+                                        <Link
+                                            v-if="isInPlan(post)"
+                                            :href="planUrl(post)"
+                                            class="mt-1 inline-block text-xs font-medium text-primary-text hover:underline"
+                                            data-testid="top-post-in-plan"
+                                        >
+                                            {{ $t('post_refresh.added') }}
+                                        </Link>
+                                        <Button
+                                            v-else-if="post.can_refresh"
+                                            variant="outline"
+                                            size="sm"
+                                            class="mt-1"
+                                            :loading="isRefreshing(post)"
+                                            :disabled="isWaiting()"
+                                            data-testid="top-post-refresh"
+                                            @click="refreshPost(post)"
+                                        >
+                                            {{ $t('post_refresh.button') }}
+                                        </Button>
                                     </div>
                                 </div>
                             </td>
