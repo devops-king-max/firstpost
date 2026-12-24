@@ -338,4 +338,5 @@ return [
     'content_plans.image_reminder.dismiss' => 10,
     'content_plans.overview.eyebrow' => 29,
     'content_plans.table.columns.code' => 2,
+    'posting_times.use' => 15,
 ];
