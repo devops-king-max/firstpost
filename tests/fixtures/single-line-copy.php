@@ -271,6 +271,7 @@ return [
     'sidebar.support.menu' => 20,
     'sidebar.support.changelog' => 15,
     'sidebar.support.guide_video' => 16,
+    'install_app.button' => 20,
     'sidebar.theme' => 26,
     'signatures.description' => 43,
     'webhooks.actions.delete' => 11,

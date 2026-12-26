@@ -5,6 +5,8 @@ import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import AuthShowcase from '@/components/auth/AuthShowcase.vue';
+import InstallAppButton from '@/components/InstallAppButton.vue';
+import InstallAppGuideDialog from '@/components/InstallAppGuideDialog.vue';
 import LanguageSelect from '@/components/LanguageSelect.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useGuestLocale } from '@/composables/useGuestLocale';
@@ -43,6 +45,10 @@ const { locale, languages } = useGuestLocale();
         <div
             class="relative flex min-h-svh min-w-0 flex-col items-center px-4 pt-16 pb-8 sm:px-8 sm:py-16"
         >
+            <div class="absolute start-4 top-4 sm:start-6 sm:top-6">
+                <InstallAppButton class="bg-card" />
+            </div>
+            <InstallAppGuideDialog />
             <div class="absolute end-4 top-4 sm:end-6 sm:top-6">
                 <LanguageSelect
                     v-if="isGuest"
