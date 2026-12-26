@@ -14,4 +14,14 @@ return [
         ],
         'safari' => 'Paylaş düğmesi yok mu? Bu sayfayı Safari’de açın.',
     ],
+    'android_guide' => [
+        'title' => 'Yüklemek için FirstPost’u Chrome’da açın',
+        'description' => 'Bu tarayıcı uygulama yükleyemez. FirstPost’u telefonunuza yüklemek için:',
+        'steps' => [
+            'menu' => 'Ekranın üstündeki menüye (⋮) dokunun.',
+            'chrome' => 'Chrome’da aç veya Tarayıcıda aç’ı seçin.',
+            'install' => 'Chrome’da Uygulamayı yükle’ye dokunun.',
+        ],
+        'installed' => 'Zaten yüklü mü? FirstPost’u ana ekrandan açın.',
+    ],
 ];

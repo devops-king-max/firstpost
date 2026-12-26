@@ -50,3 +50,6 @@ export const isAppleMobile = (): boolean => {
 
     return navigator.maxTouchPoints > 1;
 };
+
+/** An Android phone or tablet. */
+export const isAndroid = (): boolean => navigator.userAgent.includes('Android');

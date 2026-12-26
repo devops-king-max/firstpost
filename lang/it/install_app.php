@@ -14,4 +14,14 @@ return [
         ],
         'safari' => 'Non vedi Condividi? Apri questa pagina in Safari.',
     ],
+    'android_guide' => [
+        'title' => 'Apri FirstPost in Chrome per installarlo',
+        'description' => 'Questo browser non può installare app. Per installare FirstPost sul telefono:',
+        'steps' => [
+            'menu' => 'Tocca il menu (⋮) in alto.',
+            'chrome' => 'Scegli Apri in Chrome o Apri nel browser.',
+            'install' => 'In Chrome, tocca Installa app.',
+        ],
+        'installed' => 'Già installata? Apri FirstPost dalla schermata Home.',
+    ],
 ];

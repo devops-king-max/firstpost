@@ -14,4 +14,14 @@ return [
         ],
         'safari' => '「共有」ボタンがない場合は、このページをSafariで開いてください。',
     ],
+    'android_guide' => [
+        'title' => 'インストールするにはChromeでFirstPostを開いてください',
+        'description' => 'このブラウザではアプリをインストールできません。スマートフォンにFirstPostを追加するには：',
+        'steps' => [
+            'menu' => '画面上部のメニュー（⋮）をタップします。',
+            'chrome' => '「Chromeで開く」または「ブラウザで開く」を選びます。',
+            'install' => 'Chromeで「アプリを追加」をタップします。',
+        ],
+        'installed' => 'すでに追加済みの場合は、ホーム画面からFirstPostを開いてください。',
+    ],
 ];

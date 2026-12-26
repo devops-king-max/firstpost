@@ -14,4 +14,14 @@ return [
         ],
         'safari' => 'Geen deelknop? Open deze pagina in Safari.',
     ],
+    'android_guide' => [
+        'title' => 'Open FirstPost in Chrome om het te installeren',
+        'description' => 'Deze browser kan geen apps installeren. Zo installeer je FirstPost op je telefoon:',
+        'steps' => [
+            'menu' => 'Tik bovenaan op het menu (⋮).',
+            'chrome' => 'Kies Openen in Chrome of Openen in browser.',
+            'install' => 'Tik in Chrome op App installeren.',
+        ],
+        'installed' => 'Al geïnstalleerd? Open FirstPost vanaf je startscherm.',
+    ],
 ];

@@ -14,4 +14,14 @@ return [
         ],
         'safari' => 'No Share button? Open this page in Safari.',
     ],
+    'android_guide' => [
+        'title' => 'Open FirstPost in Chrome to install it',
+        'description' => 'This browser can’t install apps. To install FirstPost on your phone:',
+        'steps' => [
+            'menu' => 'Tap the menu (⋮) at the top of the screen.',
+            'chrome' => 'Choose Open in Chrome or Open in browser.',
+            'install' => 'In Chrome, tap Install app.',
+        ],
+        'installed' => 'Already installed? Open FirstPost from your home screen.',
+    ],
 ];

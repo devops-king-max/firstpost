@@ -9,3 +9,6 @@ export interface BeforeInstallPromptEvent extends Event {
     prompt: () => Promise<void>;
     userChoice: Promise<{ outcome: InstallPromptOutcome }>;
 }
+
+/** Which steps the install guide shows: an iPhone's Share menu, or opening the page in Chrome on Android. */
+export type InstallGuide = 'apple' | 'android';

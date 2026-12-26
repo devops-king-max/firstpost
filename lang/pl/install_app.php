@@ -14,4 +14,14 @@ return [
         ],
         'safari' => 'Nie ma przycisku Udostępnij? Otwórz tę stronę w Safari.',
     ],
+    'android_guide' => [
+        'title' => 'Otwórz FirstPost w Chrome, aby go zainstalować',
+        'description' => 'Ta przeglądarka nie instaluje aplikacji. Aby zainstalować FirstPost na telefonie:',
+        'steps' => [
+            'menu' => 'Stuknij menu (⋮) u góry ekranu.',
+            'chrome' => 'Wybierz Otwórz w Chrome lub Otwórz w przeglądarce.',
+            'install' => 'W Chrome stuknij Zainstaluj aplikację.',
+        ],
+        'installed' => 'Aplikacja jest już zainstalowana? Otwórz FirstPost z ekranu głównego.',
+    ],
 ];

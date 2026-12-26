@@ -14,4 +14,14 @@ return [
         ],
         'safari' => '没有“分享”按钮？请用 Safari 打开此页面。',
     ],
+    'android_guide' => [
+        'title' => '请在 Chrome 中打开 FirstPost 以安装',
+        'description' => '此浏览器无法安装应用。要在手机上安装 FirstPost：',
+        'steps' => [
+            'menu' => '轻点屏幕顶部的菜单（⋮）。',
+            'chrome' => '选择“在 Chrome 中打开”或“在浏览器中打开”。',
+            'install' => '在 Chrome 中轻点“安装应用”。',
+        ],
+        'installed' => '已经安装？请从主屏幕打开 FirstPost。',
+    ],
 ];

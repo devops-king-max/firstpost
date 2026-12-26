@@ -14,4 +14,14 @@ return [
         ],
         'safari' => 'Tidak ada tombol Bagikan? Buka halaman ini di Safari.',
     ],
+    'android_guide' => [
+        'title' => 'Buka FirstPost di Chrome untuk memasangnya',
+        'description' => 'Browser ini tidak bisa memasang aplikasi. Untuk memasang FirstPost di ponsel:',
+        'steps' => [
+            'menu' => 'Ketuk menu (⋮) di bagian atas layar.',
+            'chrome' => 'Pilih Buka di Chrome atau Buka di browser.',
+            'install' => 'Di Chrome, ketuk Pasang aplikasi.',
+        ],
+        'installed' => 'Sudah terpasang? Buka FirstPost dari layar utama.',
+    ],
 ];
