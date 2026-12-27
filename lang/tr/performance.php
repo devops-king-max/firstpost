@@ -204,8 +204,8 @@ return [
         'print' => 'PDF olarak kaydet',
     ],
     'chat' => [
-        'button' => 'AI asistanı',
-        'title' => 'Rakam asistanı',
+        'button' => 'PiPi asistanı',
+        'title' => 'PiPi asistanı',
         'subtitle' => 'Görüntülediğin rakamlara dayalı yorumlar',
         'restart' => 'Sohbeti yeniden başlat',
         'close' => 'Kapat',

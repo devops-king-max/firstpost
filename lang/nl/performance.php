@@ -204,8 +204,8 @@ return [
         'print' => 'Opslaan als PDF',
     ],
     'chat' => [
-        'button' => 'AI-assistent',
-        'title' => 'Cijferassistent',
+        'button' => 'PiPi-assistent',
+        'title' => 'PiPi-assistent',
         'subtitle' => 'Toelichting op basis van de cijfers die je bekijkt',
         'restart' => 'Gesprek opnieuw starten',
         'close' => 'Sluiten',

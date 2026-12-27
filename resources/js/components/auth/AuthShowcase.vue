@@ -40,7 +40,10 @@ const POINTS = [
                 >
                     {{ $t('auth.showcase.title') }}
                 </h2>
-                <p class="text-base text-balance text-white/80">
+                <p
+                    class="text-base text-balance text-white/80"
+                    data-mascot="text"
+                >
                     {{ $t('auth.showcase.description') }}
                 </p>
                 <ul class="mt-2 flex flex-col gap-3">
@@ -48,6 +51,7 @@ const POINTS = [
                         v-for="point in POINTS"
                         :key="point.key"
                         class="flex items-center gap-3 text-sm font-medium"
+                        data-mascot="text"
                     >
                         <span
                             class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20"
@@ -67,6 +71,7 @@ const POINTS = [
                     src="/images/auth/schedule-board.svg"
                     alt=""
                     class="absolute start-[6%] top-0 w-[88%]"
+                    data-mascot="board"
                     draggable="false"
                 />
                 <img

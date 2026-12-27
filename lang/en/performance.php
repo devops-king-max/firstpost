@@ -204,8 +204,8 @@ return [
         'print' => 'Save as PDF',
     ],
     'chat' => [
-        'button' => 'AI assistant',
-        'title' => 'Numbers assistant',
+        'button' => 'PiPi Assistant',
+        'title' => 'PiPi Assistant',
         'subtitle' => 'Comments based on the numbers you are viewing',
         'restart' => 'Restart conversation',
         'close' => 'Close',

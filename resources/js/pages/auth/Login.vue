@@ -3,6 +3,7 @@ import { Form, Head, Link } from '@inertiajs/vue3';
 import { IconEye, IconEyeOff } from '@tabler/icons-vue';
 import { computed, ref } from 'vue';
 
+import LoginMascot from '@/components/auth/LoginMascot.vue';
 import SocialLogin from '@/components/auth/SocialLogin.vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -52,9 +53,11 @@ const registerHref = computed(() =>
 <template>
     <AuthBase :title="$t('auth.login.title')" :status="status">
         <Head :title="$t('auth.login.page_title')" />
+        <LoginMascot />
 
         <div
             class="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6"
+            data-mascot="card"
         >
             <Form
                 v-bind="store.form()"

@@ -22,6 +22,7 @@ import ChangelogCard from '@/components/changelog/ChangelogCard.vue';
 import InviteMemberDialog from '@/components/members/InviteMemberDialog.vue';
 import NavChannels from '@/components/NavChannels.vue';
 import NavMain from '@/components/NavMain.vue';
+import SidebarMascot from '@/components/SidebarMascot.vue';
 import SidebarUserMenu from '@/components/SidebarUserMenu.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -280,6 +281,7 @@ const mainNavItems = computed<NavItem[]>(() => [
         </SidebarContent>
         <SidebarFooter class="gap-0 p-0">
             <ChangelogCard />
+            <SidebarMascot />
             <SidebarUserMenu />
         </SidebarFooter>
 

@@ -204,8 +204,8 @@ return [
         'print' => 'Lưu thành PDF',
     ],
     'chat' => [
-        'button' => 'Trợ lý AI',
-        'title' => 'Trợ lý số liệu',
+        'button' => 'Trợ lý PiPi',
+        'title' => 'Trợ lý PiPi',
         'subtitle' => 'Nhận xét dựa trên số liệu đang xem',
         'restart' => 'Bắt đầu lại cuộc trò chuyện',
         'close' => 'Đóng',

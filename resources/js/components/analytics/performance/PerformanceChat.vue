@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useHttp } from '@inertiajs/vue3';
 import {
+    IconChevronRight,
     IconFileSpreadsheet,
     IconFileTypePdf,
     IconRefresh,
@@ -35,6 +36,8 @@ type Turn = Message & {
     /** The period the answer read, kept by its follow-up questions. */
     days: number;
 };
+
+const MASCOT = '/images/chatbot/mascot.png';
 
 const open = ref(false);
 
@@ -196,26 +199,38 @@ const send = async (
     >
         <section
             v-if="open"
-            class="flex h-[36rem] max-h-[80vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border-strong bg-card shadow-xl"
+            class="flex h-[36rem] max-h-[calc(100vh-7rem)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border-strong bg-card shadow-2xl"
             data-testid="performance-chat"
         >
             <header
                 class="flex items-center justify-between gap-2 px-4 py-3 text-white"
                 :style="{ background: BRAND_GRADIENT }"
             >
-                <div>
-                    <p class="text-sm font-semibold">
-                        {{ $t('performance.chat.title') }}
-                    </p>
-                    <p class="text-xs opacity-90">
-                        {{ $t('performance.chat.subtitle') }}
-                    </p>
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="relative shrink-0">
+                        <img
+                            :src="MASCOT"
+                            alt=""
+                            class="size-11 rounded-full ring-2 ring-white/80"
+                        />
+                        <span
+                            class="absolute right-0 bottom-0 size-3 rounded-full border-2 border-white bg-lime-400"
+                        />
+                    </span>
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold">
+                            {{ $t('performance.chat.title') }}
+                        </p>
+                        <p class="text-xs leading-snug opacity-90">
+                            {{ $t('performance.chat.subtitle') }}
+                        </p>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1">
+                <div class="flex shrink-0 items-center gap-0.5">
                     <button
                         v-if="filled(turns)"
                         type="button"
-                        class="rounded p-1 hover:bg-white/20"
+                        class="rounded-full p-1.5 transition hover:bg-white/20"
                         :aria-label="$t('performance.chat.restart')"
                         :title="$t('performance.chat.restart')"
                         data-testid="performance-chat-restart"
@@ -226,7 +241,7 @@ const send = async (
                     <a
                         :href="reportHref"
                         download
-                        class="rounded p-1 hover:bg-white/20"
+                        class="rounded-full p-1.5 transition hover:bg-white/20"
                         :aria-label="$t('performance.chat.report.download')"
                         :title="$t('performance.chat.report.download')"
                         data-testid="performance-chat-report"
@@ -235,7 +250,7 @@ const send = async (
                     </a>
                     <button
                         type="button"
-                        class="rounded p-1 hover:bg-white/20"
+                        class="rounded-full p-1.5 transition hover:bg-white/20"
                         :aria-label="$t('performance.chat.close')"
                         @click="toggleChat"
                     >
@@ -249,17 +264,24 @@ const send = async (
                 class="flex flex-1 flex-col gap-3 overflow-y-auto p-4"
             >
                 <template v-if="turns.length === 0">
-                    <p class="text-sm text-muted-foreground">
-                        {{ $t('performance.chat.intro') }}
-                    </p>
+                    <div class="flex flex-col items-center gap-3 text-center">
+                        <img :src="MASCOT" alt="" class="size-20 rounded-full" />
+                        <p class="text-sm text-muted-foreground">
+                            {{ $t('performance.chat.intro') }}
+                        </p>
+                    </div>
                     <button
                         v-for="suggestion in suggestions"
                         :key="suggestion.key"
                         type="button"
-                        class="rounded-lg border border-border-strong px-3 py-2 text-left text-sm transition hover:bg-muted/60"
+                        class="flex items-center justify-between gap-2 rounded-xl border border-border-strong px-3 py-2.5 text-left text-sm transition hover:border-primary hover:bg-primary-subtle"
                         @click="send($t(suggestion.key), suggestion.days)"
                     >
                         {{ $t(suggestion.key) }}
+                        <IconChevronRight
+                            class="size-4 shrink-0 text-primary-text"
+                            aria-hidden="true"
+                        />
                     </button>
                 </template>
                 <div
@@ -272,16 +294,29 @@ const send = async (
                         turn.role === 'user' ? 'items-end' : 'items-stretch'
                     "
                 >
-                    <p
-                        class="max-w-[90%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap"
+                    <div
+                        class="flex max-w-[90%] items-end gap-2"
                         :class="
-                            turn.role === 'user'
-                                ? 'bg-primary-subtle'
-                                : 'self-start bg-muted'
+                            turn.role === 'user' ? 'self-end' : 'self-start'
                         "
                     >
-                        {{ turn.content }}
-                    </p>
+                        <img
+                            v-if="turn.role === 'assistant'"
+                            :src="MASCOT"
+                            alt=""
+                            class="size-7 shrink-0 rounded-full"
+                        />
+                        <p
+                            class="min-w-0 rounded-2xl px-3.5 py-2 text-sm break-words whitespace-pre-wrap"
+                            :class="
+                                turn.role === 'user'
+                                    ? 'rounded-br-sm bg-primary-subtle'
+                                    : 'rounded-bl-sm bg-muted'
+                            "
+                        >
+                            {{ turn.content }}
+                        </p>
+                    </div>
                     <ChatChart
                         v-for="chart in turn.charts"
                         :key="chart.type"
@@ -337,12 +372,29 @@ const send = async (
                         {{ question }}
                     </button>
                 </div>
-                <p
-                    v-if="http.processing"
-                    class="self-start text-sm text-muted-foreground"
-                >
-                    {{ $t('performance.chat.thinking') }}
-                </p>
+                <div v-if="http.processing" class="flex items-end gap-2">
+                    <img
+                        :src="MASCOT"
+                        alt=""
+                        class="size-7 shrink-0 rounded-full"
+                    />
+                    <p
+                        class="flex items-center gap-2 rounded-2xl rounded-bl-sm bg-muted px-3.5 py-2 text-sm text-muted-foreground"
+                    >
+                        <span class="flex gap-1" aria-hidden="true">
+                            <span
+                                class="size-1.5 animate-bounce rounded-full bg-current"
+                            />
+                            <span
+                                class="size-1.5 animate-bounce rounded-full bg-current [animation-delay:150ms]"
+                            />
+                            <span
+                                class="size-1.5 animate-bounce rounded-full bg-current [animation-delay:300ms]"
+                            />
+                        </span>
+                        {{ $t('performance.chat.thinking') }}
+                    </p>
+                </div>
                 <p v-if="error" class="text-sm text-destructive-text">
                     {{ error }}
                 </p>
@@ -356,13 +408,14 @@ const send = async (
                     v-model="draft"
                     type="text"
                     maxlength="1000"
-                    class="h-9 min-w-0 flex-1 rounded-md border border-border-strong bg-card px-3 text-sm"
+                    class="h-10 min-w-0 flex-1 rounded-full border border-border-strong bg-card px-4 text-sm outline-none focus:border-primary"
                     :placeholder="$t('performance.chat.placeholder')"
                     data-testid="performance-chat-input"
                 />
                 <Button
                     type="submit"
                     size="sm"
+                    class="size-10 shrink-0 rounded-full p-0"
                     :disabled="http.processing || draft.trim() === ''"
                     :aria-label="$t('performance.chat.send')"
                 >
@@ -384,61 +437,15 @@ const send = async (
             >
                 {{ $t('performance.chat.button') }}
             </span>
-            <span
-                class="flex size-14 shrink-0 items-center justify-center rounded-full"
-                :style="{ background: BRAND_GRADIENT }"
-            >
-                <svg viewBox="0 0 48 48" class="size-10" aria-hidden="true">
-                    <rect
-                        x="3"
-                        y="18"
-                        width="5"
-                        height="12"
-                        rx="2.5"
-                        fill="#E8F7F3"
-                    />
-                    <rect
-                        x="40"
-                        y="18"
-                        width="5"
-                        height="12"
-                        rx="2.5"
-                        fill="#E8F7F3"
-                    />
-                    <rect
-                        x="9"
-                        y="11"
-                        width="30"
-                        height="26"
-                        rx="10"
-                        fill="#fff"
-                    />
-                    <rect
-                        x="13"
-                        y="16"
-                        width="22"
-                        height="16"
-                        rx="7"
-                        fill="#0F1F2A"
-                    />
-                    <circle cx="19.5" cy="23" r="2" fill="#6FF2D2" />
-                    <circle cx="28.5" cy="23" r="2" fill="#6FF2D2" />
-                    <path
-                        d="M20 27.5c1.2 1.4 6.8 1.4 8 0"
-                        stroke="#6FF2D2"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        fill="none"
-                    />
-                    <rect
-                        x="22.5"
-                        y="6"
-                        width="3"
-                        height="5"
-                        rx="1.5"
-                        fill="#fff"
-                    />
-                </svg>
+            <span class="relative shrink-0">
+                <img
+                    :src="MASCOT"
+                    alt=""
+                    class="size-16 rounded-full transition-transform duration-300 group-hover:scale-105"
+                />
+                <span
+                    class="absolute right-0.5 bottom-0.5 size-3.5 rounded-full border-2 border-white bg-lime-500"
+                />
             </span>
         </button>
     </div>

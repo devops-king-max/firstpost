@@ -204,8 +204,8 @@ return [
         'print' => 'Simpan sebagai PDF',
     ],
     'chat' => [
-        'button' => 'Asisten AI',
-        'title' => 'Asisten angka',
+        'button' => 'Asisten PiPi',
+        'title' => 'Asisten PiPi',
         'subtitle' => 'Komentar berdasarkan angka yang sedang kamu lihat',
         'restart' => 'Mulai ulang percakapan',
         'close' => 'Tutup',
