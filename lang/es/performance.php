@@ -204,8 +204,8 @@ return [
         'print' => 'Guardar como PDF',
     ],
     'chat' => [
-        'button' => 'Asistente IA',
-        'title' => 'Asistente de cifras',
+        'button' => 'Asistente PiPi',
+        'title' => 'Asistente PiPi',
         'subtitle' => 'Comentarios basados en las cifras que estás viendo',
         'restart' => 'Reiniciar conversación',
         'close' => 'Cerrar',

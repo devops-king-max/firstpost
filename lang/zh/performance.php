@@ -204,8 +204,8 @@ return [
         'print' => '另存为 PDF',
     ],
     'chat' => [
-        'button' => 'AI 助手',
-        'title' => '数据助手',
+        'button' => 'PiPi 助手',
+        'title' => 'PiPi 助手',
         'subtitle' => '根据你正在查看的数据给出点评',
         'restart' => '重新开始对话',
         'close' => '关闭',

@@ -204,8 +204,8 @@ return [
         'print' => 'PDFとして保存',
     ],
     'chat' => [
-        'button' => 'AIアシスタント',
-        'title' => '数値アシスタント',
+        'button' => 'PiPiアシスタント',
+        'title' => 'PiPiアシスタント',
         'subtitle' => '表示中の数値に基づいてコメントします',
         'restart' => '会話を最初からやり直す',
         'close' => '閉じる',

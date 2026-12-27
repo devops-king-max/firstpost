@@ -204,8 +204,8 @@ return [
         'print' => 'PDF로 저장',
     ],
     'chat' => [
-        'button' => 'AI 어시스턴트',
-        'title' => '수치 어시스턴트',
+        'button' => 'PiPi 어시스턴트',
+        'title' => 'PiPi 어시스턴트',
         'subtitle' => '보고 있는 수치를 바탕으로 의견을 드립니다',
         'restart' => '대화 다시 시작',
         'close' => '닫기',

@@ -140,7 +140,7 @@ test('the details media sits below the text in a single scrollable row', functio
 
     $page = visit(route('app.posts.index', ['post' => $post->id]))->resize(1280, 900);
     waitFor($page, "@post-details-media-{$post->id}");
-    waitForCondition($page, "document.getAnimations().every((animation) => animation.playState !== 'running')");
+    waitForCondition($page, "document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect?.target?.closest('.sidebar-mascot'))");
 
     $layout = $page->script(<<<JS
         (() => {
@@ -184,7 +184,7 @@ test('the details metrics band scrolls with arrows, shows when it refreshed and 
 
     $page = visit(route('app.posts.index', ['post' => $post->id]))->resize(390, 844);
     waitFor($page, "@{$band}");
-    waitForCondition($page, "document.getAnimations().every((animation) => animation.playState !== 'running')");
+    waitForCondition($page, "document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect?.target?.closest('.sidebar-mascot'))");
     waitFor($page, "@{$band}-next");
 
     $page->assertVisible("@{$band}-next")
@@ -275,7 +275,7 @@ test('the metrics band arrows follow the real overflow when the metrics change w
         ? route('app.posts.index', ['post' => $post->id])
         : route('app.posts.index', ['tab' => 'sent']))->resize($width, 1000);
     waitFor($page, "@{$band}");
-    waitForCondition($page, "document.fonts.status === 'loaded' && document.getAnimations().every((animation) => animation.playState !== 'running')");
+    waitForCondition($page, "document.fonts.status === 'loaded' && document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect?.target?.closest('.sidebar-mascot'))");
 
     expect(postDetailsDialogMetricsBandState($page, $band))->toBe(['overflows' => true, 'next' => true, 'fadeNext' => true]);
 

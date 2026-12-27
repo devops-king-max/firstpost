@@ -204,8 +204,8 @@ return [
         'print' => 'Als PDF speichern',
     ],
     'chat' => [
-        'button' => 'KI-Assistent',
-        'title' => 'Zahlen-Assistent',
+        'button' => 'PiPi-Assistent',
+        'title' => 'PiPi-Assistent',
         'subtitle' => 'Kommentare zu den Zahlen, die du gerade siehst',
         'restart' => 'Unterhaltung neu starten',
         'close' => 'Schließen',
