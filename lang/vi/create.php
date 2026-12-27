@@ -88,8 +88,6 @@ return [
             'resend' => 'Gửi duyệt lại',
             'dialog_title' => 'Gửi sếp duyệt',
             'dialog_description' => 'Gửi ý tưởng này qua email đến :email. Khi được duyệt, ý tưởng tự chuyển sang Done và bài đăng được xếp vào khung giờ trống kế tiếp trong lịch đăng của từng kênh.',
-            'no_approver' => 'Hãy nhập email người duyệt trong Cài đặt → Chung trước.',
-            'open_settings' => 'Mở cài đặt',
             'channels' => 'Đăng lên kênh',
             'no_channels' => 'Hãy kết nối một kênh trước.',
             'no_schedule' => 'Chưa có lịch đăng',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Góp ý của sếp',
             'edited' => 'Sếp đã chỉnh sửa',
             'errors' => [
-                'no_approver' => 'Hãy nhập email người duyệt trong cài đặt không gian làm việc trước.',
                 'empty_idea' => 'Hãy thêm tiêu đề hoặc nội dung cho ý tưởng trước khi gửi.',
                 'unknown_channel' => 'Hãy chọn kênh thuộc không gian làm việc này.',
                 'no_schedule' => 'Các kênh này chưa có lịch đăng: :channels.',

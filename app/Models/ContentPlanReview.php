@@ -79,14 +79,6 @@ class ContentPlanReview extends Model
     }
 
     /**
-     * Whether the round was sent to this person.
-     */
-    public function isFor(User $user): bool
-    {
-        return strcasecmp((string) $this->approver_email, (string) $user->email) === 0;
-    }
-
-    /**
      * The last round of each month's plan, while it still has posts to answer.
      *
      * @param  Builder<ContentPlanReview>  $query

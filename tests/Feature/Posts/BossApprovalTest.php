@@ -13,7 +13,6 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Support\PostingSchedule;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     config(['trypost.self_hosted' => false]);
@@ -23,12 +22,13 @@ beforeEach(function () {
     $this->workspace = Workspace::factory()->create([
         'account_id' => $this->user->account_id,
         'user_id' => $this->user->id,
-        'idea_approver_email' => 'boss@example.com',
     ]);
     $this->workspace->members()->attach($this->user->id, membershipPivot('admin'));
     $this->user->update(['current_workspace_id' => $this->workspace->id]);
-    $this->user = $this->user->fresh();
     subscribeAccount($this->user->account);
+    $this->boss = makeApprover($this->workspace, workspaceMember($this->workspace, 'member', ['email' => 'boss@example.com']));
+    $this->user = $this->user->fresh();
+    $this->writer = workspaceMember($this->workspace, 'approval');
 
     $this->channel = SocialAccount::factory()->create([
         'workspace_id' => $this->workspace->id,
@@ -39,9 +39,9 @@ beforeEach(function () {
     ]);
 });
 
-function scheduleAPost(array $overrides = []): Post
+function scheduleAPost(array $overrides = [], ?User $author = null): Post
 {
-    return CreatePosts::execute(test()->workspace, test()->user, [
+    return CreatePosts::execute(test()->workspace, $author ?? test()->writer, [
         'status' => PostStatus::Scheduled->value,
         'queue' => QueuePosition::Next->value,
         'content' => 'Hello from the app',
@@ -51,13 +51,29 @@ function scheduleAPost(array $overrides = []): Post
     ])->first();
 }
 
-test('with the approver gate on, even an admin cannot schedule a post without approval', function () {
+test('a post of a member who needs approval waits for the boss', function () {
     $post = scheduleAPost();
 
     expect($post->status)->toBe(PostStatus::PendingApproval)
-        ->and($post->approval_requested_by)->toBe($this->user->id);
+        ->and($post->approval_requested_by)->toBe($this->writer->id);
 
-    Mail::assertNothingQueued();
+    $this->actingAs($this->boss)->get(route('app.approvals.index'))
+        ->assertInertia(fn ($page) => $page->where('isApprover', true)->where('items.0.can_decide', true));
+});
+
+test('the boss and members who publish directly are never held', function () {
+    expect(scheduleAPost(author: $this->boss)->status)->toBe(PostStatus::Scheduled)
+        ->and(scheduleAPost(author: $this->user)->status)->toBe(PostStatus::Scheduled);
+});
+
+test('workspace settings no longer take an approver', function () {
+    $this->actingAs($this->user)
+        ->put(route('app.workspace.settings.update'), ['name' => 'Team', 'idea_approver_email' => 'other@example.com', 'require_boss_approval' => '1'])
+        ->assertSessionHasNoErrors();
+
+    expect($this->workspace->fresh()->name)->toBe('Team')
+        ->and($this->workspace->fresh()->idea_approver_email)->toBeNull()
+        ->and($this->workspace->fresh()->isApprover($this->boss))->toBeTrue();
 });
 
 test('publishing right away is held for approval too', function () {
@@ -73,23 +89,10 @@ test('drafts need no approval', function () {
     Mail::assertNothingQueued();
 });
 
-test('the gate is off when switched off or when there is no approver email', function () {
-    $this->workspace->update(['require_boss_approval' => false]);
-    expect(scheduleAPost()->status)->toBe(PostStatus::Scheduled);
-
-    $this->workspace->update(['require_boss_approval' => true, 'idea_approver_email' => null]);
-    expect(scheduleAPost()->status)->toBe(PostStatus::Scheduled);
-});
-
-function bossActing(): User
-{
-    return workspaceMember(test()->workspace, 'member', ['email' => 'boss@example.com']);
-}
-
 test('the approver edits and approves a post in the inbox', function () {
     $post = scheduleAPost();
 
-    $this->actingAs(bossActing())
+    $this->actingAs($this->boss)
         ->post(route('app.approvals.posts.decide', [$post, 'approve']), ['content' => 'Hello, edited', 'feedback' => 'Nice one'])
         ->assertSessionHasNoErrors();
 
@@ -101,7 +104,7 @@ test('the approver edits and approves a post in the inbox', function () {
 
 test('asking for changes needs feedback and sends the post back to drafts', function () {
     $post = scheduleAPost();
-    $boss = bossActing();
+    $boss = $this->boss;
 
     $this->actingAs($boss)->post(route('app.approvals.posts.decide', [$post, 'reject']), ['feedback' => ''])->assertSessionHasErrors('feedback');
     expect($post->fresh()->status)->toBe(PostStatus::PendingApproval);
@@ -116,26 +119,18 @@ test('asking for changes needs feedback and sends the post back to drafts', func
 test('staff cannot decide and only see feedback on their own posts', function () {
     $post = scheduleAPost();
 
-    $this->actingAs($this->user)->post(route('app.approvals.posts.decide', [$post, 'approve']))->assertForbidden();
+    $this->actingAs($this->writer)->post(route('app.approvals.posts.decide', [$post, 'approve']))->assertForbidden();
 
     $post->update(['approval_feedback' => 'Looks good']);
 
-    $this->actingAs($this->user)->get(route('app.approvals.index'))
+    $this->actingAs($this->writer)->get(route('app.approvals.index'))
         ->assertInertia(fn ($page) => $page->where('isApprover', false)->where('items.0.feedback', 'Looks good'));
 });
 
-test('nobody but the approver can approve inside the app', function () {
+test('the boss can also approve outside the inbox', function () {
     $post = scheduleAPost();
 
-    expect(fn () => ApprovePost::execute($post, $this->user))->toThrow(ValidationException::class);
-    expect($post->fresh()->status)->toBe(PostStatus::PendingApproval);
-});
-
-test('the approver can also approve inside the app when they have an account', function () {
-    $boss = workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']);
-    $post = scheduleAPost();
-
-    ApprovePost::execute($post, $boss);
+    ApprovePost::execute($post, $this->boss);
 
     expect($post->fresh()->status)->toBe(PostStatus::Scheduled);
 });

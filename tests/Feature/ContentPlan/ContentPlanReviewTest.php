@@ -22,11 +22,11 @@ beforeEach(function () {
     $this->user = User::factory()->create(['locale' => 'vi']);
     $this->workspace = Workspace::factory()->create(['user_id' => $this->user->id]);
     $this->user->update(['current_workspace_id' => $this->workspace->id]);
+    makeApprover($this->workspace, User::factory()->create(['account_id' => $this->user->account_id, 'email' => 'boss@example.com', 'locale' => 'vi']));
 
     $this->brand = BrandProfile::query()->create([
         'workspace_id' => $this->workspace->id,
         'name' => 'First Post',
-        'approver_email' => 'boss@example.com',
         'pillars' => [['code' => 'C1', 'name' => 'Chuyên môn', 'color' => '#D9E1F2']],
     ]);
     $this->plan = ContentPlan::query()->create([
@@ -156,11 +156,7 @@ test('an older round cannot be answered once a newer one was sent, nor after it 
     $this->get($second->url())->assertOk()->assertSee('hết hạn');
 });
 
-test('a round cannot be sent without an approver or without posts to review', function () {
-    $this->brand->update(['approver_email' => null]);
-    $this->actingAs($this->user)->post(route('app.content-plans.review', $this->plan))->assertSessionHasErrors('review');
-
-    $this->brand->update(['approver_email' => 'boss@example.com']);
+test('a round cannot be sent without posts to review', function () {
     $this->plan->items()->update(['status' => ItemStatus::Approved]);
     $this->actingAs($this->user)->post(route('app.content-plans.review', $this->plan))->assertSessionHasErrors('review');
 

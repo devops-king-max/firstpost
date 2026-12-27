@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Yöneticiden geri bildirim',
     'subtitle_approver' => 'Bekleyenleri incele, düzenle ve yorum yap. Onaylananlar kanallarında otomatik olarak zamanlanır.',
     'subtitle_staff' => 'Gönderdiklerinin onay sonucu ve geri bildirimi.',
-    'no_approver' => "Henüz onaylayan kimse yok. Ayarlar → Workspace'e git ve yöneticinin hesap e-postasını gir.",
     'empty_approver' => 'Onayını bekleyen bir şey yok.',
     'empty_staff' => 'Henüz onaya bir şey göndermedin.',
     'group' => [

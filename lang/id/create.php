@@ -88,8 +88,6 @@ return [
             'resend' => 'Kirim ulang untuk disetujui',
             'dialog_title' => 'Kirim untuk disetujui',
             'dialog_description' => 'Kirim ide ini lewat email ke :email. Setelah disetujui, ide pindah ke Selesai dan postingan masuk antrean di slot kosong berikutnya pada jadwal posting tiap channel.',
-            'no_approver' => 'Isi dulu email pemberi persetujuan di Pengaturan → Umum.',
-            'open_settings' => 'Buka pengaturan',
             'channels' => 'Posting ke',
             'no_channels' => 'Hubungkan channel dulu.',
             'no_schedule' => 'Tidak ada jadwal posting',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Masukan pemberi persetujuan',
             'edited' => 'Diedit oleh pemberi persetujuan',
             'errors' => [
-                'no_approver' => 'Isi dulu email pemberi persetujuan di pengaturan workspace.',
                 'empty_idea' => 'Tambahkan judul atau teks ke ide ini sebelum mengirimnya.',
                 'unknown_channel' => 'Pilih channel dari workspace ini.',
                 'no_schedule' => 'Channel ini belum punya jadwal posting: :channels.',

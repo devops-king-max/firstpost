@@ -88,8 +88,6 @@ return [
             'resend' => 'Renvoyer pour approbation',
             'dialog_title' => 'Envoyer pour approbation',
             'dialog_description' => "Envoyez cette idée par e-mail à :email. Une fois approuvée, l'idée passe dans Terminé et la publication est placée au prochain créneau libre du planning de chaque canal.",
-            'no_approver' => "Renseignez d'abord l'e-mail de l'approbateur dans Paramètres → Général.",
-            'open_settings' => 'Ouvrir les paramètres',
             'channels' => 'Publier sur',
             'no_channels' => "Connectez d'abord un canal.",
             'no_schedule' => 'Aucun planning de publication',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => "Retour de l'approbateur",
             'edited' => "Modifiée par l'approbateur",
             'errors' => [
-                'no_approver' => "Renseignez d'abord l'e-mail de l'approbateur dans les paramètres de l'espace de travail.",
                 'empty_idea' => "Ajoutez un titre ou du texte à cette idée avant de l'envoyer.",
                 'unknown_channel' => 'Choisissez des canaux de cet espace de travail.',
                 'no_schedule' => "Ces canaux n'ont pas de planning de publication : :channels.",

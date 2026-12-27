@@ -78,7 +78,7 @@ class BuildIdeasPageProps
         $stages = ResolveIdeaWorkflowStages::execute($workspace);
 
         return [
-            'approver_email' => $workspace->idea_approver_email,
+            'approver_email' => $workspace->approver()?->email,
             'in_progress_stage_id' => $stages['in_progress'],
             'done_stage_id' => $stages['done'],
             'channels' => $workspace->socialAccounts()->get()

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
-use App\Actions\Approval\ListPendingApprovals;
 use App\Actions\Overview\BuildOverviewChannels;
 use App\Actions\Overview\ListThingsToActOn;
 use App\Enums\ContentPlan\ItemStatus;
@@ -85,7 +84,7 @@ class SendDailyDigest implements ShouldQueue
             return false;
         }
 
-        return ListPendingApprovals::isReviewer($this->workspace, $this->user);
+        return $this->workspace->isApprover($this->user);
     }
 
     /**

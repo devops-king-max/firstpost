@@ -39,17 +39,9 @@ class PostApproval
     public static function isRequired(Workspace $workspace, ?User $actor, string $requestedStatus): bool
     {
         return $actor !== null
+            && ! self::$approverDecided
             && in_array($requestedStatus, [PostStatus::Scheduled->value, PostStatus::Publishing->value], true)
-            && (self::needsApproverReview($workspace) || $actor->requiresApprovalIn($workspace));
-    }
-
-    /**
-     * The workspace's approver (the boss) must say yes to every post, whoever writes it:
-     * member, admin, API key or MCP.
-     */
-    public static function needsApproverReview(Workspace $workspace): bool
-    {
-        return ! self::$approverDecided && $workspace->requiresBossApproval();
+            && $actor->requiresApprovalIn($workspace);
     }
 
     /**

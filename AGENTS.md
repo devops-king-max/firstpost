@@ -647,6 +647,13 @@ publishes directly.
   `UpdatePost` when `PostApproval::isRequired()` says so. Never add a second check
   in a controller, API or MCP tool. System callers (`ScheduleNextOccurrence`, recovery) pass no actor and are
   never gated, so an approved recurring series keeps publishing.
+- The approver (the boss) is the owner of the account (owner decision December 2026):
+  `Workspace::approver()` / `isApprover()`. Nobody enters an approver email, for a
+  workspace or a brand, and there is no workspace-wide approval switch: only a
+  member's own `requires_approval` holds a post. The columns
+  `workspaces.idea_approver_email`, `workspaces.require_boss_approval` and
+  `brand_profiles.approver_email` are unused; do not read them again.
+  `content_plan_reviews.approver_email` only records where a round was emailed.
 - `posts.approval_requested_by` records who asked, which is not always the author
   (a member who needs approval editing someone else's approved post). It is set
   and cleared only by `PostApproval::transition()`; read it through

@@ -14,7 +14,7 @@ import type {
 
 defineProps<{
     actions: OverviewAction[];
-    channels: OverviewChannel[];
+    overviewChannels: OverviewChannel[];
     canConnectChannels: boolean;
     engagement?: OverviewEngagement;
 }>();
@@ -32,7 +32,7 @@ defineProps<{
             />
             <ThingsToActOn :actions="actions" />
             <PageRows
-                :channels="channels"
+                :channels="overviewChannels"
                 :engagement="engagement"
                 :can-connect="canConnectChannels"
             />

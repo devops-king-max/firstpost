@@ -265,26 +265,11 @@ class GenerateContentPlanIdea
             return;
         }
 
-        foreach (self::approvers($idea, $owner) as $approver) {
+        $approver = $idea->workspace->approver();
+
+        // The boss who asked for the idea does not need to be told about it.
+        if ($approver !== null && $approver->id !== $owner->id) {
             SendNotification::dispatch($approver, Type::Collaboration, new ContentPlanIdeaReady($idea->id, $owner, $approver));
         }
-    }
-
-    /**
-     * The members the inbox treats as approvers, but never the person who asked.
-     *
-     * @return list<User>
-     */
-    private static function approvers(Idea $idea, User $requester): array
-    {
-        $workspace = $idea->workspace;
-
-        return $workspace->members()
-            ->get()
-            ->push($workspace->owner)
-            ->filter(fn (?User $user): bool => $workspace->isApprover($user) && $user->id !== $requester->id)
-            ->unique('id')
-            ->values()
-            ->all();
     }
 }

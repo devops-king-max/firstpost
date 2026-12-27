@@ -88,8 +88,6 @@ return [
             'resend' => '重新提交审批',
             'dialog_title' => '提交审批',
             'dialog_description' => '将此创意通过邮件发送给 :email。对方通过后，创意会移到“已完成”，帖子会加入每个频道发布时间表的下一个空闲时段。',
-            'no_approver' => '请先在 设置 → 通用 中设置审批人邮箱。',
-            'open_settings' => '打开设置',
             'channels' => '发布到',
             'no_channels' => '请先连接一个频道。',
             'no_schedule' => '没有发布时间表',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => '审批人反馈',
             'edited' => '审批人已编辑',
             'errors' => [
-                'no_approver' => '请先在工作区设置中设置审批人邮箱。',
                 'empty_idea' => '发送前请为此创意添加标题或文字。',
                 'unknown_channel' => '请选择此工作区的频道。',
                 'no_schedule' => '以下频道没有发布时间表：:channels。',

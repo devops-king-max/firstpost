@@ -113,12 +113,12 @@ test('an empty workspace has nothing to act on and no page rows', function () {
     $props = overviewProps($this->owner);
 
     expect($props['actions'])->toBe([])
-        ->and($props['channels'])->toBe([]);
+        ->and($props['overviewChannels'])->toBe([]);
 });
 
 test('posts and ideas waiting for the approver show one row with the count the menu and the inbox show', function () {
     $boss = workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']);
-    $this->workspace->update(['idea_approver_email' => 'boss@example.com']);
+    $boss = makeApprover($this->workspace, $boss);
     overviewPendingPost($this->owner);
     overviewPendingPost($this->owner);
     Idea::factory()->create([
@@ -137,21 +137,6 @@ test('posts and ideas waiting for the approver show one row with the count the m
     $this->actingAs($boss)->get(route('app.approvals.index'))->assertInertia(
         fn (AssertableInertia $page) => $page->where('items', fn ($items): bool => collect($items)->where('can_decide', true)->count() === 3),
     );
-});
-
-test('a brand approver gets the number the menu shows', function () {
-    $approver = workspaceMember($this->workspace, 'member', ['email' => 'brand@example.com']);
-    BrandProfile::query()->create([
-        'workspace_id' => $this->workspace->id,
-        'social_account_id' => overviewChannel()->id,
-        'name' => 'Brand',
-        'approver_email' => 'brand@example.com',
-    ]);
-    overviewPendingPost($this->owner);
-
-    // a brand approver decides on content plan posts only, so this post is not theirs to count
-    expect(overviewProps($approver)['pendingApprovals'])->toBe(0)
-        ->and(overviewAction($approver, 'approvals'))->toBeNull();
 });
 
 test('a member who only sees their own requests counts those, like the inbox', function () {
@@ -252,7 +237,7 @@ test('scheduled until is the last scheduled or planned day in the viewer zone', 
     overviewPost($empty, ['status' => PostStatus::Draft, 'scheduled_at' => $base]);
     overviewPost($empty, ['status' => PostStatus::Published, 'scheduled_at' => $base]);
 
-    $rows = collect(overviewProps($this->owner->fresh())['channels'])->keyBy('id');
+    $rows = collect(overviewProps($this->owner->fresh())['overviewChannels'])->keyBy('id');
 
     // 20:00 UTC is already the next day in Vietnam
     expect($rows[$scheduled->id]['scheduled_until'])->toBe($base->addDay()->toDateString())
@@ -273,7 +258,7 @@ test('the weekly progress equals the posting goal progress for the viewer', func
     $noGoal = overviewChannel(['posting_goal' => null]);
 
     $expected = BuildPostingGoalProgress::forChannels(SocialAccount::query()->get(), WeekStart::Sunday);
-    $rows = collect(overviewProps($this->owner->fresh())['channels'])->keyBy('id');
+    $rows = collect(overviewProps($this->owner->fresh())['overviewChannels'])->keyBy('id');
 
     expect($rows[$channel->id]['sent_this_week'])->toBe($expected[$channel->id]['sent_this_week'])->toBe(1)
         ->and($rows[$channel->id]['posting_goal'])->toBe(5)
@@ -287,7 +272,7 @@ test('another workspace channel never appears', function () {
 
     $props = overviewProps($this->owner);
 
-    expect(array_column($props['channels'], 'id'))->toBe([$mine->id])
+    expect(array_column($props['overviewChannels'], 'id'))->toBe([$mine->id])
         ->and($props['actions'])->toBe([]);
 });
 
@@ -322,18 +307,10 @@ test('engagement is deferred and equals the scorecard change', function () {
 
 test('app home sends an approver to the overview and anyone else to the calendar', function () {
     $boss = workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']);
-    $brandApprover = workspaceMember($this->workspace, 'member', ['email' => 'brand@example.com']);
     $member = workspaceMember($this->workspace);
-    $this->workspace->update(['idea_approver_email' => 'boss@example.com']);
-    BrandProfile::query()->create([
-        'workspace_id' => $this->workspace->id,
-        'social_account_id' => overviewChannel()->id,
-        'name' => 'Brand',
-        'approver_email' => 'brand@example.com',
-    ]);
+    $boss = makeApprover($this->workspace, $boss);
 
     $this->actingAs($boss)->get(route('app.home'))->assertRedirect(route('app.overview'));
-    $this->actingAs($brandApprover)->get(route('app.home'))->assertRedirect(route('app.overview'));
     $this->actingAs($member)->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
@@ -356,20 +333,9 @@ function overviewReviewRound(ContentPlanItem $item, string $approverEmail, User 
     ]);
 }
 
-test('a brand approver counts the plan posts of an open review round', function () {
-    $approver = workspaceMember($this->workspace, 'member', ['email' => 'brand@example.com']);
-    $item = overviewPlanItem(overviewChannel(), CarbonImmutable::now()->addDays(20));
-    $item->plan->brand->update(['approver_email' => 'brand@example.com']);
-    overviewReviewRound($item, 'brand@example.com', $this->owner);
-
-    $row = overviewAction($approver, 'approvals');
-
-    expect($row['count'])->toBe(1)->and($row['can_act'])->toBeTrue();
-});
-
 test('the workspace approver count includes content plan posts sent to them', function () {
     $boss = workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']);
-    $this->workspace->update(['idea_approver_email' => 'boss@example.com']);
+    $boss = makeApprover($this->workspace, $boss);
     overviewPendingPost($this->owner);
     $item = overviewPlanItem(overviewChannel(), CarbonImmutable::now()->addDays(20));
     overviewReviewRound($item, 'boss@example.com', $this->owner);
@@ -392,7 +358,7 @@ test('published, failed and off calendar plan posts do not extend scheduled unti
     overviewPlanItem($channel, CarbonImmutable::now()->addDays(3), $status)
         ->update(['keep_off_calendar' => $offCalendar]);
 
-    expect(overviewProps($this->owner)['channels'][0]['scheduled_until'])->toBeNull();
+    expect(overviewProps($this->owner)['overviewChannels'][0]['scheduled_until'])->toBeNull();
 })->with([
     'published' => [ItemStatus::Published, false],
     'failed' => [ItemStatus::Failed, false],
@@ -403,7 +369,7 @@ test('a scheduled post whose time has passed is not the next post', function () 
     $channel = overviewChannel();
     overviewPost($channel, ['status' => PostStatus::Scheduled, 'scheduled_at' => now()->subHour()]);
 
-    expect(overviewProps($this->owner)['channels'][0]['next_post_at'])->toBeNull();
+    expect(overviewProps($this->owner)['overviewChannels'][0]['next_post_at'])->toBeNull();
 });
 
 test('the image row points at the brand and month of the nearest post without an image', function () {

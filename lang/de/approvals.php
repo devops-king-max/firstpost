@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Feedback vom Chef',
     'subtitle_approver' => 'Prüfe, bearbeite und kommentiere, was wartet. Freigegebene Inhalte werden automatisch in ihren Kanälen eingeplant.',
     'subtitle_staff' => 'Ergebnis der Freigabe und Feedback zu dem, was du eingereicht hast.',
-    'no_approver' => 'Es gibt noch keine freigebende Person. Gehe zu Einstellungen → Workspace und trage die E-Mail-Adresse des Chefs ein.',
     'empty_approver' => 'Nichts wartet auf deine Freigabe.',
     'empty_staff' => 'Du hast noch nichts zur Freigabe eingereicht.',
     'group' => [

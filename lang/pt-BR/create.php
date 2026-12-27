@@ -88,8 +88,6 @@ return [
             'resend' => 'Reenviar para aprovação',
             'dialog_title' => 'Enviar para aprovação',
             'dialog_description' => 'Envie esta ideia por e-mail para :email. Quando for aprovada, a ideia vai para Concluído e o post entra na fila no próximo horário livre da programação de cada canal.',
-            'no_approver' => 'Primeiro defina o e-mail do aprovador em Configurações → Geral.',
-            'open_settings' => 'Abrir configurações',
             'channels' => 'Publicar em',
             'no_channels' => 'Conecte um canal primeiro.',
             'no_schedule' => 'Sem horários de publicação',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Feedback do aprovador',
             'edited' => 'Editado pelo aprovador',
             'errors' => [
-                'no_approver' => 'Primeiro defina o e-mail do aprovador nas configurações do workspace.',
                 'empty_idea' => 'Adicione um título ou texto a esta ideia antes de enviá-la.',
                 'unknown_channel' => 'Escolha canais deste workspace.',
                 'no_schedule' => 'Estes canais não têm horários de publicação: :channels.',

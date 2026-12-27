@@ -18,8 +18,6 @@ class UpdateWorkspaceRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'idea_approver_email' => ['nullable', 'email', 'max:255'],
-            'require_boss_approval' => ['sometimes', 'boolean'],
             'writing_guide' => ['nullable', 'string', 'max:'.Workspace::WRITING_GUIDE_MAX_LENGTH],
         ];
     }

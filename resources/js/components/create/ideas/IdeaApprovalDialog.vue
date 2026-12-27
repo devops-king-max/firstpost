@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import { IconMailForward } from '@tabler/icons-vue';
 import { computed, watch } from 'vue';
 
@@ -16,7 +16,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { store as storeApproval } from '@/routes/app/create/ideas/approval';
-import { settings as workspaceSettings } from '@/routes/app/workspace';
 import type {
     IdeaApprovalChannel,
     IdeaApprovalContext,
@@ -87,7 +86,7 @@ const submit = (): void => {
                 <DialogTitle>{{
                     $t('create.ideas.approval.dialog_title')
                 }}</DialogTitle>
-                <DialogDescription v-if="approval.approver_email">
+                <DialogDescription>
                     {{
                         $t('create.ideas.approval.dialog_description', {
                             email: approval.approver_email,
@@ -96,21 +95,7 @@ const submit = (): void => {
                 </DialogDescription>
             </DialogHeader>
 
-            <div
-                v-if="!approval.approver_email"
-                class="flex flex-col items-start gap-3 text-sm"
-            >
-                <p class="text-muted-foreground">
-                    {{ $t('create.ideas.approval.no_approver') }}
-                </p>
-                <Button as-child variant="outline" size="sm">
-                    <Link :href="workspaceSettings.url()">
-                        {{ $t('create.ideas.approval.open_settings') }}
-                    </Link>
-                </Button>
-            </div>
-
-            <div v-else class="flex flex-col gap-2">
+            <div class="flex flex-col gap-2">
                 <p class="text-sm font-emphasis">
                     {{ $t('create.ideas.approval.channels') }}
                 </p>
@@ -162,7 +147,6 @@ const submit = (): void => {
                     {{ $t('create.ideas.cancel') }}
                 </Button>
                 <Button
-                    v-if="approval.approver_email"
                     data-testid="idea-approval-submit"
                     :disabled="form.channel_ids.length === 0 || form.processing"
                     @click="submit"

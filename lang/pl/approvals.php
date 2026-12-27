@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Uwagi od przełożonego',
     'subtitle_approver' => 'Przejrzyj, edytuj i skomentuj to, co czeka. Zatwierdzone elementy są automatycznie planowane w swoich kanałach.',
     'subtitle_staff' => 'Wynik zatwierdzenia i uwagi do tego, co wysłano.',
-    'no_approver' => 'Nie ma jeszcze osoby zatwierdzającej. Przejdź do Ustawienia → Workspace i wpisz e-mail konta przełożonego.',
     'empty_approver' => 'Nic nie czeka na Twoje zatwierdzenie.',
     'empty_staff' => 'Nic nie zostało jeszcze wysłane do zatwierdzenia.',
     'group' => [

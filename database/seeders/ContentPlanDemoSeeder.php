@@ -66,7 +66,6 @@ class ContentPlanDemoSeeder extends Seeder
                 [
                     ...collect($data)->except(['channel', 'fixture'])->all(),
                     'social_account_id' => $channel?->id,
-                    'approver_email' => $workspace->idea_approver_email,
                     'timezone' => 'Asia/Ho_Chi_Minh',
                 ],
             );

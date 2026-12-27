@@ -25,7 +25,7 @@ function overviewSignInUser(bool $approver): User
     $user = workspaceMember(test()->workspace, 'member', ['email' => 'someone@example.com']);
 
     if ($approver) {
-        test()->workspace->update(['idea_approver_email' => 'someone@example.com']);
+        return makeApprover(test()->workspace, $user);
     }
 
     return $user;
@@ -70,6 +70,6 @@ test('a flash message survives the hop through app home', function () {
     $this->actingAs($this->owner)
         ->withSession(['_flash' => ['old' => ['success'], 'new' => []], 'success' => 'Saved'])
         ->get(route('app.home'))
-        ->assertRedirect(route('app.calendar'))
+        ->assertRedirect(route('app.overview'))
         ->assertSessionHas('success', 'Saved');
 });

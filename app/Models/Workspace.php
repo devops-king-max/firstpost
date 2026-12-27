@@ -29,38 +29,28 @@ class Workspace extends Model
         'account_id',
         'user_id',
         'name',
-        'idea_approver_email',
         'writing_guide',
         'performance_targets',
-        'require_boss_approval',
     ];
 
     protected function casts(): array
     {
         return [
             'performance_targets' => 'array',
-            'require_boss_approval' => 'boolean',
         ];
     }
 
     /**
-     * Whether posts need the approver's yes (by email link) before they are scheduled or published.
-     * Needs an approver email: without one nobody could say yes.
+     * The approver (the boss) is the owner of the account; nobody has to set one.
      */
-    public function requiresBossApproval(): bool
+    public function approver(): ?User
     {
-        // A workspace just created in memory has not read the column's default (on) yet.
-        return (bool) ($this->require_boss_approval ?? true) && filled($this->idea_approver_email);
+        return $this->account?->owner;
     }
 
-    /**
-     * The approver (the boss) is the member whose sign-in email is the workspace's approver email.
-     */
     public function isApprover(?User $user): bool
     {
-        return $user !== null
-            && filled($this->idea_approver_email)
-            && strcasecmp((string) $user->email, (string) $this->idea_approver_email) === 0;
+        return $user !== null && $user->ownsAccountOf($this);
     }
 
     protected $appends = ['has_logo', 'logo_url'];

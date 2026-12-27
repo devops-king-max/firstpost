@@ -22,13 +22,6 @@ class RequestIdeaApproval
     public static function execute(Idea $idea, User $requester, array $channelIds): void
     {
         $workspace = $idea->workspace;
-        $approverEmail = $workspace->idea_approver_email;
-
-        if (blank($approverEmail)) {
-            throw ValidationException::withMessages([
-                'approver' => __('create.ideas.approval.errors.no_approver'),
-            ]);
-        }
 
         if (blank(trim((string) $idea->body)) && blank(trim((string) $idea->title))) {
             throw ValidationException::withMessages([

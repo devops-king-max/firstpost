@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Sends the content plan module's emails in the planner's language (Vietnamese by default),
+ * Sends the content plan module's emails in the given language (Vietnamese by default),
  * or only writes them to the log in dry-run mode.
  */
 class PlanMail

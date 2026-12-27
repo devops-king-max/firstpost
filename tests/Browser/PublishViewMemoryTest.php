@@ -15,6 +15,8 @@ beforeEach(function () {
     $workspace->members()->attach($this->user->id, membershipPivot('admin'));
     $this->user->update(['current_workspace_id' => $workspace->id]);
     subscribeAccount($this->user->account);
+    // only someone who is not the approver lands on the calendar
+    makeApprover($workspace, User::factory()->create(['account_id' => $workspace->account_id]));
     $this->user = $this->user->fresh();
     connectAiTo($this->user);
 

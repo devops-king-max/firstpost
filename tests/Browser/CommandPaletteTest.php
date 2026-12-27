@@ -213,6 +213,9 @@ test('the shortcut does not open the palette over the post composer', function (
 test('when the workspace changes while the page stays mounted, a channel picked in the palette is kept under the new workspace', function () {
     $user = commandPaletteUser('admin');
     $first = $user->currentWorkspace;
+    // only someone who is not the approver stays on the calendar through a switch
+    makeApprover($first, User::factory()->create(['account_id' => $first->account_id]));
+    $user = $user->fresh();
     $second = Workspace::factory()->create([
         'account_id' => $user->account_id,
         'user_id' => $user->id,

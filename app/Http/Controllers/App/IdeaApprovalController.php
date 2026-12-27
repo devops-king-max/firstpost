@@ -23,7 +23,7 @@ class IdeaApprovalController extends Controller
         RequestIdeaApproval::execute($idea, $request->user(), $validated['channel_ids']);
 
         return back()->with('flash.success', __('create.ideas.approval.sent', [
-            'email' => $idea->workspace->idea_approver_email,
+            'email' => $idea->workspace->approver()?->email,
         ]));
     }
 }

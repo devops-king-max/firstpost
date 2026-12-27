@@ -134,7 +134,7 @@ export interface PlanReview {
     sendable: number;
     /** Posts not approved yet, finished or not; the ones without caption or images cannot be sent. */
     waiting: number;
-    approver: string | null;
+    approver: string;
     rounds: PlanReviewRound[];
 }
 

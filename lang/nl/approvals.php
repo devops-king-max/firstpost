@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Feedback van je leidinggevende',
     'subtitle_approver' => 'Bekijk, bewerk en becommentarieer wat klaarstaat. Goedgekeurde items worden automatisch op hun kanalen ingepland.',
     'subtitle_staff' => 'De uitkomst van de goedkeuring en feedback op wat je hebt ingestuurd.',
-    'no_approver' => 'Er is nog niemand die goedkeurt. Ga naar Instellingen → Workspace en vul het e-mailadres van het account van je leidinggevende in.',
     'empty_approver' => 'Er wacht niets op je goedkeuring.',
     'empty_staff' => 'Je hebt nog niets ter goedkeuring ingestuurd.',
     'group' => [

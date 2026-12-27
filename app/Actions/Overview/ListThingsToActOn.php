@@ -46,7 +46,7 @@ class ListThingsToActOn
      */
     private static function approvals(Workspace $workspace, User $user): ?array
     {
-        if (ListPendingApprovals::isReviewer($workspace, $user)) {
+        if ($workspace->isApprover($user)) {
             return self::row('approvals', ListPendingApprovals::countFor($workspace, $user), true);
         }
 

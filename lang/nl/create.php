@@ -88,8 +88,6 @@ return [
             'resend' => 'Opnieuw ter goedkeuring sturen',
             'dialog_title' => 'Ter goedkeuring sturen',
             'dialog_description' => 'Stuur dit idee per e-mail naar :email. Na goedkeuring gaat het idee naar Klaar en komt het bericht in de wachtrij op het eerste vrije moment van het publicatieschema van elk kanaal.',
-            'no_approver' => 'Vul eerst het e-mailadres van de goedkeurder in bij Instellingen → Algemeen.',
-            'open_settings' => 'Instellingen openen',
             'channels' => 'Publiceren op',
             'no_channels' => 'Koppel eerst een kanaal.',
             'no_schedule' => 'Geen publicatieschema',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Feedback van de goedkeurder',
             'edited' => 'Bewerkt door de goedkeurder',
             'errors' => [
-                'no_approver' => 'Vul eerst het e-mailadres van de goedkeurder in bij de workspace-instellingen.',
                 'empty_idea' => 'Voeg een titel of tekst toe aan dit idee voordat je het verstuurt.',
                 'unknown_channel' => 'Kies kanalen uit deze workspace.',
                 'no_schedule' => 'Deze kanalen hebben geen publicatieschema: :channels.',

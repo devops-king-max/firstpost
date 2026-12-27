@@ -82,8 +82,7 @@ class ApprovalController extends Controller
             ->values();
 
         return Inertia::render('approvals/Index', [
-            'isApprover' => ListPendingApprovals::isReviewer($workspace, $user),
-            'hasApprover' => filled($workspace->idea_approver_email),
+            'isApprover' => $isApprover,
             'items' => $items,
         ]);
     }

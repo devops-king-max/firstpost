@@ -251,6 +251,17 @@ function workspaceMember(Workspace $workspace, string $access = 'member', array 
 }
 
 /**
+ * Makes the user the owner of the workspace's account, which is what makes them its approver (the boss).
+ */
+function makeApprover(Workspace $workspace, User $user): User
+{
+    $workspace->account()->firstOrFail()->update(['owner_id' => $user->id]);
+    $workspace->unsetRelation('account');
+
+    return $user->fresh();
+}
+
+/**
  * A user on the workspace's account whose current workspace is this one but
  * who is not a member of it.
  */

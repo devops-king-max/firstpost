@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Feedback do gestor',
     'subtitle_approver' => 'Revise, edite e comente o que está aguardando. Os itens aprovados são agendados nos canais automaticamente.',
     'subtitle_staff' => 'O resultado da aprovação e o feedback sobre o que você enviou.',
-    'no_approver' => 'Ainda não há aprovador. Vá em Configurações → Workspace e informe o e-mail da conta do gestor.',
     'empty_approver' => 'Nada aguardando sua aprovação.',
     'empty_staff' => 'Você ainda não enviou nada para aprovação.',
     'group' => [

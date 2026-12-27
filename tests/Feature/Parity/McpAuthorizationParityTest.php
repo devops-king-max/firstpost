@@ -259,15 +259,7 @@ function mcpAuthParityTools(): array
         'update-idea-stage-tool' => [UpdateIdeaStageTool::class, $everyMember, fn (TestCase $t, array $f) => $t->put(route('app.create.idea-stages.update', $f['ideaStage']), ['name' => 'Review']), fn (array $f) => ['idea_stage_id' => $f['ideaStage']->id, 'name' => 'Review']],
         'delete-idea-stage-tool' => [DeleteIdeaStageTool::class, $everyMember, fn (TestCase $t, array $f) => $t->delete(route('app.create.idea-stages.destroy', $f['ideaStage'])), fn (array $f) => ['idea_stage_id' => $f['ideaStage']->id]],
         'reorder-idea-stages-tool' => [ReorderIdeaStagesTool::class, $everyMember, fn (TestCase $t, array $f) => $t->put(route('app.create.idea-stages.reorder'), ['stage_ids' => $f['ideaStageIds']]), fn (array $f) => ['stage_ids' => $f['ideaStageIds']]],
-        'request-idea-approval-tool' => [RequestIdeaApprovalTool::class, $everyMember, function (TestCase $t, array $f) {
-            $f['idea']->workspace->update(['idea_approver_email' => 'boss@example.com']);
-
-            return $t->post(route('app.create.ideas.approval.store', $f['idea']), ['channel_ids' => [$f['queueChannel']->id]]);
-        }, function (array $f) {
-            $f['idea']->workspace->update(['idea_approver_email' => 'boss@example.com']);
-
-            return ['idea_id' => $f['idea']->id, 'channel_ids' => [$f['queueChannel']->id]];
-        }],
+        'request-idea-approval-tool' => [RequestIdeaApprovalTool::class, $everyMember, fn (TestCase $t, array $f) => $t->post(route('app.create.ideas.approval.store', $f['idea']), ['channel_ids' => [$f['queueChannel']->id]]), fn (array $f) => ['idea_id' => $f['idea']->id, 'channel_ids' => [$f['queueChannel']->id]]],
         'create-label-tool' => [CreateLabelTool::class, $everyMember, fn (TestCase $t, array $f) => $t->post(route('app.labels.store'), $label), fn (array $f) => $label],
         'delete-label-tool' => [DeleteLabelTool::class, $everyMember, fn (TestCase $t, array $f) => $t->delete(route('app.labels.destroy', $f['label'])), fn (array $f) => ['label_id' => $f['label']->id]],
         'list-labels-tool' => [ListLabelsTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.labels.index')), fn (array $f) => []],

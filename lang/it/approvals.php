@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Feedback del responsabile',
     'subtitle_approver' => 'Rivedi, modifica e commenta ciò che è in attesa. I contenuti approvati vengono programmati automaticamente sui loro canali.',
     'subtitle_staff' => "L'esito dell'approvazione e il feedback su ciò che hai inviato.",
-    'no_approver' => "Non c'è ancora nessuno che approva. Vai in Impostazioni → Workspace e inserisci l'email dell'account del responsabile.",
     'empty_approver' => 'Nulla in attesa della tua approvazione.',
     'empty_staff' => 'Non hai ancora inviato nulla in approvazione.',
     'group' => [
