@@ -64,7 +64,7 @@ test('an image is changed into a new one and deleted', function () {
     waitForGone($page, '@revise-image-dialog');
     waitForCount($page, '[data-status]', 2);
 
-    $page->click("@ai-image-{$image->id} [data-testid=\"ai-image-delete\"]");
+    $page->click("[data-testid=\"ai-image-{$image->id}\"] [data-testid=\"ai-image-delete\"]");
     waitFor($page, '@confirm-delete-action');
     $page->click('@confirm-delete-action');
     waitForGone($page, "@ai-image-{$image->id}");
