@@ -315,6 +315,20 @@ return [
             'tries' => 1,
             'nice' => 0,
         ],
+        'ai-images' => [
+            'connection' => 'redis',
+            'queue' => ['ai-images'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'minProcesses' => 1,
+            'maxProcesses' => 2,
+            'timeout' => 270,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 1,
+            'nice' => 0,
+        ],
     ],
 
     'environments' => [
@@ -360,6 +374,10 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
+
+            'ai-images' => [
+                'maxProcesses' => 2,
+            ],
         ],
 
         'local' => [
@@ -389,6 +407,10 @@ return [
 
             'rss-feeds' => [
                 'maxProcesses' => 1,
+            ],
+
+            'ai-images' => [
+                'maxProcesses' => 2,
             ],
         ],
     ],

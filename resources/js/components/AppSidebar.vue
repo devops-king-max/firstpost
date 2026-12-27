@@ -7,6 +7,7 @@ import {
     IconFileText,
     IconLayoutDashboard,
     IconLayoutGrid,
+    IconPhotoSpark,
     IconPlus,
     IconRepeat,
     IconTable,
@@ -54,6 +55,7 @@ import {
     overview,
 } from '@/routes/app';
 import { index as approvals } from '@/routes/app/approvals';
+import { index as images } from '@/routes/app/images';
 import { performance as insightsPerformance } from '@/routes/app/insights';
 import { index as repurposes } from '@/routes/app/repurposes';
 import type { NavItem } from '@/types';
@@ -95,6 +97,21 @@ const approvalNavItems = computed<NavItem[]>(() => {
     return [{ ...item, count: pending, countTestId: 'nav-approvals-count' }];
 });
 
+/** Only where the image studio is connected to an AI. */
+const imageNavItems = computed<NavItem[]>(() => {
+    if (!page.props.imageStudioEnabled || !canCreatePost.value) {
+        return [];
+    }
+
+    return [
+        {
+            title: trans('images.nav'),
+            href: images.url(),
+            icon: IconPhotoSpark,
+        },
+    ];
+});
+
 const mainNavItems = computed<NavItem[]>(() => [
     {
         title: trans('overview.nav'),
@@ -107,6 +124,7 @@ const mainNavItems = computed<NavItem[]>(() => [
         icon: IconTable,
         activePattern: '/content-plans',
     },
+    ...imageNavItems.value,
     ...approvalNavItems.value,
     {
         title: trans('sidebar.calendar'),

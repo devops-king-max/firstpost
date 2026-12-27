@@ -113,6 +113,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'languages' => fn (): array => Locale::options(),
             'aiEnabled' => fn (): bool => filled(config('ai.providers.'.config('ai.default').'.key')),
+            'imageStudioEnabled' => fn (): bool => (bool) config('trypost.image_studio.enabled'),
             'googleAuthEnabled' => fn (): bool => SocialAuthProvider::Google->isEnabled(),
             'githubAuthEnabled' => fn (): bool => SocialAuthProvider::GitHub->isEnabled(),
             'toursEnabled' => fn (): bool => (bool) config('trypost.tours.enabled'),

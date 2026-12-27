@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Actions\Mcp\ListChatGptEgressRanges;
 use App\Models\AccessToken;
 use App\Models\Account;
+use App\Models\AiImage;
 use App\Models\AnalyticsAccountDailySnapshot;
 use App\Models\AnalyticsPageDailyInsight;
 use App\Models\AnalyticsPublication;
@@ -145,6 +146,7 @@ class AppServiceProvider extends ServiceProvider
             'brandProfile' => BrandProfile::class,
             'changelogEntry' => ChangelogEntry::class,
             'changelogEntryView' => ChangelogEntryView::class,
+            'aiImage' => AiImage::class,
             'contentPlan' => ContentPlan::class,
             'contentPlanItem' => ContentPlanItem::class,
             'contentPlanReview' => ContentPlanReview::class,

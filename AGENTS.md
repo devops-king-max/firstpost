@@ -299,6 +299,17 @@ A tour walks the user through a page the first time they see it, one step per co
 - **The MCP card is the `mcp.prompt` tour**: it records its "Not now" in `tours`, keeps its own tracking, and waits while a `TourStep` tour is open (`useTourOnScreen()`).
 - **`TOURS_ENABLED`** (on by default) turns `TourStep` tours off. Browser tests run with them off (`tests/Pest.php`) so a tour never covers the page they drive; a tour's own test turns them on (`config(['trypost.tours.enabled' => true])`). Tour browser tests live in `tests/Browser/Tours`.
 
+## Image studio ("Tạo ảnh")
+
+`/image-studio` (`app.images.*`, `pages/images/Index.vue`) turns a prompt into an image with text, colors and shapes; it does not make photos.
+
+- **Claude writes an SVG, the server draws it.** `ImageDesigner` (prompt in `prompts/ai_image/designer`) answers with an SVG, `SvgSanitizer` accepts only the elements it lists and references inside the drawing, and `SvgRenderer` turns it into a PNG with `rsvg-convert` and the fonts of `resources/fonts`. Never draw or store an SVG that did not go through the sanitizer, and never send an SVG to the browser.
+- **The provider is `image_studio`** (`config/ai.php`): the Anthropic API, or the bridge in `docker/claude-bridge` that answers the same API with the Claude Code login of the host (owner decision December 2026). Moving between them is an env change (`IMAGE_STUDIO_AI_URL`, `IMAGE_STUDIO_AI_KEY`), never code. Without a key the page, its routes and its sidebar item are off.
+- **Drawing runs on its own queue**, `ai-images`, so a slow AI never holds up publishing. Its Horizon timeout stays above the job's, and the job's above the AI's.
+- **A change is a new image** that starts from the stored SVG (`base_svg`); the first one stays. "Use in post" gives the composer a copy, so deleting an image never touches a post.
+- The page asks `app.images.status` for the images being drawn and patches those cards; it never reloads the scroll prop to poll.
+- The address is not `/images`: that is a folder of `public`, which the web server answers itself.
+
 ## Inviting a user to connect an AI (MCP)
 
 There is no MCP step in Welcome (owner decision November 2026): it was friction before the user ever saw the app, and phones could rarely finish it. Processing always opens the schedule. Instead, `components/tours/McpPromptTour.vue` (mounted in `AppSidebarLayout`) invites the user from inside the app:
