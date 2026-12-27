@@ -167,6 +167,8 @@ test('where one user left a tour is never where it opens for the next user signe
     $next->update(['current_workspace_id' => $workspace->id]);
     subscribeAccount($next->account);
     connectAiTo($next->fresh());
+    // only someone who is not the approver lands on the calendar, where the next tour waits
+    makeApprover($workspace, User::factory()->create(['account_id' => $workspace->account_id]));
 
     $page = visit(route('app.insights'))->resize(1280, 900);
     waitForOpen($page, '@tour-insights-filters-range-content');

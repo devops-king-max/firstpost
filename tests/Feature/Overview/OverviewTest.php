@@ -113,7 +113,7 @@ test('an empty workspace has nothing to act on and no page rows', function () {
     $props = overviewProps($this->owner);
 
     expect($props['actions'])->toBe([])
-        ->and($props['channels'])->toBe([]);
+        ->and($props['overviewChannels'])->toBe([]);
 });
 
 test('posts and ideas waiting for the approver show one row with the count the menu and the inbox show', function () {
@@ -237,7 +237,7 @@ test('scheduled until is the last scheduled or planned day in the viewer zone', 
     overviewPost($empty, ['status' => PostStatus::Draft, 'scheduled_at' => $base]);
     overviewPost($empty, ['status' => PostStatus::Published, 'scheduled_at' => $base]);
 
-    $rows = collect(overviewProps($this->owner->fresh())['channels'])->keyBy('id');
+    $rows = collect(overviewProps($this->owner->fresh())['overviewChannels'])->keyBy('id');
 
     // 20:00 UTC is already the next day in Vietnam
     expect($rows[$scheduled->id]['scheduled_until'])->toBe($base->addDay()->toDateString())
@@ -258,7 +258,7 @@ test('the weekly progress equals the posting goal progress for the viewer', func
     $noGoal = overviewChannel(['posting_goal' => null]);
 
     $expected = BuildPostingGoalProgress::forChannels(SocialAccount::query()->get(), WeekStart::Sunday);
-    $rows = collect(overviewProps($this->owner->fresh())['channels'])->keyBy('id');
+    $rows = collect(overviewProps($this->owner->fresh())['overviewChannels'])->keyBy('id');
 
     expect($rows[$channel->id]['sent_this_week'])->toBe($expected[$channel->id]['sent_this_week'])->toBe(1)
         ->and($rows[$channel->id]['posting_goal'])->toBe(5)
@@ -272,7 +272,7 @@ test('another workspace channel never appears', function () {
 
     $props = overviewProps($this->owner);
 
-    expect(array_column($props['channels'], 'id'))->toBe([$mine->id])
+    expect(array_column($props['overviewChannels'], 'id'))->toBe([$mine->id])
         ->and($props['actions'])->toBe([]);
 });
 
@@ -358,7 +358,7 @@ test('published, failed and off calendar plan posts do not extend scheduled unti
     overviewPlanItem($channel, CarbonImmutable::now()->addDays(3), $status)
         ->update(['keep_off_calendar' => $offCalendar]);
 
-    expect(overviewProps($this->owner)['channels'][0]['scheduled_until'])->toBeNull();
+    expect(overviewProps($this->owner)['overviewChannels'][0]['scheduled_until'])->toBeNull();
 })->with([
     'published' => [ItemStatus::Published, false],
     'failed' => [ItemStatus::Failed, false],
@@ -369,7 +369,7 @@ test('a scheduled post whose time has passed is not the next post', function () 
     $channel = overviewChannel();
     overviewPost($channel, ['status' => PostStatus::Scheduled, 'scheduled_at' => now()->subHour()]);
 
-    expect(overviewProps($this->owner)['channels'][0]['next_post_at'])->toBeNull();
+    expect(overviewProps($this->owner)['overviewChannels'][0]['next_post_at'])->toBeNull();
 });
 
 test('the image row points at the brand and month of the nearest post without an image', function () {

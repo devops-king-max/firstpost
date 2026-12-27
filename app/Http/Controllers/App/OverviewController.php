@@ -22,7 +22,8 @@ class OverviewController extends Controller
 
         return Inertia::render('overview/Index', [
             'actions' => ListThingsToActOn::execute($workspace, $user),
-            'channels' => BuildOverviewChannels::execute($workspace, $user),
+            // not `channels`: that shared prop feeds the sidebar and the command palette
+            'overviewChannels' => BuildOverviewChannels::execute($workspace, $user),
             'canConnectChannels' => $user->can('manageAccounts', $workspace),
             'engagement' => Inertia::defer(fn (): array => $engagement->execute($workspace, $user)),
         ]);
