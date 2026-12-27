@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Masukan dari atasan',
     'subtitle_approver' => 'Tinjau, edit, dan beri komentar pada yang sedang menunggu. Item yang disetujui otomatis dijadwalkan di channel-nya.',
     'subtitle_staff' => 'Hasil persetujuan dan masukan untuk yang kamu kirim.',
-    'no_approver' => 'Belum ada pemberi persetujuan. Buka Pengaturan → Workspace dan masukkan email akun atasan.',
     'empty_approver' => 'Tidak ada yang menunggu persetujuanmu.',
     'empty_staff' => 'Kamu belum mengirim apa pun untuk disetujui.',
     'group' => [

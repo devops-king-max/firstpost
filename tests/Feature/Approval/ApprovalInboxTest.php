@@ -32,13 +32,14 @@ beforeEach(function () {
     $this->workspace->members()->attach($this->planner->id, membershipPivot('admin'));
     $this->boss = User::factory()->create(['account_id' => $this->planner->account_id, 'email' => 'boss@example.com']);
     $this->workspace->members()->attach($this->boss->id, membershipPivot('admin'));
-    $this->workspace->update(['idea_approver_email' => 'Boss@example.com']);
+    $this->boss = makeApprover($this->workspace, $this->boss);
     $this->planner->update(['current_workspace_id' => $this->workspace->id]);
     $this->boss->update(['current_workspace_id' => $this->workspace->id]);
+    $this->planner = $this->planner->fresh();
 });
 
 /** A brand on its own Page, with finished posts sent to the approver in a first round. */
-function sentPlan(string $brandName, int $posts, ?string $approver = null): ContentPlanReview
+function sentPlan(string $brandName, int $posts): ContentPlanReview
 {
     $test = test();
     $account = SocialAccount::factory()->create([
@@ -50,7 +51,6 @@ function sentPlan(string $brandName, int $posts, ?string $approver = null): Cont
         'workspace_id' => $test->workspace->id,
         'social_account_id' => $account->id,
         'name' => $brandName,
-        'approver_email' => $approver,
     ]);
     $plan = $brand->contentPlans()->create([
         'workspace_id' => $test->workspace->id,
@@ -139,24 +139,31 @@ test('someone who approves nothing gets no number in the menu and cannot decide 
     expect($item->fresh()->status)->toBe(ItemStatus::PendingReview);
 });
 
-test('a brand with its own approver waits only for that person', function () {
-    $editor = User::factory()->create(['account_id' => $this->planner->account_id, 'email' => 'editor@example.com', 'current_workspace_id' => $this->workspace->id]);
-    $this->workspace->members()->attach($editor->id, membershipPivot('admin'));
-    $review = sentPlan('Alpha', 1, 'Editor@example.com');
-    $post = waitingPost();
+test('the account owner is the approver without setting anything up', function () {
+    $review = sentPlan('Alpha', 1);
+    $colleague = workspaceMember($this->workspace, 'admin');
 
-    $this->actingAs($this->boss)->get(route('app.approvals.index'))
-        ->assertInertia(fn ($page) => $page->where('pendingApprovals', 1)->where('items.0.kind', 'post')->has('items', 1));
+    expect($review->approver_email)->toBe($this->boss->email);
 
-    $this->actingAs($editor)->get(route('app.approvals.index'))
-        ->assertInertia(fn ($page) => $page->where('pendingApprovals', 1)->where('items.0.kind', 'plan')->has('items', 1));
-    $this->post(route('app.approvals.approve-selected'), ['items' => [
-        ['kind' => 'plan', 'id' => planPost($review)->id],
-        ['kind' => 'post', 'id' => $post->id],
-    ]])->assertSessionHasErrors("post-{$post->id}");
+    $this->actingAs($this->boss)->get(route('app.approvals.index'))->assertInertia(fn ($page) => $page
+        ->where('isApprover', true)
+        ->missing('hasApprover')
+        ->where('items.0.can_decide', true));
 
-    expect(planPost($review)->boss_approved)->toBeTrue()
-        ->and($post->fresh()->status)->toBe(PostStatus::PendingApproval);
+    $this->actingAs($colleague)->get(route('app.approvals.index'))->assertInertia(fn ($page) => $page
+        ->where('isApprover', false)
+        ->where('items', []));
+});
+
+test('a round sent to an earlier approver email still waits for the account owner', function () {
+    $review = sentPlan('Alpha', 1);
+    $review->update(['approver_email' => 'former@example.com']);
+
+    $this->actingAs($this->boss)
+        ->post(route('app.approvals.plan-posts.decide', [planPost($review), 'approve']))
+        ->assertSessionHasNoErrors();
+
+    expect(planPost($review)->boss_approved)->toBeTrue();
 });
 
 test('a plan post answered in the inbox is answered on the emailed page too, and the rest keep waiting', function () {

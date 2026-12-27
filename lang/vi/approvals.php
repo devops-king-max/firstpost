@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Phản hồi từ sếp',
     'subtitle_approver' => 'Xem, chỉnh sửa và góp ý cho nội dung đang chờ. Duyệt xong bài sẽ tự lên lịch trên các kênh.',
     'subtitle_staff' => 'Kết quả duyệt và góp ý của sếp cho nội dung bạn đã gửi.',
-    'no_approver' => 'Chưa có người duyệt. Vào Cài đặt → Không gian làm việc để nhập email tài khoản của sếp.',
     'empty_approver' => 'Chưa có nội dung nào đang chờ bạn duyệt.',
     'empty_staff' => 'Bạn chưa gửi nội dung nào để duyệt.',
     'group' => [

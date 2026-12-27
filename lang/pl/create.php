@@ -88,8 +88,6 @@ return [
             'resend' => 'Wyślij ponownie do zatwierdzenia',
             'dialog_title' => 'Wyślij do zatwierdzenia',
             'dialog_description' => 'Wyślij ten pomysł e-mailem na :email. Po zatwierdzeniu pomysł trafi do kolumny Gotowe, a post do kolejki w najbliższym wolnym terminie z harmonogramu publikacji każdego kanału.',
-            'no_approver' => 'Najpierw ustaw e-mail osoby zatwierdzającej w Ustawienia → Ogólne.',
-            'open_settings' => 'Otwórz ustawienia',
             'channels' => 'Publikuj w',
             'no_channels' => 'Najpierw połącz kanał.',
             'no_schedule' => 'Brak harmonogramu publikacji',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Uwagi osoby zatwierdzającej',
             'edited' => 'Edytowane przez osobę zatwierdzającą',
             'errors' => [
-                'no_approver' => "Najpierw ustaw e-mail osoby zatwierdzającej w ustawieniach workspace'u.",
                 'empty_idea' => 'Dodaj tytuł lub tekst do tego pomysłu przed wysłaniem.',
                 'unknown_channel' => "Wybierz kanały z tego workspace'u.",
                 'no_schedule' => 'Te kanały nie mają harmonogramu publikacji: :channels.',

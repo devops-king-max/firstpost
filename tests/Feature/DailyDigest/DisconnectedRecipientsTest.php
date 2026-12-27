@@ -24,10 +24,9 @@ beforeEach(function () {
     $this->workspace = Workspace::factory()->create([
         'user_id' => $this->owner->id,
         'account_id' => $this->owner->account_id,
-        'idea_approver_email' => 'boss@example.com',
     ]);
     $this->workspace->members()->attach($this->owner->id, membershipPivot('admin'));
-    $this->boss = workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']);
+    $this->boss = makeApprover($this->workspace, workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']));
     workspaceMember($this->workspace, 'member', ['email' => 'writer@example.com']);
     $this->account = SocialAccount::factory()->linkedin()->create(['workspace_id' => $this->workspace->id]);
 
@@ -49,7 +48,7 @@ test('the disconnected email reaches owner and approver once each', function (Cl
 })->with('disconnect paths');
 
 test('an owner who is also the approver gets it once', function (Closure $disconnect, string $mailable) {
-    $this->workspace->update(['idea_approver_email' => 'owner@example.com']);
+    makeApprover($this->workspace, $this->owner);
 
     $disconnect();
 
@@ -66,21 +65,21 @@ test('each recipient preference is respected', function (Closure $disconnect, st
         ->and(Mail::queued($mailable)->first()->hasTo('boss@example.com'))->toBeTrue();
 })->with('disconnect paths');
 
-test('an approver who cannot manage accounts is told who must reconnect, with no button', function (Closure $disconnect, string $mailable) {
-    $this->workspace->members()->updateExistingPivot($this->boss->id, ['is_admin' => false]);
+test('a recipient who cannot manage accounts is told who must reconnect, with no button', function (Closure $disconnect, string $mailable) {
+    $this->workspace->members()->updateExistingPivot($this->owner->id, ['is_admin' => false]);
 
     $disconnect();
 
+    $member = Mail::queued($mailable)->first(fn ($mail) => $mail->hasTo('owner@example.com'));
     $boss = Mail::queued($mailable)->first(fn ($mail) => $mail->hasTo('boss@example.com'));
-    $owner = Mail::queued($mailable)->first(fn ($mail) => $mail->hasTo('owner@example.com'));
     $line = __('mail.account_disconnected.ask_admin', ['account' => $this->account->fresh()->accountDisplayName()]);
     $link = route('app.workspace-links.show', [$this->workspace->id, 'channels']);
 
-    $boss->assertSeeInHtml($line);
-    $boss->assertDontSeeInHtml($link);
-    $boss->assertDontSeeInHtml(__('mail.account_disconnected.reason_revoked'));
-    $boss->assertDontSeeInHtml(__('mail.workspace_connections_disconnected.reason_revoked'));
-    $boss->assertDontSeeInHtml(__('mail.account_disconnected.reconnect_cta'));
-    $owner->assertSeeInHtml($link);
-    $owner->assertDontSeeInHtml($line);
+    $member->assertSeeInHtml($line);
+    $member->assertDontSeeInHtml($link);
+    $member->assertDontSeeInHtml(__('mail.account_disconnected.reason_revoked'));
+    $member->assertDontSeeInHtml(__('mail.workspace_connections_disconnected.reason_revoked'));
+    $member->assertDontSeeInHtml(__('mail.account_disconnected.reconnect_cta'));
+    $boss->assertSeeInHtml($link);
+    $boss->assertDontSeeInHtml($line);
 })->with('disconnect paths');

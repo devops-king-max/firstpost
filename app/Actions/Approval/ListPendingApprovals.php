@@ -7,7 +7,6 @@ namespace App\Actions\Approval;
 use App\Enums\ContentPlan\ItemStatus;
 use App\Enums\Idea\ApprovalStatus;
 use App\Enums\Post\Status as PostStatus;
-use App\Models\BrandProfile;
 use App\Models\ContentPlanItem;
 use App\Models\ContentPlanReview;
 use App\Models\Idea;
@@ -23,22 +22,6 @@ use Illuminate\Support\Collection;
  */
 class ListPendingApprovals
 {
-    /**
-     * Whether the user decides on something here: the workspace's approver, or the approver of one of its brands.
-     */
-    public static function isReviewer(Workspace $workspace, User $user): bool
-    {
-        if ($workspace->isApprover($user)) {
-            return true;
-        }
-
-        return BrandProfile::query()
-            ->where('workspace_id', $workspace->id)
-            ->whereNotNull('approver_email')
-            ->pluck('approver_email')
-            ->contains(fn (string $email): bool => strcasecmp($email, (string) $user->email) === 0);
-    }
-
     /**
      * How many things wait for this user's decision.
      */
@@ -75,23 +58,21 @@ class ListPendingApprovals
     }
 
     /**
-     * The content plan posts still unanswered in the last round of their month, for the person the round was sent to
-     * and the one who sent it. The emailed link expires; a signed-in approver can still answer here after that.
+     * The content plan posts still unanswered in the last round of their month, for the approver and the one who sent
+     * the round. The emailed link expires; a signed-in approver can still answer here after that.
      *
      * @return Collection<int, array{item: ContentPlanItem, review: ContentPlanReview, can_decide: bool}>
      */
     public static function planPosts(Workspace $workspace, User $user): Collection
     {
+        $isApprover = $workspace->isApprover($user);
         $reviews = ContentPlanReview::query()
             ->awaitingAnswers()
             ->whereHas('plan', fn (Builder $plan): Builder => $plan->where('workspace_id', $workspace->id))
-            ->where(fn (Builder $query): Builder => $query
-                ->whereLike('approver_email', (string) $user->email)
-                ->orWhere('sent_by', $user->id))
+            ->when(! $isApprover, fn (Builder $query): Builder => $query->where('sent_by', $user->id))
             ->with('sender:id,name')
             ->orderBy('sent_at')
-            ->get()
-            ->filter(fn (ContentPlanReview $review): bool => $review->isFor($user) || $review->sent_by === $user->id);
+            ->get();
 
         if ($reviews->isEmpty()) {
             return collect();
@@ -109,7 +90,7 @@ class ListPendingApprovals
         return $items->toBase()->map(fn (ContentPlanItem $item): array => [
             'item' => $item,
             'review' => $reviewByPlan->get($item->content_plan_id),
-            'can_decide' => $reviewByPlan->get($item->content_plan_id)->isFor($user),
+            'can_decide' => $isApprover,
         ]);
     }
 }

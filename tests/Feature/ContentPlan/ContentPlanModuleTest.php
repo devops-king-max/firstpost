@@ -187,7 +187,6 @@ test('the brand profile saves pillars, schedule and a sheet link', function () {
             'tone' => 'Thân thiện, chuyên nghiệp',
             'pillars' => [['code' => 'C1', 'name' => 'Chuyên môn', 'color' => '#D9E1F2', 'share' => 30]],
             'default_schedule' => [['day' => 2, 'time' => '20:00'], ['day' => 6, 'time' => '08:00']],
-            'approver_email' => 'boss@example.com',
             'sheet_url' => 'https://docs.google.com/spreadsheets/d/1SzskHgRJ4pqH8hQ0cW1KTZne84COHIjD4MZ9nFGT1TQ/edit#gid=1559621354',
             'timezone' => 'Asia/Ho_Chi_Minh',
         ])
@@ -195,8 +194,7 @@ test('the brand profile saves pillars, schedule and a sheet link', function () {
 
     $brand = $this->brand->fresh();
     expect($brand->pillars[0]['code'])->toBe('C1')
-        ->and($brand->default_schedule)->toHaveCount(2)
-        ->and($brand->approver_email)->toBe('boss@example.com');
+        ->and($brand->default_schedule)->toHaveCount(2);
 
     $this->actingAs($this->user)
         ->put(route('app.content-plans.brands.update', $this->brand), [

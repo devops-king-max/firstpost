@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Retours du responsable',
     'subtitle_approver' => 'Relisez, modifiez et commentez ce qui est en attente. Les éléments approuvés sont programmés automatiquement sur leurs canaux.',
     'subtitle_staff' => "Le résultat de l'approbation et les retours sur ce que vous avez envoyé.",
-    'no_approver' => "Aucun approbateur pour l'instant. Allez dans Paramètres → Espace de travail et saisissez l'e-mail du compte du responsable.",
     'empty_approver' => "Rien n'attend votre approbation.",
     'empty_staff' => "Vous n'avez rien envoyé pour approbation.",
     'group' => [

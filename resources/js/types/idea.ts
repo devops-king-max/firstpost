@@ -55,7 +55,7 @@ export interface IdeaApprovalChannel {
 }
 
 export interface IdeaApprovalContext {
-    approver_email: string | null;
+    approver_email: string;
     in_progress_stage_id: string | null;
     done_stage_id: string | null;
     channels: IdeaApprovalChannel[];

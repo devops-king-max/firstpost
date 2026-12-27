@@ -21,7 +21,7 @@ class ListReviewers
         return $workspace->members()
             ->where('users.account_id', $workspace->account_id)
             ->get()
-            ->filter(fn (User $member): bool => ListPendingApprovals::isReviewer($workspace, $member))
+            ->filter(fn (User $member): bool => $workspace->isApprover($member))
             ->values()
             ->toBase();
     }

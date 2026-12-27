@@ -66,7 +66,7 @@ import { useUserStorage } from '@/composables/useBrowserStorage';
 import date from '@/date';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { statusLocked } from '@/lib/contentPlanStatus';
-import { filled, isString } from '@/lib/helpers';
+import { isString } from '@/lib/helpers';
 import {
     destroy as destroyPlan,
     occasions as occasionsIndex,
@@ -417,14 +417,10 @@ const sendReviewTitle = computed((): ReviewTitle => {
         return { key: 'content_plans.review.not_ready', params: {} };
     }
 
-    if (filled(review.approver)) {
-        return {
-            key: 'content_plans.review.to',
-            params: { email: review.approver },
-        };
-    }
-
-    return { key: 'content_plans.review.no_approver', params: {} };
+    return {
+        key: 'content_plans.review.to',
+        params: { email: review.approver },
+    };
 });
 const historyOpen = ref(false);
 const sendingReview = ref(false);
@@ -443,12 +439,6 @@ const sendReview = async (): Promise<void> => {
     const plan = props.plan;
 
     if (!plan) {
-        return;
-    }
-
-    if (!plan.review.approver) {
-        reviewError.value = trans('content_plans.review.no_approver');
-
         return;
     }
 

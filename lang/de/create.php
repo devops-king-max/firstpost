@@ -88,8 +88,6 @@ return [
             'resend' => 'Erneut zur Freigabe senden',
             'dialog_title' => 'Zur Freigabe senden',
             'dialog_description' => 'Diese Idee per E-Mail an :email senden. Nach der Freigabe wandert die Idee nach „Erledigt“ und der Beitrag wird im nächsten freien Slot des Posting-Plans jedes Kanals eingereiht.',
-            'no_approver' => 'Trage zuerst unter Einstellungen → Allgemein die E-Mail der freigebenden Person ein.',
-            'open_settings' => 'Einstellungen öffnen',
             'channels' => 'Posten in',
             'no_channels' => 'Verbinde zuerst einen Kanal.',
             'no_schedule' => 'Kein Posting-Plan',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Feedback der freigebenden Person',
             'edited' => 'Bei der Freigabe bearbeitet',
             'errors' => [
-                'no_approver' => 'Trage zuerst in den Workspace-Einstellungen die E-Mail der freigebenden Person ein.',
                 'empty_idea' => 'Gib dieser Idee einen Titel oder Text, bevor du sie sendest.',
                 'unknown_channel' => 'Wähle Kanäle aus diesem Workspace.',
                 'no_schedule' => 'Diese Kanäle haben keinen Posting-Plan: :channels.',

@@ -222,7 +222,7 @@ class HandleInertiaRequests extends Middleware
     {
         $workspace = $user?->currentWorkspace;
 
-        if ($workspace === null || ! ListPendingApprovals::isReviewer($workspace, $user)) {
+        if ($workspace === null || ! $workspace->isApprover($user)) {
             return null;
         }
 

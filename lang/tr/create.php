@@ -88,8 +88,6 @@ return [
             'resend' => 'Yeniden onaya gönder',
             'dialog_title' => 'Onaya gönder',
             'dialog_description' => "Bu fikri :email adresine e-postayla gönder. Onaylandığında fikir Tamamlandı'ya geçer ve gönderi her kanalın paylaşım takvimindeki bir sonraki boş saate kuyruğa alınır.",
-            'no_approver' => "Önce Ayarlar → Genel'de onaylayanın e-postasını gir.",
-            'open_settings' => 'Ayarları aç',
             'channels' => 'Paylaşılacak yer',
             'no_channels' => 'Önce bir kanal bağla.',
             'no_schedule' => 'Paylaşım takvimi yok',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Onaylayanın geri bildirimi',
             'edited' => 'Onaylayan düzenledi',
             'errors' => [
-                'no_approver' => 'Önce workspace ayarlarında onaylayanın e-postasını gir.',
                 'empty_idea' => 'Göndermeden önce bu fikre bir başlık veya metin ekle.',
                 'unknown_channel' => "Bu workspace'teki kanallardan seç.",
                 'no_schedule' => 'Bu kanalların paylaşım takvimi yok: :channels.',

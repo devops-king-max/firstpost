@@ -8,7 +8,6 @@ return [
     'title_staff' => '负责人的反馈',
     'subtitle_approver' => '审阅、编辑并评论待审批的内容。通过后会自动排期到对应频道。',
     'subtitle_staff' => '你提交内容的审批结果和反馈。',
-    'no_approver' => '还没有审批人。前往 设置 → 工作区，填写负责人的账号邮箱。',
     'empty_approver' => '没有等待你审批的内容。',
     'empty_staff' => '你还没有提交任何内容审批。',
     'group' => [

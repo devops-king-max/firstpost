@@ -88,8 +88,6 @@ return [
             'resend' => 'Resend for approval',
             'dialog_title' => 'Send for approval',
             'dialog_description' => 'Email this idea to :email. When they approve it, the idea moves to Done and the post is queued at the next free slot of each channel\'s posting schedule.',
-            'no_approver' => 'Set the approver email in Settings → General first.',
-            'open_settings' => 'Open settings',
             'channels' => 'Post to',
             'no_channels' => 'Connect a channel first.',
             'no_schedule' => 'No posting schedule',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Approver feedback',
             'edited' => 'Edited by approver',
             'errors' => [
-                'no_approver' => 'Set the approver email in workspace settings first.',
                 'empty_idea' => 'Add a title or text to this idea before sending it.',
                 'unknown_channel' => 'Choose channels from this workspace.',
                 'no_schedule' => 'These channels have no posting schedule: :channels.',

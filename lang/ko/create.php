@@ -88,8 +88,6 @@ return [
             'resend' => '승인 다시 요청',
             'dialog_title' => '승인 요청',
             'dialog_description' => '이 아이디어를 :email(으)로 이메일 발송합니다. 승인되면 아이디어는 완료로 이동하고, 게시물은 각 채널 게시 일정의 다음 빈 시간에 대기열에 추가됩니다.',
-            'no_approver' => '먼저 설정 → 일반에서 승인자 이메일을 설정하세요.',
-            'open_settings' => '설정 열기',
             'channels' => '게시할 채널',
             'no_channels' => '먼저 채널을 연결하세요.',
             'no_schedule' => '게시 일정 없음',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => '승인자 피드백',
             'edited' => '승인자가 수정함',
             'errors' => [
-                'no_approver' => '먼저 워크스페이스 설정에서 승인자 이메일을 설정하세요.',
                 'empty_idea' => '보내기 전에 이 아이디어에 제목이나 텍스트를 추가하세요.',
                 'unknown_channel' => '이 워크스페이스의 채널을 선택하세요.',
                 'no_schedule' => '게시 일정이 없는 채널이 있습니다: :channels.',

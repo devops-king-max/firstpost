@@ -34,7 +34,7 @@ class BrandProfileController extends Controller
             'brands' => $brands->map(fn (BrandProfile $item): array => ['id' => $item->id, 'name' => $item->name])->values(),
             'brand' => $brand?->only([
                 'id', 'name', 'social_account_id', 'description', 'services', 'audience', 'pillars', 'tone', 'taboos',
-                'hotline', 'website', 'contact_email', 'address', 'signature_style', 'hashtags', 'default_schedule', 'approver_email', 'sheet_url', 'timezone',
+                'hotline', 'website', 'contact_email', 'address', 'signature_style', 'hashtags', 'default_schedule', 'sheet_url', 'timezone',
             ]),
             'channels' => SocialAccount::query()->where('workspace_id', $workspace->id)->where('platform', Platform::Facebook)
                 ->get()->map(fn (SocialAccount $account): array => ['id' => $account->id, 'name' => (string) $account->accountDisplayName()])->values(),
@@ -85,7 +85,6 @@ class BrandProfileController extends Controller
             'default_schedule' => ['nullable', 'array', 'max:14'],
             'default_schedule.*.day' => ['required', 'integer', 'between:0,6'],
             'default_schedule.*.time' => ['required', 'date_format:H:i'],
-            'approver_email' => ['nullable', 'email', 'max:255'],
             'sheet_url' => ['nullable', 'url', 'max:1000'],
             'timezone' => ['required', 'timezone:all'],
         ]);

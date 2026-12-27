@@ -46,12 +46,11 @@ beforeEach(function () {
     $this->workspace = Workspace::factory()->create([
         'account_id' => $this->user->account_id,
         'user_id' => $this->user->id,
-        'idea_approver_email' => 'boss@example.com',
     ]);
     $this->workspace->members()->attach($this->user->id, membershipPivot('admin'));
     $this->user->update(['current_workspace_id' => $this->workspace->id]);
     subscribeAccount($this->user->account);
-    $this->boss = workspaceMember($this->workspace, 'member', ['email' => 'boss@example.com']);
+    $this->boss = makeApprover($this->workspace, workspaceMember($this->workspace, 'member', ['email' => 'boss@example.com']));
 
     $this->workspace->ideaStages()->delete();
     $this->stage = IdeaStage::factory()->create(['workspace_id' => $this->workspace->id, 'name' => 'To Do', 'position' => 0]);

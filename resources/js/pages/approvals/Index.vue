@@ -33,7 +33,6 @@ import type { ApprovalChannel, ApprovalItem } from '@/types/approvals';
 
 const props = defineProps<{
     isApprover: boolean;
-    hasApprover: boolean;
     items: ApprovalItem[];
 }>();
 
@@ -375,16 +374,6 @@ const when = (iso: string | null): string =>
                     }}
                 </p>
             </header>
-
-            <Alert
-                v-if="!hasApprover"
-                variant="warning"
-                data-testid="approvals-no-approver"
-            >
-                <AlertDescription>{{
-                    $t('approvals.no_approver')
-                }}</AlertDescription>
-            </Alert>
 
             <EmptyState
                 v-if="items.length === 0"

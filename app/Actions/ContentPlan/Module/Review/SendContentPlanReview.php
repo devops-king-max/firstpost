@@ -28,12 +28,7 @@ class SendContentPlanReview
     public static function execute(ContentPlan $plan, User $sender): ContentPlanReview
     {
         $plan->loadMissing('brand.workspace');
-        $approver = $plan->brand->approver_email ?: $plan->brand->workspace?->idea_approver_email;
-
-        if (blank($approver)) {
-            throw ValidationException::withMessages(['review' => __('content_plans.review.no_approver')]);
-        }
-
+        $approver = $plan->brand->workspace->account->owner()->firstOrFail();
         $items = self::sendable($plan);
 
         if ($items->isEmpty() && self::waiting($plan)->isNotEmpty()) {
@@ -49,7 +44,7 @@ class SendContentPlanReview
         $review = DB::transaction(function () use ($plan, $sender, $approver, $items, $timezone): ContentPlanReview {
             $review = $plan->reviews()->create([
                 'round' => (int) $plan->reviews()->max('round') + 1,
-                'approver_email' => $approver,
+                'approver_email' => $approver->email,
                 'sent_by' => $sender->id,
                 'sent_at' => now(),
                 'expires_at' => now()->addDays((int) config('content_plans.review_days', 14)),
@@ -61,7 +56,7 @@ class SendContentPlanReview
             return $review;
         });
 
-        PlanMail::send($approver, new ContentPlanReviewRequested($review->id), $sender->preferredLocale());
+        PlanMail::send($approver->email, new ContentPlanReviewRequested($review->id), $approver->preferredLocale());
 
         return $review;
     }

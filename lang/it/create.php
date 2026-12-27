@@ -88,8 +88,6 @@ return [
             'resend' => 'Invia di nuovo in approvazione',
             'dialog_title' => 'Invia in approvazione',
             'dialog_description' => "Invia questa idea via email a :email. Quando la approva, l'idea passa a Fatto e il post viene messo in coda nel primo slot libero del calendario di pubblicazione di ogni canale.",
-            'no_approver' => "Imposta prima l'email di chi approva in Impostazioni → Generali.",
-            'open_settings' => 'Apri impostazioni',
             'channels' => 'Pubblica su',
             'no_channels' => 'Collega prima un canale.',
             'no_schedule' => 'Nessun calendario di pubblicazione',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Feedback di chi approva',
             'edited' => 'Modificata da chi approva',
             'errors' => [
-                'no_approver' => "Imposta prima l'email di chi approva nelle impostazioni del workspace.",
                 'empty_idea' => 'Aggiungi un titolo o un testo a questa idea prima di inviarla.',
                 'unknown_channel' => 'Scegli canali di questo workspace.',
                 'no_schedule' => 'Questi canali non hanno un calendario di pubblicazione: :channels.',

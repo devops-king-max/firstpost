@@ -42,7 +42,6 @@ interface BrandForm {
     signature_style: 'vi' | 'en';
     hashtags: string | null;
     default_schedule: { day: number; time: string }[] | null;
-    approver_email: string | null;
     sheet_url: string | null;
     timezone: string;
 }
@@ -74,7 +73,6 @@ const form = useForm({
     default_schedule: (props.brand?.default_schedule ?? []).map((s) => ({
         ...s,
     })),
-    approver_email: props.brand?.approver_email ?? '',
     sheet_url: props.brand?.sheet_url ?? '',
     timezone: props.brand?.timezone ?? 'Asia/Ho_Chi_Minh',
 });
@@ -542,17 +540,6 @@ const TEXT_FIELDS = [
                             </SelectItem>
                         </SelectContent>
                     </Select>
-                </label>
-                <label class="flex flex-col gap-1 text-sm">
-                    <span class="font-emphasis">{{
-                        $t('content_plans.brand.fields.approver_email')
-                    }}</span>
-                    <Input v-model="form.approver_email" type="email" />
-                    <span
-                        v-if="form.errors.approver_email"
-                        class="text-destructive"
-                        >{{ form.errors.approver_email }}</span
-                    >
                 </label>
                 <label class="flex flex-col gap-1 text-sm">
                     <span class="font-emphasis">{{

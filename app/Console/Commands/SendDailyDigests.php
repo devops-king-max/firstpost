@@ -6,12 +6,10 @@ namespace App\Console\Commands;
 
 use App\Actions\Approval\ListReviewers;
 use App\Jobs\SendDailyDigest;
-use App\Models\BrandProfile;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\Timezone;
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Every quarter hour: queues the morning digest of every approver whose own clock reads the send hour. The job sends
@@ -31,9 +29,6 @@ class SendDailyDigests extends Command
 
         Workspace::query()
             ->with('account.subscriptions')
-            ->where(fn (Builder $workspace): Builder => $workspace
-                ->whereNotNull('idea_approver_email')
-                ->orWhereIn('id', BrandProfile::query()->whereNotNull('approver_email')->select('workspace_id')))
             ->chunkById(100, function ($workspaces) use (&$queued): void {
                 foreach ($workspaces as $workspace) {
                     $queued += $this->queueFor($workspace);

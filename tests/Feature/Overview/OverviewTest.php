@@ -118,7 +118,7 @@ test('an empty workspace has nothing to act on and no page rows', function () {
 
 test('posts and ideas waiting for the approver show one row with the count the menu and the inbox show', function () {
     $boss = workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']);
-    $this->workspace->update(['idea_approver_email' => 'boss@example.com']);
+    $boss = makeApprover($this->workspace, $boss);
     overviewPendingPost($this->owner);
     overviewPendingPost($this->owner);
     Idea::factory()->create([
@@ -137,21 +137,6 @@ test('posts and ideas waiting for the approver show one row with the count the m
     $this->actingAs($boss)->get(route('app.approvals.index'))->assertInertia(
         fn (AssertableInertia $page) => $page->where('items', fn ($items): bool => collect($items)->where('can_decide', true)->count() === 3),
     );
-});
-
-test('a brand approver gets the number the menu shows', function () {
-    $approver = workspaceMember($this->workspace, 'member', ['email' => 'brand@example.com']);
-    BrandProfile::query()->create([
-        'workspace_id' => $this->workspace->id,
-        'social_account_id' => overviewChannel()->id,
-        'name' => 'Brand',
-        'approver_email' => 'brand@example.com',
-    ]);
-    overviewPendingPost($this->owner);
-
-    // a brand approver decides on content plan posts only, so this post is not theirs to count
-    expect(overviewProps($approver)['pendingApprovals'])->toBe(0)
-        ->and(overviewAction($approver, 'approvals'))->toBeNull();
 });
 
 test('a member who only sees their own requests counts those, like the inbox', function () {
@@ -322,18 +307,10 @@ test('engagement is deferred and equals the scorecard change', function () {
 
 test('app home sends an approver to the overview and anyone else to the calendar', function () {
     $boss = workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']);
-    $brandApprover = workspaceMember($this->workspace, 'member', ['email' => 'brand@example.com']);
     $member = workspaceMember($this->workspace);
-    $this->workspace->update(['idea_approver_email' => 'boss@example.com']);
-    BrandProfile::query()->create([
-        'workspace_id' => $this->workspace->id,
-        'social_account_id' => overviewChannel()->id,
-        'name' => 'Brand',
-        'approver_email' => 'brand@example.com',
-    ]);
+    $boss = makeApprover($this->workspace, $boss);
 
     $this->actingAs($boss)->get(route('app.home'))->assertRedirect(route('app.overview'));
-    $this->actingAs($brandApprover)->get(route('app.home'))->assertRedirect(route('app.overview'));
     $this->actingAs($member)->get(route('app.home'))->assertRedirect(route('app.calendar'));
 });
 
@@ -356,20 +333,9 @@ function overviewReviewRound(ContentPlanItem $item, string $approverEmail, User 
     ]);
 }
 
-test('a brand approver counts the plan posts of an open review round', function () {
-    $approver = workspaceMember($this->workspace, 'member', ['email' => 'brand@example.com']);
-    $item = overviewPlanItem(overviewChannel(), CarbonImmutable::now()->addDays(20));
-    $item->plan->brand->update(['approver_email' => 'brand@example.com']);
-    overviewReviewRound($item, 'brand@example.com', $this->owner);
-
-    $row = overviewAction($approver, 'approvals');
-
-    expect($row['count'])->toBe(1)->and($row['can_act'])->toBeTrue();
-});
-
 test('the workspace approver count includes content plan posts sent to them', function () {
     $boss = workspaceMember($this->workspace, 'admin', ['email' => 'boss@example.com']);
-    $this->workspace->update(['idea_approver_email' => 'boss@example.com']);
+    $boss = makeApprover($this->workspace, $boss);
     overviewPendingPost($this->owner);
     $item = overviewPlanItem(overviewChannel(), CarbonImmutable::now()->addDays(20));
     overviewReviewRound($item, 'boss@example.com', $this->owner);

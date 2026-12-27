@@ -8,9 +8,9 @@ use App\Models\Idea;
 use App\Models\User;
 use App\Models\Workspace;
 
-test('the tool reports a missing approver instead of publishing', function () {
+test('the tool refuses an unknown channel instead of publishing', function () {
     $user = User::factory()->create();
-    $workspace = Workspace::factory()->create(['user_id' => $user->id, 'idea_approver_email' => null]);
+    $workspace = Workspace::factory()->create(['user_id' => $user->id]);
     $workspace->members()->attach($user->id, membershipPivot('member'));
     $user->update(['current_workspace_id' => $workspace->id]);
     $idea = Idea::factory()->create(['workspace_id' => $workspace->id, 'body' => 'Hello']);

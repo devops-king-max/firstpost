@@ -26,22 +26,6 @@ class ApprovePost
      */
     public static function execute(Post $post, User $approver, array $choice = []): array
     {
-        $workspace = $post->workspace;
-
-        // With the approver's gate on, only the approver can say yes (here by signing in, or by the emailed link).
-        if (PostApproval::needsApproverReview($workspace) && strcasecmp((string) $approver->email, (string) $workspace->idea_approver_email) !== 0) {
-            throw ValidationException::withMessages(['post' => __('boss_approval.errors.only_approver', ['email' => (string) $workspace->idea_approver_email])]);
-        }
-
-        return self::approve($post, $approver, $choice);
-    }
-
-    /**
-     * @param  array{publish_now?: bool, scheduled_at?: string|null}  $choice
-     * @return array{post: Post, action: PostAction|null}
-     */
-    private static function approve(Post $post, User $approver, array $choice): array
-    {
         return PostApproval::whilePending($post, fn (): array => PostApproval::asApproverDecision(function () use ($post, $approver, $choice): array {
             $data = match (true) {
                 (bool) data_get($choice, 'publish_now') => ['status' => PostStatus::Publishing->value],

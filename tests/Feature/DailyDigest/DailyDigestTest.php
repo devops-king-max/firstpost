@@ -33,7 +33,7 @@ beforeEach(function () {
 
     $this->owner = User::factory()->create(['timezone' => 'UTC']);
     $this->workspace = digestWorkspace($this->owner);
-    $this->boss = digestApprover($this->workspace, 'boss@example.com');
+    $this->boss = makeApprover($this->workspace, digestApprover($this->workspace, 'boss@example.com'));
 });
 
 function digestWorkspace(User $owner): Workspace
@@ -41,7 +41,6 @@ function digestWorkspace(User $owner): Workspace
     $workspace = Workspace::factory()->create([
         'user_id' => $owner->id,
         'account_id' => $owner->account_id,
-        'idea_approver_email' => 'boss@example.com',
     ]);
     $workspace->members()->attach($owner->id, membershipPivot('admin'));
 
@@ -172,19 +171,15 @@ test('a second run in the same local day sends nothing, the next day sends again
 });
 
 test('a user in another zone gets theirs at their own 07:00', function () {
-    BrandProfile::create(['workspace_id' => $this->workspace->id, 'name' => 'Brand', 'approver_email' => 'far@example.com']);
-    digestApprover($this->workspace, 'far@example.com', 'America/New_York');
-    $channel = digestChannel();
-    digestPendingPost($channel);
-    // a brand approver decides on plan posts only, so give them a post going out today
-    digestScheduledPost($channel, CarbonImmutable::now('America/New_York')->setTime(12, 0)->addDay());
+    $this->boss->update(['timezone' => 'America/New_York']);
+    digestPendingPost(digestChannel());
 
     sendDigests();
-    expect(sentDigests()->filter->hasTo('far@example.com'))->toHaveCount(0);
+    Mail::assertNothingQueued();
 
     $this->travelTo(CarbonImmutable::now('America/New_York')->addDay()->setTime(7, 0));
     sendDigests();
-    expect(sentDigests()->filter->hasTo('far@example.com'))->toHaveCount(1);
+    expect(sentDigests()->filter->hasTo('boss@example.com'))->toHaveCount(1);
 });
 
 test('a user who switched the digest off gets none', function () {
@@ -351,7 +346,7 @@ test('a member who stopped being the approver after the job was queued gets noth
     // a failed post shows to any member, so only the approver check keeps the email back
     digestPost(digestChannel(), ['status' => PostStatus::Failed, 'publication_updated_at' => now()]);
     $job = new SendDailyDigest($this->boss, $this->workspace);
-    $this->workspace->update(['idea_approver_email' => 'someone-else@example.com']);
+    makeApprover($this->workspace, $this->owner);
 
     $job->handle();
 

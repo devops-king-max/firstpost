@@ -88,8 +88,6 @@ return [
             'resend' => 'Reenviar para aprobar',
             'dialog_title' => 'Enviar para aprobar',
             'dialog_description' => 'Envía esta idea por email a :email. Cuando la apruebe, la idea pasa a Hecho y la publicación entra en la cola en el próximo horario libre de cada canal.',
-            'no_approver' => 'Primero indica el email del responsable en Configuración → General.',
-            'open_settings' => 'Abrir configuración',
             'channels' => 'Publicar en',
             'no_channels' => 'Primero conecta un canal.',
             'no_schedule' => 'Sin horario de publicación',
@@ -103,7 +101,6 @@ return [
             'feedback_label' => 'Comentarios del responsable',
             'edited' => 'Editada por el responsable',
             'errors' => [
-                'no_approver' => 'Primero indica el email del responsable en la configuración del workspace.',
                 'empty_idea' => 'Añade un título o un texto a esta idea antes de enviarla.',
                 'unknown_channel' => 'Elige canales de este workspace.',
                 'no_schedule' => 'Estos canales no tienen horario de publicación: :channels.',

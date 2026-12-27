@@ -8,7 +8,6 @@ return [
     'title_staff' => 'Comentarios del responsable',
     'subtitle_approver' => 'Revisa, edita y comenta lo que está pendiente. Lo aprobado se programa automáticamente en sus canales.',
     'subtitle_staff' => 'El resultado de la aprobación y los comentarios sobre lo que enviaste.',
-    'no_approver' => 'Aún no hay responsable de aprobación. Ve a Configuración → Workspace e introduce el email de la cuenta del responsable.',
     'empty_approver' => 'No hay nada pendiente de tu aprobación.',
     'empty_staff' => 'Aún no has enviado nada para aprobar.',
     'group' => [

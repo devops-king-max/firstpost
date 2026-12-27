@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Actions\Approval\ListPendingApprovals;
 use App\Enums\Analytics\ExportFormat;
 use App\Http\Controllers\App\ApiKeyController;
 use App\Http\Controllers\App\ApprovalController;
@@ -108,7 +107,7 @@ Route::middleware(['auth'])->group(function () {
         // sign-in and workspace switching pass through here, so their message has to reach the page after it
         $request->session()->reflash();
 
-        if ($user->currentWorkspace !== null && ListPendingApprovals::isReviewer($user->currentWorkspace, $user)) {
+        if ($user->currentWorkspace !== null && $user->currentWorkspace->isApprover($user)) {
             return redirect()->route('app.overview');
         }
 

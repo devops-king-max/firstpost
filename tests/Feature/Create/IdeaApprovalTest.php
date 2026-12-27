@@ -24,12 +24,12 @@ beforeEach(function () {
     $this->workspace = Workspace::factory()->create([
         'account_id' => $this->user->account_id,
         'user_id' => $this->user->id,
-        'idea_approver_email' => 'boss@example.com',
     ]);
     $this->workspace->members()->attach($this->user->id, membershipPivot('admin'));
     $this->user->update(['current_workspace_id' => $this->workspace->id]);
-    $this->user = $this->user->fresh();
     subscribeAccount($this->user->account);
+    $this->boss = makeApprover($this->workspace, workspaceMember($this->workspace, 'member', ['email' => 'boss@example.com']));
+    $this->user = $this->user->fresh();
 
     $this->workspace->ideaStages()->delete();
     $this->todo = IdeaStage::factory()->create(['workspace_id' => $this->workspace->id, 'name' => 'To Do', 'position' => 0]);
@@ -62,10 +62,7 @@ function sendIdeaForApproval(array $channelIds): TestResponse
 
 function decideIdea(Idea $idea, string $decision, array $data = []): TestResponse
 {
-    $boss = User::query()->where('email', 'boss@example.com')->first()
-        ?? workspaceMember(test()->workspace, 'member', ['email' => 'boss@example.com']);
-
-    return test()->actingAs($boss)->post(route('app.approvals.ideas.decide', [$idea, $decision]), $data);
+    return test()->actingAs(test()->boss)->post(route('app.approvals.ideas.decide', [$idea, $decision]), $data);
 }
 
 test('sending an idea for approval marks it pending in the approver inbox', function () {
@@ -76,15 +73,6 @@ test('sending an idea for approval marks it pending in the approver inbox', func
         ->and($idea->approval_channel_ids)->toBe([$this->channel->id])
         ->and($idea->approval_requested_by)->toBe($this->user->id);
 
-    Mail::assertNothingQueued();
-});
-
-test('sending fails without an approver email', function () {
-    $this->workspace->update(['idea_approver_email' => null]);
-
-    sendIdeaForApproval([$this->channel->id])->assertSessionHasErrors('approver');
-
-    expect($this->idea->fresh()->approval_status)->toBeNull();
     Mail::assertNothingQueued();
 });
 
@@ -145,16 +133,14 @@ test('rejecting marks the idea rejected without creating a post', function () {
         ->and(Post::count())->toBe(0);
 });
 
-test('the approver email is saved from workspace settings', function () {
-    $this->actingAs($this->user)
-        ->put(route('app.workspace.settings.update'), ['name' => 'Team', 'idea_approver_email' => 'sep@gmail.com'])
-        ->assertSessionHasNoErrors();
+test('an approved idea of a member who needs approval is scheduled, not held a second time', function () {
+    $writer = workspaceMember($this->workspace, 'approval');
+    sendIdeaForApproval([$this->channel->id]);
+    $this->idea->fresh()->update(['approval_requested_by' => $writer->id]);
 
-    expect($this->workspace->fresh()->idea_approver_email)->toBe('sep@gmail.com');
+    decideIdea($this->idea->fresh(), 'approve')->assertSessionHasNoErrors();
 
-    $this->actingAs($this->user)
-        ->put(route('app.workspace.settings.update'), ['name' => 'Team', 'idea_approver_email' => 'not-an-email'])
-        ->assertSessionHasErrors('idea_approver_email');
+    expect(Post::query()->sole()->status)->toBe(PostStatus::Scheduled);
 });
 
 test('the ideas page exposes approval context and card status', function () {
