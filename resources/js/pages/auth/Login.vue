@@ -27,6 +27,8 @@ import { request } from '@/routes/password';
 const props = defineProps<{
     status?: string;
     email?: string | null;
+    /** Only from the test account's link, which opens this page filled in. */
+    password?: string | null;
     invite?: string | null;
     canRegister?: boolean;
 }>();
@@ -112,6 +114,7 @@ const registerHref = computed(() =>
                             :tabindex="2"
                             autocomplete="current-password"
                             :placeholder="$t('auth.login.password')"
+                            :default-value="password ?? ''"
                             class="pe-8"
                         />
                         <div
