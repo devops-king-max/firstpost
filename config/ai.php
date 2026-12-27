@@ -95,6 +95,13 @@ return [
             ],
         ],
 
+        // "Tạo ảnh": the Claude API itself, or the bridge to a Claude Code login (docker/claude-bridge), which speaks the same API.
+        'image_studio' => [
+            'driver' => 'anthropic',
+            'key' => env('IMAGE_STUDIO_AI_KEY'),
+            'url' => env('IMAGE_STUDIO_AI_URL', 'https://api.anthropic.com/v1'),
+        ],
+
         'azure' => [
             'driver' => 'azure',
             'key' => env('AZURE_OPENAI_API_KEY'),

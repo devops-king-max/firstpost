@@ -6,6 +6,7 @@ namespace App\Actions\Workspace;
 
 use App\Actions\Media\DeleteOwnedMedia;
 use App\Enums\SocialAccount\Platform;
+use App\Models\AiImage;
 use App\Models\ContentPlanImage;
 use App\Models\Post;
 use App\Models\Workspace;
@@ -26,6 +27,7 @@ class PurgeWorkspace
 
         DeleteOwnedMedia::forWorkspace($workspace);
         ContentPlanImage::deleteWithFiles(ContentPlanImage::query()->where('workspace_id', $workspace->id));
+        AiImage::deleteWithFiles(AiImage::query()->whereBelongsTo($workspace));
         $workspace->delete();
     }
 }

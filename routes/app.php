@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\Analytics\ExportFormat;
+use App\Http\Controllers\App\AiImageController;
 use App\Http\Controllers\App\ApiKeyController;
 use App\Http\Controllers\App\ApprovalController;
 use App\Http\Controllers\App\BillingController;
@@ -511,6 +512,15 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('tours', [TourController::class, 'store'])
         ->middleware('throttle:30,1')
         ->name('app.tours.store');
+
+    Route::get('image-studio', [AiImageController::class, 'index'])->name('app.images.index');
+    Route::post('image-studio', [AiImageController::class, 'store'])->middleware('throttle:10,1')->name('app.images.store');
+    Route::get('image-studio/status', [AiImageController::class, 'status'])->name('app.images.status');
+    Route::post('image-studio/{image}/revise', [AiImageController::class, 'revise'])->whereUuid('image')->middleware('throttle:10,1')->name('app.images.revise');
+    Route::post('image-studio/{image}/retry', [AiImageController::class, 'retry'])->whereUuid('image')->middleware('throttle:10,1')->name('app.images.retry');
+    Route::post('image-studio/{image}/copy', [AiImageController::class, 'copy'])->whereUuid('image')->middleware('throttle:30,1')->name('app.images.copy');
+    Route::get('image-studio/{image}/download', [AiImageController::class, 'download'])->whereUuid('image')->name('app.images.download');
+    Route::delete('image-studio/{image}', [AiImageController::class, 'destroy'])->whereUuid('image')->name('app.images.destroy');
 
     Route::get('repurposes', [RepurposeController::class, 'index'])->name('app.repurposes.index');
     Route::post('repurposes', [RepurposeController::class, 'store'])->name('app.repurposes.store');

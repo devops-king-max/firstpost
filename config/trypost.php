@@ -115,6 +115,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Image studio ("Tạo ảnh")
+    |--------------------------------------------------------------------------
+    |
+    | The AI designs an image as an SVG and `renderer` (rsvg-convert) turns it
+    | into a PNG. The connection is the `image_studio` provider in config/ai.php;
+    | without its key the page and its menu item are off.
+    |
+    */
+
+    'image_studio' => [
+        'enabled' => filled(env('IMAGE_STUDIO_AI_KEY')),
+        'model' => env('IMAGE_STUDIO_AI_MODEL', 'claude-sonnet-5-6'),
+        'renderer' => env('IMAGE_STUDIO_RENDERER', 'rsvg-convert'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | In-app tours
     |--------------------------------------------------------------------------
     |

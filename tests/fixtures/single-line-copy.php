@@ -10,6 +10,18 @@ declare(strict_types=1);
 */
 
 return [
+    'images.nav' => 12,
+    'images.submit' => 16,
+    'images.retry' => 16,
+    'images.revise' => 11,
+    'images.revise_submit' => 18,
+    'images.use_in_post' => 16,
+    'images.download' => 13,
+    'images.delete' => 11,
+    'images.sizes.square' => 9,
+    'images.sizes.portrait' => 10,
+    'images.sizes.story' => 8,
+    'images.sizes.landscape' => 11,
     'settings.notifications.daily_digest' => 21,
     'approvals.approve_selected' => 31,
     'approvals.nav' => 13,

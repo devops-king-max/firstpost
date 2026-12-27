@@ -35,6 +35,7 @@ RUN apk add --no-cache \
         imagemagick \
         imagemagick-dev \
         imagemagick-heic \
+        rsvg-convert \
         libzip-dev \
         oniguruma-dev \
         icu-dev \
