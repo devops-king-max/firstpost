@@ -14,6 +14,8 @@ import ChangelogDialog from '@/components/changelog/ChangelogDialog.vue';
 import ConnectChannelDialog from '@/components/channels/ConnectChannelDialog.vue';
 import CommandPalette from '@/components/command-palette/CommandPalette.vue';
 import GuideVideoDialog from '@/components/GuideVideoDialog.vue';
+import InstallAppButton from '@/components/InstallAppButton.vue';
+import InstallAppGuideDialog from '@/components/InstallAppGuideDialog.vue';
 import GlobalPostComposer from '@/components/posts/composer/GlobalPostComposer.vue';
 import ReferralSourceSurvey from '@/components/ReferralSourceSurvey.vue';
 import Toast from '@/components/Toast.vue';
@@ -87,6 +89,7 @@ watch(isCompactViewport, (isCompact) => {
                 >
                     <AppLogo class="text-[19px]" />
                 </Link>
+                <InstallAppButton class="ms-auto" />
             </div>
             <div
                 class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card max-md:mx-2 max-md:rounded-t-xl max-md:border max-md:border-b-0 max-md:border-border"
@@ -125,6 +128,7 @@ watch(isCompactViewport, (isCompact) => {
     <ConnectChannelDialog />
     <ChangelogDialog />
     <GuideVideoDialog />
+    <InstallAppGuideDialog />
     <CommandPalette />
     <ReferralSourceSurvey />
     <McpPromptTour />

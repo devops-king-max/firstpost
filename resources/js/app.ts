@@ -11,11 +11,18 @@ import { initializeDataLayer } from '@/datalayer';
 import { bootLocale, i18nConfig, syncLocale, textDirection } from '@/language';
 import { syncContentTypeMediaRules } from '@/lib/contentTypeMediaRules';
 import { trackInAppPushes } from '@/lib/inAppHistory';
-import { capturePageview, initializePostHog, syncPostHogContext } from '@/posthog';
+import { listenForInstallPrompt } from '@/lib/pwaInstall';
+import {
+    capturePageview,
+    initializePostHog,
+    syncPostHogContext,
+} from '@/posthog';
 import { syncPreferences } from '@/preferences';
 import type { Auth } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'FirstPost';
+
+listenForInstallPrompt();
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => {
