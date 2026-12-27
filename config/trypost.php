@@ -41,15 +41,17 @@ return [
     | Sign-in link of the test account
     |--------------------------------------------------------------------------
     |
-    | Anyone who opens /test-login/{token} is signed in as this one user, without
-    | a password, until the link expires. All three values are needed; empty the
-    | token to turn the link off, or change it to replace the link. Only ever
-    | point it at an account that holds no real data.
+    | /test-login/{token} opens the login page with the email and password of this
+    | one user filled in. Email, password and token are needed; empty the token to
+    | turn the link off, or change it to replace the link. Without an expiry date
+    | the link never expires. Anyone with the link can read the password, so only
+    | ever point it at an account that holds no real data.
     |
     */
 
     'test_login' => [
         'email' => env('TEST_LOGIN_EMAIL'),
+        'password' => env('TEST_LOGIN_PASSWORD'),
         'token' => env('TEST_LOGIN_TOKEN'),
         'expires_at' => env('TEST_LOGIN_EXPIRES_AT'),
     ],
