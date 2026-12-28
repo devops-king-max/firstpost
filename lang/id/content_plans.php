@@ -172,6 +172,9 @@ return [
         'label' => 'Pilih brand',
     ],
     'images' => [
+        'ai_button' => 'Buat gambar AI',
+        'ai_use' => 'Pakai gambar ini',
+        'ai_need_content' => 'Tulis isi postingan terlebih dahulu.',
         'section' => 'Gambar desain',
         'drop' => 'Letakkan gambar di sini atau',
         'choose' => 'pilih gambar',

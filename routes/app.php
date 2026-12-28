@@ -16,6 +16,7 @@ use App\Http\Controllers\App\ChannelPostingScheduleController;
 use App\Http\Controllers\App\ChannelQueueController;
 use App\Http\Controllers\App\ComposerAccountDataController;
 use App\Http\Controllers\App\ComposerLiveDataController;
+use App\Http\Controllers\App\ContentPlanAiImageController;
 use App\Http\Controllers\App\ContentPlanController;
 use App\Http\Controllers\App\ContentPlanImageController;
 use App\Http\Controllers\App\DiscordController as AppDiscordController;
@@ -435,6 +436,8 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::patch('content-plans/images', [ContentPlanImageController::class, 'moveMany'])->name('app.content-plans.images.move-many');
     Route::post('content-plans/images/match', [ContentPlanImageController::class, 'rematch'])->middleware('throttle:20,1')->name('app.content-plans.images.rematch');
     Route::post('content-plans/{plan}/images', [ContentPlanImageController::class, 'store'])->whereUuid('plan')->middleware('throttle:120,1')->name('app.content-plans.images.store');
+    Route::post('content-plan-items/{item}/ai-images', [ContentPlanAiImageController::class, 'store'])->whereUuid('item')->middleware('throttle:10,1')->name('app.content-plans.items.ai-images.store');
+    Route::post('content-plan-items/{item}/ai-images/{image}', [ContentPlanAiImageController::class, 'attach'])->whereUuid(['item', 'image'])->middleware('throttle:30,1')->name('app.content-plans.items.ai-images.attach');
     Route::put('content-plan-items/{item}/images/order', [ContentPlanImageController::class, 'order'])->whereUuid('item')->name('app.content-plans.items.images.order');
     Route::patch('content-plan-images/{image}', [ContentPlanImageController::class, 'move'])->whereUuid('image')->name('app.content-plans.images.move');
     Route::delete('content-plan-images/{image}', [ContentPlanImageController::class, 'destroy'])->whereUuid('image')->name('app.content-plans.images.destroy');

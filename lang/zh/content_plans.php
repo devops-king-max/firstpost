@@ -172,6 +172,9 @@ return [
         'label' => '选择品牌',
     ],
     'images' => [
+        'ai_button' => 'AI 生成图片',
+        'ai_use' => '使用这张图片',
+        'ai_need_content' => '请先撰写帖子内容。',
         'section' => '设计图片',
         'drop' => '将图片拖到这里，或',
         'choose' => '选择图片',

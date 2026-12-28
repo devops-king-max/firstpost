@@ -172,6 +172,9 @@ return [
         'label' => 'Kies een merk',
     ],
     'images' => [
+        'ai_button' => 'AI-afbeelding maken',
+        'ai_use' => 'Deze afbeelding gebruiken',
+        'ai_need_content' => 'Schrijf eerst de inhoud van het bericht.',
         'section' => 'Ontwerpafbeeldingen',
         'drop' => 'Sleep afbeeldingen hierheen of',
         'choose' => 'kies afbeeldingen',

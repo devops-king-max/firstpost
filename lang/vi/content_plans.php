@@ -172,6 +172,9 @@ return [
         'label' => 'Chọn thương hiệu',
     ],
     'images' => [
+        'ai_button' => 'AI tạo ảnh',
+        'ai_use' => 'Dùng ảnh này',
+        'ai_need_content' => 'Hãy viết nội dung bài đăng trước.',
         'section' => 'Ảnh thiết kế',
         'drop' => 'Kéo thả ảnh vào đây hoặc',
         'choose' => 'chọn ảnh',
