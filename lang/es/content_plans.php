@@ -172,6 +172,9 @@ return [
         'label' => 'Elige una marca',
     ],
     'images' => [
+        'ai_button' => 'Crear imagen con IA',
+        'ai_use' => 'Usar esta imagen',
+        'ai_need_content' => 'Escribe primero el contenido de la publicación.',
         'section' => 'Imágenes del diseño',
         'drop' => 'Suelta las imágenes aquí o',
         'choose' => 'elige imágenes',

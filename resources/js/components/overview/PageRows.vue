@@ -11,15 +11,8 @@ import {
 } from '@/components/overview/format';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { useConnectChannelDialog } from '@/composables/useConnectChannelDialog';
+import { BRAND_GRADIENT } from '@/lib/brandColors';
 import { blank, filled } from '@/lib/helpers';
 import { publish as channelPublish } from '@/routes/app/channels';
 import type { OverviewChannel, OverviewEngagement } from '@/types/overview';
@@ -62,6 +55,17 @@ const connectionKey = (channel: OverviewChannel): string => {
     return 'overview.pages.lost';
 };
 
+const weekPercent = (channel: OverviewChannel): number => {
+    if (!filled(channel.posting_goal) || !channel.posting_goal) {
+        return 0;
+    }
+
+    return Math.min(
+        100,
+        (channel.sent_this_week / channel.posting_goal) * 100,
+    );
+};
+
 const dotClass = (channel: OverviewChannel): string => {
     if (channel.connected) {
         return 'bg-success';
@@ -101,70 +105,81 @@ const dotClass = (channel: OverviewChannel): string => {
             </p>
         </div>
 
-        <div v-else class="overflow-x-auto rounded-lg border bg-card">
-            <Table class="whitespace-nowrap">
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>{{
-                            $t('overview.pages.columns.page')
-                        }}</TableHead>
-                        <TableHead>{{
-                            $t('overview.pages.columns.connection')
-                        }}</TableHead>
-                        <TableHead>{{
-                            $t('overview.pages.columns.week')
-                        }}</TableHead>
-                        <TableHead>{{
-                            $t('overview.pages.columns.next')
-                        }}</TableHead>
-                        <TableHead>{{
-                            $t('overview.pages.columns.until')
-                        }}</TableHead>
-                        <TableHead>{{
-                            $t('overview.pages.columns.engagement')
-                        }}</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    <TableRow
-                        v-for="channel in channels"
-                        :key="channel.id"
-                        :data-testid="`overview-page-${channel.id}`"
+        <ul v-else class="grid gap-3 md:grid-cols-2">
+            <li
+                v-for="channel in channels"
+                :key="channel.id"
+                class="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 transition hover:border-primary"
+                :data-testid="`overview-page-${channel.id}`"
+            >
+                <div class="flex items-center justify-between gap-3">
+                    <Link
+                        :href="channelPublish.url(channel.id)"
+                        class="flex min-w-0 items-center gap-3 font-semibold text-foreground hover:underline"
                     >
-                        <TableCell>
-                            <Link
-                                :href="channelPublish.url(channel.id)"
-                                class="flex items-center gap-2 font-medium text-foreground hover:underline"
-                            >
-                                <ChannelAvatar
-                                    :platform="channel.platform"
-                                    :name="channel.name"
-                                    :src="channel.avatar_url"
-                                    :size="28"
-                                />
-                                <span class="max-w-48 truncate">{{
-                                    channel.name
-                                }}</span>
-                            </Link>
-                        </TableCell>
-                        <TableCell>
-                            <span class="flex items-center gap-2">
-                                <span
-                                    class="size-2 rounded-full"
-                                    :class="dotClass(channel)"
-                                    aria-hidden="true"
-                                />
-                                {{ $t(connectionKey(channel)) }}
-                            </span>
-                        </TableCell>
-                        <TableCell>{{ weekLabel(channel) }}</TableCell>
-                        <TableCell>{{
-                            nextPostLabel(channel.next_post_at, $t)
-                        }}</TableCell>
-                        <TableCell>{{
-                            dayLabel(channel.scheduled_until)
-                        }}</TableCell>
-                        <TableCell>
+                        <ChannelAvatar
+                            :platform="channel.platform"
+                            :name="channel.name"
+                            :src="channel.avatar_url"
+                            :size="40"
+                        />
+                        <span class="truncate">{{ channel.name }}</span>
+                    </Link>
+                    <span
+                        class="flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
+                    >
+                        <span
+                            class="size-2 rounded-full"
+                            :class="dotClass(channel)"
+                            aria-hidden="true"
+                        />
+                        {{ $t(connectionKey(channel)) }}
+                    </span>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">{{
+                            $t('overview.pages.columns.week')
+                        }}</span>
+                        <span class="font-medium">{{ weekLabel(channel) }}</span>
+                    </div>
+                    <div
+                        class="h-2 overflow-hidden rounded-full bg-muted"
+                        aria-hidden="true"
+                    >
+                        <div
+                            class="h-full rounded-full"
+                            :style="{
+                                width: `${weekPercent(channel)}%`,
+                                background: BRAND_GRADIENT,
+                            }"
+                        />
+                    </div>
+                </div>
+
+                <dl class="grid grid-cols-3 gap-2 border-t pt-3 text-sm">
+                    <div>
+                        <dt class="text-xs text-muted-foreground">
+                            {{ $t('overview.pages.columns.next') }}
+                        </dt>
+                        <dd class="mt-1 font-medium">
+                            {{ nextPostLabel(channel.next_post_at, $t) }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-muted-foreground">
+                            {{ $t('overview.pages.columns.until') }}
+                        </dt>
+                        <dd class="mt-1 font-medium">
+                            {{ dayLabel(channel.scheduled_until) }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-muted-foreground">
+                            {{ $t('overview.pages.columns.engagement') }}
+                        </dt>
+                        <dd class="mt-1 font-medium">
                             <Deferred data="engagement">
                                 <template #fallback>
                                     <Skeleton class="h-4 w-14" />
@@ -176,10 +191,10 @@ const dotClass = (channel: OverviewChannel): string => {
                                     }}</span
                                 >
                             </Deferred>
-                        </TableCell>
-                    </TableRow>
-                </TableBody>
-            </Table>
-        </div>
+                        </dd>
+                    </div>
+                </dl>
+            </li>
+        </ul>
     </section>
 </template>

@@ -279,8 +279,8 @@ test('dragging a queued post off its slot asks first; cancel leaves it', functio
 
     expect($page->script('document.activeElement?.dataset.testid'))->toBe('calendar-custom-time-cancel');
     $page->assertSeeIn('@calendar-custom-time-dialog', __('calendar.reschedule.custom_time.title'))
-        ->assertSeeIn('@calendar-custom-time-description', "{$queuedAt->format('M j, g:i A')} (UTC)")
-        ->assertSeeIn('@calendar-custom-time-description', "{$day->setTime(11, 0)->format('M j, g:i A')} (UTC)")
+        ->assertSeeIn('@calendar-custom-time-description', calendarDragShort($queuedAt).' (UTC)')
+        ->assertSeeIn('@calendar-custom-time-description', calendarDragShort($day->setTime(11, 0)).' (UTC)')
         ->assertDontSeeIn('@calendar-custom-time-description', 'posting times');
     waitForGone($page, '@calendar-grid[aria-busy]');
 
@@ -1300,6 +1300,14 @@ function calendarDragAnnouncements(mixed $page): array
     return $page->script('window.__announcements');
 }
 
+/** The short date and time the custom time dialog writes: the year shows only when it is not the current one. */
+function calendarDragShort(CarbonImmutable $at, string $time = 'g:i A'): string
+{
+    $date = $at->year === now($at->timezone)->year ? 'M j' : 'M j, Y';
+
+    return $at->format("{$date}, {$time}");
+}
+
 function calendarDragWhen(CarbonImmutable $at, bool $dateOnly = false): string
 {
     $date = $at->format($at->year === now('UTC')->year ? 'l, F j' : 'l, F j, Y');
@@ -1939,8 +1947,8 @@ test('the custom time dialog, the toast and the announcement use the display zon
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-20");
     waitFor($page, '@calendar-custom-time-dialog');
 
-    $page->assertSeeIn('@calendar-custom-time-description', "{$tokyoFrom->format('M j, g:i A')} (Asia/Tokyo)")
-        ->assertSeeIn('@calendar-custom-time-description', "{$tokyoTo->format('M j, g:i A')} (Asia/Tokyo)");
+    $page->assertSeeIn('@calendar-custom-time-description', calendarDragShort($tokyoFrom).' (Asia/Tokyo)')
+        ->assertSeeIn('@calendar-custom-time-description', calendarDragShort($tokyoTo).' (Asia/Tokyo)');
     $page->click('@calendar-custom-time-confirm');
     waitFor($page, '@calendar-reschedule-success-toast');
     waitForGone($page, '@calendar-grid[aria-busy]');
@@ -1970,8 +1978,8 @@ test('the custom time dialog follows the user\'s 24-hour clock', function () {
 
     $description = $page->script('document.querySelector(\'[data-testid="calendar-custom-time-description"]\').textContent');
 
-    expect($description)->toContain("{$tokyoFrom->format('M j')}, 18:25 (Asia/Tokyo)")
-        ->toContain("{$tokyoFrom->format('M j')}, 20:00 (Asia/Tokyo)")
+    expect($description)->toContain(calendarDragShort($tokyoFrom->setTime(18, 25), 'H:i').' (Asia/Tokyo)')
+        ->toContain(calendarDragShort($tokyoFrom->setTime(20, 0), 'H:i').' (Asia/Tokyo)')
         ->not->toContain('AM')
         ->not->toContain('PM');
     $page->click('@calendar-custom-time-cancel');
@@ -2587,7 +2595,8 @@ test('the custom time dialog writes the dates in the order of the user\'s langua
     calendarDragOnto($page, "@calendar-post-{$post->id}", "@calendar-slot-{$key}-11");
     waitFor($page, '@calendar-custom-time-dialog');
 
-    $expected = $page->script("new Intl.DateTimeFormat('pt-BR', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date('{$queuedAt->format('Y-m-d\\TH:i:s')}Z'))");
+    $year = $queuedAt->year === now('UTC')->year ? '' : "year: 'numeric', ";
+    $expected = $page->script("new Intl.DateTimeFormat('pt-BR', { month: 'short', day: 'numeric', {$year}timeZone: 'UTC' }).format(new Date('{$queuedAt->format('Y-m-d\\TH:i:s')}Z'))");
 
     expect($page->script('document.querySelector(\'[data-testid="calendar-custom-time-description"]\').textContent'))
         ->toContain("{$expected}, 9:25 AM (UTC)");

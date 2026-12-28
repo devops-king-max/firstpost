@@ -172,6 +172,9 @@ return [
         'label' => 'ブランドを選択',
     ],
     'images' => [
+        'ai_button' => 'AIで画像を作成',
+        'ai_use' => 'この画像を使う',
+        'ai_need_content' => '先に投稿の内容を入力してください。',
         'section' => 'デザイン画像',
         'drop' => 'ここに画像をドロップ、または',
         'choose' => '画像を選択',

@@ -172,6 +172,9 @@ return [
         'label' => 'Wybierz markę',
     ],
     'images' => [
+        'ai_button' => 'Utwórz obraz AI',
+        'ai_use' => 'Użyj tego obrazu',
+        'ai_need_content' => 'Najpierw napisz treść posta.',
         'section' => 'Obrazy projektu',
         'drop' => 'Upuść obrazy tutaj lub',
         'choose' => 'wybierz obrazy',

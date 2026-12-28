@@ -161,26 +161,37 @@ const reconnect = (row: OverviewAction): void => {
             {{ $t('overview.actions.title') }}
         </h2>
 
-        <p
+        <div
             v-if="blank(actions)"
-            class="rounded-lg border bg-card px-4 py-4 text-sm text-muted-foreground"
+            class="flex items-center gap-4 rounded-xl border bg-primary-subtle px-4 py-3"
             data-testid="overview-actions-empty"
         >
-            {{ $t('overview.actions.empty') }}
-        </p>
+            <img
+                src="/images/chatbot/mascot.png"
+                alt=""
+                class="size-14 shrink-0 rounded-full"
+            />
+            <p class="text-sm font-medium text-foreground">
+                {{ $t('overview.actions.empty') }}
+            </p>
+        </div>
 
-        <ul v-else class="divide-y rounded-lg border bg-card">
+        <ul v-else class="flex flex-col gap-2">
             <li
                 v-for="row in actions"
                 :key="row.kind"
-                class="flex flex-wrap items-center gap-3 px-4 py-3"
+                class="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3"
                 :data-testid="`overview-action-${row.kind}`"
             >
-                <component
-                    :is="ICONS[row.kind]"
-                    class="size-5 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                />
+                <span
+                    class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary-text"
+                >
+                    <component
+                        :is="ICONS[row.kind]"
+                        class="size-5"
+                        aria-hidden="true"
+                    />
+                </span>
                 <p class="min-w-0 flex-1 text-sm text-foreground">
                     {{ sentence(row, $t, $tChoice) }}
                     <span v-if="needsAdmin(row)" class="text-muted-foreground">

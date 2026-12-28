@@ -172,6 +172,9 @@ return [
         'label' => '브랜드 선택',
     ],
     'images' => [
+        'ai_button' => 'AI 이미지 만들기',
+        'ai_use' => '이 이미지 사용',
+        'ai_need_content' => '먼저 게시물 내용을 작성하세요.',
         'section' => '디자인 이미지',
         'drop' => '이미지를 여기에 놓거나',
         'choose' => '이미지 선택',

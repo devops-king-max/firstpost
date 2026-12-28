@@ -172,6 +172,9 @@ return [
         'label' => 'Marka seç',
     ],
     'images' => [
+        'ai_button' => 'AI ile görsel oluştur',
+        'ai_use' => 'Bu görseli kullan',
+        'ai_need_content' => 'Önce gönderi içeriğini yazın.',
         'section' => 'Tasarım görselleri',
         'drop' => 'Görselleri buraya bırak veya',
         'choose' => 'görsel seç',

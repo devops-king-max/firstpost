@@ -172,6 +172,9 @@ return [
         'label' => 'Choose a brand',
     ],
     'images' => [
+        'ai_button' => 'Create AI image',
+        'ai_use' => 'Use this image',
+        'ai_need_content' => 'Write the post content first.',
         'section' => 'Design images',
         'drop' => 'Drop images here or',
         'choose' => 'choose images',

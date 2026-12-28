@@ -172,6 +172,9 @@ return [
         'label' => 'Marke wählen',
     ],
     'images' => [
+        'ai_button' => 'KI-Bild erstellen',
+        'ai_use' => 'Dieses Bild verwenden',
+        'ai_need_content' => 'Schreiben Sie zuerst den Inhalt des Beitrags.',
         'section' => 'Designbilder',
         'drop' => 'Bilder hier ablegen oder',
         'choose' => 'Bilder auswählen',

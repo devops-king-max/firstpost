@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import {
     IconChevronLeft,
     IconChevronRight,
@@ -15,10 +15,13 @@ import {
     isImage,
     uploadImages,
 } from '@/components/content-plans/planImages';
+import PlanItemAiImage from '@/components/content-plans/PlanItemAiImage.vue';
 import { confirmDialog } from '@/composables/useAppDialog';
 import type { PlanImage, PlanItem } from '@/types/content-plan';
 
 const props = defineProps<{ planId: string; item: PlanItem }>();
+
+const page = usePage();
 
 /** Shown in the order they will be posted; reordered here first, then saved. */
 const images = ref<PlanImage[]>([]);
@@ -234,6 +237,11 @@ const remove = async (image: PlanImage): Promise<void> => {
                 </div>
             </div>
         </div>
+
+        <PlanItemAiImage
+            v-if="item.can_attach && page.props.imageStudioEnabled"
+            :item="item"
+        />
 
         <label
             v-if="item.can_attach"
